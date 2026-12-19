@@ -199,10 +199,7 @@ const SCENES = {
       ['gartengeraet', 1262, 204, 385, 550], ['werkbank', 0, 489, 644, 320], ['kiste', 711, 452, 451, 304],
     ],
     exits: [{ go: 'lager', x: 1560, y: 720, label: 'Zum Wald', dir: '▶' }],
-    // Lichtkegel der Taschenlampe auf den Lichtschalter, solange das Licht noch aus ist
-    widgets: () => S.f.schalter && !S.f.licht ? [Object.assign(document.createElement('div'), { className: 'taschenlicht' })] : [],
-    sprites: () => !S.f.licht ? [S.f.schalter && { hs: 'schalter', img: 'item_lichtschalter', x: 688, y: 420, w: 56, emoji: '💡', top: true }] : [
-      { hs: 'schalter', img: 'item_lichtschalter', x: 688, y: 420, w: 56, emoji: '💡', top: true },
+    sprites: () => !S.f.licht ? [] : [
       !S.f.luftschlange && { hs: 'luftschlange_hs', img: 'item_luftschlange', x: 340, y: 522, w: 190, emoji: '🎏' },
       !S.f.zange && { hs: 'zange_hs', img: 'item_zange', x: 1214, y: 436, w: 62, emoji: '🥢', top: true },  // hängt an der Wand neben der Kiste
       !S.f.wachs && { hs: 'wachs_hs', img: 'item_wachsgiessen', x: 130, y: 516, w: 120, emoji: '🕯️' },
@@ -235,7 +232,7 @@ const DEFAULTS = {
   item: ['Das bringt nichts.', 'Das funktioniert so nicht.', 'Nein, das passt nicht.'],
 };
 const dunkel = () => S.scene === 'schuppen' && !S.f.licht;
-const DUNKEL = 'Es ist viel zu dunkel. Ich sehe kaum etwas.';
+const DUNKEL = 'Es ist stockdunkel. Ich taste an der Wand nach einem Lichtschalter, aber ich finde keinen.';
 const HS = {
   // --- Bauwagen ---
   tuer: { name: 'Tür nach draußen', go: 'lager' },
@@ -294,7 +291,6 @@ const HS = {
     use: async () => { sfx.hiss(); return 'Ich schubse ihn ganz vorsichtig. Er faucht und bleibt liegen.'; },
     talk: async () => { sfx.purr(); return 'Miez, miez? Brummel schnurrt im Schlaf. Aber er bewegt sich keinen Millimeter.'; },
     item: (i) => i === 'knallerbsen' ? catRun() : 'Brummel ist nicht interessiert. Er schläft lieber.' },
-  schalter: { name: 'Lichtschalter', look: () => S.f.licht ? 'Der Lichtschalter. Das Licht ist an und bleibt an.' : 'Ein alter Drehschalter für das Licht!', use: () => lichtAn(), take: () => lichtAn() },
   sicherung_hs: { name: 'Sicherung', look: 'Die Hauptsicherung!', take: () => pick('sicherung', 'sicherung', 'Die Sicherung! Schnell zum Pult damit.'), use: () => HS.sicherung_hs.take() },
 
   // --- Wichtel-Lager ---
@@ -564,7 +560,7 @@ function hideMenu() { menuEl.style.display = 'none'; }
 async function doVerb(id, v) {
   const h = HS[id];
   let handler = h[v];
-  if (dunkel() && v !== 'look' && !/^(fenster_s|schalter)$/.test(id)) return me(DUNKEL);
+  if (dunkel() && v !== 'look' && !/^(fenster_s)$/.test(id)) return me(DUNKEL);
   if (handler === undefined) return me(rnd(DEFAULTS[v] || DEFAULTS.use));
   await result(typeof handler === 'function' ? handler() : handler);
 }
@@ -655,16 +651,10 @@ function showPic(name, lineId) {
 }
 
 // ================= Rätsel =================
-// Schuppen: Mit der Taschenlampe findet man den Lichtschalter, danach bleibt das Licht an
+// Schuppen: Erst mit der Taschenlampe findet man den Lichtschalter, danach bleibt das Licht an
 async function licht() {
-  if (S.f.schalter) return me('Da ist ja der Lichtschalter. Den muss ich nur noch drehen!');
-  S.f.schalter = true; sfx.click(); S.pop.add('schalter'); render();
-  return me('Klick! Ich leuchte mit der Taschenlampe an der Wand entlang … Da! Ein Lichtschalter!');
-}
-async function lichtAn() {
-  if (S.f.licht) { sfx.click(); return 'Das Licht bleibt an. Hier drin ist es mir sonst zu gruselig.'; }
-  S.f.licht = true; sfx.click(); render(); sfx.purr();
-  return me('Klick! Die Lampe an der Decke geht an. Eine Werkbank, eine Kiste mit Blitz … und auf der Kiste schläft ein Kater!');
+  S.f.licht = true; sfx.click(); await wait(250); sfx.click(); render(); sfx.purr();
+  return me('Ich leuchte mit der Taschenlampe die Wand ab … da ist ja der Lichtschalter! Klick! Jetzt sehe ich alles: eine Werkbank, eine Kiste mit Blitz … und auf der Kiste schläft ein Kater!');
 }
 async function kistenSuchen() {
   if (S.f.erbsen) return 'In den Kisten sind nur noch Kabel und Schrauben.';

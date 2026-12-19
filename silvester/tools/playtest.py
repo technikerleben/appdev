@@ -118,8 +118,6 @@ async def main():
         await shot('07_schuppen_dunkel')
         await act(900, 600, 'Nehmen')     # zu dunkel
         await item('Taschenlampe', 'Benutzen')
-        await shot('07b_schuppen_schalter')
-        await act(716, 450, 'Benutzen')   # Lichtschalter
         await shot('08_schuppen_hell')
         await act(340, 500, 'Nehmen'); await act(130, 495, 'Nehmen')
         await act(1214, 480, 'Nehmen')   # Kaminzange
