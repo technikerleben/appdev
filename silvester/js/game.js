@@ -789,7 +789,7 @@ function playVideo(name) {
 async function titleScreen() {
   document.body.classList.add('hide-ui');
   const saved = loadGame();
-  const src = await loadFirst(['bg_lager']);
+  const src = await loadFirst(['bg_titel', 'bg_lager']);
   const t = overlay(`${src ? `<img src="${src}" alt="">` : ''}
     <div class="title">Wichtel-Alarm</div>
     <div class="subtitle">Ein kleines Silvesterabenteuer</div>

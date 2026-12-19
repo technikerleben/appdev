@@ -166,7 +166,7 @@ button { font-family: inherit; cursor: pointer; }
 .newbtn { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); padding: 10px 30px; font-size: 30px; color: #f5e8d0; background: rgba(12, 10, 28, .55); border: 2px solid rgba(255, 214, 140, .5); border-radius: 40px; z-index: 2; }
 .newbtn ~ .loading { display: none; }
 .loading { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); font-size: 26px; opacity: .8; white-space: nowrap; text-shadow: 0 2px 8px #000; }
-.kb-in { animation: kbin 3.8s ease-in forwards; transform-origin: 40% 50%; }
+.kb-in { animation: kbin 3.8s ease-in forwards; transform-origin: 24% 58%; } /* Fahrt auf die offene Tür des Bauwagens */
 @keyframes kbin { to { transform: scale(1.8); } }
 .endcard { position: absolute; left: 0; right: 0; top: 420px; padding: 20px 0 30px; background: radial-gradient(ellipse 50% 60% at 50% 50%, rgba(5, 8, 26, .65), rgba(5, 8, 26, 0)); text-align: center; opacity: 0; transition: opacity 2s; z-index: 2; }
 .endcard.on { opacity: 1; }
