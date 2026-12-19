@@ -1,57 +1,57 @@
 // Alle Texte des Spiels an einem Ort: Sprechertexte, gesprochene Zeilen, Gegenstände.
 // Aufnahmen liegen in assets/audio/stimmen/<id>.mp3. Fehlt eine Aufnahme, spricht die Gerätestimme.
-// Audio-Tags in eckigen Klammern sind für ElevenLabs v3 und werden im Spiel nicht angezeigt.
+// Audio-Tags in eckigen Klammern (englisch) sind für ElevenLabs v3 und werden im Spiel nicht angezeigt.
 
 // ================= Sprechertexte =================
 export const NAMES = { funki: 'Funki', pk: 'Pumpernickel', me: '' };
 export const LINES = {
   // --- Intro ---
-  intro_1: ['funki', '[aufgeregt] Hallo! Ich bin Funki, der kleinste Funke vom großen Feuerwerk. Und wir haben ein Problem!'],
-  intro_2: ['funki', '[flüstert] Die Weihnachtswichtel waren hier. Sie haben am Steuerpult Sachen geklaut und alles verstellt. [seufzt] Um Mitternacht soll das Feuerwerk starten. Hilfst du mir? Wenn du nicht weiterweißt, tipp mich oben rechts an.'],
+  intro_1: ['funki', '[excited] Hallo! Ich bin Funki, der kleinste Funke vom großen Feuerwerk. Und wir haben ein Problem!'],
+  intro_2: ['funki', '[whispers] Die Weihnachtswichtel waren hier. Sie haben am Steuerpult Sachen geklaut und alles verstellt. [sighs] Um Mitternacht soll das Feuerwerk starten. Hilfst du mir? Wenn du nicht weiterweißt, tipp mich oben rechts an.'],
   pult_fehlt: ['funki', 'Schau mal: Die Sicherung fehlt, die Hebel stehen falsch, der Code ist neu, die Buchstaben sind weg – und der Schlüssel!'],
   zurueck: ['funki', 'Da bist du ja wieder! Schnell, die Zeit läuft!'],
-  leerlauf: ['funki', '[flüstert] Psst! Wenn du nicht weiterweißt: Tipp mich an. Ich helfe dir!'],
+  leerlauf: ['funki', '[whispers] Psst! Wenn du nicht weiterweißt: Tipp mich an. Ich helfe dir!'],
 
   // --- Unterwegs ---
-  schuppen_dunkel: ['funki', '[ängstlich] Hu, ist das dunkel hier. Hast du etwas zum Leuchten?'],
+  schuppen_dunkel: ['funki', '[nervous] Hu, ist das dunkel hier. Hast du etwas zum Leuchten?'],
   kater_schlaeft: ['funki', 'Oh nein, Kater Brummel schläft genau auf der Kiste mit der Sicherung. Wie kriegen wir den da runter?'],
-  kater_weg: ['funki', '[lacht] Peng! Der ist aber schnell gerannt! Jetzt kommen wir an die Kiste.'],
+  kater_weg: ['funki', '[laughs] Peng! Der ist aber schnell gerannt! Jetzt kommen wir an die Kiste.'],
   polaroid: ['funki', 'Ein Foto von den Wichteln! Guck mal genau hinter sie – wie stehen da die Hebel?'],
   wimmelbild: ['funki', 'Lauter Glücksbringer! Zähl mal, wie viele Schornsteinfeger, Kleeblätter, Hufeisen und Schweinchen du findest.'],
   zettel: ['funki', 'Ein Zettel mit Raketen: Stern, Herz, Mond, Blume. Vielleicht muss man da draußen nachsehen?'],
   fernglas_raketen: ['funki', 'Da sind die Raketen! Unter jeder steht ein Buchstabe.'],
-  muetze: ['funki', '[aufgeregt] Da! Eine Wichtelmütze! Der kleine Wichtel rennt zur großen Tanne am Waldrand!'],
+  muetze: ['funki', '[excited] Da! Eine Wichtelmütze! Der kleine Wichtel rennt zur großen Tanne am Waldrand!'],
 
-  brenn: ['funki', '[erschrocken] Papier und ein heißer Ofen? Keine gute Idee! Wir brauchen etwas aus Metall.'],
+  brenn: ['funki', '[startled] Papier und ein heißer Ofen? Keine gute Idee! Wir brauchen etwas aus Metall.'],
 
   // --- Fortschritt am Pult ---
-  ok_sicherung: ['funki', '[jubelnd] Die Sicherung sitzt! Das Pult summt schon.'],
+  ok_sicherung: ['funki', '[happy] Die Sicherung sitzt! Das Pult summt schon.'],
   ok_hebel: ['funki', 'Klack, klack, klack! Die Hebel stehen richtig!'],
-  ok_code: ['funki', '[jubelnd] Der Code stimmt! Gut gezählt!'],
-  ok_buchstaben: ['funki', 'P, E, N, G – PENG! [kichert] Die Wichtel haben echt einen komischen Humor.'],
+  ok_code: ['funki', '[happy] Der Code stimmt! Gut gezählt!'],
+  ok_buchstaben: ['funki', 'P, E, N, G – PENG! [giggles] Die Wichtel haben echt einen komischen Humor.'],
   ok_schluessel: ['funki', 'Der Schlüssel passt! Klick!'],
   noch_vier: ['funki', 'Noch vier Sachen!'],
   noch_drei: ['funki', 'Noch drei!'],
   noch_zwei: ['funki', 'Noch zwei! Wir schaffen das!'],
-  noch_eins: ['funki', '[aufgeregt] Nur noch eins!'],
+  noch_eins: ['funki', '[excited] Nur noch eins!'],
   falsch: ['funki', 'Hmm, das war\'s noch nicht. Schau nochmal genau hin!'],
-  alles_bereit: ['funki', '[jubelnd] Alles repariert! Schnell, es ist gleich Mitternacht!'],
-  countdown: ['funki', '[feierlich] Zehn, neun, acht, sieben, sechs, fünf, vier, drei, zwei, eins – [ruft] Jetzt drück den roten Knopf!'],
-  finale: ['funki', '[jubelnd] Frohes neues Jahr! Das hast du super gemacht!'],
+  alles_bereit: ['funki', '[happy] Alles repariert! Schnell, es ist gleich Mitternacht!'],
+  countdown: ['funki', '[solemnly] Zehn, neun, acht, sieben, sechs, fünf, vier, drei, zwei, eins – [shouts] Jetzt drück den roten Knopf!'],
+  finale: ['funki', '[happy] Frohes neues Jahr! Das hast du super gemacht!'],
 
   // --- Pumpernickel ---
-  pk_1: ['pk', '[kichert] Hihi, ihr sucht den Schlüssel, was? Den geb ich nicht her!'],
-  pk_2: ['pk', '[schmollend] Die anderen durften Kracher haben. Ich hab gar nichts, was richtig knallt!'],
-  pk_wer: ['pk', 'Ich bin Pumpernickel! Der beste Wichtel der Welt. [hüstelt] Und der kleinste.'],
+  pk_1: ['pk', '[giggles] Hihi, ihr sucht den Schlüssel, was? Den geb ich nicht her!'],
+  pk_2: ['pk', '[pouting] Die anderen durften Kracher haben. Ich hab gar nichts, was richtig knallt!'],
+  pk_wer: ['pk', 'Ich bin Pumpernickel! Der beste Wichtel der Welt. [clears throat] Und der kleinste.'],
   pk_tschuess: ['pk', 'Tschühüss! Hihi!'],
-  pk_nein: ['pk', '[schnaubt] Pah! Das knallt doch nicht!'],
-  pk_3: ['pk', '[begeistert] Knallerbsen?! Für mich? Oh, wie toll! Hier, nehmt den doofen Schlüssel.'],
-  pk_4: ['pk', '[fröhlich] Frohes neues Jahr! Ich geh jetzt knallen!'],
+  pk_nein: ['pk', '[scoffs] Pah! Das knallt doch nicht!'],
+  pk_3: ['pk', '[excited] Knallerbsen?! Für mich? Oh, wie toll! Hier, nehmt den doofen Schlüssel.'],
+  pk_4: ['pk', '[cheerfully] Frohes neues Jahr! Ich geh jetzt knallen!'],
   pk_danach: ['pk', 'Peng! Peng! Hihi! Das ist das beste Silvester aller Zeiten!'],
 
   // --- Kleine Extras ---
-  hut: ['funki', '[kichert] Der Partyhut steht dir super! Jetzt bist du bereit für Silvester.'],
-  orakel: ['funki', 'Was siehst du im Wachs? Ein Wichtel? [kichert] Na, das ist ja eine Überraschung.'],
+  hut: ['funki', '[giggles] Der Partyhut steht dir super! Jetzt bist du bereit für Silvester.'],
+  orakel: ['funki', 'Was siehst du im Wachs? Ein Wichtel? [giggles] Na, das ist ja eine Überraschung.'],
 
   // --- Tipps (3 Stufen je Rätsel, Stufe 3 verrät die Lösung) ---
   tipp_sicherung_1: ['funki', 'Die Sicherung fehlt. Vielleicht liegt eine Ersatzsicherung im Schuppen?'],

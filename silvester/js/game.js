@@ -144,7 +144,8 @@ async function say(who, text, id, face) {
   sayEl.style.display = 'none'; S.talking = false; skipFn = null;
 }
 const me = (t) => say('me', t);
-const FACE = { jubelnd: /jubelnd|lacht|kichert/, aufgeregt: /aufgeregt|ängstlich|ruft/, trotzig: /schmollend|schnaubt/, begeistert: /begeistert|fröhlich/ };
+// Gesichtsausdruck der Figur nach dem Audio-Tag am Zeilenanfang (Tags auf Englisch für ElevenLabs v3)
+const FACE = { jubelnd: /happy|laughs|giggles/, aufgeregt: /excited|nervous|shouts|startled/, trotzig: /pouting|scoffs/, begeistert: /excited|cheerfully/ };
 function line(id) {
   const [who, text] = LINES[id];
   const tag = (text.match(/^\[([^\]]*)\]/) || [])[1] || '';
