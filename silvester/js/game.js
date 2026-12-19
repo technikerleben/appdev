@@ -338,7 +338,7 @@ function render() {
   const sc = SCENES[S.scene]; if (!sc) return;
   sceneEl.innerHTML = '';
   sceneEl.classList.toggle('nachtlicht', !!sc.dim);
-  const bg = new Image(); bg.className = 'bg' + (dunkel() ? ' nacht' : ''); bg.draggable = false;
+  const bg = new Image(); bg.className = 'bg'; bg.draggable = false;
   loadFirst([sc.bgAlt?.(), sc.bg].filter(Boolean)).then((s) => { if (s) bg.src = s; });
   sceneEl.appendChild(bg);
   for (const [id, x, y, w, h] of sc.rects) {
