@@ -13,6 +13,8 @@ button { font-family: inherit; cursor: pointer; }
 #stage { position: absolute; left: 50%; top: 50%; width: 1672px; height: 941px; transform-origin: 50% 50%; transform: translate(-50%, -50%); overflow: hidden; background: #000; }
 #scene, #layer { position: absolute; inset: 0; }
 #scene .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Schuppen ohne Licht: stark abgedunkelt (Übergang, bis ein dunkleres Bild da ist) */
+#scene .bg.nacht { filter: brightness(.3) contrast(1.25) saturate(.7); }
 #layer { pointer-events: none; z-index: 10; }
 #layer > * { pointer-events: auto; }
 

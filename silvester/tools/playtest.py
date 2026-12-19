@@ -100,7 +100,7 @@ async def main():
         await act(80, 300); await pg.wait_for_timeout(400); await skip()
         assert await scene() == 'lager', await scene()
         await shot('05_lager')
-        await act(1010, 560, 'Nehmen'); await act(1160, 560, 'Nehmen'); await act(1272, 570, 'Nehmen')
+        await act(1095, 545, 'Nehmen'); await act(985, 535, 'Nehmen'); await act(1198, 560, 'Nehmen')
         await item('Taschenlampe'); await act(470, 420)
         await act(470, 545, 'Nehmen')     # Wimmelbild
         await item('Glücksbringer-Bild', 'Ansehen')

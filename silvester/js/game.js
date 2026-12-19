@@ -215,9 +215,9 @@ const SCENES = {
     ],
     exits: [{ go: 'schuppen', x: 110, y: 720, label: 'Zum Schuppen', dir: '◀' }, { go: 'bauwagen', x: 1560, y: 720, label: 'Zum Bauwagen', dir: '▶' }],
     sprites: () => [
-      !S.f.erbsen && { hs: 'erbsen_hs', img: 'item_knallerbsen', x: 1010, y: 590, w: 140, emoji: '💥' },
-      !S.f.hut && { hs: 'hut_hs', img: 'item_partyhut', x: 1160, y: 584, w: 105, emoji: '🥳' },
-      !S.f.konfetti && { hs: 'konfetti_hs', img: 'item_konfetti', x: 1272, y: 594, w: 95, emoji: '🎊' },
+      !S.f.erbsen && { hs: 'erbsen_hs', img: 'item_knallerbsen', x: 1095, y: 572, w: 120, emoji: '💥' },
+      !S.f.hut && { hs: 'hut_hs', img: 'item_partyhut', x: 985, y: 562, w: 66, emoji: '🥳' },
+      !S.f.konfetti && { hs: 'konfetti_hs', img: 'item_konfetti', x: 1198, y: 580, w: 100, emoji: '🎊' },  // Tüte liegt mittig, die Konfetti bleiben auf dem Stumpf
       S.f.hoehleHell && !S.f.wimmelbild && { hs: 'wimmel_hs', id: 'wimmel_hs', img: 'wimmelbild', x: 470, y: 580, w: 120, emoji: '🍀', cls: 'tilt' },
       S.f.pkGesehen && { hs: 'pk', id: 'pk', img: ['pumpernickel_' + (S.pkFace || 'neutral'), 'pumpernickel_neutral'], x: 735, y: 772, h: 250, emoji: '🧝' },
     ],
@@ -337,7 +337,7 @@ function bindHs(el, id) {
 function render() {
   const sc = SCENES[S.scene]; if (!sc) return;
   sceneEl.innerHTML = '';
-  const bg = new Image(); bg.className = 'bg'; bg.draggable = false;
+  const bg = new Image(); bg.className = 'bg' + (dunkel() ? ' nacht' : ''); bg.draggable = false;
   loadFirst([sc.bgAlt?.(), sc.bg].filter(Boolean)).then((s) => { if (s) bg.src = s; });
   sceneEl.appendChild(bg);
   for (const [id, x, y, w, h] of sc.rects) {
