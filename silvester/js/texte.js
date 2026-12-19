@@ -56,7 +56,7 @@ export const LINES = {
   // --- Tipps (3 Stufen je Rätsel, Stufe 3 verrät die Lösung) ---
   tipp_sicherung_1: ['funki', 'Die Sicherung fehlt. Vielleicht liegt eine Ersatzsicherung im Schuppen?'],
   tipp_sicherung_2: ['funki', 'Kater Brummel liegt auf der Kiste. Katzen erschrecken sich vor lauten Geräuschen.'],
-  tipp_sicherung_3: ['funki', 'Nimm die Knallerbsen vom Baumstumpf im Wald und wirf sie vor Brummel. Peng!'],
+  tipp_sicherung_3: ['funki', 'Die Knallerbsen liegen auf dem Baumstumpf im Wald. Wirf sie im Schuppen vor Brummel. Peng!'],
   tipp_hebel_1: ['funki', 'Die Hebel stehen falsch. Hat vielleicht jemand ein Foto gemacht, wie sie vorher standen?'],
   tipp_hebel_2: ['funki', 'Hinter dem heißen Heizofen klemmt ein Foto! Mit den Fingern geht das nicht, und Papier fängt Feuer. Du brauchst etwas Langes aus Metall.'],
   tipp_hebel_3: ['funki', 'Im Schuppen hängt eine Kaminzange. Hol damit das Foto hinter dem Ofen hervor. Jeder Hebel hat drei Stellungen. Sie müssen oben, unten, oben stehen.'],

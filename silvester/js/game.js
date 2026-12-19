@@ -187,8 +187,8 @@ const SCENES = {
     widgets: () => pultWidgets(),
   },
   fernglas: {
-    bg: 'bg_feld_fernglas', back: 'bauwagen',
-    rects: [['blume', 243, 268, 254, 452], ['mond', 568, 268, 240, 452], ['herz', 878, 268, 233, 452], ['stern', 1203, 268, 212, 452], ['muetze', 1425, 455, 95, 90], ['himmel', 300, 20, 1100, 220]],
+    bg: 'bg_feld_fernglas', back: 'bauwagen', bgAlt: () => S.f.pkGesehen ? 'bg_feld_fernglas_leer' : null,  // ohne Wichtelmütze
+    rects: [['blume', 243, 268, 254, 452], ['mond', 568, 268, 240, 452], ['herz', 878, 268, 233, 452], ['stern', 1203, 268, 212, 452], ['muetze', 1425, 455, 95, 90, () => !S.f.pkGesehen], ['himmel', 300, 20, 1100, 220]],
     sprites: () => [],
     widgets: () => SCHILDER.map((l, i) => { const d = document.createElement('div'); d.className = 'schild'; d.textContent = l; d.style.left = [370, 688, 994, 1309][i] + 'px'; d.style.top = '670px'; return d; }),
   },
@@ -251,8 +251,8 @@ const HS = {
   zettel_hs: { name: 'Zettel', look: 'An die Wand ist ein Zettel geklebt. Mit Bildern drauf!', take: () => pick('zettel', 'zettel', 'Den Zettel nehme ich mit.'), use: () => HS.zettel_hs.take() },
   korken_hs: { name: 'Sektkorken', look: 'Ein Sektkorken auf dem Regal.', take: () => pick('korken', 'korken', 'Ein Sektkorken. Wer weiß, wofür der gut ist.'), use: () => HS.korken_hs.take() },
   kalender_hs: { name: 'Kalender', look: 'Ein Kalender von 2026. Nur noch das letzte Blatt hängt dran.', take: () => pick('kalender', 'kalender', 'Den alten Kalender nehme ich mal mit.'), use: () => HS.kalender_hs.take() },
-  polaroid_hs: { name: 'Foto', look: 'Hinter dem Heizofen klemmt ein Foto! Das ist wohl einem Wichtel runtergefallen.',
-    take: 'Autsch! Der Ofen ist viel zu heiß. Da fasse ich nicht hinter. Ich brauche etwas Langes, das nicht heiß wird.', use: () => HS.polaroid_hs.take,
+  polaroid_hs: { name: 'Foto', look: () => { S.f.fotoGesehen = true; return 'Hinter dem Heizofen klemmt ein Foto! Das ist wohl einem Wichtel runtergefallen.'; },
+    take: () => { S.f.fotoGesehen = true; return 'Autsch! Der Ofen ist viel zu heiß. Da fasse ich nicht hinter. Ich brauche etwas Langes, das nicht heiß wird.'; }, use: () => HS.polaroid_hs.take,
     item: (i) => i === 'zange' ? angelFoto() : i === 'luftschlange' ? verbrennen() : null },
 
   // --- Pult (Nahansicht) ---
@@ -277,7 +277,7 @@ const HS = {
   werkzeug: { name: 'Werkzeug', look: () => dunkel() ? DUNKEL : 'Säge, Hammer, Zange. Hier wird gebastelt.', take: 'Das brauche ich nicht. Ich will ja nichts zersägen.' },
   regal_s: { name: 'Regal', look: () => dunkel() ? DUNKEL : 'Kisten und Papprollen. Leere Raketenhülsen. Die sind schon verknallt.' },
   kabel: { name: 'Kabel', look: () => dunkel() ? DUNKEL : 'Zwei lange Kabel. Für das Feuerwerk. Die sind in Ordnung.', take: 'Die Kabel bleiben hier.' },
-  fenster_s: { name: 'Fenster', look: 'Draußen scheint der Mond. Der Himmel ist noch ganz ruhig.' },
+  fenster_s: { name: 'Fenster', look: 'Mondlicht fällt durchs Fenster. Der Himmel ist noch ganz ruhig.' },
   gartengeraet: { name: 'Gartengeräte', look: () => dunkel() ? DUNKEL : 'Gießkanne, Schaufel und Rechen. Im Winter haben die Urlaub.' },
   werkbank: { name: 'Werkbank', look: () => dunkel() ? DUNKEL : 'Die Werkbank vom Feuerwerker.' + (S.f.luftschlange ? '' : ' Darauf liegt eine Luftschlange.') },
   kiste: { name: 'Kiste mit Blitz', look: () => dunkel() ? 'Da steht eine große Kiste. Mehr sehe ich nicht.' : S.f.katzeWeg ? (S.f.sicherung ? 'Eine leere Kiste.' : 'Auf der Kiste liegt die Sicherung!') : 'Eine Kiste mit Blitz. Da sind bestimmt Sicherungen drin. Aber Brummel liegt drauf.',
@@ -298,7 +298,7 @@ const HS = {
   dorf: { name: 'Dorf', look: 'Da unten liegt das Dorf. Alle warten auf das Feuerwerk.' },
   berge: { name: 'Berge', look: 'Schneeberge im Mondlicht. Wunderschön.' },
   hoehle: { name: 'Wichtelhöhle', look: () => S.f.hoehleHell ? (S.f.wimmelbild ? 'Die Wichtelhöhle. Lauter geklautes Zeug.' : 'Ganz hinten liegt ein Bild!') : 'Die Wichtelhöhle! Ein Teppich, eine Laterne, lauter geklautes Zeug. Ganz hinten ist es aber stockdunkel.',
-    take: 'Das gehört alles den Wichteln. Na ja. Eigentlich nicht.', use: () => S.f.hoehleHell ? 'Ich habe schon alles gesehen.' : 'Ich taste im Dunkeln. Ich sehe nichts. Ich brauche Licht!',
+    take: 'Das gehört alles den Wichteln. Na ja. Eigentlich nicht.', use: () => S.f.hoehleHell ? (S.f.wimmelbild ? 'Ich habe schon alles gesehen.' : 'Hinten liegt ein Bild. Das nehme ich mit!') : 'Ich taste im Dunkeln. Ich sehe nichts. Ich brauche Licht!',
     item: (i) => i === 'taschenlampe' ? leuchteHoehle() : null },
   stumpf: { name: 'Baumstumpf', look: 'Ein Baumstumpf als Partytisch. Die Wichtel feiern wohl gern.' },
   erbsen_hs: { name: 'Knallerbsen', look: 'Eine Schachtel Knallerbsen!', take: () => pick('knallerbsen', 'erbsen', 'Knallerbsen! Die machen PENG, wenn man sie wirft.'), use: () => HS.erbsen_hs.take() },
@@ -343,7 +343,8 @@ function render() {
   const bg = new Image(); bg.className = 'bg'; bg.draggable = false;
   loadFirst([sc.bgAlt?.(), sc.bg].filter(Boolean)).then((s) => { if (s) bg.src = s; });
   sceneEl.appendChild(bg);
-  for (const [id, x, y, w, h] of sc.rects) {
+  for (const [id, x, y, w, h, show] of sc.rects) {
+    if (show && !show()) continue;
     const d = document.createElement('div');
     d.className = 'hs' + (HS[id].go ? ' exit' : '');
     Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
@@ -530,7 +531,12 @@ function onHotspot(id, e) {
   if (S.busy || S.talking || justSkipped()) return;
   e.stopPropagation();
   const h = HS[id];
-  if (h.go) { hideMenu(); if (S.sel) deselect(); goTo(h.go); return; }
+  if (h.go) {
+    hideMenu();
+    const it = S.sel; if (it) deselect();
+    if (id === 'steuerpult' && (it === 'sicherung' || it === 'schluessel')) { run(async () => { await goTo('pult'); await einsetzen(it); }); return; }
+    goTo(h.go); return;
+  }
   if (S.sel) { const it = S.sel; deselect(); run(() => useItemOn(it, id)); return; }
   showMenu(id, toBase(e));
 }
@@ -610,7 +616,7 @@ async function useAlone(it) {
   switch (it) {
     case 'taschenlampe':
       if (dunkel()) return licht();
-      if (S.scene === 'lager' && !S.f.hoehleHell) return leuchteHoehle();
+      if (S.scene === 'lager') return leuchteHoehle();
       sfx.click(); return me('Klick. Hier ist es hell genug. Ich brauche eine dunkle Ecke.');
     case 'fernglas':
       if (S.scene === 'bauwagen') return goTo('fernglas');
@@ -673,6 +679,7 @@ async function verbrennen() {
   await line('brenn');
 }
 async function leuchteHoehle() {
+  if (S.f.hoehleHell) return S.f.wimmelbild ? 'Ich leuchte noch mal in die Höhle. Da liegt nichts mehr, nur geklautes Zeug.' : 'Da hinten liegt immer noch das Bild!';
   S.f.hoehleHell = true; sfx.click(); S.pop.add('wimmel_hs'); render();
   return 'Ich leuchte ganz nach hinten in die Höhle. Da liegt ein Bild!';
 }
@@ -680,6 +687,7 @@ async function sieheMuetze() {
   if (S.f.pkGesehen) return 'Die Mütze ist weg. Der Wichtel ist zur großen Tanne gerannt.';
   S.f.pkGesehen = true; sfx.whoosh();
   await line('muetze');
+  render();   // Mütze verschwindet aus dem Bild
 }
 async function tauschPK() {
   if (S.f.pkSchluessel) return line('pk_danach');
@@ -721,9 +729,17 @@ async function talkPK() {
 async function hint() {
   hideMenu();
   if (S.f.bereit) return line('tipp_knopf');
-  const open = CHAINS.find((c) => !S.f['ok_' + c]);
+  // Stufe passt sich dem Fortschritt an: Wer schon den Hinweis hat, bekommt gleich die Lösung.
+  // Funki hilft zuerst bei dem Rätsel, bei dem man am weitesten ist.
+  const WEIT = { sicherung: S.f.katzeWeg || (has('knallerbsen') && S.f.licht), hebel: has('polaroid'), code: has('wimmelbild'),
+    buchstaben: has('zettel') && S.f.fernInfo, schluessel: S.f.pkGesehen };
+  const MITTE = { sicherung: S.f.licht || has('knallerbsen'), hebel: S.f.fotoGesehen, code: S.f.hoehleHell, buchstaben: has('zettel'), schluessel: false };
+  const offen = CHAINS.filter((c) => !S.f['ok_' + c]);
+  const open = offen.find((c) => WEIT[c]) || offen.find((c) => MITTE[c]) || offen[0];
   if (!open) return;
-  S.hint[open] = Math.min(3, S.hint[open] + 1);
+  const weit = WEIT[open], mitte = MITTE[open];
+  S.hint[open] = Math.min(3, Math.max(S.hint[open] + 1, weit ? 3 : mitte ? 2 : 1));
+  if (open === 'sicherung' && S.f.katzeWeg) return say('funki', 'Die Sicherung liegt auf der Kiste im Schuppen. Bring sie zum Pult!');
   return line(`tipp_${open}_${S.hint[open]}`);
 }
 
