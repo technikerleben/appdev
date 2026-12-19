@@ -802,7 +802,7 @@ async function titleScreen() {
   t.querySelector('.newbtn')?.addEventListener('click', (e) => { e.stopPropagation(); clearGame(); startGame(t, null); }, { once: true });
 }
 function preload() {
-  ['bg_pult', 'bg_pult_nah', 'bg_schuppen', 'bg_schuppen_hell', 'bg_feld_fernglas', 'funki_neutral', 'funki_aufgeregt', 'funki_jubelnd',
+  ['bg_pult', 'bg_pult_nah', 'bg_feld', 'bg_schuppen', 'bg_schuppen_hell', 'bg_feld_fernglas', 'funki_neutral', 'funki_aufgeregt', 'funki_jubelnd',
     'pumpernickel_neutral', 'pumpernickel_trotzig', 'pumpernickel_begeistert', 'brummel_schlafend', 'brummel_erschrocken', ...CODE_SYM,
     ...Object.values(ITEMS).map((it) => it.img)].forEach((n) => loadImg(n));
 }
@@ -864,14 +864,18 @@ async function finale() {
   stopMusic();
   await wait(400);
   grandAuld();
-  let v = await playVideo('vid_feuerwerk');
-  let out = v;
-  if (!out) {
-    const src = await loadFirst(['bg_lager']);
-    out = overlay(src ? `<img src="${src}" alt="" class="dim">` : '');
-    out.classList.add('fade');
+  // Blick aufs Abschussfeld (Startbild des Feuerwerksvideos), dann Video oder gezeichnetes Feuerwerk
+  const feld = await loadFirst(['bg_feld', 'bg_lager']);
+  const still = overlay(feld ? `<img src="${feld}" alt="">` : '');
+  still.classList.add('fade');
+  await wait(2200);
+  let out = await playVideo('vid_feuerwerk');
+  if (out) still.remove();
+  else {
+    out = still;
     const c = document.createElement('canvas'); c.width = W; c.height = H; c.className = 'fwcanvas'; out.appendChild(c);
-    await fireworks(c, { duration: 15000, text: '2027', onLaunch: (d) => sfx.rocket(d) });
+    const GESTELLE = [[250, 560], [520, 590], [650, 590], [780, 590], [1015, 515], [1390, 515]];
+    await fireworks(c, { duration: 15000, text: '2027', from: GESTELLE, onLaunch: (d) => sfx.rocket(d) });
   }
   const card = document.createElement('div'); card.className = 'endcard';
   card.innerHTML = '<h1></h1><p></p><p class="extra"></p>';

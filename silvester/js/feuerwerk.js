@@ -1,6 +1,6 @@
 // Feuerwerk auf einer Canvas (Ersatz, solange es kein Feuerwerksvideo gibt).
 // Der Himmel startet leer, dann steigen Raketen auf, am Ende formen goldene Funken die Jahreszahl.
-export function fireworks(canvas, { duration = 15000, text = '2027', onLaunch = () => {} } = {}) {
+export function fireworks(canvas, { duration = 15000, text = '2027', onLaunch = () => {}, from = null } = {}) {
   const c = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
   const SKY = H * 0.5;              // Explosionen in der oberen Bildhälfte
@@ -15,8 +15,11 @@ export function fireworks(canvas, { duration = 15000, text = '2027', onLaunch = 
   const data = oc.getImageData(0, 0, 640, 220).data, targets = [];
   for (let y = 0; y < 220; y += 6) for (let x = 0; x < 640; x += 6) if (data[(y * 640 + x) * 4 + 3] > 128) targets.push([W / 2 + (x - 320) * 1.55, 60 + y * 1.55]);
 
+  // from: Startpunkte der Raketen (z. B. die Gestelle auf dem Feld), sonst irgendwo am unteren Rand
   function launch(x, color, delay = 0) {
-    rockets.push({ x, y: H + 10, vy: -(13 + Math.random() * 4), tx: x + (Math.random() - 0.5) * 80, ty: 120 + Math.random() * (SKY - 120), color, t: -delay });
+    let y = H + 10;
+    if (from) { const p = from[Math.floor(Math.random() * from.length)]; x = p[0] + (Math.random() - 0.5) * 60; y = p[1]; }
+    rockets.push({ x, y, vy: -(13 + Math.random() * 4), tx: x + (Math.random() - 0.5) * 80, ty: 120 + Math.random() * (SKY - 120), color, t: -delay });
     onLaunch(delay / 60);
   }
   function explode(r) {
