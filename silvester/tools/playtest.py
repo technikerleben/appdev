@@ -78,6 +78,7 @@ async def main():
         await act(272, 440, 'Nehmen')     # Zettel
         await act(1102, 165, 'Nehmen')    # Korken
         await act(1480, 700, 'Nehmen')    # Kalender
+        await act(880, 170, 'Nehmen')     # Knallerbsen aus der Kiste im Regal
         await act(372, 615, 'Nehmen')     # Foto: Ofen zu heiß
         await shot('02b_bauwagen_leer')
         await item('Raketen-Zettel', 'Ansehen')
@@ -100,7 +101,7 @@ async def main():
         await act(80, 300); await pg.wait_for_timeout(400); await skip()
         assert await scene() == 'lager', await scene()
         await shot('05_lager')
-        await act(1095, 545, 'Nehmen'); await act(985, 535, 'Nehmen'); await act(1198, 560, 'Nehmen')
+        await act(1035, 535, 'Nehmen'); await act(1160, 560, 'Nehmen')
         await item('Taschenlampe'); await act(470, 420)
         await act(470, 545, 'Nehmen')     # Wimmelbild
         await item('Glücksbringer-Bild', 'Ansehen')
@@ -116,6 +117,8 @@ async def main():
         await shot('07_schuppen_dunkel')
         await act(900, 600, 'Nehmen')     # zu dunkel
         await item('Taschenlampe', 'Benutzen')
+        await shot('07b_schuppen_schalter')
+        await act(716, 450, 'Benutzen')   # Lichtschalter
         await shot('08_schuppen_hell')
         await act(340, 500, 'Nehmen'); await act(130, 495, 'Nehmen')
         await act(1214, 480, 'Nehmen')   # Kaminzange

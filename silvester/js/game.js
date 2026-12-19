@@ -199,7 +199,10 @@ const SCENES = {
       ['gartengeraet', 1262, 204, 385, 550], ['werkbank', 0, 489, 644, 320], ['kiste', 711, 452, 451, 304],
     ],
     exits: [{ go: 'lager', x: 1560, y: 720, label: 'Zum Wald', dir: '▶' }],
-    sprites: () => !S.f.licht ? [] : [
+    // Lichtkegel der Taschenlampe auf den Lichtschalter, solange das Licht noch aus ist
+    widgets: () => S.f.schalter && !S.f.licht ? [Object.assign(document.createElement('div'), { className: 'taschenlicht' })] : [],
+    sprites: () => !S.f.licht ? [S.f.schalter && { hs: 'schalter', img: 'item_lichtschalter', x: 688, y: 420, w: 56, emoji: '💡', top: true }] : [
+      { hs: 'schalter', img: 'item_lichtschalter', x: 688, y: 420, w: 56, emoji: '💡', top: true },
       !S.f.luftschlange && { hs: 'luftschlange_hs', img: 'item_luftschlange', x: 340, y: 522, w: 190, emoji: '🎏' },
       !S.f.zange && { hs: 'zange_hs', img: 'item_zange', x: 1214, y: 436, w: 62, emoji: '🥢', top: true },  // hängt an der Wand neben der Kiste
       !S.f.wachs && { hs: 'wachs_hs', img: 'item_wachsgiessen', x: 130, y: 516, w: 120, emoji: '🕯️' },
@@ -216,9 +219,8 @@ const SCENES = {
     ],
     exits: [{ go: 'schuppen', x: 110, y: 720, label: 'Zum Schuppen', dir: '◀' }, { go: 'bauwagen', x: 1560, y: 720, label: 'Zum Bauwagen', dir: '▶' }],
     sprites: () => [
-      !S.f.erbsen && { hs: 'erbsen_hs', img: 'item_knallerbsen', x: 1095, y: 572, w: 120, emoji: '💥' },
-      !S.f.hut && { hs: 'hut_hs', img: 'item_partyhut', x: 1000, y: 564, w: 66, emoji: '🥳' },
-      !S.f.konfetti && { hs: 'konfetti_hs', img: 'item_konfetti', x: 1198, y: 580, w: 100, emoji: '🎊' },  // Tüte liegt mittig, die Konfetti bleiben auf dem Stumpf
+      !S.f.hut && { hs: 'hut_hs', img: 'item_partyhut', x: 1035, y: 564, w: 68, emoji: '🥳' },
+      !S.f.konfetti && { hs: 'konfetti_hs', img: 'item_konfetti', x: 1160, y: 580, w: 105, emoji: '🎊' },  // Tüte liegt mittig, die Konfetti bleiben auf dem Stumpf
       S.f.hoehleHell && !S.f.wimmelbild && { hs: 'wimmel_hs', id: 'wimmel_hs', img: 'wimmelbild', x: 470, y: 580, w: 120, emoji: '🍀', cls: 'tilt' },
       S.f.pkGesehen && { hs: 'pk', id: 'pk', img: ['pumpernickel_' + (S.pkFace || 'neutral'), 'pumpernickel_neutral'], x: 735, y: 772, h: 250, emoji: '🧝' },
     ],
@@ -240,7 +242,8 @@ const HS = {
   steuerpult: { name: 'Steuerpult', go: 'pult' },
   uhr: { name: 'Uhr', look: () => `Die Uhr zeigt ${UHR[fertig()]}. Bald ist Mitternacht!`, take: 'Die Uhr bleibt hängen. Sonst weiß keiner, wie spät es ist.' },
   lampe: { name: 'Schreibtischlampe', look: 'Eine Lampe aus Messing. Sie macht schönes, warmes Licht.', take: 'Die ist festgeschraubt.' },
-  regal: { name: 'Regal', look: 'Eine Kiste und eine Truhe. Darin: Kabel, Schrauben, eine alte Brotdose. Leer. Zum Glück.' },
+  regal: { name: 'Regal', look: () => S.f.erbsen ? 'Eine Kiste und eine Truhe. Darin nur noch Kabel und Schrauben.' : 'Oben im Regal stehen eine Kiste und eine Truhe. Was da wohl drin ist?',
+    take: () => kistenSuchen(), use: () => kistenSuchen() },
   fenster: { name: 'Fenster', look: 'Draußen auf dem Feld stehen die Raketen. Sie warten auf Mitternacht. Von hier sind sie aber ganz klein.', use: () => S.f.fernglas ? 'Mit dem Fernglas könnte ich genauer hingucken.' : 'Ich drücke die Nase an die Scheibe. Die Raketen sind zu weit weg.', item: (i) => i === 'fernglas' ? goTo('fernglas') : null },
   fensterbank: { name: 'Fensterbank', look: () => S.f.fernglas && S.f.lampe ? 'Eine leere Fensterbank.' : 'Auf der Fensterbank liegen Sachen. Mal genauer ansehen!' },
   heizung: { name: 'Heizofen', look: () => S.f.polaroid ? 'Ein kleiner Heizofen. Schön warm hier drin.' : 'Ein kleiner Heizofen. Dahinter klemmt etwas!', take: 'Autsch, heiß!', use: 'Ich wärme mir die Hände. Herrlich.',
@@ -290,6 +293,7 @@ const HS = {
     use: async () => { sfx.hiss(); return 'Ich schubse ihn ganz vorsichtig. Er faucht und bleibt liegen.'; },
     talk: async () => { sfx.purr(); return 'Miez, miez? Brummel schnurrt im Schlaf. Aber er bewegt sich keinen Millimeter.'; },
     item: (i) => i === 'knallerbsen' ? catRun() : 'Brummel ist nicht interessiert. Er schläft lieber.' },
+  schalter: { name: 'Lichtschalter', look: () => S.f.licht ? 'Der Lichtschalter. Das Licht ist an und bleibt an.' : 'Ein alter Drehschalter für das Licht!', use: () => lichtAn(), take: () => lichtAn() },
   sicherung_hs: { name: 'Sicherung', look: 'Die Hauptsicherung!', take: () => pick('sicherung', 'sicherung', 'Die Sicherung! Schnell zum Pult damit.'), use: () => HS.sicherung_hs.take() },
 
   // --- Wichtel-Lager ---
@@ -559,7 +563,7 @@ function hideMenu() { menuEl.style.display = 'none'; }
 async function doVerb(id, v) {
   const h = HS[id];
   let handler = h[v];
-  if (dunkel() && v !== 'look' && !/^(fenster_s)$/.test(id)) return me(DUNKEL);
+  if (dunkel() && v !== 'look' && !/^(fenster_s|schalter)$/.test(id)) return me(DUNKEL);
   if (handler === undefined) return me(rnd(DEFAULTS[v] || DEFAULTS.use));
   await result(typeof handler === 'function' ? handler() : handler);
 }
@@ -650,9 +654,21 @@ function showPic(name, lineId) {
 }
 
 // ================= Rätsel =================
+// Schuppen: Mit der Taschenlampe findet man den Lichtschalter, danach bleibt das Licht an
 async function licht() {
+  if (S.f.schalter) return me('Da ist ja der Lichtschalter. Den muss ich nur noch drehen!');
+  S.f.schalter = true; sfx.click(); S.pop.add('schalter'); render();
+  return me('Klick! Ich leuchte mit der Taschenlampe an der Wand entlang … Da! Ein Lichtschalter!');
+}
+async function lichtAn() {
+  if (S.f.licht) { sfx.click(); return 'Das Licht bleibt an. Hier drin ist es mir sonst zu gruselig.'; }
   S.f.licht = true; sfx.click(); render(); sfx.purr();
-  return me('Klick! Jetzt sehe ich alles. Eine Werkbank, eine Kiste mit Blitz … und auf der Kiste schläft ein Kater!');
+  return me('Klick! Die Lampe an der Decke geht an. Eine Werkbank, eine Kiste mit Blitz … und auf der Kiste schläft ein Kater!');
+}
+async function kistenSuchen() {
+  if (S.f.erbsen) return 'In den Kisten sind nur noch Kabel und Schrauben.';
+  sfx.whoosh(); await wait(300);
+  return pick('knallerbsen', 'erbsen', 'Ich klappe die Kiste oben im Regal auf … Kabel, Schrauben und eine Schachtel Knallerbsen! Die machen PENG, wenn man sie wirft.');
 }
 async function catRun() {
   S.f.erbsenKatze = true; if (S.f.erbsenPk) take('knallerbsen');
@@ -829,7 +845,7 @@ async function titleScreen() {
   t.querySelector('.newbtn')?.addEventListener('click', (e) => { e.stopPropagation(); clearGame(); startGame(t, null); }, { once: true });
 }
 function preload() {
-  ['bg_pult', 'bg_pult_nah', 'bg_feld', 'bg_titel', 'bg_schuppen', 'bg_schuppen_hell', 'bg_feld_fernglas', 'funki_neutral', 'funki_aufgeregt', 'funki_jubelnd',
+  ['bg_pult', 'bg_pult_nah', 'bg_feld', 'bg_titel', 'bg_schuppen', 'bg_schuppen_hell', 'bg_feld_fernglas', 'bg_feld_fernglas_leer', 'funki_neutral', 'funki_aufgeregt', 'funki_jubelnd',
     'pumpernickel_neutral', 'pumpernickel_trotzig', 'pumpernickel_begeistert', 'brummel_schlafend', 'brummel_erschrocken', ...CODE_SYM,
     ...Object.values(ITEMS).map((it) => it.img)].forEach((n) => loadImg(n));
 }
@@ -846,12 +862,11 @@ async function startGame(t, saved) {
   t.querySelectorAll('.title, .subtitle, .tonhinweis').forEach((el) => { el.style.transition = 'opacity 1s'; el.style.opacity = 0; });
   S.busy = true;
   S.scene = 'bauwagen';
-  const vid = await playVideo('vid_intro');
-  if (!vid) { t.querySelector('img')?.classList.add('kb-in'); await wait(2600); }
+  t.querySelector('img')?.classList.add('kb-in'); await wait(2600);   // Kamerafahrt auf die Bauwagentür (kein Introvideo)
   render();
-  t.style.transition = 'opacity 1.2s'; t.style.opacity = 0; if (vid) { vid.style.transition = 'opacity 1.2s'; vid.style.opacity = 0; }
+  t.style.transition = 'opacity 1.2s'; t.style.opacity = 0;
   snow('full', false);
-  await wait(1200); t.remove(); vid?.remove();
+  await wait(1200); t.remove();
   document.body.classList.remove('hide-ui');
   await line('intro_1');
   await line('intro_2');

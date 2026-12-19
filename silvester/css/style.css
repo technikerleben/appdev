@@ -32,6 +32,8 @@ button { font-family: inherit; cursor: pointer; }
 .sprite.tilt { rotate: -6deg; }
 .sprite.tilt2 { rotate: 9deg; }
 .sprite.liegt { rotate: 30deg; }
+/* Lichtkegel der Taschenlampe im dunklen Schuppen */
+.taschenlicht { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(circle 150px at 716px 480px, rgba(255, 230, 160, .28), rgba(255, 220, 140, .08) 70%, rgba(0, 0, 0, .55) 100%); }
 .sprite.tucked { clip-path: inset(0 0 0 34%); } /* steckt halb hinter dem Heizofen */
 .sprite.paper img { border-radius: 4px; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); }
 .sprite.wobble { animation: wobble .5s ease-in-out 2; }
