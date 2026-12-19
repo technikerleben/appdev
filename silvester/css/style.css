@@ -136,7 +136,7 @@ button { font-family: inherit; cursor: pointer; }
 #invItems { display: flex; gap: 14px; flex: 1; height: 100%; align-items: center; }
 #invItems:empty::before { content: 'Inventar: noch leer'; font-size: 28px; opacity: .5; font-style: italic; }
 .item { width: 104px; height: 104px; border-radius: 18px; background: rgba(255, 240, 210, .1); border: 3px solid rgba(255, 220, 160, .25); display: grid; place-items: center; cursor: pointer; position: relative; }
-.item img { max-width: 86%; max-height: 86%; pointer-events: none; border-radius: 6px; }
+.item img { position: absolute; left: 7%; top: 7%; width: 86%; height: 86%; object-fit: contain; pointer-events: none; border-radius: 6px; }
 .item .ph { font-size: 52px; }
 .item.sel { border-color: #ffd45e; background: rgba(255, 212, 94, .3); box-shadow: 0 0 18px rgba(255, 212, 94, .7); }
 .item.new { animation: newitem .8s ease-out; }
