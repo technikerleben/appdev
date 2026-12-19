@@ -201,7 +201,7 @@ const SCENES = {
     exits: [{ go: 'lager', x: 1560, y: 720, label: 'Zum Wald', dir: '▶' }],
     sprites: () => !S.f.licht ? [] : [
       !S.f.luftschlange && { hs: 'luftschlange_hs', img: 'item_luftschlange', x: 340, y: 522, w: 190, emoji: '🎏' },
-      !S.f.zange && { hs: 'zange_hs', img: 'item_zange', x: 1214, y: 440, w: 60, emoji: '🥢', top: true },  // hängt an der Wand neben der Kiste
+      !S.f.zange && { hs: 'zange_hs', img: 'item_zange', x: 1214, y: 436, w: 62, emoji: '🥢', top: true },  // hängt an der Wand neben der Kiste
       !S.f.wachs && { hs: 'wachs_hs', img: 'item_wachsgiessen', x: 130, y: 516, w: 120, emoji: '🕯️' },
       S.f.katzeRennt && { hs: 'kater', img: ['brummel_erschrocken', 'brummel_schlafend'], x: 937, y: 470, w: 320, emoji: '🙀', cls: 'run' },
       !S.f.katzeWeg && !S.f.katzeRennt && { hs: 'kater', id: 'kater', img: 'brummel_schlafend', x: 937, y: 474, w: 320, emoji: '🐈' },
