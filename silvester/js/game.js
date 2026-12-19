@@ -905,7 +905,7 @@ async function finale() {
   if (has('konfetti')) confetti(out);
   await wait(1200);
   await line('finale');
-  const again = document.createElement('button'); again.className = 'startbtn'; again.textContent = 'Nochmal spielen';
+  const again = document.createElement('button'); again.className = 'startbtn endbtn'; again.textContent = 'Nochmal spielen';
   again.addEventListener('click', () => location.reload());
   out.appendChild(again);
 }

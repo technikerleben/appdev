@@ -163,6 +163,7 @@ button { font-family: inherit; cursor: pointer; }
 .tonhinweis span { font-style: normal; color: #e0b264; margin: 0 14px; }
 .startbtn { position: absolute; left: 50%; bottom: 90px; transform: translateX(-50%); padding: 26px 70px; font-size: 52px; font-weight: 700; color: #3a1d06; background: linear-gradient(#ffe08a, #e9a93b); border: 4px solid #fff1c4; border-radius: 80px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 0 40px rgba(255, 200, 90, .5); z-index: 3; }
 .startbtn:active { transform: translateX(-50%) scale(.97); }
+.startbtn.endbtn { bottom: 26px; padding: 16px 50px; font-size: 40px; }
 .newbtn { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); padding: 10px 30px; font-size: 30px; color: #f5e8d0; background: rgba(12, 10, 28, .55); border: 2px solid rgba(255, 214, 140, .5); border-radius: 40px; z-index: 2; }
 .newbtn ~ .loading { display: none; }
 .loading { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); font-size: 26px; opacity: .8; white-space: nowrap; text-shadow: 0 2px 8px #000; }
