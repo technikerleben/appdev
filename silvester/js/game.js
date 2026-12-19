@@ -201,6 +201,7 @@ const SCENES = {
     exits: [{ go: 'lager', x: 1560, y: 720, label: 'Zum Wald', dir: '▶' }],
     sprites: () => !S.f.licht ? [] : [
       !S.f.luftschlange && { hs: 'luftschlange_hs', img: 'item_luftschlange', x: 340, y: 522, w: 190, emoji: '🎏' },
+      !S.f.zange && { hs: 'zange_hs', img: 'item_zange', x: 1214, y: 440, w: 60, emoji: '🥢', top: true },  // hängt an der Wand neben der Kiste
       !S.f.wachs && { hs: 'wachs_hs', img: 'item_wachsgiessen', x: 130, y: 516, w: 120, emoji: '🕯️' },
       S.f.katzeRennt && { hs: 'kater', img: ['brummel_erschrocken', 'brummel_schlafend'], x: 937, y: 470, w: 320, emoji: '🙀', cls: 'run' },
       !S.f.katzeWeg && !S.f.katzeRennt && { hs: 'kater', id: 'kater', img: 'brummel_schlafend', x: 937, y: 474, w: 320, emoji: '🐈' },
@@ -243,7 +244,7 @@ const HS = {
   fenster: { name: 'Fenster', look: 'Draußen auf dem Feld stehen die Raketen. Sie warten auf Mitternacht. Von hier sind sie aber ganz klein.', use: () => S.f.fernglas ? 'Mit dem Fernglas könnte ich genauer hingucken.' : 'Ich drücke die Nase an die Scheibe. Die Raketen sind zu weit weg.', item: (i) => i === 'fernglas' ? goTo('fernglas') : null },
   fensterbank: { name: 'Fensterbank', look: () => S.f.fernglas && S.f.lampe ? 'Eine leere Fensterbank.' : 'Auf der Fensterbank liegen Sachen. Mal genauer ansehen!' },
   heizung: { name: 'Heizofen', look: () => S.f.polaroid ? 'Ein kleiner Heizofen. Schön warm hier drin.' : 'Ein kleiner Heizofen. Dahinter klemmt etwas!', take: 'Autsch, heiß!', use: 'Ich wärme mir die Hände. Herrlich.',
-    item: (i) => i === 'luftschlange' && !S.f.polaroid ? angelFoto() : null },
+    item: (i) => S.f.polaroid ? null : i === 'zange' ? angelFoto() : i === 'luftschlange' ? verbrennen() : null },
   haken: { name: 'Haken', look: 'Ein leerer Haken. Hier hängt sonst die Jacke vom Feuerwerker.' },
   lampe_hs: { name: 'Taschenlampe', look: 'Eine Taschenlampe liegt auf der Fensterbank.', take: () => pick('taschenlampe', 'lampe', 'Die Taschenlampe nehme ich mit. Für dunkle Ecken.'), use: () => HS.lampe_hs.take() },
   fernglas_hs: { name: 'Fernglas', look: 'Ein altes Fernglas.', take: () => pick('fernglas', 'fernglas', 'Ein Fernglas! Damit kann man ganz weit gucken.'), use: () => HS.fernglas_hs.take() },
@@ -251,8 +252,8 @@ const HS = {
   korken_hs: { name: 'Sektkorken', look: 'Ein Sektkorken auf dem Regal.', take: () => pick('korken', 'korken', 'Ein Sektkorken. Wer weiß, wofür der gut ist.'), use: () => HS.korken_hs.take() },
   kalender_hs: { name: 'Kalender', look: 'Ein Kalender von 2026. Nur noch das letzte Blatt hängt dran.', take: () => pick('kalender', 'kalender', 'Den alten Kalender nehme ich mal mit.'), use: () => HS.kalender_hs.take() },
   polaroid_hs: { name: 'Foto', look: 'Hinter dem Heizofen klemmt ein Foto! Das ist wohl einem Wichtel runtergefallen.',
-    take: 'Autsch! Der Ofen ist viel zu heiß. Da fasse ich nicht hinter. Ich brauche etwas Langes, um das Foto herauszuziehen.', use: () => HS.polaroid_hs.take,
-    item: (i) => i === 'luftschlange' ? angelFoto() : null },
+    take: 'Autsch! Der Ofen ist viel zu heiß. Da fasse ich nicht hinter. Ich brauche etwas Langes, das nicht heiß wird.', use: () => HS.polaroid_hs.take,
+    item: (i) => i === 'zange' ? angelFoto() : i === 'luftschlange' ? verbrennen() : null },
 
   // --- Pult (Nahansicht) ---
   fach: { name: 'Sicherungsfach', look: () => S.f.ok_sicherung ? 'Die Sicherung sitzt. Das Pult summt.' : 'Hier gehört die Sicherung hinein. Das Fach ist leer.',
@@ -282,6 +283,7 @@ const HS = {
   kiste: { name: 'Kiste mit Blitz', look: () => dunkel() ? 'Da steht eine große Kiste. Mehr sehe ich nicht.' : S.f.katzeWeg ? (S.f.sicherung ? 'Eine leere Kiste.' : 'Auf der Kiste liegt die Sicherung!') : 'Eine Kiste mit Blitz. Da sind bestimmt Sicherungen drin. Aber Brummel liegt drauf.',
     take: () => dunkel() ? DUNKEL : 'Die Kiste ist viel zu schwer.', item: (i) => i === 'knallerbsen' && !S.f.katzeWeg && S.f.licht ? catRun() : null },
   luftschlange_hs: { name: 'Luftschlange', look: 'Eine Luftschlange, aufgerollt.', take: () => pick('luftschlange', 'luftschlange', 'Eine Luftschlange. Ausgerollt ist sie richtig lang!'), use: () => HS.luftschlange_hs.take() },
+  zange_hs: { name: 'Kaminzange', look: 'An der Wand hängt eine lange Zange aus Metall.', take: () => pick('zange', 'zange', 'Eine Kaminzange! Damit kann man Sachen aus heißen Ecken holen.'), use: () => HS.zange_hs.take() },
   wachs_hs: { name: 'Wachsgieß-Set', look: 'Ein Löffel mit buntem Wachs.', take: () => pick('wachsgiessen', 'wachs', 'Ein Wachsgieß-Set. Damit kann man in die Zukunft gucken.'), use: () => HS.wachs_hs.take() },
   kater: { name: 'Kater Brummel', look: async () => { if (!S.f.katerGesehen) { S.f.katerGesehen = true; await line('kater_schlaeft'); return; } return 'Kater Brummel schläft tief und fest. Genau auf der Kiste.'; },
     take: async () => { sfx.hiss(); wobble('kater'); return 'Brummel faucht. Verstanden: nicht anfassen!'; },
@@ -599,7 +601,7 @@ async function lookItem(it) {
 }
 async function combine(a, b) {
   const pair = [a, b].sort().join('+');
-  if (pair === 'luftschlange+polaroid') return me('Das Foto habe ich ja schon.');
+  if (pair === 'polaroid+zange') return me('Das Foto habe ich ja schon.');
   if (a === 'konfetti' || b === 'konfetti') return me('Konfetti kommt erst ganz am Ende!');
   sfx.wrong(); return me('Das passt nicht zusammen.');
 }
@@ -615,7 +617,8 @@ async function useAlone(it) {
       if (S.scene === 'lager') return me('Ich sehe das Dorf und den Kirchturm. Hübsch! Aber die Raketen stehen beim Bauwagen.');
       return me('Hier drin kann ich nicht weit gucken. Am besten durch ein großes Fenster.');
     case 'knallerbsen': sfx.snaps(2); return me('Peng! Peng! Hihi. Aber ich sollte nicht alle verknallen.');
-    case 'luftschlange': return me('Ich rolle sie aus. Sie ist richtig lang! Damit komme ich bestimmt an Sachen, die weit weg sind.');
+    case 'luftschlange': return me('Ich rolle sie aus. Sie ist richtig lang!');
+    case 'zange': sfx.click(); return me('Schnipp, schnapp! Die Zange funktioniert.');
     case 'partyhut': S.f.hutAuf = true; sfx.sparkle(); return line('hut');
     case 'wachsgiessen': S.f.orakel = true; sfx.sparkle(); return line('orakel');
     case 'korken': sfx.plop(); return me('Plopp! Ich habe ihn hochgeworfen und wieder gefangen.');
@@ -659,8 +662,15 @@ async function catRun() {
 async function angelFoto() {
   sfx.whoosh(); await wait(600);
   S.f.polaroid = true; give('polaroid'); render();
-  await me('Ich schiebe die Luftschlange hinter den Ofen und ziehe das Foto heraus. Hab es! Und keine verbrannten Finger.');
+  await me('Ich greife mit der Kaminzange hinter den Ofen. Hab es! Ein Foto. Und keine verbrannten Finger.');
   return showPic('raetsel_polaroid', 'polaroid');
+}
+// Luftschlange am heißen Ofen: Sie verbrennt und ist weg (Papier + Hitze = keine gute Idee)
+async function verbrennen() {
+  take('luftschlange'); S.f.luftschlangeWeg = true; renderInv();
+  sfx.whoosh(); setTimeout(() => sfx.hiss(), 300);
+  await me('Ich schiebe die Luftschlange hinter den Ofen … Fffft! Sie fängt an zu kokeln! Schnell raus damit und in den Schnee. Na toll, die ist hin.');
+  await line('brenn');
 }
 async function leuchteHoehle() {
   S.f.hoehleHell = true; sfx.click(); S.pop.add('wimmel_hs'); render();
@@ -803,7 +813,7 @@ async function titleScreen() {
   t.querySelector('.newbtn')?.addEventListener('click', (e) => { e.stopPropagation(); clearGame(); startGame(t, null); }, { once: true });
 }
 function preload() {
-  ['bg_pult', 'bg_pult_nah', 'bg_feld', 'bg_schuppen', 'bg_schuppen_hell', 'bg_feld_fernglas', 'funki_neutral', 'funki_aufgeregt', 'funki_jubelnd',
+  ['bg_pult', 'bg_pult_nah', 'bg_feld', 'bg_titel', 'bg_schuppen', 'bg_schuppen_hell', 'bg_feld_fernglas', 'funki_neutral', 'funki_aufgeregt', 'funki_jubelnd',
     'pumpernickel_neutral', 'pumpernickel_trotzig', 'pumpernickel_begeistert', 'brummel_schlafend', 'brummel_erschrocken', ...CODE_SYM,
     ...Object.values(ITEMS).map((it) => it.img)].forEach((n) => loadImg(n));
 }

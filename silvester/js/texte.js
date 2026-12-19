@@ -22,6 +22,8 @@ export const LINES = {
   fernglas_raketen: ['funki', 'Da sind die Raketen! Unter jeder steht ein Buchstabe.'],
   muetze: ['funki', '[aufgeregt] Da! Eine Wichtelmütze! Der kleine Wichtel rennt zur großen Tanne am Waldrand!'],
 
+  brenn: ['funki', '[erschrocken] Papier und ein heißer Ofen? Keine gute Idee! Wir brauchen etwas aus Metall.'],
+
   // --- Fortschritt am Pult ---
   ok_sicherung: ['funki', '[jubelnd] Die Sicherung sitzt! Das Pult summt schon.'],
   ok_hebel: ['funki', 'Klack, klack, klack! Die Hebel stehen richtig!'],
@@ -56,8 +58,8 @@ export const LINES = {
   tipp_sicherung_2: ['funki', 'Kater Brummel liegt auf der Kiste. Katzen erschrecken sich vor lauten Geräuschen.'],
   tipp_sicherung_3: ['funki', 'Nimm die Knallerbsen vom Baumstumpf im Wald und wirf sie vor Brummel. Peng!'],
   tipp_hebel_1: ['funki', 'Die Hebel stehen falsch. Hat vielleicht jemand ein Foto gemacht, wie sie vorher standen?'],
-  tipp_hebel_2: ['funki', 'Hinter dem heißen Heizofen klemmt ein Foto! Mit etwas Langem kommst du dran, ohne dich zu verbrennen.'],
-  tipp_hebel_3: ['funki', 'Zieh das Foto mit der Luftschlange aus dem Schuppen hinter dem Ofen hervor. Jeder Hebel hat drei Stellungen. Sie müssen oben, unten, oben stehen.'],
+  tipp_hebel_2: ['funki', 'Hinter dem heißen Heizofen klemmt ein Foto! Mit den Fingern geht das nicht, und Papier fängt Feuer. Du brauchst etwas Langes aus Metall.'],
+  tipp_hebel_3: ['funki', 'Im Schuppen hängt eine Kaminzange. Hol damit das Foto hinter dem Ofen hervor. Jeder Hebel hat drei Stellungen. Sie müssen oben, unten, oben stehen.'],
   tipp_code_1: ['funki', 'Über den großen Tasten sind Glücksbringer. Irgendwo gibt es ein Bild mit ganz vielen Glücksbringern.'],
   tipp_code_2: ['funki', 'Ganz hinten in der Wichtelhöhle ist es dunkel. Da liegt bestimmt etwas!'],
   tipp_code_3: ['funki', 'Zähl die Glücksbringer auf dem Bild: 3 Schornsteinfeger, 5 Kleeblätter, 2 Hufeisen, 4 Schweinchen. Tippe jede Taste so oft.'],
@@ -81,6 +83,7 @@ export const ITEMS = {
   taschenlampe: { name: 'Taschenlampe', emoji: '🔦', img: 'item_taschenlampe', look: 'Eine gelbe Taschenlampe. Sie leuchtet hell. Gut für dunkle Ecken.' },
   fernglas: { name: 'Fernglas', emoji: '🔭', img: 'item_fernglas', look: 'Ein altes Fernglas. Damit kann man ganz weit gucken.' },
   luftschlange: { name: 'Luftschlange', emoji: '🎏', img: 'item_luftschlange', look: 'Eine lange Luftschlange. Wenn man sie ausrollt, ist sie richtig lang.' },
+  zange: { name: 'Kaminzange', emoji: '🥢', img: 'item_zange', look: 'Eine lange Zange aus Metall. Damit holt man Sachen aus heißen Ecken, ohne sich die Finger zu verbrennen.' },
   polaroid: { name: 'Wichtel-Foto', emoji: '📸', img: 'polaroid', pic: 'raetsel_polaroid', line: 'polaroid' },
   wimmelbild: { name: 'Glücksbringer-Bild', emoji: '🍀', img: 'wimmelbild', pic: 'raetsel_wimmelbild', line: 'wimmelbild' },
   zettel: { name: 'Raketen-Zettel', emoji: '📜', img: 'zettel', pic: 'raetsel_zettel', line: 'zettel' },

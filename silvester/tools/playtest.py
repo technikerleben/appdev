@@ -118,6 +118,7 @@ async def main():
         await item('Taschenlampe', 'Benutzen')
         await shot('08_schuppen_hell')
         await act(340, 500, 'Nehmen'); await act(130, 495, 'Nehmen')
+        await act(1214, 480, 'Nehmen')   # Kaminzange
         await item('Wachsgieß-Set', 'Benutzen')
         await act(937, 400, 'Ansehen')
         await item('Knallerbsen'); await act(937, 400)
@@ -126,7 +127,8 @@ async def main():
         # zurück zum Bauwagen
         await exitbtn('Zum Wald'); await exitbtn('Zum Bauwagen')
         assert await scene() == 'bauwagen', await scene()
-        await item('Luftschlange'); await act(372, 615)
+        await item('Luftschlange'); await act(372, 615)   # verbrennt
+        await item('Kaminzange'); await act(372, 615)
         # Pult
         await act(780, 420); await pg.wait_for_timeout(400); await skip()
         await item('Sicherung'); await act(393, 440)
