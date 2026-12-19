@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <!-- Feste Basis, damit relative Pfade mit und ohne Schrägstrich am Ende funktionieren -->
+  <base href="/silvester/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b1230">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Wichtel-Alarm um Mitternacht</title>
+  <meta name="description" content="Ein kleines Silvesterabenteuer zum Durchklicken. Hilf Funki, das Feuerwerk pünktlich um Mitternacht zu starten!">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Wichtel-Alarm um Mitternacht">
+  <meta property="og:description" content="Ein kleines Silvesterabenteuer zum Durchklicken. Hilf Funki, das Feuerwerk pünktlich um Mitternacht zu starten!">
+  <meta property="og:image" content="https://appdev-pi.vercel.app/silvester/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="assets/fonts/alegreya-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="scene"></div>
+    <canvas id="scenesnow"></canvas>
+    <div id="layer"></div>
+    <canvas id="snow"></canvas>
+
+    <div id="label"></div>
+    <div id="say" role="status" aria-live="polite"><div class="portrait"></div><div class="txt"><b></b><span></span></div></div>
+    <div id="menu"></div>
+    <div id="choices"></div>
+
+    <div id="uhr" aria-label="Uhrzeit">23:40</div>
+    <div id="hud">
+      <button id="btnHint" title="Tipp von Funki" aria-label="Tipp von Funki">✨</button>
+      <button id="btnMusic" title="Musik an/aus" aria-label="Musik an oder aus" aria-pressed="true">🎵</button>
+      <button id="btnSound" title="Geräusche an/aus" aria-label="Geräusche an oder aus" aria-pressed="true">🔊</button>
+      <button id="btnVoice" title="Stimmen an/aus" aria-label="Stimmen an oder aus" aria-pressed="true">🗣️</button>
+    </div>
+    <button id="btnBack">◀ Zurück</button>
+
+    <div id="inv">
+      <div id="invItems"></div>
+      <div id="invActions">
+        <button data-a="look">Ansehen</button>
+        <button data-a="use">Benutzen</button>
+        <button data-a="drop">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="rotate"><div>📱↻<p>Bitte das Handy quer halten.</p></div></div>
+
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
