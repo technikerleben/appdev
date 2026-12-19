@@ -143,7 +143,7 @@ export function duckMusic(on) {
 }
 
 // ---------- Aufgenommene Geräusche (assets/audio/sfx), sonst Synthese als Rückfall ----------
-const SAMPLES = ['katze_schnurren', 'katze_fauchen', 'katze_miau'];
+const SAMPLES = ['katze_schnurren', 'katze_fauchen', 'katze_miau', 'feuerwerk'];  // feuerwerk = Ton des Feuerwerksvideos
 const sampleBuf = {};
 function loadSamples() {
   SAMPLES.forEach((n) => fetch(`assets/audio/sfx/${n}.mp3`)
@@ -168,6 +168,7 @@ export const sfx = {
   // Knallerbse: kurzer, trockener Knall
   snap() { if (!ok()) return; const t = now(); burst(t, 0.06, { type: 'highpass', freq: 1200, vol: 0.9 }); burst(t, 0.12, { type: 'lowpass', freq: 600, vol: 0.5 }); },
   snaps(n = 3) { if (!ok()) return; for (let i = 0; i < n; i++) setTimeout(() => sfx.snap(), i * 170 + Math.random() * 60); },
+  feuerwerk() { if (ok()) sample('feuerwerk', 1); },
   purr() { if (!ok() || sample('katze_schnurren', 1.2)) return; tone(60, now(), 1.2, { type: 'sawtooth', vol: 0.05 }); },
   hiss() { if (!ok() || sample('katze_fauchen', 1.1)) return; burst(now(), 0.55, { freq: 3500, vol: 0.3, attack: 0.03 }); },
   meow() {

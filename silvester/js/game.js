@@ -11,7 +11,7 @@ const CONFIG = {
 };
 const W = 1672, H = 941;
 // Vorhandene Videos in assets/video/. Neue Datei hinzugefügt? Hier eintragen.
-const VIDEOS = new Set([]);
+const VIDEOS = new Set(['vid_feuerwerk']);
 if (params.has('debug')) document.body.classList.add('debug');
 
 // ================= Bilder laden =================
@@ -777,16 +777,16 @@ function overlay(html = '') {
   const d = document.createElement('div'); d.className = 'full'; d.innerHTML = html;
   layer.appendChild(d); return d;
 }
-function playVideo(name) {
+function playVideo(name, onStart) {
   return new Promise((res) => {
     if (!VIDEOS.has(name)) return res(null);
     const d = overlay();
     const v = document.createElement('video');
-    Object.assign(v, { muted: true, playsInline: true, autoplay: true, preload: 'auto' });
+    Object.assign(v, { muted: true, playsInline: true, preload: 'auto' });
     v.setAttribute('playsinline', ''); v.src = `assets/video/${name}.mp4`;
     let started = false;
     const fail = () => { if (!started) { d.remove(); res(null); } };
-    v.addEventListener('playing', () => { started = true; });
+    v.addEventListener('playing', () => { if (!started) onStart?.(); started = true; d.classList.add('fade'); });
     v.addEventListener('ended', () => res(d));
     v.addEventListener('error', fail);
     setTimeout(fail, 9000);
@@ -880,7 +880,8 @@ async function finale() {
   const still = overlay(feld ? `<img src="${feld}" alt="">` : '');
   still.classList.add('fade');
   await wait(2200);
-  let out = await playVideo('vid_feuerwerk');
+  // Der Ton des Videos liegt als eigene Datei vor und läuft über Web Audio (zuverlässig auch auf dem iPhone)
+  let out = await playVideo('vid_feuerwerk', () => sfx.feuerwerk());
   if (out) still.remove();
   else {
     out = still;

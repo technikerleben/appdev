@@ -147,7 +147,7 @@ async def main():
         await tap(1393, 640); await pg.wait_for_timeout(250); await pg.click('#menu button:has-text("Benutzen")')
         await pg.wait_for_timeout(2500); await shot('10_countdown'); await skip()
         await tap(1393, 640); await pg.wait_for_timeout(250); await pg.click('#menu button:has-text("Benutzen")')
-        await pg.wait_for_timeout(7000); await shot('11_feuerwerk')
+        await pg.wait_for_timeout(9000); await shot('11_feuerwerk')
         await pg.wait_for_timeout(9500); await skip(); await pg.wait_for_timeout(1500)
         await shot('12_ende')
         print('Ende erreicht:', await pg.evaluate("!!document.querySelector('.endcard.on')"))
