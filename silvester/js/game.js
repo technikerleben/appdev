@@ -163,34 +163,34 @@ const SCENES = {
   bauwagen: {
     bg: 'bg_pult',
     rects: [
-      ['tuer', 0, 40, 160, 760], ['uhr', 217, 74, 168, 184], ['lampe', 418, 124, 209, 200], ['regal', 627, 82, 510, 184],
-      ['steuerpult', 351, 325, 861, 420], ['fenster', 1220, 65, 452, 440], ['fensterbank', 1237, 508, 435, 100],
-      ['heizung', 193, 534, 150, 242], ['haken', 234, 283, 117, 67],
+      ['tuer', 0, 30, 165, 760], ['uhr', 218, 91, 168, 185], ['regal', 615, 100, 520, 190], ['deckenlampe', 740, 0, 175, 63],
+      ['steuerpult', 348, 341, 866, 470], ['lampe', 414, 140, 217, 200], ['fenster', 1208, 4, 464, 522], ['fensterbank', 1235, 526, 437, 142],
+      ['heizung', 194, 553, 150, 245], ['haken', 229, 303, 125, 65],
     ],
     exits: [{ go: 'lager', x: 120, y: 745, label: 'Nach draußen', dir: '◀' }],
     sprites: () => [
-      !S.f.lampe && { hs: 'lampe_hs', img: 'item_taschenlampe', x: 1320, y: 534, w: 130, emoji: '🔦' },
-      !S.f.fernglas && { hs: 'fernglas_hs', img: 'item_fernglas', x: 1500, y: 532, w: 150, emoji: '🔭' },
-      !S.f.zettel && { hs: 'zettel_hs', img: 'zettel', x: 272, y: 392, w: 120, emoji: '📜', top: true, cls: 'tilt paper' },
-      !S.f.korken && { hs: 'korken_hs', img: 'item_korken', x: 1102, y: 184, w: 52, emoji: '🍾' },
-      !S.f.kalender && { hs: 'kalender_hs', img: 'item_kalender', x: 1480, y: 640, w: 130, emoji: '📅', top: true },
-      !S.f.polaroid && { hs: 'polaroid_hs', img: 'polaroid', x: 354, y: 650, w: 76, emoji: '📸', cls: 'tilt2 tucked' },  // klemmt hinter dem Heizofen
+      !S.f.lampe && { hs: 'lampe_hs', img: 'item_taschenlampe', x: 1330, y: 556, w: 125, emoji: '🔦' },
+      !S.f.fernglas && { hs: 'fernglas_hs', img: 'item_fernglas', x: 1500, y: 560, w: 140, emoji: '🔭' },
+      !S.f.zettel && { hs: 'zettel_hs', img: 'zettel', x: 268, y: 392, w: 110, emoji: '📜', top: true, cls: 'tilt paper' },
+      !S.f.korken && { hs: 'korken_hs', img: 'item_korken', x: 1095, y: 199, w: 48, emoji: '🍾' },
+      !S.f.kalender && { hs: 'kalender_hs', img: 'item_kalender', x: 85, y: 520, w: 100, emoji: '📅', top: true },  // hängt an der Tür
+      !S.f.polaroid && { hs: 'polaroid_hs', img: 'polaroid', x: 272, y: 602, w: 76, emoji: '📸', cls: 'tilt3 tucktop' },  // klemmt hinter dem Heizofen, nur die Ecke guckt oben raus
     ],
   },
   pult: {
     bg: 'bg_pult_nah', back: 'bauwagen',
     rects: [['fach', 209, 356, 368, 168], ['schloss', 1157, 373, 94, 125], ['knopf', 1271, 398, 251, 360], ['pultlampe', 250, 0, 420, 300], ['pultfenster', 1490, 0, 182, 380]],
     sprites: () => [
-      S.f.ok_sicherung && { hs: 'fach', img: 'item_sicherung', x: 295, y: 575, w: 220, emoji: '🔌', cls: 'liegt' },
+      S.f.ok_sicherung && { hs: 'fach', img: 'item_sicherung', x: 300, y: 567, w: 220, emoji: '🔌', cls: 'liegt' },
       S.f.ok_schluessel && { hs: 'schloss', img: 'item_schluessel', x: 1204, y: 478, w: 80, emoji: '🗝️' },
     ],
     widgets: () => pultWidgets(),
   },
   fernglas: {
-    bg: 'bg_feld_fernglas', back: 'bauwagen', bgAlt: () => S.f.pkGesehen ? 'bg_feld_fernglas_leer' : null,  // ohne Wichtelmütze
-    rects: [['blume', 243, 268, 254, 452], ['mond', 568, 268, 240, 452], ['herz', 878, 268, 233, 452], ['stern', 1203, 268, 212, 452], ['muetze', 1425, 455, 95, 90, () => !S.f.pkGesehen], ['himmel', 300, 20, 1100, 220]],
+    bg: 'bg_feld_fernglas', back: 'bauwagen', bgAlt: () => S.f.pkGesehen ? null : 'bg_feld_fernglas_muetze',  // mit Wichtelmütze, bis der Wichtel weggerannt ist
+    rects: [['himmel', 300, 20, 1100, 200], ['blume', 255, 257, 239, 478], ['mond', 567, 257, 203, 478], ['herz', 871, 257, 220, 478], ['stern', 1174, 257, 221, 478], ['muetze', 1425, 400, 105, 150, () => !S.f.pkGesehen]],
     sprites: () => [],
-    widgets: () => SCHILDER.map((l, i) => { const d = document.createElement('div'); d.className = 'schild'; d.textContent = l; d.style.left = [370, 688, 994, 1309][i] + 'px'; d.style.top = '670px'; return d; }),
+    widgets: () => SCHILDER.map((l, i) => { const d = document.createElement('div'); d.className = 'schild'; d.textContent = l; d.style.left = [368, 676, 982, 1289][i] + 'px'; d.style.top = '671px'; return d; }),
   },
   schuppen: {
     bg: 'bg_schuppen', bgAlt: () => S.f.licht ? 'bg_schuppen_hell' : null,
@@ -239,9 +239,10 @@ const DUNKEL = 'Es ist viel zu dunkel. Ich sehe kaum etwas.';
 const HS = {
   // --- Bauwagen ---
   tuer: { name: 'Tür nach draußen', go: 'lager' },
-  steuerpult: { name: 'Steuerpult', go: 'pult' },
+  steuerpult: { name: 'Steuerpult (Klappe öffnen)', go: 'pult' },
   uhr: { name: 'Uhr', look: () => `Die Uhr zeigt ${UHR[fertig()]}. Bald ist Mitternacht!`, take: 'Die Uhr bleibt hängen. Sonst weiß keiner, wie spät es ist.' },
-  lampe: { name: 'Schreibtischlampe', look: 'Eine Lampe aus Messing. Sie macht schönes, warmes Licht.', take: 'Die ist festgeschraubt.' },
+  lampe: { name: 'Schreibtischlampe', look: 'Eine Lampe aus Messing. Sie leuchtet aufs Steuerpult.', take: 'Die ist festgeschraubt.' },
+  deckenlampe: { name: 'Deckenlampe', look: 'Eine Lampe an der Decke. Sie macht den Bauwagen schön gemütlich.', take: 'Da komme ich nicht dran. Und sie bleibt besser, wo sie ist.' },
   regal: { name: 'Regal', look: () => S.f.erbsen ? 'Eine Kiste und eine Truhe. Darin nur noch Kabel und Schrauben.' : 'Oben im Regal stehen eine Kiste und eine Truhe. Was da wohl drin ist?',
     take: () => kistenSuchen(), use: () => kistenSuchen() },
   fenster: { name: 'Fenster', look: 'Draußen auf dem Feld stehen die Raketen. Sie warten auf Mitternacht. Von hier sind sie aber ganz klein.', use: () => S.f.fernglas ? 'Mit dem Fernglas könnte ich genauer hingucken.' : 'Ich drücke die Nase an die Scheibe. Die Raketen sind zu weit weg.', item: (i) => i === 'fernglas' ? goTo('fernglas') : null },
@@ -273,7 +274,7 @@ const HS = {
   mond: { name: 'Mond-Rakete', look: 'Eine Rakete mit einem Mond obendrauf. Auf dem Schild steht ein N.' },
   herz: { name: 'Herz-Rakete', look: 'Eine Rakete mit einem Herz obendrauf. Auf dem Schild steht ein E.' },
   stern: { name: 'Stern-Rakete', look: 'Eine Rakete mit einem Stern obendrauf. Auf dem Schild steht ein P.' },
-  himmel: { name: 'Himmel', look: 'Der Himmel ist noch ganz leer. Nur Sterne. Und der Mond.' },
+  himmel: { name: 'Himmel', look: 'Der Himmel ist noch ganz leer. Nur Sterne.' },
   muetze: { name: 'Rote Mütze', look: () => sieheMuetze(), use: () => sieheMuetze() },
 
   // --- Schuppen ---
@@ -414,14 +415,14 @@ function pultWidgets() {
   const out = [];
   // Hebel
   const farben = ['rot', 'gelb', 'gruen'];
-  [695, 856, 1018].forEach((x, i) => {
+  [697, 856, 1016].forEach((x, i) => {
     const d = widget(`lever ${farben[i]} ${['down', 'mid', 'up'][S.f.lev[i]]}${S.f.ok_hebel ? ' fest' : ''}`, x, 230, () => hebel(i));
     d.innerHTML = '<div class="shaft"></div><div class="knob"></div>';
     out.push(d);
   });
   // Code-Tasten mit Glücksbringern darüber
   [635, 781, 931, 1082].forEach((x, i) => {
-    const sym = document.createElement('div'); sym.className = 'codesym'; sym.style.left = x + 'px'; sym.style.top = '612px';
+    const sym = document.createElement('div'); sym.className = 'codesym'; sym.style.left = x + 'px'; sym.style.top = '623px';
     loadImg(CODE_SYM[i]).then((src) => { sym.innerHTML = src ? `<img src="${src}" alt="">` : CODE_EMOJI[i]; });
     out.push(sym);
     const b = widget('codebtn' + (S.f.ok_code ? ' ok' : ''), x, 713, () => codeTaste(i));
@@ -845,7 +846,7 @@ async function titleScreen() {
   t.querySelector('.newbtn')?.addEventListener('click', (e) => { e.stopPropagation(); clearGame(); startGame(t, null); }, { once: true });
 }
 function preload() {
-  ['bg_pult', 'bg_pult_nah', 'bg_feld', 'bg_titel', 'bg_schuppen', 'bg_schuppen_hell', 'bg_feld_fernglas', 'bg_feld_fernglas_leer', 'funki_neutral', 'funki_aufgeregt', 'funki_jubelnd',
+  ['bg_pult', 'bg_pult_nah', 'bg_feld', 'bg_titel', 'bg_schuppen', 'bg_schuppen_hell', 'bg_feld_fernglas', 'bg_feld_fernglas_muetze', 'funki_neutral', 'funki_aufgeregt', 'funki_jubelnd',
     'pumpernickel_neutral', 'pumpernickel_trotzig', 'pumpernickel_begeistert', 'brummel_schlafend', 'brummel_erschrocken', ...CODE_SYM,
     ...Object.values(ITEMS).map((it) => it.img)].forEach((n) => loadImg(n));
 }

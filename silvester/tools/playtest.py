@@ -73,13 +73,13 @@ async def main():
         await skip()
         await shot('02_bauwagen')
         # Bauwagen: Gegenstände einsammeln
-        await act(1320, 505, 'Nehmen')    # Taschenlampe
-        await act(1500, 495, 'Nehmen')    # Fernglas
-        await act(272, 440, 'Nehmen')     # Zettel
-        await act(1102, 165, 'Nehmen')    # Korken
-        await act(1480, 700, 'Nehmen')    # Kalender
+        await act(1330, 525, 'Nehmen')    # Taschenlampe
+        await act(1500, 525, 'Nehmen')    # Fernglas
+        await act(268, 420, 'Nehmen')     # Zettel
+        await act(1095, 182, 'Nehmen')    # Korken
+        await act(85, 560, 'Nehmen')      # Kalender
         await act(880, 170, 'Nehmen')     # Knallerbsen aus der Kiste im Regal
-        await act(372, 615, 'Nehmen')     # Foto: Ofen zu heiß
+        await act(272, 538, 'Nehmen')     # Foto: Ofen zu heiß
         await shot('02b_bauwagen_leer')
         await item('Raketen-Zettel', 'Ansehen')
         await item('Kalender 2026', 'Benutzen')
@@ -95,7 +95,8 @@ async def main():
         await item('Fernglas'); await act(1400, 250)
         assert await scene() == 'fernglas', await scene()
         await skip(); await shot('04_fernglas')
-        await act(1467, 500, 'Ansehen')   # Mütze -> Wichtel gesehen
+        await act(1478, 470, 'Ansehen')   # Mütze -> Wichtel gesehen
+        await shot('04b_fernglas_ohne_muetze')
         await pg.click('#btnBack'); await pg.wait_for_timeout(500)
         # Wald
         await act(80, 300); await pg.wait_for_timeout(400); await skip()
@@ -130,13 +131,13 @@ async def main():
         # zurück zum Bauwagen
         await exitbtn('Zum Wald'); await exitbtn('Zum Bauwagen')
         assert await scene() == 'bauwagen', await scene()
-        await item('Luftschlange'); await act(372, 615)   # verbrennt
-        await item('Kaminzange'); await act(372, 615)
+        await item('Luftschlange'); await act(272, 538)   # verbrennt
+        await item('Kaminzange'); await act(272, 538)
         # Pult
         await act(780, 420); await pg.wait_for_timeout(400); await skip()
         await item('Sicherung'); await act(393, 440)
         await item('Zündschlüssel'); await act(1204, 430)
-        for x, n in ((695, 1), (856, 1), (1018, 2)):   # Start Mitte/oben/unten -> oben/unten/oben
+        for x, n in ((697, 1), (856, 1), (1016, 2)):   # Start Mitte/oben/unten -> oben/unten/oben
             for _ in range(n):
                 await tap(x, 380); await pg.wait_for_timeout(400)
         await skip()
