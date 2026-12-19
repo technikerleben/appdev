@@ -181,7 +181,7 @@ const SCENES = {
     bg: 'bg_pult_nah', back: 'bauwagen',
     rects: [['fach', 209, 356, 368, 168], ['schloss', 1157, 373, 94, 125], ['knopf', 1271, 398, 251, 360], ['pultlampe', 250, 0, 420, 300], ['pultfenster', 1490, 0, 182, 380]],
     sprites: () => [
-      S.f.ok_sicherung && { hs: 'fach', img: 'item_sicherung', x: 393, y: 512, w: 230, emoji: '🔌' },
+      S.f.ok_sicherung && { hs: 'fach', img: 'item_sicherung', x: 295, y: 575, w: 220, emoji: '🔌', cls: 'liegt' },
       S.f.ok_schluessel && { hs: 'schloss', img: 'item_schluessel', x: 1204, y: 478, w: 80, emoji: '🗝️' },
     ],
     widgets: () => pultWidgets(),
