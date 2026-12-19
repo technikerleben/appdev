@@ -25,6 +25,7 @@ button { font-family: inherit; cursor: pointer; }
 /* Ebenen: Hintergrund/Klickflächen 0 · Schnee 1 · Figuren/Gegenstände 2 · Pult-Bedienelemente 3 · Overlays 10+ */
 .sprite { position: absolute; z-index: 2; transform: translate(-50%, -100%); cursor: pointer; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); transition: opacity .4s; }
 .sprite.top { transform: translate(-50%, 0); }
+.nachtlicht .sprite img { filter: brightness(.8) saturate(.85); }
 .sprite img { display: block; width: 100%; height: auto; pointer-events: none; }
 .sprite.fixh img { height: 100%; width: auto; }
 .sprite.ph { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 3px dashed rgba(255, 240, 200, .7); border-radius: 18px; background: rgba(30, 20, 10, .45); }
