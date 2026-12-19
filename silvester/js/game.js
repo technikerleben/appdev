@@ -34,7 +34,9 @@ async function loadFirst(names) {
 
 // ================= Rätsel-Daten =================
 const CHAINS = ['sicherung', 'hebel', 'code', 'buchstaben', 'schluessel'];
-const HEBEL_ZIEL = [1, 0, 1];                 // oben, unten, oben (wie auf dem Wichtel-Foto)
+// Hebel haben drei Stellungen: 0 unten, 1 Mitte, 2 oben. Jedes Antippen schaltet eine Stufe weiter (unten → Mitte → oben → unten).
+const HEBEL_ZIEL = [2, 0, 2];                 // oben, unten, oben (wie auf dem Wichtel-Foto)
+const HEBEL_START = [1, 2, 0];                // einmal alle antippen löst das Rätsel nicht
 const CODE_ZIEL = [3, 5, 2, 4];               // Schornsteinfeger, Kleeblatt, Hufeisen, Schwein
 const CODE_SYM = ['glueck_schornsteinfeger', 'glueck_kleeblatt', 'glueck_hufeisen', 'glueck_schwein'];
 const CODE_EMOJI = ['🎩', '🍀', '🧲', '🐷'];
@@ -46,7 +48,7 @@ const SCHILDER = ['G', 'N', 'E', 'P'];        // Schilder im Fernglas von links:
 const S = {
   scene: 'titel', inv: [], sel: null, busy: false, talking: false, pop: new Set(), newItem: null,
   hint: Object.fromEntries(CHAINS.map((c) => [c, 0])),
-  f: { lev: [0, 1, 0], code: [0, 0, 0, 0], eingabe: '' }, voice: true,
+  f: { lev: [...HEBEL_START], code: [0, 0, 0, 0], eingabe: '' }, voice: true,
 };
 const has = (i) => S.inv.includes(i);
 const fertig = () => CHAINS.filter((c) => S.f['ok_' + c]).length;
@@ -167,12 +169,12 @@ const SCENES = {
     ],
     exits: [{ go: 'lager', x: 120, y: 745, label: 'Nach draußen', dir: '◀' }],
     sprites: () => [
-      !S.f.lampe && { hs: 'lampe_hs', img: 'item_taschenlampe', x: 268, y: 548, w: 140, emoji: '🔦' },
-      !S.f.fernglas && { hs: 'fernglas_hs', img: 'item_fernglas', x: 1450, y: 532, w: 150, emoji: '🔭' },
+      !S.f.lampe && { hs: 'lampe_hs', img: 'item_taschenlampe', x: 1320, y: 534, w: 130, emoji: '🔦' },
+      !S.f.fernglas && { hs: 'fernglas_hs', img: 'item_fernglas', x: 1500, y: 532, w: 150, emoji: '🔭' },
       !S.f.zettel && { hs: 'zettel_hs', img: 'zettel', x: 272, y: 392, w: 120, emoji: '📜', top: true, cls: 'tilt paper' },
       !S.f.korken && { hs: 'korken_hs', img: 'item_korken', x: 1102, y: 184, w: 52, emoji: '🍾' },
       !S.f.kalender && { hs: 'kalender_hs', img: 'item_kalender', x: 1480, y: 640, w: 130, emoji: '📅', top: true },
-      !S.f.polaroid && { hs: 'polaroid_hs', img: 'polaroid', x: 780, y: 770, w: 78, emoji: '📸', cls: 'tilt2' },
+      !S.f.polaroid && { hs: 'polaroid_hs', img: 'polaroid', x: 354, y: 650, w: 76, emoji: '📸', cls: 'tilt2 tucked' },  // klemmt hinter dem Heizofen
     ],
   },
   pult: {
@@ -239,16 +241,17 @@ const HS = {
   lampe: { name: 'Schreibtischlampe', look: 'Eine Lampe aus Messing. Sie macht schönes, warmes Licht.', take: 'Die ist festgeschraubt.' },
   regal: { name: 'Regal', look: 'Eine Kiste und eine Truhe. Darin: Kabel, Schrauben, eine alte Brotdose. Leer. Zum Glück.' },
   fenster: { name: 'Fenster', look: 'Draußen auf dem Feld stehen die Raketen. Sie warten auf Mitternacht. Von hier sind sie aber ganz klein.', use: () => S.f.fernglas ? 'Mit dem Fernglas könnte ich genauer hingucken.' : 'Ich drücke die Nase an die Scheibe. Die Raketen sind zu weit weg.', item: (i) => i === 'fernglas' ? goTo('fernglas') : null },
-  fensterbank: { name: 'Fensterbank', look: () => S.f.fernglas ? 'Eine leere Fensterbank.' : 'Auf der Fensterbank liegt ein Fernglas.' },
-  heizung: { name: 'Heizofen', look: 'Ein kleiner Heizofen. Schön warm hier drin.', take: 'Autsch, heiß!', use: 'Ich wärme mir die Hände. Herrlich.' },
+  fensterbank: { name: 'Fensterbank', look: () => S.f.fernglas && S.f.lampe ? 'Eine leere Fensterbank.' : 'Auf der Fensterbank liegen Sachen. Mal genauer ansehen!' },
+  heizung: { name: 'Heizofen', look: () => S.f.polaroid ? 'Ein kleiner Heizofen. Schön warm hier drin.' : 'Ein kleiner Heizofen. Dahinter klemmt etwas!', take: 'Autsch, heiß!', use: 'Ich wärme mir die Hände. Herrlich.',
+    item: (i) => i === 'luftschlange' && !S.f.polaroid ? angelFoto() : null },
   haken: { name: 'Haken', look: 'Ein leerer Haken. Hier hängt sonst die Jacke vom Feuerwerker.' },
-  lampe_hs: { name: 'Taschenlampe', look: 'Eine Taschenlampe liegt auf dem Ofen.', take: () => pick('taschenlampe', 'lampe', 'Die Taschenlampe nehme ich mit. Für dunkle Ecken.'), use: () => HS.lampe_hs.take() },
+  lampe_hs: { name: 'Taschenlampe', look: 'Eine Taschenlampe liegt auf der Fensterbank.', take: () => pick('taschenlampe', 'lampe', 'Die Taschenlampe nehme ich mit. Für dunkle Ecken.'), use: () => HS.lampe_hs.take() },
   fernglas_hs: { name: 'Fernglas', look: 'Ein altes Fernglas.', take: () => pick('fernglas', 'fernglas', 'Ein Fernglas! Damit kann man ganz weit gucken.'), use: () => HS.fernglas_hs.take() },
   zettel_hs: { name: 'Zettel', look: 'An die Wand ist ein Zettel geklebt. Mit Bildern drauf!', take: () => pick('zettel', 'zettel', 'Den Zettel nehme ich mit.'), use: () => HS.zettel_hs.take() },
   korken_hs: { name: 'Sektkorken', look: 'Ein Sektkorken auf dem Regal.', take: () => pick('korken', 'korken', 'Ein Sektkorken. Wer weiß, wofür der gut ist.'), use: () => HS.korken_hs.take() },
   kalender_hs: { name: 'Kalender', look: 'Ein Kalender von 2026. Nur noch das letzte Blatt hängt dran.', take: () => pick('kalender', 'kalender', 'Den alten Kalender nehme ich mal mit.'), use: () => HS.kalender_hs.take() },
-  polaroid_hs: { name: 'Foto', look: 'Unter dem Pult klemmt ein Foto. Ganz weit hinten.',
-    take: 'Ich strecke den Arm aus, so weit es geht. Zu kurz! Ich brauche etwas Langes.', use: () => HS.polaroid_hs.take,
+  polaroid_hs: { name: 'Foto', look: 'Hinter dem Heizofen klemmt ein Foto! Das ist wohl einem Wichtel runtergefallen.',
+    take: 'Autsch! Der Ofen ist viel zu heiß. Da fasse ich nicht hinter. Ich brauche etwas Langes, um das Foto herauszuziehen.', use: () => HS.polaroid_hs.take,
     item: (i) => i === 'luftschlange' ? angelFoto() : null },
 
   // --- Pult (Nahansicht) ---
@@ -404,7 +407,7 @@ function pultWidgets() {
   // Hebel
   const farben = ['rot', 'gelb', 'gruen'];
   [695, 856, 1018].forEach((x, i) => {
-    const d = widget(`lever ${farben[i]} ${S.f.lev[i] ? 'up' : 'down'}${S.f.ok_hebel ? ' fest' : ''}`, x, 230, () => hebel(i));
+    const d = widget(`lever ${farben[i]} ${['down', 'mid', 'up'][S.f.lev[i]]}${S.f.ok_hebel ? ' fest' : ''}`, x, 230, () => hebel(i));
     d.innerHTML = '<div class="shaft"></div><div class="knob"></div>';
     out.push(d);
   });
@@ -432,7 +435,7 @@ function pultWidgets() {
 }
 async function hebel(i) {
   if (S.f.ok_hebel) { sfx.click(); return me('Die Hebel stehen richtig. Die lasse ich jetzt so.'); }
-  S.f.lev[i] = S.f.lev[i] ? 0 : 1; sfx.lever(); render();
+  S.f.lev[i] = (S.f.lev[i] + 1) % 3; sfx.lever(); render();
   if (S.f.lev.every((v, k) => v === HEBEL_ZIEL[k])) { await wait(300); await geschafft('hebel'); }
 }
 async function codeTaste(i) {
@@ -484,7 +487,7 @@ async function countdown() {
 }
 
 // ================= Spielstand =================
-const SAVE_KEY = 'wichtel-alarm-spielstand-v1';
+const SAVE_KEY = 'wichtel-alarm-spielstand-v2';
 let playMs = 0, resumeAt = null;
 const playTime = () => playMs + (resumeAt ? Date.now() - resumeAt : 0);
 function clockRun(on) {
@@ -655,7 +658,7 @@ async function catRun() {
 async function angelFoto() {
   sfx.whoosh(); await wait(600);
   S.f.polaroid = true; give('polaroid'); render();
-  await me('Ich rolle die Luftschlange aus und angle damit unter dem Pult. Hab es! Ein Foto!');
+  await me('Ich schiebe die Luftschlange hinter den Ofen und ziehe das Foto heraus. Hab es! Und keine verbrannten Finger.');
   return showPic('raetsel_polaroid', 'polaroid');
 }
 async function leuchteHoehle() {

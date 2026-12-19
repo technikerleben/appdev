@@ -30,6 +30,7 @@ button { font-family: inherit; cursor: pointer; }
 .sprite.ph small { font: 600 15px/1.1 system-ui, sans-serif; color: #fde9b5; margin-top: 4px; text-align: center; word-break: break-all; }
 .sprite.tilt { rotate: -6deg; }
 .sprite.tilt2 { rotate: 9deg; }
+.sprite.tucked { clip-path: inset(0 0 0 34%); } /* steckt halb hinter dem Heizofen */
 .sprite.paper img { border-radius: 4px; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); }
 .sprite.wobble { animation: wobble .5s ease-in-out 2; }
 @keyframes wobble { 0%,100% { transform: translate(-50%, -100%) rotate(0); } 25% { transform: translate(-50%, -100%) rotate(-6deg); } 75% { transform: translate(-50%, -100%) rotate(6deg); } }
@@ -55,6 +56,8 @@ button { font-family: inherit; cursor: pointer; }
 .lever .knob { position: absolute; left: 7px; width: 86px; height: 86px; border-radius: 50%; box-shadow: 0 8px 10px rgba(0, 0, 0, .5), inset -6px -8px 14px rgba(0, 0, 0, .35); transition: top .25s; }
 .lever.up .shaft { top: 60px; height: 190px; }
 .lever.up .knob { top: 15px; }
+.lever.mid .shaft { top: 150px; height: 110px; }
+.lever.mid .knob { top: 118px; }
 .lever.down .shaft { top: 150px; height: 125px; }
 .lever.down .knob { top: 230px; }
 .lever.rot .knob { background: radial-gradient(circle at 35% 30%, #fff 0 6%, #ff6a5a 12%, #c81e1e 55%, #6d0a0a 100%); }

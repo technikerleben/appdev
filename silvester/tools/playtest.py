@@ -73,12 +73,13 @@ async def main():
         await skip()
         await shot('02_bauwagen')
         # Bauwagen: Gegenstände einsammeln
-        await act(268, 500, 'Nehmen')     # Taschenlampe
-        await act(1450, 495, 'Nehmen')    # Fernglas
+        await act(1320, 505, 'Nehmen')    # Taschenlampe
+        await act(1500, 495, 'Nehmen')    # Fernglas
         await act(272, 440, 'Nehmen')     # Zettel
         await act(1102, 165, 'Nehmen')    # Korken
         await act(1480, 700, 'Nehmen')    # Kalender
-        await act(780, 745, 'Nehmen')     # Foto: zu weit weg
+        await act(372, 615, 'Nehmen')     # Foto: Ofen zu heiß
+        await shot('02b_bauwagen_leer')
         await item('Raketen-Zettel', 'Ansehen')
         await item('Kalender 2026', 'Benutzen')
         # Pult: Buchstaben
@@ -125,13 +126,14 @@ async def main():
         # zurück zum Bauwagen
         await exitbtn('Zum Wald'); await exitbtn('Zum Bauwagen')
         assert await scene() == 'bauwagen', await scene()
-        await item('Luftschlange'); await act(780, 745)
+        await item('Luftschlange'); await act(372, 615)
         # Pult
         await act(780, 420); await pg.wait_for_timeout(400); await skip()
         await item('Sicherung'); await act(393, 440)
         await item('Zündschlüssel'); await act(1204, 430)
-        for x in (695, 856, 1018):
-            await tap(x, 380); await pg.wait_for_timeout(400)
+        for x, n in ((695, 1), (856, 1), (1018, 2)):   # Start Mitte/oben/unten -> oben/unten/oben
+            for _ in range(n):
+                await tap(x, 380); await pg.wait_for_timeout(400)
         await skip()
         for i, n in enumerate([3, 5, 2, 4]):
             for _ in range(n):
