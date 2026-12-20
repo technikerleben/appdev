@@ -168,13 +168,13 @@ const SCENES = {
       ['steuerpult', 348, 341, 866, 470], ['lampe', 414, 140, 217, 200], ['fenster', 1208, 4, 464, 522], ['fensterbank', 1235, 526, 437, 142],
       ['heizung', 194, 553, 150, 245], ['haken', 229, 303, 125, 65],
     ],
-    exits: [{ go: 'lager', x: 120, y: 745, label: 'Nach draußen', dir: '◀' }],
+    exits: [{ go: 'lager', x: 125, y: 772, label: 'Nach draußen', dir: '◀' }],
     sprites: () => [
       !S.f.lampe && { hs: 'lampe_hs', img: 'item_taschenlampe', x: 1335, y: 546, w: 125, emoji: '🔦' },
-      !S.f.fernglas && { hs: 'fernglas_hs', img: 'item_fernglas', x: 1510, y: 540, w: 118, emoji: '🔭' },
+      !S.f.fernglas && { hs: 'fernglas_hs', img: 'item_fernglas', x: 1445, y: 556, w: 112, emoji: '🔭' },
       !S.f.zettel && { hs: 'zettel_hs', img: 'zettel', x: 268, y: 392, w: 110, emoji: '📜', top: true, cls: 'tilt paper' },
       !S.f.korken && { hs: 'korken_hs', img: 'item_korken', x: 1095, y: 199, w: 48, emoji: '🍾' },
-      !S.f.kalender && { hs: 'kalender_hs', img: 'item_kalender', x: 85, y: 520, w: 100, emoji: '📅', top: true },  // hängt an der Tür
+      !S.f.kalender && { hs: 'kalender_hs', img: 'item_kalender', x: 96, y: 612, w: 96, emoji: '📅', top: true, cls: 'tuerwinkel' },  // hängt an der Tür
       !S.f.polaroid && { hs: 'polaroid_hs', img: 'polaroid', x: 268, y: 597, w: 74, emoji: '📸', cls: 'tilt3 tucktop' },  // klemmt hinter dem Heizofen, nur die Ecke guckt oben raus
     ],
   },

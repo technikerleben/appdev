@@ -77,7 +77,7 @@ async def main():
         await act(1500, 525, 'Nehmen')    # Fernglas
         await act(268, 420, 'Nehmen')     # Zettel
         await act(1095, 182, 'Nehmen')    # Korken
-        await act(85, 560, 'Nehmen')      # Kalender
+        await act(96, 660, 'Nehmen')      # Kalender
         await act(880, 170, 'Nehmen')     # Knallerbsen aus der Kiste im Regal
         await act(272, 538, 'Nehmen')     # Foto: Ofen zu heiß
         await shot('02b_bauwagen_leer')

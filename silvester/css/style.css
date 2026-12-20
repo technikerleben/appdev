@@ -33,6 +33,8 @@ button { font-family: inherit; cursor: pointer; }
 .sprite.tilt2 { rotate: 9deg; }
 .sprite.liegt { rotate: 30deg; }
 .sprite.tilt3 { rotate: -4deg; }
+/* Kalender an der Tür: der Tür-Perspektive angepasst (rechte Seite weiter weg) */
+.sprite.top.tuerwinkel { transform: translate(-50%, 0) perspective(500px) rotateY(32deg); transform-origin: 30% 50%; }
 .sprite.tucktop { clip-path: inset(0 0 56% 0); } /* steckt hinter dem Heizofen, nur die obere Ecke ist zu sehen */
 .sprite.tucked { clip-path: inset(0 0 0 34%); } /* steckt halb hinter dem Heizofen */
 .sprite.paper img { border-radius: 4px; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); }
