@@ -125,7 +125,7 @@ async def main():
         await act(937, 400, 'Ansehen')
         await item('Knallerbsen'); await act(937, 400)
         await pg.wait_for_timeout(300)
-        await act(937, 430, 'Nehmen')     # Sicherung
+        await act(937, 458, 'Nehmen')     # Sicherung
         # zurück zum Bauwagen
         await exitbtn('Zum Wald'); await exitbtn('Zum Bauwagen')
         assert await scene() == 'bauwagen', await scene()
