@@ -51,6 +51,7 @@ export const LINES = {
 
   // --- Kleine Extras ---
   hut: ['funki', '[giggles] Der Partyhut steht dir super! Jetzt bist du bereit für Silvester.'],
+  nicht_alles: ['funki', '[giggles] Übrigens: Nicht alles, was du findest, brauchst du auch für das Feuerwerk. Manches ist einfach nur für die Silvesterparty!'],
   orakel: ['funki', 'Was siehst du im Wachs? Ein Wichtel? [giggles] Na, das ist ja eine Überraschung.'],
 
   // --- Tipps (3 Stufen je Rätsel, Stufe 3 verrät die Lösung) ---

@@ -170,12 +170,12 @@ const SCENES = {
     ],
     exits: [{ go: 'lager', x: 120, y: 745, label: 'Nach draußen', dir: '◀' }],
     sprites: () => [
-      !S.f.lampe && { hs: 'lampe_hs', img: 'item_taschenlampe', x: 1330, y: 556, w: 125, emoji: '🔦' },
-      !S.f.fernglas && { hs: 'fernglas_hs', img: 'item_fernglas', x: 1500, y: 560, w: 140, emoji: '🔭' },
+      !S.f.lampe && { hs: 'lampe_hs', img: 'item_taschenlampe', x: 1335, y: 546, w: 125, emoji: '🔦' },
+      !S.f.fernglas && { hs: 'fernglas_hs', img: 'item_fernglas', x: 1510, y: 540, w: 118, emoji: '🔭' },
       !S.f.zettel && { hs: 'zettel_hs', img: 'zettel', x: 268, y: 392, w: 110, emoji: '📜', top: true, cls: 'tilt paper' },
       !S.f.korken && { hs: 'korken_hs', img: 'item_korken', x: 1095, y: 199, w: 48, emoji: '🍾' },
       !S.f.kalender && { hs: 'kalender_hs', img: 'item_kalender', x: 85, y: 520, w: 100, emoji: '📅', top: true },  // hängt an der Tür
-      !S.f.polaroid && { hs: 'polaroid_hs', img: 'polaroid', x: 272, y: 602, w: 76, emoji: '📸', cls: 'tilt3 tucktop' },  // klemmt hinter dem Heizofen, nur die Ecke guckt oben raus
+      !S.f.polaroid && { hs: 'polaroid_hs', img: 'polaroid', x: 268, y: 597, w: 74, emoji: '📸', cls: 'tilt3 tucktop' },  // klemmt hinter dem Heizofen, nur die Ecke guckt oben raus
     ],
   },
   pult: {
@@ -201,12 +201,12 @@ const SCENES = {
     ],
     exits: [{ go: 'lager', x: 1560, y: 720, label: 'Zum Wald', dir: '▶' }],
     sprites: () => !S.f.licht ? [] : [
-      !S.f.luftschlange && { hs: 'luftschlange_hs', img: 'item_luftschlange', x: 340, y: 522, w: 190, emoji: '🎏' },
+      !S.f.luftschlange && { hs: 'luftschlange_hs', img: 'item_luftschlange', x: 340, y: 536, w: 185, emoji: '🎏' },
       !S.f.zange && { hs: 'zange_hs', img: 'item_zange', x: 1214, y: 436, w: 62, emoji: '🥢', top: true },  // hängt an der Wand neben der Kiste
-      !S.f.wachs && { hs: 'wachs_hs', img: 'item_wachsgiessen', x: 130, y: 516, w: 120, emoji: '🕯️' },
+      !S.f.wachs && { hs: 'wachs_hs', img: 'item_wachsgiessen', x: 140, y: 532, w: 115, emoji: '🕯️' },
       S.f.katzeRennt && { hs: 'kater', img: ['brummel_erschrocken', 'brummel_schlafend'], x: 937, y: 470, w: 320, emoji: '🙀', cls: 'run' },
       !S.f.katzeWeg && !S.f.katzeRennt && { hs: 'kater', id: 'kater', img: 'brummel_schlafend', x: 937, y: 474, w: 320, emoji: '🐈' },
-      S.f.katzeWeg && !S.f.sicherung && { hs: 'sicherung_hs', id: 'sicherung_hs', img: 'item_sicherung', x: 937, y: 470, w: 120, emoji: '🔌' },
+      S.f.katzeWeg && !S.f.sicherung && { hs: 'sicherung_hs', id: 'sicherung_hs', img: 'sicherung_eingesetzt', x: 937, y: 478, w: 170, emoji: '🔌' },  // liegt flach auf der Kiste
     ],
   },
   lager: {
@@ -217,7 +217,7 @@ const SCENES = {
     ],
     exits: [{ go: 'schuppen', x: 110, y: 720, label: 'Zum Schuppen', dir: '◀' }, { go: 'bauwagen', x: 1560, y: 720, label: 'Zum Bauwagen', dir: '▶' }],
     sprites: () => [
-      !S.f.hut && { hs: 'hut_hs', img: 'item_partyhut', x: 1035, y: 564, w: 68, emoji: '🥳' },
+      !S.f.hut && { hs: 'hut_hs', img: 'item_partyhut', x: 1040, y: 580, w: 68, emoji: '🥳' },
       !S.f.konfetti && { hs: 'konfetti_hs', img: 'item_konfetti', x: 1160, y: 580, w: 105, emoji: '🎊' },  // Tüte liegt mittig, die Konfetti bleiben auf dem Stumpf
       S.f.hoehleHell && !S.f.wimmelbild && { hs: 'wimmel_hs', id: 'wimmel_hs', img: 'wimmelbild', x: 470, y: 580, w: 120, emoji: '🍀', cls: 'tilt' },
       S.f.pkGesehen && { hs: 'pk', id: 'pk', img: ['pumpernickel_' + (S.pkFace || 'neutral'), 'pumpernickel_neutral'], x: 735, y: 772, h: 250, emoji: '🧝' },
@@ -598,9 +598,13 @@ invActions.addEventListener('click', (e) => {
 });
 function give(id) { S.inv.push(id); S.newItem = id; sfx.pickup(); }
 function take(id) { S.inv = S.inv.filter((x) => x !== id); if (S.sel === id) S.sel = null; }
+const NUR_PARTY = ['partyhut', 'korken', 'kalender', 'konfetti', 'wachsgiessen'];   // Gegenstände ohne Rätselfunktion
 async function pick(item, flag, text) {
   S.f[flag] = true; give(item); render();
-  return text || `${ITEMS[item].name} eingesteckt.`;
+  text = text || `${ITEMS[item].name} eingesteckt.`;
+  // Beim ersten Partygegenstand verrät Funki, dass nicht alles gebraucht wird
+  if (NUR_PARTY.includes(item) && !S.f.tippParty) { S.f.tippParty = true; await me(text); await line('nicht_alles'); return; }
+  return text;
 }
 async function lookItem(it) {
   const d = ITEMS[it];

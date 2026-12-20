@@ -32,7 +32,7 @@ button { font-family: inherit; cursor: pointer; }
 .sprite.tilt { rotate: -6deg; }
 .sprite.tilt2 { rotate: 9deg; }
 .sprite.liegt { rotate: 30deg; }
-.sprite.tilt3 { rotate: -10deg; }
+.sprite.tilt3 { rotate: -4deg; }
 .sprite.tucktop { clip-path: inset(0 0 56% 0); } /* steckt hinter dem Heizofen, nur die obere Ecke ist zu sehen */
 .sprite.tucked { clip-path: inset(0 0 0 34%); } /* steckt halb hinter dem Heizofen */
 .sprite.paper img { border-radius: 4px; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); }
