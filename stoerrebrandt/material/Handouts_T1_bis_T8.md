@@ -2,7 +2,7 @@
 
 Die druckfertige Fassung ist `Handouts_T1_bis_T8.html`, ein Blatt je Handout. T7 und T7b liegen getrennt in `Handout_T7_Vertrag.html`.
 
-Alle Daten folgen der Setzung aus Stufe 0: Gegenwart ist **Efferd 1047 BF**, die Frist endet am **11. Travia 1047 BF**, der Nordstützpunkt heißt **Tranhafen**, Harksons Schiff ist die **Nordwind**.
+Alle Daten folgen der Setzung aus Stufe 0: Gegenwart ist **Efferd 1047 BF** (Ankunft am 1. Efferd, vierzig Tage vor Fristende), die Frist endet am **11. Travia 1047 BF**, der Nordstützpunkt heißt **Tranhafen**, Harksons Schiff ist die **Nordwind**.
 
 ---
 
@@ -10,7 +10,7 @@ Alle Daten folgen der Setzung aus Stufe 0: Gegenwart ist **Efferd 1047 BF**, die
 
 **Fundort:** Hafenmeisterei am Bodirufer (BU02) · **Knoten 1** · Priorität mittel
 
-Die laufende Seite zeigt zwölf Tage gewöhnlichen Verkehrs. Die Nordwind steht nicht darin. Darunter, auf der Rückseite, ein älterer Auszug aus den Jahren 1043 bis 1045, in dem sie mehrfach auftaucht, drei dieser Fahrten mit dem Vermerk *Kontor Stoerrebrandt*.
+Die laufende Seite zeigt den gewöhnlichen Verkehr vom 15. bis 30. Rondra 1047. Die Nordwind steht nicht darin. Darunter, auf der Rückseite, ein älterer Auszug aus den Jahren 1043 bis 1045, in dem sie mehrfach auftaucht, drei dieser Fahrten mit dem Vermerk *Kontor Stoerrebrandt*.
 
 ### Meisterinfos
 
@@ -47,7 +47,7 @@ Die Auszahlung über das Kontor statt über die Hafenkasse ist die zweite Auffä
 
 **Fundort:** Stoerrebrandt-Kontor (WS02) oder über Ylva Garvaldsdottir · **Knoten 5** · Priorität hoch
 
-Zwei Seiten aus demselben Buch, dasselbe Quartal.
+Zwei Seiten aus demselben Buch, dasselbe Quartal (das vierte des Jahres 1046, also das letzte abgeschlossene vor dem Sommer).
 
 **Seite links, Niederlassung Olport:** Pelzwerk, Bernstein, Tran, Eisenwaren, Tauwerk, Segeltuch. Mengen groß, Preise plausibel, Empfänger benannt.
 
@@ -168,7 +168,7 @@ Arvid kennt den heutigen Empfänger nicht. Er hat Bruchstücke, keine Lösung. W
 > Lager: **Tranhafen**
 > Vorgang: **H-17**
 >
-> Verwahrt: **vier**
+> Verwahrt: **drei**
 > Nach dem Abgang Havena fehlen mindestens **zwei**, um die vereinbarte Mindestzahl zu erreichen.
 > Beschaffung läuft. Zwei weitere Zuführungen sind angekündigt, eine davon unsicher.
 >
@@ -185,7 +185,7 @@ Arvid kennt den heutigen Empfänger nicht. Er hat Bruchstücke, keine Lösung. W
 
 Dieses Blatt führt direkt in Teil 4 und sollte erst gegen Ende von Thorwal auftauchen.
 
-Es sagt alles, was die Helden für eine Entscheidung brauchen, und nichts darüber hinaus: ein Ort mit Namen, vier Menschen darin, ein Begutachter, der zum Travia kommt, und ein Datum, an dem alles kippt.
+Es sagt alles, was die Helden für eine Entscheidung brauchen, und nichts darüber hinaus: ein Ort mit Namen, drei Menschen darin, ein Begutachter, der zum Travia kommt, und ein Datum, an dem alles kippt.
 
 Die Zeile **„Nach dem Abgang Havena fehlen mindestens zwei"** ist der Lohn für das, was die Gruppe in Teil 2 getan hat. Joran und Nivesa stehen nicht namentlich darin, aber sie sind gemeint. Lass den Spielern einen Moment, das selbst zu erkennen.
 
