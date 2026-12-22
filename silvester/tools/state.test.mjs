@@ -28,12 +28,14 @@ test('Wenn die letzte Bestätigung fehlt, öffnet das gelöste Pult trotzdem', (
   );
   assert.ok(solved.f.bereit);
   assert.equal(solved.f.gezaehlt, undefined);
-  assert.deepEqual(solved.inv, []);
+  assert.deepEqual(solved.inv, ['knallerbsen']);
   assert.deepEqual(repair(solved, ITEMS), solved);
 });
 test('Nach dem Wichteltausch fehlt weder der Schlüssel noch gibt es ihn doppelt', () => {
   for (const inv of [[], ['schluessel'], ['schluessel', 'knallerbsen']]) {
-    assert.deepEqual(load({ erbsenPk: true }, inv).inv, ['schluessel']);
+    const restored = load({ erbsenPk: true }, inv);
+    assert.deepEqual([...restored.inv].sort(), ['knallerbsen', 'schluessel']);
+    assert.deepEqual(repair(restored, ITEMS).inv, restored.inv);
   }
   assert.deepEqual(load({ erbsen: true, erbsenKatze: true, katzeWeg: true }).inv, ['knallerbsen']);
 });
@@ -44,4 +46,16 @@ test('Eine früher verbrannte Luftschlange ist erneut auffindbar', () => {
 test('Brummels Spielzeug wird genau einmal verbraucht', () => {
   assert.deepEqual(load({ gebastelt: true, katzeRennt: true }, ['korken', 'luftschlange']).inv, ['spielzeug']);
   assert.deepEqual(load({ katzeWeg: true }, ['spielzeug']).inv, []);
+});
+
+test('Alte Spielstände erhalten die Schachtel auch nach dem Einsetzen des Schlüssels zurück', () => {
+  assert.deepEqual(load({ ok_schluessel: true }).inv, ['knallerbsen']);
+  assert.deepEqual(load({ pkSchluessel: true }, ['schluessel']).inv, ['schluessel', 'knallerbsen']);
+  assert.deepEqual(load({ erbsen: true }, ['knallerbsen', 'knallerbsen']).inv, ['knallerbsen']);
+  assert.deepEqual(load({}).inv, []);
+});
+test('Beim Rascheln bleiben Schachtel und unbenutztes Spielzeug erhalten', () => {
+  const f = { erbsen: true, katzeWeg: true, mitSchachtelGelockt: true };
+  assert.deepEqual(load(f).inv, ['knallerbsen']);
+  assert.deepEqual(load({ ...f, gebastelt: true }, ['knallerbsen', 'spielzeug']).inv, ['knallerbsen', 'spielzeug']);
 });

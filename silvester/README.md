@@ -49,16 +49,16 @@ python3 tools/playtest.py
 python3 tools/playtest.py mobil
 ```
 
-Der Browserdurchlauf startet einen lokalen Server, spielt bis zur Schlusskarte und legt Screenshots unter `tools/shots/` ab. Die beiden Varianten variieren die Reihenfolge der Rätsel und laden während der Katzenanimation bzw. des Countdowns neu.
+Der Browserdurchlauf startet einen lokalen Server, spielt bis zur Schlusskarte und legt Screenshots unter `tools/shots/` ab. Der mobile Test tauscht zuerst mit Pumpernickel, lädt neu und lockt dann Brummel mit der Schachtel weg. Der Desktop-Test benutzt zuerst das Katzenspielzeug und prüft das Neuladen während der Katzenanimation und des Countdowns.
 
 <details>
 <summary>Lösungsweg mit Spoilern</summary>
 
-1. **Sicherung** – Nimm die Taschenlampe von der Fensterbank und den Korken vom Regal im Bauwagen. Mach im Schuppen Licht. Verbinde die Luftschlange von der Werkbank mit dem Korken und locke Brummel mit dem Spielzeug von der Kiste. Setze die Sicherung ins leere Fach ein.
+1. **Sicherung** – Nimm die Taschenlampe von der Fensterbank und den Korken vom Regal im Bauwagen. Mach im Schuppen Licht. Verbinde die Luftschlange von der Werkbank mit dem Korken und locke Brummel mit dem Spielzeug von der Kiste. Alternativ kannst du im hellen Schuppen die Knallerbsen auswählen und Brummel antippen. Das Rascheln der Schachtel lockt ihn weg. Setze die Sicherung ins leere Fach ein.
 2. **Hebel** – Hol die Kaminzange im Schuppen. Zieh damit das Foto hinter dem Heizofen hervor. Stelle die Hebel auf oben, unten, oben.
 3. **Zahlen** – Leuchte mit der Taschenlampe in die Baumhöhle. Im Bild sind drei Schornsteinfeger, fünf Kleeblätter, zwei Hufeisen und vier Schweinchen. Stelle 3524 ein.
 4. **Buchstaben** – Nimm den Zettel und schaue mit dem Fernglas durchs Fenster. Lies die Schilder in der Reihenfolge Stern, Mond, Herz, Blume. Das ergibt PENG.
-5. **Schlüssel** – Tippe im Fernglas rechts neben dem Stern die rote Mütze an. Öffne die Holzkiste im Bauwagen und gib Pumpernickel im Wald die Knallerbsen. Stecke den Schlüssel ins Zündschloss.
+5. **Schlüssel** – Tippe im Fernglas rechts neben dem Stern die rote Mütze an. Öffne die Holzkiste im Bauwagen und gib Pumpernickel im Wald ein paar Knallerbsen. Die Schachtel bleibt im Inventar. Stecke den Schlüssel ins Zündschloss.
 
 Drücke den roten Knopf einmal zum Start des Countdowns und beim Signal erneut für das Feuerwerk.
 

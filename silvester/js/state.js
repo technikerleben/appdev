@@ -39,16 +39,17 @@ export function repair(data, items) {
   if (f.ok_buchstaben) f.eingabe = WORT;
   if (f.erbsenPk || f.pkSchluessel || inv.has('schluessel') || f.ok_schluessel) {
     f.pkSchluessel = f.pkGesehen = f.erbsen = true;
-    inv.delete('knallerbsen');
     if (!f.ok_schluessel) inv.add('schluessel');
-  } else if (f.erbsen) inv.add('knallerbsen');
+  }
+  // Auch ältere Spielstände nach dem Tausch erhalten die Schachtel zurück.
+  if (f.erbsen) inv.add('knallerbsen');
   if (f.ok_schluessel) inv.delete('schluessel');
   if (f.sicherung || f.ok_sicherung || inv.has('sicherung')) {
     f.katzeWeg = f.sicherung = true;
     if (f.ok_sicherung) inv.delete('sicherung');
     else inv.add('sicherung');
   }
-  if (f.katzeWeg) inv.delete('spielzeug');
+  if (f.katzeWeg && !f.mitSchachtelGelockt) inv.delete('spielzeug');
   else if (f.gebastelt || inv.has('spielzeug')) {
     f.gebastelt = f.korken = f.luftschlange = true;
     inv.delete('korken');

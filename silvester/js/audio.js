@@ -163,6 +163,12 @@ function sample(n, vol = 1) {
 export const sfx = {
   pickup() { if (!ok()) return; const t = now(); tone(880, t, 0.12, { vol: 0.2 }); tone(1320, t + 0.08, 0.25, { vol: 0.2 }); },
   wrong() { if (!ok()) return; const t = now(); tone(220, t, 0.2, { type: 'triangle', vol: 0.3, glideTo: 110 }); },
+  rustle() {
+    if (!ok()) return;
+    const start = now();
+    for (const delay of [0, 0.06, 0.12, 0.29, 0.36, 0.41])
+      burst(start + delay, 0.08, { type: 'bandpass', freq: 1600, q: 1.2, vol: 0.16, attack: 0.012 });
+  },
   whoosh() { if (!ok()) return; burst(now(), 0.4, { type: 'bandpass', freq: 400, sweepTo: 2200, q: 1.5, vol: 0.35, attack: 0.08 }); },
   click() { if (!ok()) return; burst(now(), 0.02, { freq: 3500, vol: 0.35 }); },
   // Knallerbse: kurzer, trockener Knall

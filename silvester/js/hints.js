@@ -27,6 +27,9 @@ export function contextualTip(c, n) {
     if (has('spielzeug')) return 'Probier dein neues Spielzeug bei Brummel im Schuppen aus!';
     if (!S.f.licht && n === 2)
       return 'Auf der Fensterbank im Bauwagen findest du eine Taschenlampe. Benutze sie im Schuppen.';
+    if (S.f.licht && has('knallerbsen') && n === 2) return 'Brummel spitzt die Ohren, wenn etwas raschelt.';
+    if (S.f.licht && has('knallerbsen') && n === 3)
+      return 'Tippe auf die Knallerbsen und dann auf Brummel. Das Rascheln der Schachtel lockt ihn von der Kiste.';
   }
   if (c === 'schluessel' && has('schluessel')) return 'Steck den Schlüssel rechts neben den Hebeln ins Schloss.';
   if (c === 'schluessel' && S.f.pkGesehen && n === 2)

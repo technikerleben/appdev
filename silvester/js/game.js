@@ -416,12 +416,7 @@ const HS = {
       sfx.purr();
       return 'Miez, miez? Brummel schnurrt. Sein Ohr zuckt, als die Luftschlange raschelt.';
     },
-    item: (i) =>
-      i === 'spielzeug'
-        ? catRun()
-        : i === 'knallerbsen'
-          ? 'Nein, ich will Brummel nicht erschrecken. Lieber mit ihm spielen!'
-          : 'Er blinzelt. Ob er etwas mag, das über den Boden hüpft?',
+    item: (i) => i === 'spielzeug' ? catRun() : 'Er blinzelt. Ob er etwas mag, das über den Boden hüpft?',
   },
   sicherung_hs: {
     name: 'Sicherung',
@@ -1028,8 +1023,10 @@ async function doVerb(id, v) {
 // Rückgabe null = passt nicht, undefined = erledigt, Text = Kommentar
 async function useItemOn(item, id) {
   const h = HS[id];
-  if (item === 'knallerbsen' && S.scene === 'schuppen')
-    return me('Brummel mag es ruhig. Ich möchte lieber mit ihm spielen.');
+  if (item === 'knallerbsen' && S.scene === 'schuppen') {
+    if (id === 'kater' || id === 'kiste') return result(useAlone(item));
+    return me('Die Schachtel raschelt leise.');
+  }
   if (item === 'taschenlampe' && dunkel()) return licht();
   if (item === 'konfetti') return me('Konfetti werfen wir erst, wenn das Feuerwerk startet!');
   if (item === 'knallerbsen' && !h.item) {
@@ -1062,7 +1059,7 @@ function onItem(id) {
         korken: 'sicherung',
         luftschlange: 'sicherung',
         schluessel: 'schluessel',
-        knallerbsen: 'schluessel',
+        knallerbsen: S.scene === 'schuppen' || S.f.pkSchluessel ? 'sicherung' : 'schluessel',
         polaroid: 'hebel',
         zange: 'hebel',
         wimmelbild: 'code',
@@ -1157,7 +1154,11 @@ async function useAlone(it) {
     case 'spielzeug':
       return S.scene === 'schuppen' && !dunkel() && !S.f.katzeWeg ? catRun() : 'Das könnte Brummel gefallen!';
     case 'knallerbsen':
-      if (S.scene === 'schuppen') return 'Hier schläft Brummel. Ich bin lieber leise.';
+      if (S.scene === 'schuppen') {
+        if (dunkel()) return DUNKEL;
+        if (S.f.katzeWeg) return 'Brummel ist schon weg. Die Schachtel stecke ich wieder ein.';
+        return catRun('knallerbsen');
+      }
       sfx.snaps(2);
       return me('Peng! Peng! Hihi. Aber ich sollte nicht alle verknallen.');
     case 'luftschlange':
@@ -1243,24 +1244,31 @@ async function kistenSuchen() {
     'Ich klappe die Kiste oben im Regal auf … Kabel, Schrauben und eine Schachtel Knallerbsen! Die machen PENG, wenn man sie wirft.'
   );
 }
-async function catRun() {
-  if (!has('spielzeug') || S.f.katzeWeg) return;
-  take('spielzeug');
+async function catRun(item = 'spielzeug') {
+  if (!has(item) || S.f.katzeWeg) return;
+  const box = item === 'knallerbsen';
+  if (box) {
+    sfx.rustle();
+    await wait(550);
+  } else take('spielzeug');
   S.f.katzeRennt = true;
   render();
   sfx.meow();
-  const toy = document.createElement('div');
-  toy.className = 'chase';
-  makeToy(toy);
-  sceneEl.appendChild(toy);
+  if (!box) {
+    const toy = document.createElement('div');
+    toy.className = 'chase';
+    makeToy(toy);
+    sceneEl.appendChild(toy);
+  }
   await wait(1450);
   S.f.katzeRennt = false;
+  S.f.mitSchachtelGelockt = box;
   S.f.katzeWeg = true;
   saveGame(true);
   S.pop.add('sicherung_hs');
   render();
   sfx.sparkle();
-  await line('kater_weg');
+  await line(box ? 'kater_rascheln' : 'kater_weg');
 }
 
 async function angelFoto() {
@@ -1296,7 +1304,6 @@ async function tauschPK() {
   if (S.f.pkSchluessel) return line('pk_danach');
   if (!has('knallerbsen')) return;
   await line('pk_3');
-  take('knallerbsen');
   give('schluessel');
   S.f.erbsenPk = true;
   saveGame(true);

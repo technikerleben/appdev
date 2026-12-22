@@ -23,6 +23,7 @@ export const LINES = {
   schuppen_dunkel: ['funki', '[nervous] Hu, ist das dunkel hier. Hast du etwas zum Leuchten?'],
   kater_schlaeft: ['funki', 'Brummel schläft auf der Sicherung! Schau mal, sein Ohr zuckt. Ob er spielen möchte?'],
   kater_weg: ['funki', '[laughs] Da flitzt er seinem Spielzeug hinterher! Und da liegt die Sicherung!'],
+  kater_rascheln: ['funki', '[giggles] Brummel denkt wohl, in der Schachtel sind Leckerlis! Da liegt die Sicherung!'],
   polaroid: ['funki', 'Ein Foto von den Wichteln! Guck mal genau hinter sie – wie stehen da die Hebel?'],
   wimmelbild: [
     'funki',
@@ -53,7 +54,7 @@ export const LINES = {
   pk_wer: ['pk', 'Ich bin Pumpernickel! Der beste Wichtel der Welt. [clears throat] Und der kleinste.'],
   pk_tschuess: ['pk', 'Tschühüss! Hihi!'],
   pk_nein: ['pk', '[scoffs] Pah! Das knallt doch nicht!'],
-  pk_3: ['pk', '[excited] Knallerbsen?! Für mich? Oh, wie toll! Hier, nehmt den doofen Schlüssel.'],
+  pk_3: ['pk', '[excited] Knallerbsen! Ich nehme nur ein paar. Die Schachtel behaltet ihr. Hier ist der Schlüssel!'],
   pk_4: ['pk', '[cheerfully] Frohes neues Jahr! Ich zeige den anderen meinen Schatz!'],
   pk_danach: ['pk', 'Peng! Peng! Hihi! Das ist das beste Silvester aller Zeiten!'],
 

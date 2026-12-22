@@ -136,6 +136,10 @@ def test(browser, mobile, url):
         idle()
         if mobile:
             use("knallerbsen", "pk")
+            assert state("inv").count("knallerbsen") == state("inv").count("schluessel") == 1
+            resume()
+            assert state("inv").count("knallerbsen") == state("inv").count("schluessel") == 1
+            assert not pg.locator(hs("pk")).count()
         go("Zum Schuppen")
         shot("dark")
         use("taschenlampe", "kiste")
@@ -147,26 +151,30 @@ def test(browser, mobile, url):
         assert pg.evaluate(
             """()=>{const r=document.querySelector('#stage').getBoundingClientRect();return [...document.querySelectorAll('#invActions button,.exitbtn')].every(e=>{let b=e.getBoundingClientRect();return !b.width||b.left>=r.left&&b.right<=r.right})}"""
         )
-        item("luftschlange")
-        idle()
-        assert "spielzeug" in state("inv")
         if mobile:
+            item("korken")  # Auswahl aufheben, ohne zu basteln
+            assert "spielzeug" not in state("inv")
+            use("knallerbsen", "kater")
+            assert state("f.katzeWeg") and state("inv").count("knallerbsen") == 1
+            resume()
+        else:
+            item("luftschlange")
+            idle()
+            assert "spielzeug" in state("inv")
             item("spielzeug")
             click(hs("kater"))
             pg.wait_for_selector(".chase")
             resume()
             assert "spielzeug" in state("inv") and not state("f.katzeWeg")
-        else:
-            use("knallerbsen", "kater")
-            assert "knallerbsen" in state("inv") and not state("f.katzeWeg")
-        use("spielzeug", "kater")
+            use("spielzeug", "kater")
+        assert state("f.katzeWeg") and state("inv").count("knallerbsen") == 1
         act("sicherung_hs")
         go("Zum Wald")
         if not mobile:
             click(hs("pk"))
             click('#menu button:has-text("Knallerbsen geben")')
             idle()
-        assert "schluessel" in state("inv") and "knallerbsen" not in state("inv")
+        assert state("inv").count("schluessel") == state("inv").count("knallerbsen") == 1
         go("Zum Bauwagen")
         use("zange", "heizung")
         assert "polaroid" in state("inv")
@@ -183,6 +191,7 @@ def test(browser, mobile, url):
         idle()
         use("sicherung", "fach")
         use("schluessel", "schloss")
+        assert state("inv").count("knallerbsen") == 1 and "schluessel" not in state("inv")
         look("polaroid")
         click('.picTools button:has-text("Anheften")')
         idle()
