@@ -11,7 +11,6 @@ export function createScenes(pultWidgets) {
         ['regal', 831, 94, 226, 122],
         ['deckenlampe', 740, 0, 175, 63],
         ['steuerpult', 348, 341, 866, 470],
-        ['lampe', 414, 140, 217, 200],
         ['fenster', 1208, 4, 464, 522],
         ['fensterbank', 1235, 526, 437, 142],
         ['heizung', 178, 556, 174, 245],
@@ -61,7 +60,6 @@ export function createScenes(pultWidgets) {
         ['fach', 209, 356, 368, 168],
         ['schloss', 1157, 373, 94, 125],
         ['knopf', 1304, 540, 184, 197],
-        ['pultlampe', 250, 0, 420, 300],
         ['pultfenster', 1490, 0, 182, 380],
       ],
       sprites: () => [

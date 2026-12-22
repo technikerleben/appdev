@@ -229,11 +229,6 @@ const HS = {
     look: () => `Die Uhr zeigt ${UHR[fertig()]}. Bald ist Mitternacht!`,
     take: 'Die Uhr bleibt hängen. Sonst weiß keiner, wie spät es ist.',
   },
-  lampe: {
-    name: 'Schreibtischlampe',
-    look: 'Eine Lampe aus Messing. Sie leuchtet aufs Steuerpult.',
-    take: 'Die ist festgeschraubt.',
-  },
   deckenlampe: {
     name: 'Deckenlampe',
     look: 'Eine Lampe an der Decke. Sie macht den Bauwagen schön gemütlich.',
@@ -342,7 +337,6 @@ const HS = {
     item: (i) => (i === 'schluessel' ? einsetzen('schluessel') : null),
   },
   knopf: { name: 'Roter Knopf' },
-  pultlampe: { name: 'Lampe', look: 'Die Lampe leuchtet genau aufs Pult. Praktisch.' },
   pultfenster: { name: 'Fenster', look: 'Draußen ist es dunkel. Noch.' },
 
   // --- Fernglas ---
