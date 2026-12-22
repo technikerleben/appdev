@@ -1,43 +1,65 @@
 # Wichtel-Alarm um Mitternacht
 
-Ein kleines Silvester-Point-and-Click-Adventure (10–15 Minuten) für Familien, spielbar ab dem Vorschulalter.
-Die Wichtel haben das Steuerpult des Höhenfeuerwerks sabotiert: Sicherung, Hebel, Code, Buchstaben und Schlüssel.
-Abgeleitet aus [der-leere-baum](https://github.com/technikerleben/der-leere-baum). Läuft als statische Seite unter `/silvester/`.
+Ein Silvesterabenteuer für Familien. Funki möchte das Feuerwerk starten, aber die Wichtel haben das Steuerpult verstellt. Die Uhr rückt mit den fünf Reparaturen vor. Beim Suchen gibt es kein Zeitlimit.
 
-## Ordner
+Das Spiel ist eine statische Seite unter `/silvester/`. Zum lokalen Spielen im Wurzelverzeichnis des Repos `python3 -m http.server 8000` starten und [das Spiel](http://localhost:8000/silvester/) im Browser öffnen. Die Gestaltung basiert auf [Der leere Baum](https://github.com/technikerleben/der-leere-baum).
 
-```text
-index.html             Startseite (feste Basis /silvester/)
-css/style.css          Gestaltung
-js/game.js             Spiellogik, Orte, Klickflächen, Rätsel
-js/texte.js            Sprechertexte, Tipps, Gegenstände
-js/audio.js            Musik („Auld Lang Syne“) und Geräusche aus dem Browser, Wiedergabe der Stimmen
-js/feuerwerk.js        Feuerwerk mit „2027“ (Ersatz, solange kein Video da ist)
-js/snow.js             Schneefall (three.js, lokal in js/vendor)
-assets/img/bg/         Hintergründe (1672×941)
-assets/img/figuren/    Funki, Pumpernickel, Brummel
-assets/img/objekte/    Gegenstände und Glücksbringer-Kacheln
-assets/img/raetsel/    Rätselbilder in Großansicht
-assets/audio/stimmen/  Sprachaufnahmen (Dateiname = Zeilen-ID in js/texte.js)
-assets/video/          Videos (vid_intro.mp4, vid_feuerwerk.mp4)
-tools/playtest.py      automatischer Durchlauf (python3 tools/playtest.py [mobil])
+## Bedienung
+
+- Tippe auf ein Objekt und wähle eine Aktion. Wähle im Inventar einen Gegenstand und danach sein Ziel im Bild oder einen zweiten Gegenstand. Ein erneuter Tipp auf den gewählten Gegenstand hebt die Auswahl auf.
+- Mit „Ansehen“ öffnest du Hinweise. Vergrößere und verschiebe die Bilder. Im Wimmelbild kannst du Fundstellen markieren und durch einen weiteren Tipp wieder entfernen. Am Pult lässt sich das Foto anheften.
+- Auf kleinen Bildschirmen öffnet der erste Tipp auf das Buchstabenfeld eine größere Tastatur. Tippe einen gewählten Buchstaben erneut an, um ihn zu entfernen.
+- Ein Tipp während einer Sprechblase springt zum nächsten Satz. Funki oben rechts gibt zum aktuellen Rätsel bis zu drei Tipps. Vor der Auflösung fragt er nach.
+- Das Spiel speichert lokal im Browser. „Weiterspielen“ lädt den letzten sicheren Stand. Nach einer Unterbrechung im Countdown kann man ihn erneut starten. „Neu beginnen“ löscht den Spielstand.
+
+## Aufbau
+
+| Datei | Aufgabe |
+| --- | --- |
+| `js/game.js` | Aktionen, Dialogablauf, Inventar, Pult und Finale |
+| `js/state.js` | Spielzustand, Rätselziele und Reparatur älterer Spielstände |
+| `js/scenes.js` | Hintergründe, Gegenstände und Klickflächen auf der Bühne mit 1672 × 941 Bildpunkten |
+| `js/texte.js`, `js/hints.js` | Dialogzeilen, Gegenstände und situationsbezogene Hinweise |
+| `js/pictures.js`, `js/art.js` | Rätselbilder, Lupe, Markierungen und bewegte Bildelemente |
+| `js/speech.js`, `js/audio.js` | Sprachausgabe, Musik und Geräusche |
+| `js/snow.js`, `js/feuerwerk.js` | Schneefall und gezeichnetes Ersatzfeuerwerk auf Canvas |
+| `css/style.css`, `css/art.css`, `css/ui.css` | Bühne, Requisiten und Bedienoberfläche |
+
+Der Speicher verwendet weiter den Schlüssel `wichtel-alarm-spielstand-v2` und schreibt Daten im Format 3. So bleiben bestehende Spielstände auffindbar. Während einer unvollständigen Aktion bleibt der letzte sichere Stand erhalten.
+
+## Medien und Einstellungen
+
+Die Sprachausgabe läuft im Modus `tts` über die deutsche Browserstimme. Die verfügbaren Stimmen hängen vom Gerät ab. Die Dialoge bleiben auch ohne funktionierende Sprachsynthese lesbar. Das Spiel lädt in diesem Modus keine Sprachdateien.
+
+Für spätere Aufnahmen die Dateien als `assets/audio/stimmen/<Zeilen-ID>.mp3` ablegen. Die IDs stehen in `LINES` in `js/texte.js`. Danach in `js/speech.js` den Wert von `VOICE_MODE` auf `hybrid` setzen. Fehlende Aufnahmen und freie Kommentare werden dann weiter vorgelesen. Der Modus `audio` verwendet nur vorhandene Aufnahmen für Dialogzeilen.
+
+Die Bilder liegen unter `assets/img/`. Für die Hebel, die Mütze und den Zettel zählt auch die Position der Bilddetails. Nach einem Austausch die Ausschnitte in `css/art.css` und `js/pictures.js` prüfen. Das Finale nutzt `assets/video/vid_feuerwerk.mp4` mit eigener Tonspur unter `assets/audio/sfx/`. Bei einem Wiedergabefehler startet das gezeichnete Feuerwerk.
+
+- `?von=Oma%20und%20Opa` ändert die Unterzeile im Abspann.
+- `?gruss=Prosit%20Neujahr!` ändert die Überschrift.
+- `?debug` zeigt die Klickflächen und stellt den Spielzustand als `window.__S` für Tests bereit.
+
+## Tests
+
+Aus dem Ordner `silvester` mit Node.js 24 sowie Python mit Playwright und Chromium ausführen. Für einen vorhandenen Browser kann die Umgebungsvariable `CHROME` auf die ausführbare Datei zeigen.
+
+```sh
+node --test tools/state.test.mjs
+python3 tools/playtest.py
+python3 tools/playtest.py mobil
 ```
 
-## Lösung
+Der Browserdurchlauf startet einen lokalen Server, spielt bis zur Schlusskarte und legt Screenshots unter `tools/shots/` ab. Die beiden Varianten variieren die Reihenfolge der Rätsel und laden während der Katzenanimation bzw. des Countdowns neu.
 
-1. Sicherung: Knallerbsen (Baumstumpf im Wald) → Schuppen mit Taschenlampe ausleuchten → Knallerbsen auf Kater Brummel
-2. Hebel: Foto unter dem Pult mit der Luftschlange angeln → oben, unten, oben
-3. Code: Taschenlampe in die Wichtelhöhle → Glücksbringer-Bild → 3, 5, 2, 4
-4. Buchstaben: Zettel an der Wand + Fernglas am Fenster → P, E, N, G
-5. Schlüssel: Mütze im Fernglas antippen → Pumpernickel an der Tanne → Knallerbsen geben
+<details>
+<summary>Lösungsweg mit Spoilern</summary>
 
-## Medien ergänzen
+1. **Sicherung** – Nimm die Taschenlampe von der Fensterbank und den Korken vom Regal im Bauwagen. Mach im Schuppen Licht. Verbinde die Luftschlange von der Werkbank mit dem Korken und locke Brummel mit dem Spielzeug von der Kiste. Setze die Sicherung ins leere Fach ein.
+2. **Hebel** – Hol die Kaminzange im Schuppen. Zieh damit das Foto hinter dem Heizofen hervor. Stelle die Hebel auf oben, unten, oben.
+3. **Zahlen** – Leuchte mit der Taschenlampe in die Baumhöhle. Im Bild sind drei Schornsteinfeger, fünf Kleeblätter, zwei Hufeisen und vier Schweinchen. Stelle 3524 ein.
+4. **Buchstaben** – Nimm den Zettel und schaue mit dem Fernglas durchs Fenster. Lies die Schilder in der Reihenfolge Stern, Mond, Herz, Blume. Das ergibt PENG.
+5. **Schlüssel** – Tippe im Fernglas rechts neben dem Stern die rote Mütze an. Öffne die Holzkiste im Bauwagen und gib Pumpernickel im Wald die Knallerbsen. Stecke den Schlüssel ins Zündschloss.
 
-Dateien unter ihrem Namen in den passenden Ordner legen (`.webp`, `.png` oder `.jpg`). Fehlt ein Bild, zeigt das Spiel einen Platzhalter.
-Fehlt eine Sprachaufnahme, spricht die Gerätestimme. Neue Videos zusätzlich in `VIDEOS` oben in `js/game.js` eintragen.
+Drücke den roten Knopf einmal zum Start des Countdowns und beim Signal erneut für das Feuerwerk.
 
-## Adressen-Parameter
-
-- `?von=Oma%20und%20Opa` ändert die Unterzeile im Abspann
-- `?gruss=Prosit%20Neujahr!` ändert die Überschrift im Abspann
-- `?debug` zeigt die Klickflächen
+</details>

@@ -19,6 +19,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="assets/fonts/alegreya-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/art.css">
+  <link rel="stylesheet" href="css/ui.css">
 </head>
 <body>
   <div id="stage">
@@ -43,10 +45,10 @@
 
     <div id="inv">
       <div id="invItems"></div>
-      <div id="invActions">
+      <div id="invActions"><strong id="invName"></strong>
         <button data-a="look">Ansehen</button>
         <button data-a="use">Benutzen</button>
-        <button data-a="drop">✕</button>
+        <button aria-label="Auswahl aufheben" data-a="drop">✕</button>
       </div>
     </div>
   </div>

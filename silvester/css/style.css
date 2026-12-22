@@ -38,8 +38,6 @@ button { font-family: inherit; cursor: pointer; }
 .sprite.tucktop { clip-path: inset(0 0 56% 0); } /* steckt hinter dem Heizofen, nur die obere Ecke ist zu sehen */
 .sprite.tucked { clip-path: inset(0 0 0 34%); } /* steckt halb hinter dem Heizofen */
 .sprite.paper img { border-radius: 4px; box-shadow: 0 3px 8px rgba(0, 0, 0, .5); }
-.sprite.wobble { animation: wobble .5s ease-in-out 2; }
-@keyframes wobble { 0%,100% { transform: translate(-50%, -100%) rotate(0); } 25% { transform: translate(-50%, -100%) rotate(-6deg); } 75% { transform: translate(-50%, -100%) rotate(6deg); } }
 .sprite.pop { animation: pop .6s ease-out; }
 @keyframes pop { 0% { transform: translate(-50%, -100%) scale(.4); } 70% { transform: translate(-50%, -100%) scale(1.15); } 100% { transform: translate(-50%, -100%) scale(1); } }
 .sprite.top.pop { animation: poptop .6s ease-out; }
@@ -55,36 +53,6 @@ button { font-family: inherit; cursor: pointer; }
 .exitbtn { position: absolute; z-index: 3; transform: translate(-50%, -50%); padding: 12px 24px; font-size: 32px; font-weight: 700; color: #3a1d06; background: linear-gradient(#ffe08a, #e9a93b); border: 3px solid #fff1c4; border-radius: 40px; box-shadow: 0 6px 18px rgba(0, 0, 0, .5); white-space: nowrap; animation: nudge 2.4s ease-in-out infinite; }
 .exitbtn i { font-style: normal; margin: 0 8px; }
 @keyframes nudge { 50% { box-shadow: 0 6px 18px rgba(0, 0, 0, .5), 0 0 22px rgba(255, 210, 90, .8); } }
-
-/* ---------- Steuerpult: Hebel ---------- */
-.lever { position: absolute; z-index: 3; width: 100px; height: 330px; margin-left: -50px; cursor: pointer; }
-.lever .shaft { position: absolute; left: 35px; width: 30px; border-radius: 10px; background: linear-gradient(90deg, #5b5550, #e8e2d8 35%, #b3aca3 55%, #4a4440); box-shadow: 0 4px 6px rgba(0, 0, 0, .5); transition: top .25s, height .25s; }
-.lever .knob { position: absolute; left: 7px; width: 86px; height: 86px; border-radius: 50%; box-shadow: 0 8px 10px rgba(0, 0, 0, .5), inset -6px -8px 14px rgba(0, 0, 0, .35); transition: top .25s; }
-.lever.up .shaft { top: 60px; height: 190px; }
-.lever.up .knob { top: 15px; }
-.lever.mid .shaft { top: 150px; height: 110px; }
-.lever.mid .knob { top: 118px; }
-.lever.down .shaft { top: 150px; height: 125px; }
-.lever.down .knob { top: 230px; }
-.lever.rot .knob { background: radial-gradient(circle at 35% 30%, #fff 0 6%, #ff6a5a 12%, #c81e1e 55%, #6d0a0a 100%); }
-.lever.gelb .knob { background: radial-gradient(circle at 35% 30%, #fff 0 6%, #ffe27a 12%, #d9a21a 55%, #7a5205 100%); }
-.lever.gruen .knob { background: radial-gradient(circle at 35% 30%, #fff 0 6%, #9be07a 12%, #3a9a2a 55%, #145010 100%); }
-.lever.fest .knob { filter: drop-shadow(0 0 14px rgba(150, 255, 120, .9)); }
-
-/* ---------- Steuerpult: Code-Tasten mit Glücksbringern ---------- */
-.codesym { position: absolute; z-index: 3; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 14px; overflow: hidden; border: 4px solid #c99b4a; background: #2a1d10; box-shadow: 0 4px 8px rgba(0, 0, 0, .5); display: grid; place-items: center; font-size: 56px; pointer-events: none; }
-.codesym img { width: 100%; height: 100%; object-fit: cover; }
-.codebtn { position: absolute; z-index: 3; width: 104px; height: 92px; margin: -46px 0 0 -52px; border-radius: 14px; display: grid; place-items: center; font: 700 64px/1 'Alegreya', serif; color: #4a2a0a; cursor: pointer; background: rgba(255, 245, 220, .15); }
-.codebtn:active { background: rgba(255, 210, 120, .45); }
-.codebtn.ok { color: #1d6b12; text-shadow: 0 0 12px rgba(160, 255, 120, .9); }
-
-/* ---------- Steuerpult: Buchstabentasten ---------- */
-.letterkey { position: absolute; z-index: 3; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 10px; display: grid; place-items: center; font: 700 44px/1 'Alegreya', serif; color: #4a2a0a; cursor: pointer; }
-.letterkey.on { background: rgba(255, 210, 90, .6); box-shadow: 0 0 14px rgba(255, 210, 90, .9); }
-.letterkey.ok { color: #1d6b12; background: rgba(160, 255, 120, .35); }
-.letterdisp { position: absolute; z-index: 3; left: 343px; top: 602px; transform: translate(-50%, -50%); padding: 4px 18px; font: 700 40px/1.1 'Courier New', monospace; letter-spacing: 6px; color: #9dff8a; background: #0d1a0b; border: 3px solid #c99b4a; border-radius: 10px; box-shadow: inset 0 0 10px rgba(0, 0, 0, .8); pointer-events: none; }
-.redglow { position: absolute; z-index: 3; left: 1393px; top: 649px; width: 170px; height: 170px; margin: -85px 0 0 -85px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 40px 18px rgba(255, 70, 50, .8); animation: redpulse 1s ease-in-out infinite; }
-@keyframes redpulse { 50% { box-shadow: 0 0 70px 30px rgba(255, 120, 60, 1); } }
 
 /* ---------- Fernglas: Buchstaben auf den Schildern ---------- */
 .schild { position: absolute; z-index: 3; transform: translate(-50%, -50%); font: 700 90px/1 'Alegreya', serif; color: #2a1a0c; pointer-events: none; }
@@ -150,10 +118,6 @@ button { font-family: inherit; cursor: pointer; }
 
 /* Rätselbilder in Großansicht */
 .picwrap { background: rgba(5, 8, 26, .82); display: grid; place-items: center; z-index: 15; animation: fadein .3s; }
-.pic { position: relative; text-align: center; }
-.pic img { position: static !important; display: block; max-width: 1400px; max-height: 760px; width: auto !important; height: auto !important; border-radius: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, .7); }
-.pic small { display: block; margin-top: 10px; font-size: 26px; opacity: .75; }
-.pic span { font-size: 200px; }
 
 /* Overlays (Titel, Video, Ende) */
 .full { position: absolute; inset: 0; }
