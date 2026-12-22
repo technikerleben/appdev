@@ -1,8 +1,4 @@
 // Lokale, auf die Bildkoordinaten der Bühne abgestimmte Requisiten.
-export function makeToy(el) {
-  el.innerHTML =
-    '<img src="assets/img/objekte/item_luftschlange.webp" alt=""><img class="toyCork" src="assets/img/objekte/item_korken.webp" alt="">';
-}
 export function icon(name) {
   const paths = {
     music: 'M9 18V5l12-3v14M9 9l12-3M9 18a3.5 3 0 1 1-7 0 3.5 3 0 0 1 7 0M21 16a3.5 3 0 1 1-7 0 3.5 3 0 0 1 7 0',

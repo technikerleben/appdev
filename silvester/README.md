@@ -29,9 +29,18 @@ Der Speicher verwendet weiter den Schlüssel `wichtel-alarm-spielstand-v2` und s
 
 ## Medien und Einstellungen
 
-Die Sprachausgabe läuft im Modus `tts` über die deutsche Browserstimme. Die verfügbaren Stimmen hängen vom Gerät ab. Die Dialoge bleiben auch ohne funktionierende Sprachsynthese lesbar. Das Spiel lädt in diesem Modus keine Sprachdateien.
+Funki und Pumpernickel sprechen mit vorproduzierten deutschen Piper-Stimmen. Die MP3-Dateien liegen unter `assets/audio/stimmen/<Zeilen-ID>.mp3`. Die Vorlagen einschließlich der dynamisch ausgewählten Tipps stehen in `LINES` in `js/texte.js`. Alle übrigen Kommentare und die Vorlesefunktion für die Antwortauswahl verwenden weiterhin die Browserstimme.
 
-Für spätere Aufnahmen die Dateien als `assets/audio/stimmen/<Zeilen-ID>.mp3` ablegen. Die IDs stehen in `LINES` in `js/texte.js`. Danach in `js/speech.js` den Wert von `VOICE_MODE` auf `hybrid` setzen. Fehlende Aufnahmen und freie Kommentare werden dann weiter vorgelesen. Der Modus `audio` verwendet nur vorhandene Aufnahmen für Dialogzeilen.
+In `js/speech.js` ist `VOICE_MODE` auf `hybrid` gesetzt. Wenn eine Aufnahme fehlt oder nicht rechtzeitig lädt, springt die Browserstimme ein. Die Modi `tts` und `audio` stehen für reine Browserstimmen bzw. reine Aufnahmen bei den Dialogen zur Verfügung. Beim Spielen ist keine Verbindung zu einem Sprachdienst für die MP3s erforderlich.
+
+### Stimmen neu erzeugen
+
+Die Modelle stammen aus [rhasspy/piper-voices auf Hugging Face](https://huggingface.co/rhasspy/piper-voices). Die Modellkarten nennen CC0 als Lizenz der jeweiligen Trainingsdatensätze. Die Tonhöhe und das Sprechtempo sind für die Figuren angepasst.
+
+- Funki spricht mit [Kerstin medium](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/kerstin/medium).
+- Pumpernickel spricht mit [Thorsten high](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high).
+
+Für neue Zeilen genügen Node.js, Python mit `piper-tts==1.9.2`, FFmpeg mit libmp3lame und die beiden Modelle samt ihren gleichnamigen `.onnx.json`-Dateien in einem gemeinsamen lokalen Ordner. Aus dem Ordner `silvester` beispielsweise `python3 tools/stimmen.py /pfad/zu/modellen intro_1 pk_3` ausführen. Ohne Zeilen-IDs erzeugt das Skript alle Aufnahmen neu. Eigene Aufnahmen können die einzelnen MP3s direkt ersetzen.
 
 Die Bilder liegen unter `assets/img/`. Für die Hebel, die Mütze und den Zettel zählt auch die Position der Bilddetails. Nach einem Austausch die Ausschnitte in `css/art.css` und `js/pictures.js` prüfen. Das Finale nutzt `assets/video/vid_feuerwerk.mp4` mit eigener Tonspur unter `assets/audio/sfx/`. Bei einem Wiedergabefehler startet das gezeichnete Feuerwerk.
 
@@ -49,12 +58,12 @@ python3 tools/playtest.py
 python3 tools/playtest.py mobil
 ```
 
-Der Browserdurchlauf startet einen lokalen Server, spielt bis zur Schlusskarte und legt Screenshots unter `tools/shots/` ab. Der mobile Test tauscht zuerst mit Pumpernickel, lädt neu und lockt dann Brummel mit der Schachtel weg. Der Desktop-Test benutzt zuerst das Katzenspielzeug und prüft das Neuladen während der Katzenanimation und des Countdowns.
+Der Browserdurchlauf startet einen lokalen Server, spielt bis zur Schlusskarte und legt Screenshots unter `tools/shots/` ab. Der mobile Test tauscht zuerst mit Pumpernickel, lädt neu und verjagt dann Brummel mit einer Knallerbse. Der Desktop-Test verjagt zuerst Brummel und prüft das Neuladen während der Katzenanimation und des Countdowns.
 
 <details>
 <summary>Lösungsweg mit Spoilern</summary>
 
-1. **Sicherung** – Nimm die Taschenlampe von der Fensterbank und den Korken vom Regal im Bauwagen. Mach im Schuppen Licht. Verbinde die Luftschlange von der Werkbank mit dem Korken und locke Brummel mit dem Spielzeug von der Kiste. Alternativ kannst du im hellen Schuppen die Knallerbsen auswählen und Brummel antippen. Das Rascheln der Schachtel lockt ihn weg. Setze die Sicherung ins leere Fach ein.
+1. **Sicherung** – Nimm die Taschenlampe von der Fensterbank und öffne die Holzkiste im Bauwagen. Mach im Schuppen Licht. Wähle die Knallerbsen aus und tippe auf Brummel oder seine Kiste. Beim Knall springt er weg. Nimm die Sicherung und setze sie ins Pult ein. Die Schachtel bleibt in beiden Rätselreihenfolgen im Inventar.
 2. **Hebel** – Hol die Kaminzange im Schuppen. Zieh damit das Foto hinter dem Heizofen hervor. Stelle die Hebel auf oben, unten, oben.
 3. **Zahlen** – Leuchte mit der Taschenlampe in die Baumhöhle. Im Bild sind drei Schornsteinfeger, fünf Kleeblätter, zwei Hufeisen und vier Schweinchen. Stelle 3524 ein.
 4. **Buchstaben** – Nimm den Zettel und schaue mit dem Fernglas durchs Fenster. Lies die Schilder in der Reihenfolge Stern, Mond, Herz, Blume. Das ergibt PENG.

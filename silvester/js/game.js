@@ -18,7 +18,7 @@ import { S, has, fertig, repair, SAVE_KEY, CHAINS, HEBEL_ZIEL, CODE_ZIEL, TASTEN
 import { focusHint, contextualTip } from './hints.js';
 import { voice, stopVoice, speakTTS, VOICE_MODE } from './speech.js';
 import { showPicture, drawNote } from './pictures.js';
-import { decorate, makeToy, icon } from './art.js';
+import { decorate, icon } from './art.js';
 import { createScenes } from './scenes.js';
 import { createSnow } from './snow.js';
 // ================= Einstellungen =================
@@ -296,7 +296,7 @@ const HS = {
   korken_hs: {
     name: 'Sektkorken',
     look: 'Ein Sektkorken auf dem Regal.',
-    take: () => pick('korken', 'korken', 'Den Korken kann ich gut zum Basteln gebrauchen.'),
+    take: () => pick('korken', 'korken', 'Ein Korken für die Silvesterparty!'),
   },
   kalender_hs: {
     name: 'Kalender',
@@ -385,7 +385,6 @@ const HS = {
             : 'Auf der Kiste liegt die Sicherung!'
           : 'Eine Kiste mit Blitz. Da sind bestimmt Sicherungen drin. Aber Brummel liegt drauf.',
     take: () => (dunkel() ? DUNKEL : 'Die Kiste ist viel zu schwer.'),
-    item: (i) => (i === 'spielzeug' && !S.f.katzeWeg && S.f.licht ? catRun() : null),
   },
   luftschlange_hs: {
     name: 'Luftschlange',
@@ -414,9 +413,9 @@ const HS = {
     },
     talk: async () => {
       sfx.purr();
-      return 'Miez, miez? Brummel schnurrt. Sein Ohr zuckt, als die Luftschlange raschelt.';
+      return 'Miez, miez? Brummel schnurrt einfach weiter. So leise kriege ich ihn nicht wach.';
     },
-    item: (i) => i === 'spielzeug' ? catRun() : 'Er blinzelt. Ob er etwas mag, das über den Boden hüpft?',
+    item: () => 'Brummel schläft einfach weiter. Der hat aber einen tiefen Schlaf!',
   },
   sicherung_hs: {
     name: 'Sicherung',
@@ -601,11 +600,9 @@ function renderInv() {
     d.setAttribute('aria-label', it.name);
     d.dataset.item = id;
     d.setAttribute('aria-pressed', String(S.sel === id));
-    if (id === 'spielzeug') makeToy(d);
-    else
-      loadImg(it.img || id).then((src) => {
-        d.innerHTML = src ? `<img src="${src}" alt="">` : `<span class="ph">${it.emoji}</span>`;
-      });
+    loadImg(it.img || id).then((src) => {
+      d.innerHTML = src ? `<img src="${src}" alt="">` : `<span class="ph">${it.emoji}</span>`;
+    });
     if (id === 'zettel') loadImg(it.img).then(() => drawNote(d.querySelector('img')));
     d.addEventListener('click', () => onItem(id));
     d.addEventListener('pointerenter', (e) => {
@@ -833,6 +830,7 @@ async function knopf() {
     return me('Der Knopf ist gesperrt. Erst muss alles repariert sein.');
   }
   if (S.f.gezaehlt) return finale();
+  if (S.voice && VOICE_MODE !== 'tts') loadVoice('jetzt');
   await line('countdown');
   const big = document.createElement('div');
   big.className = 'countnum';
@@ -1025,7 +1023,7 @@ async function useItemOn(item, id) {
   const h = HS[id];
   if (item === 'knallerbsen' && S.scene === 'schuppen') {
     if (id === 'kater' || id === 'kiste') return result(useAlone(item));
-    return me('Die Schachtel raschelt leise.');
+    return me(dunkel() ? DUNKEL : 'Hier ist nicht die richtige Stelle dafür.');
   }
   if (item === 'taschenlampe' && dunkel()) return licht();
   if (item === 'konfetti') return me('Konfetti werfen wir erst, wenn das Feuerwerk startet!');
@@ -1055,9 +1053,6 @@ function onItem(id) {
     S.focus =
       {
         sicherung: 'sicherung',
-        spielzeug: 'sicherung',
-        korken: 'sicherung',
-        luftschlange: 'sicherung',
         schluessel: 'schluessel',
         knallerbsen: S.scene === 'schuppen' || S.f.pkSchluessel ? 'sicherung' : 'schluessel',
         polaroid: 'hebel',
@@ -1099,7 +1094,7 @@ function take(id) {
   S.inv = S.inv.filter((x) => x !== id);
   if (S.sel === id) S.sel = null;
 }
-const NUR_PARTY = ['partyhut', 'kalender', 'konfetti', 'wachsgiessen']; // Gegenstände ohne Rätselfunktion
+const NUR_PARTY = ['partyhut', 'kalender', 'konfetti', 'wachsgiessen', 'luftschlange', 'korken']; // Gegenstände ohne Rätselfunktion
 async function pick(item, flag, text) {
   S.f[flag] = true;
   give(item);
@@ -1122,16 +1117,7 @@ async function lookItem(it) {
 }
 async function combine(a, b) {
   const pair = [a, b].sort().join('+');
-  if (pair === 'korken+luftschlange') {
-    take('korken');
-    take('luftschlange');
-    give('spielzeug');
-    S.f.gebastelt = true;
-    saveGame(true);
-    renderInv();
-    sfx.sparkle();
-    return me('Ich knote die Luftschlange an den Korken. Fertig ist die kleine Maus für Brummel!');
-  }
+  if (pair === 'korken+luftschlange') return me('Damit kann ich die Party schmücken. Mehr aber auch nicht.');
   if (pair === 'polaroid+zange') return me('Das Foto habe ich ja schon.');
   if (a === 'konfetti' || b === 'konfetti') return me('Konfetti kommt erst ganz am Ende!');
   sfx.wrong();
@@ -1151,13 +1137,11 @@ async function useAlone(it) {
       if (S.scene === 'lager')
         return me('Ich sehe das Dorf und den Kirchturm. Hübsch! Aber die Raketen stehen beim Bauwagen.');
       return me('Hier drin kann ich nicht weit gucken. Am besten durch ein großes Fenster.');
-    case 'spielzeug':
-      return S.scene === 'schuppen' && !dunkel() && !S.f.katzeWeg ? catRun() : 'Das könnte Brummel gefallen!';
     case 'knallerbsen':
       if (S.scene === 'schuppen') {
         if (dunkel()) return DUNKEL;
         if (S.f.katzeWeg) return 'Brummel ist schon weg. Die Schachtel stecke ich wieder ein.';
-        return catRun('knallerbsen');
+        return catRun();
       }
       sfx.snaps(2);
       return me('Peng! Peng! Hihi. Aber ich sollte nicht alle verknallen.');
@@ -1244,31 +1228,22 @@ async function kistenSuchen() {
     'Ich klappe die Kiste oben im Regal auf … Kabel, Schrauben und eine Schachtel Knallerbsen! Die machen PENG, wenn man sie wirft.'
   );
 }
-async function catRun(item = 'spielzeug') {
-  if (!has(item) || S.f.katzeWeg) return;
-  const box = item === 'knallerbsen';
-  if (box) {
-    sfx.rustle();
-    await wait(550);
-  } else take('spielzeug');
+async function catRun() {
+  if (!has('knallerbsen') || S.f.katzeWeg || S.scene !== 'schuppen' || dunkel()) return;
+  // Nur eine Knallerbse verbrauchen. Die Schachtel bleibt für Pumpernickel im Inventar.
+  sfx.snap();
   S.f.katzeRennt = true;
   render();
+  await wait(130);
   sfx.meow();
-  if (!box) {
-    const toy = document.createElement('div');
-    toy.className = 'chase';
-    makeToy(toy);
-    sceneEl.appendChild(toy);
-  }
-  await wait(1450);
+  await wait(1250);
   S.f.katzeRennt = false;
-  S.f.mitSchachtelGelockt = box;
   S.f.katzeWeg = true;
   saveGame(true);
   S.pop.add('sicherung_hs');
   render();
   sfx.sparkle();
-  await line(box ? 'kater_rascheln' : 'kater_weg');
+  await line('kater_weg');
 }
 
 async function angelFoto() {
@@ -1382,12 +1357,12 @@ async function hint() {
   if (!c) return;
   const n = Math.min(3, (S.hint[c] || 0) + 1);
   if (n === 3) {
-    await say('funki', 'Soll ich dir die Lösung verraten?');
+    await line('tipp_frage');
     if ((await choose([['Noch selbst probieren'], ['Lösung zeigen']])) === 0) return;
   }
   S.hint[c] = n;
   const tip = contextualTip(c, n);
-  return tip ? say('funki', tip) : line('tipp_' + c + '_' + n);
+  return line(tip || 'tipp_' + c + '_' + n);
 }
 
 // ================= Szenenwechsel =================
@@ -1415,6 +1390,7 @@ async function goTo(scene) {
   }
   if (scene === 'lager' && S.f.pkGesehen && !S.f.pkInfo && !S.f.pkSchluessel) {
     S.f.pkInfo = true;
+    if (S.voice && VOICE_MODE !== 'tts') ['pk_1', 'pk_frage', 'pk_2'].forEach((id) => loadVoice(id));
     await line('pk_1');
     await line('pk_frage');
     await line('pk_2');
@@ -1578,7 +1554,10 @@ async function startGame(t, saved) {
   t.querySelectorAll('button').forEach((b) => (b.disabled = true));
   initAudio();
   startMusic();
-  if (VOICE_MODE !== 'tts') ['intro_1', 'intro_2', 'pult_fehlt'].forEach((id) => loadVoice(id));
+  if (VOICE_MODE !== 'tts') {
+    const firstLines = saved ? ['zurueck'] : ['intro_1', 'intro_2', 'intro_3', 'intro_4'];
+    firstLines.forEach((id) => loadVoice(id));
+  }
   if (VIDEOS.has('vid_feuerwerk')) setTimeout(() => fetch('assets/video/vid_feuerwerk.mp4').catch(() => {}), 8000);
   try {
     if (S.voice && VOICE_MODE !== 'audio' && window.speechSynthesis && window.SpeechSynthesisUtterance) {

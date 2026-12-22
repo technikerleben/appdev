@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { statSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { repair, HEBEL_ZIEL, HEBEL_START, CODE_ZIEL, WORT, TASTEN, SCHILDER } from '../js/state.js';
 import { ITEMS, LINES } from '../js/texte.js';
@@ -43,9 +44,12 @@ test('Eine fr체her verbrannte Luftschlange ist erneut auffindbar', () => {
   const { f } = load({ luftschlange: true, luftschlangeWeg: true });
   assert.equal(f.luftschlange, false);
 });
-test('Brummels Spielzeug wird genau einmal verbraucht', () => {
-  assert.deepEqual(load({ gebastelt: true, katzeRennt: true }, ['korken', 'luftschlange']).inv, ['spielzeug']);
-  assert.deepEqual(load({ katzeWeg: true }, ['spielzeug']).inv, []);
+test('Altes Spielzeug wird zerlegt, eine erreichte Sicherung bleibt erreichbar', () => {
+  const restored = load({ gebastelt: true, katzeRennt: true }, ['spielzeug']);
+  assert.deepEqual(restored.inv, ['korken', 'luftschlange']);
+  assert.ok(!restored.f.katzeWeg && !restored.f.katzeRennt);
+  assert.deepEqual(repair(restored, ITEMS).inv, restored.inv);
+  assert.deepEqual(load({ katzeWeg: true, mitSchachtelGelockt: true, erbsen: true }, ['spielzeug']).inv, ['knallerbsen']);
 });
 
 test('Alte Spielst채nde erhalten die Schachtel auch nach dem Einsetzen des Schl체ssels zur체ck', () => {
@@ -54,8 +58,9 @@ test('Alte Spielst채nde erhalten die Schachtel auch nach dem Einsetzen des Schl�
   assert.deepEqual(load({ erbsen: true }, ['knallerbsen', 'knallerbsen']).inv, ['knallerbsen']);
   assert.deepEqual(load({}).inv, []);
 });
-test('Beim Rascheln bleiben Schachtel und unbenutztes Spielzeug erhalten', () => {
-  const f = { erbsen: true, katzeWeg: true, mitSchachtelGelockt: true };
-  assert.deepEqual(load(f).inv, ['knallerbsen']);
-  assert.deepEqual(load({ ...f, gebastelt: true }, ['knallerbsen', 'spielzeug']).inv, ['knallerbsen', 'spielzeug']);
+test('Funki und Pumpernickel haben f체r jede Zeile eine lokale Aufnahme', () => {
+  for (const [id, [speaker]] of Object.entries(LINES)) {
+    if (speaker === 'funki' || speaker === 'pk')
+      assert.ok(statSync(new URL(`../assets/audio/stimmen/${id}.mp3`, import.meta.url)).size > 1000, id);
+  }
 });

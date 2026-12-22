@@ -1,6 +1,6 @@
 import { loadVoice, playVoice, stopVoiceAudio } from './audio.js';
 import { S } from './state.js';
-export const VOICE_MODE = 'tts'; // hybrid: Aufnahmen bevorzugen, audio: nur Aufnahmen
+export const VOICE_MODE = 'hybrid'; // hybrid: Aufnahmen bevorzugen, audio: nur Aufnahmen
 let cancelCurrent;
 export function stopVoice() {
   cancelCurrent?.();
@@ -46,9 +46,16 @@ export function speakTTS(text, who = 'me') {
 }
 export async function voice(id, text, who, cancelled) {
   if (!S.voice) return 'off';
-  if (VOICE_MODE === 'tts' || !id || who === 'me') return VOICE_MODE === 'audio' ? 'off' : speakTTS(text, who);
+  if (VOICE_MODE === 'tts' || !id || (who !== 'funki' && who !== 'pk'))
+    return VOICE_MODE === 'audio' ? 'off' : speakTTS(text, who);
   const buf = await Promise.race([loadVoice(id), new Promise((resolve) => setTimeout(resolve, 2000, null))]);
   if (cancelled() || !S.voice) return 'off';
-  if (buf) return playVoice(buf);
+  if (buf) {
+    try {
+      return await playVoice(buf);
+    } catch {
+      if (cancelled() || !S.voice) return 'off';
+    }
+  }
   return VOICE_MODE === 'hybrid' ? speakTTS(text, who) : 'off';
 }

@@ -1,5 +1,5 @@
 // Alle Texte des Spiels an einem Ort: Sprechertexte, gesprochene Zeilen, Gegenstände.
-// Aufnahmen liegen in assets/audio/stimmen/<id>.mp3. Derzeit spricht die Gerätestimme.
+// Aufnahmen liegen in assets/audio/stimmen/<id>.mp3. Funki und Pumpernickel haben eigene Piper-Stimmen.
 // Audio-Tags in eckigen Klammern (englisch) sind für ElevenLabs v3 und werden im Spiel nicht angezeigt.
 
 // ================= Sprechertexte =================
@@ -21,9 +21,8 @@ export const LINES = {
   jetzt: ['funki', '[shouts] Jetzt! Drück den roten Knopf!'],
   // --- Unterwegs ---
   schuppen_dunkel: ['funki', '[nervous] Hu, ist das dunkel hier. Hast du etwas zum Leuchten?'],
-  kater_schlaeft: ['funki', 'Brummel schläft auf der Sicherung! Schau mal, sein Ohr zuckt. Ob er spielen möchte?'],
-  kater_weg: ['funki', '[laughs] Da flitzt er seinem Spielzeug hinterher! Und da liegt die Sicherung!'],
-  kater_rascheln: ['funki', '[giggles] Brummel denkt wohl, in der Schachtel sind Leckerlis! Da liegt die Sicherung!'],
+  kater_schlaeft: ['funki', 'Brummel schläft auf der Sicherung! Wie kriegen wir diesen Schlafkater bloß von der Kiste?'],
+  kater_weg: ['funki', '[startled] Huch! Bei dem Knall ist Brummel gleich abgehauen. Da liegt die Sicherung!'],
   polaroid: ['funki', 'Ein Foto von den Wichteln! Guck mal genau hinter sie – wie stehen da die Hebel?'],
   wimmelbild: [
     'funki',
@@ -67,14 +66,22 @@ export const LINES = {
   orakel: ['funki', 'Was siehst du im Wachs? Ein Wichtel? [giggles] Na, das ist ja eine Überraschung.'],
 
   // --- Tipps (3 Stufen je Rätsel, Stufe 3 verrät die Lösung) ---
-  tipp_sicherung_1: ['funki', 'Im Schuppen ist die Ersatzsicherung. Wie könntest du Brummel zum Spielen einladen?'],
-  tipp_sicherung_2: [
-    'funki',
-    'Brummel liebt bunte Bänder. Was kannst du an ein Band knoten, damit es über den Boden hüpft?',
-  ],
+  tipp_frage: ['funki', 'Soll ich dir die Lösung verraten?'],
+  tipp_fach: ['funki', 'Das leere Fach links am Pult wartet auf die Sicherung.'],
+  tipp_kiste: ['funki', 'Schau nach, was unter Brummel auf der Kiste lag.'],
+  tipp_licht: ['funki', 'Auf der Fensterbank im Bauwagen findest du eine Taschenlampe. Benutze sie im Schuppen.'],
+  tipp_knall: ['funki', 'Du hast schon etwas im Gepäck, das Peng macht!'],
+  tipp_erbsen: ['funki', 'Wähle die Knallerbsen aus und tippe auf Brummels Kiste. Der Knall verjagt ihn.'],
+  tipp_schloss: ['funki', 'Steck den Schlüssel rechts neben den Hebeln ins Schloss.'],
+  tipp_tausch: ['funki', 'Pumpernickel möchte etwas, das knallt. Durchsuche die Holzkiste im Bauwagen.'],
+  tipp_teilen: ['funki', 'Pumpernickel möchte etwas, das knallt. Schau mal in dein Inventar!'],
+  tipp_zaehlen: ['funki', 'Öffne das Bild. Schalte „Markieren“ ein und tippe jeden Glücksbringer einmal an.'],
+  tipp_foto: ['funki', 'Öffne das Foto am Pult und tippe auf „Anheften“. Vergleiche jeden Hebel mit dem Foto.'],
+  tipp_sicherung_1: ['funki', 'Im Schuppen liegt die Sicherung unter Brummel. Was könnte ihn plötzlich aufschrecken?'],
+  tipp_sicherung_2: ['funki', 'In der Holzkiste auf dem Regal im Bauwagen steckt etwas, das knallt.'],
   tipp_sicherung_3: [
     'funki',
-    'Hol den Korken vom Regal im Bauwagen und die Luftschlange von der Werkbank im hellen Schuppen. Tippe im Inventar beide nacheinander an. Gib Brummel das Spielzeug.',
+    'Öffne die Holzkiste im Bauwagen. Mach im Schuppen mit der Taschenlampe Licht. Wähle die Knallerbsen aus und tippe auf Brummels Kiste.',
   ],
   tipp_hebel_1: ['funki', 'Die Hebel stehen falsch. Hat vielleicht jemand ein Foto gemacht, wie sie vorher standen?'],
   tipp_hebel_2: ['funki', 'Hinter dem Ofen klemmt ein Foto. Gibt es im Schuppen etwas Langes aus Metall?'],
@@ -109,12 +116,6 @@ export const LINES = {
 // ================= Gegenstände =================
 // img = Dateiname in assets/img/objekte (ohne Endung)
 export const ITEMS = {
-  spielzeug: {
-    name: 'Katzenspielzeug',
-    emoji: '🧶',
-    img: 'item_luftschlange',
-    look: 'Ein Korken am bunten Band. Wenn ich daran ziehe, hüpft er wie eine kleine Maus!',
-  },
   knallerbsen: {
     name: 'Knallerbsen',
     emoji: '💥',
@@ -137,7 +138,7 @@ export const ITEMS = {
     name: 'Luftschlange',
     emoji: '🎏',
     img: 'item_luftschlange',
-    look: 'Eine lange Luftschlange. Da könnte ich etwas Leichtes dranbinden.',
+    look: 'Eine lange, bunte Luftschlange für die Silvesterparty.',
   },
   zange: {
     name: 'Kaminzange',
@@ -176,7 +177,7 @@ export const ITEMS = {
     name: 'Sektkorken',
     emoji: '🍾',
     img: 'item_korken',
-    look: 'Ein Sektkorken. Leicht und rund. Wenn ich ihn an ein Band binde, kann er hüpfen.',
+    look: 'Ein Sektkorken. Plopp! Der ist bestimmt bis ans Regal geflogen.',
   },
   wachsgiessen: {
     name: 'Wachsgieß-Set',

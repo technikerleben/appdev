@@ -49,16 +49,17 @@ export function repair(data, items) {
     if (f.ok_sicherung) inv.delete('sicherung');
     else inv.add('sicherung');
   }
-  if (f.katzeWeg && !f.mitSchachtelGelockt) inv.delete('spielzeug');
-  else if (f.gebastelt || inv.has('spielzeug')) {
-    f.gebastelt = f.korken = f.luftschlange = true;
-    inv.delete('korken');
-    inv.delete('luftschlange');
-    inv.add('spielzeug');
+  // Altes Katzenspielzeug vor dem ersten Knall wieder in seine Teile zerlegen.
+  if (!f.katzeWeg && (f.gebastelt || data.inv.includes('spielzeug'))) {
+    f.korken = f.luftschlange = true;
+    inv.add('korken');
+    inv.add('luftschlange');
   } else if (f.luftschlangeWeg) {
     f.luftschlange = false;
-    delete f.luftschlangeWeg;
   }
+  delete f.luftschlangeWeg;
+  delete f.mitSchachtelGelockt;
+  delete f.gebastelt;
   delete f.gezaehlt;
   delete f.katzeRennt;
   f.bereit = CHAINS.every((c) => f['ok_' + c]);

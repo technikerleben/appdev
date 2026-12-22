@@ -208,43 +208,6 @@
     rotate: -4deg;
   }
 }
-.chase {
-  position: absolute;
-  left: 580px;
-  top: 522px;
-  width: 122px;
-  height: 122px;
-  pointer-events: none;
-  animation: chase 1.2s forwards;
-  z-index: 3;
-}
-.chase img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.item .toyCork,
-.chase .toyCork {
-  width: 46%;
-  height: 46%;
-  left: 51%;
-  top: 49%;
-  rotate: 26deg;
-}
-@keyframes chase {
-  0% {
-    translate: 0 0;
-  }
-  35% {
-    translate: -135px 128px;
-  }
-  100% {
-    translate: -800px 40px;
-    rotate: -55deg;
-  }
-}
 /* Die bemalten Knäufe stammen aus dem Foto der Wichtel. */
 .lever,
 .letterkey,

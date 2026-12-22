@@ -151,22 +151,22 @@ def test(browser, mobile, url):
         assert pg.evaluate(
             """()=>{const r=document.querySelector('#stage').getBoundingClientRect();return [...document.querySelectorAll('#invActions button,.exitbtn')].every(e=>{let b=e.getBoundingClientRect();return !b.width||b.left>=r.left&&b.right<=r.right})}"""
         )
+        item("luftschlange")
+        idle()
+        assert "spielzeug" not in state("inv") and not state("f.katzeWeg")
+        use("luftschlange", "kater")
+        assert not state("f.katzeWeg") and not pg.locator(hs("sicherung_hs")).count()
         if mobile:
-            item("korken")  # Auswahl aufheben, ohne zu basteln
-            assert "spielzeug" not in state("inv")
             use("knallerbsen", "kater")
             assert state("f.katzeWeg") and state("inv").count("knallerbsen") == 1
             resume()
         else:
-            item("luftschlange")
-            idle()
-            assert "spielzeug" in state("inv")
-            item("spielzeug")
-            click(hs("kater"))
-            pg.wait_for_selector(".chase")
+            item("knallerbsen")
+            click(hs("kiste"))
+            pg.wait_for_selector(".sprite.run")
             resume()
-            assert "spielzeug" in state("inv") and not state("f.katzeWeg")
-            use("spielzeug", "kater")
+            assert "knallerbsen" in state("inv") and not state("f.katzeWeg")
+            use("knallerbsen", "kiste")
         assert state("f.katzeWeg") and state("inv").count("knallerbsen") == 1
         act("sicherung_hs")
         go("Zum Wald")
@@ -233,7 +233,8 @@ def test(browser, mobile, url):
         shot("end")
         assert pg.locator(".endcard.on").is_visible()
         assert pg.evaluate("localStorage.getItem('wichtel-alarm-spielstand-v2')===null")
-        assert not voices, voices
+        loaded = {url.rsplit("/", 1)[-1] for url in voices}
+        assert {"intro_1.mp3", "kater_weg.mp3", "pk_3.mp3", "tipp_frage.mp3", "finale.mp3"} <= loaded, loaded
         assert not errors, errors
         print("OK", mobile, pg.inner_text(".endcard"))
     except Exception:

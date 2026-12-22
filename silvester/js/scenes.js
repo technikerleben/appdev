@@ -116,7 +116,7 @@ export function createScenes(pultWidgets) {
         !S.f.luftschlange && { hs: 'luftschlange_hs', img: 'item_luftschlange', x: 340, y: 539, w: 156, emoji: '🎏' },
         !S.f.zange && { hs: 'zange_hs', img: 'item_zange', x: 1214, y: 436, w: 64, emoji: '🥢', top: true }, // hängt an der Wand neben der Kiste
         !S.f.wachs && { hs: 'wachs_hs', img: 'item_wachsgiessen', x: 140, y: 537, w: 106, emoji: '🕯️' },
-        S.f.katzeRennt && { hs: 'kater', img: 'brummel_schlafend', x: 937, y: 470, w: 268, emoji: '🐈', cls: 'run' },
+        S.f.katzeRennt && { hs: 'kater', img: 'brummel_erschrocken', x: 937, y: 470, w: 268, emoji: '🐈', cls: 'run' },
         !S.f.katzeWeg &&
           !S.f.katzeRennt && {
             hs: 'kater',

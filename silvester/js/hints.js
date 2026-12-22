@@ -20,22 +20,18 @@ export function focusHint() {
     ...open,
   ].find((c) => open.includes(c));
 }
+// Auch situationsabhängige Tipps verwenden eine aufgenommene Zeile.
 export function contextualTip(c, n) {
   if (c === 'sicherung') {
-    if (has('sicherung')) return 'Das leere Fach links am Pult wartet auf die Sicherung.';
-    if (S.f.katzeWeg) return 'Schau nach, was unter Brummel auf der Kiste lag.';
-    if (has('spielzeug')) return 'Probier dein neues Spielzeug bei Brummel im Schuppen aus!';
-    if (!S.f.licht && n === 2)
-      return 'Auf der Fensterbank im Bauwagen findest du eine Taschenlampe. Benutze sie im Schuppen.';
-    if (S.f.licht && has('knallerbsen') && n === 2) return 'Brummel spitzt die Ohren, wenn etwas raschelt.';
-    if (S.f.licht && has('knallerbsen') && n === 3)
-      return 'Tippe auf die Knallerbsen und dann auf Brummel. Das Rascheln der Schachtel lockt ihn von der Kiste.';
+    if (has('sicherung')) return 'tipp_fach';
+    if (S.f.katzeWeg) return 'tipp_kiste';
+    if (!S.f.licht && n === 2) return 'tipp_licht';
+    if (has('knallerbsen') && n === 2) return 'tipp_knall';
+    if (S.f.licht && has('knallerbsen') && n === 3) return 'tipp_erbsen';
   }
-  if (c === 'schluessel' && has('schluessel')) return 'Steck den Schlüssel rechts neben den Hebeln ins Schloss.';
+  if (c === 'schluessel' && has('schluessel')) return 'tipp_schloss';
   if (c === 'schluessel' && S.f.pkGesehen && n === 2)
-    return 'Pumpernickel möchte etwas, das knallt. Durchsuche die Holzkiste im Bauwagen.';
-  if (c === 'code' && has('wimmelbild') && n === 2)
-    return 'Öffne das Bild. Schalte „Markieren“ ein und tippe jeden Glücksbringer einmal an.';
-  if (c === 'hebel' && has('polaroid') && n === 2)
-    return 'Öffne das Foto am Pult und tippe auf „Anheften“. Vergleiche jeden Hebel mit dem Foto.';
+    return has('knallerbsen') ? 'tipp_teilen' : 'tipp_tausch';
+  if (c === 'code' && has('wimmelbild') && n === 2) return 'tipp_zaehlen';
+  if (c === 'hebel' && has('polaroid') && n === 2) return 'tipp_foto';
 }
