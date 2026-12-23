@@ -15,6 +15,7 @@ export function zeigeEltern(u) {
     const e = h('textarea', { value: o[k].join('\n'), oninput: () => { o[k] = e.value.split('\n').map(t => t.trim()).filter(Boolean); } });
     return h('label', {}, name, e);
   };
+  const pokemon = o => { o.pokemon ??= ''; return feld('Pokémon (darf leer bleiben)', o, 'pokemon'); };
   const ort = (o, nr) => {
     const k = h('p', { className: 'koord' });
     const male = z => { k.textContent = `${o.lat.toFixed(5)}, ${o.lon.toFixed(5)}${z || ''}`; }; male();
@@ -34,12 +35,12 @@ export function zeigeEltern(u) {
     wahl.value = o.art;
     const maleL = () => loes.replaceChildren(zeilen(o.art === 'reihenfolge' ? 'Teile in richtiger Reihenfolge, je Zeile eins' : 'Gültige Antworten, je Zeile eine', o, 'loesungen')); maleL();
     return h('details', { open: offen === n }, h('summary', {}, `${n + 1}. ${o.ort}`), ort(o, n),
-      feld('Name', o, 'ort'), feld('Hinweis zum Ort', o, 'weg', 'textarea'), feld('Rätsel', o, 'frage', 'textarea'),
+      feld('Name', o, 'ort'), pokemon(o), feld('Hinweis zum Ort', o, 'weg', 'textarea'), feld('Rätsel', o, 'frage', 'textarea'),
       h('label', {}, 'Art', wahl), loes, zeilen('Tipps, je Zeile einer', o, 'tipps'),
       feld('Radius in Metern', o, 'radius', 'input', { type: 'number', min: 5, max: 200 }),
       h('div', { className: 'zeile' },
         s.stationen.length < 12 ? h('button', { type: 'button', onclick: () => {
-          s.stationen.splice(n + 1, 0, { ...structuredClone(o), ort: 'Neue Station', weg: '', frage: '', art: 'eingabe', loesungen: [], tipps: [] });
+          s.stationen.splice(n + 1, 0, { ...structuredClone(o), ort: 'Neue Station', pokemon: '', weg: '', frage: '', art: 'eingabe', loesungen: [], tipps: [] });
           s.code = s.code.slice(0, n + 1) + '1' + s.code.slice(n + 1); offen = n + 1; zeigeEltern(u); } }, 'Station danach einfügen') : null,
         s.stationen.length > 1 ? h('button', { type: 'button', onclick: () => {
           if (!confirm(`„${o.ort}“ entfernen?`)) return;

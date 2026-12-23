@@ -1,8 +1,8 @@
-# Klappers Schatz – GPS-Schnitzeljagd durch Wengern
+# Relaxo und der Schatz – GPS-Schnitzeljagd durch Wengern
 
 Prototyp. Aufruf: `/schnitzeljagd/`. Kein Build.
 
-Die Kinder laufen zu echten Orten. Ist das Handy nah genug, öffnet sich ein Rätsel. Jede Lösung bringt eine Zahl für das Schloss an der Schatzkiste.
+Die Kinder laufen zu echten Orten. Ist das Handy nah genug, öffnet sich ein Rätsel. An jeder Station wartet ein wildes Pokémon (nur als Text, die Bilder sind eigene). Jede Lösung holt es ins Team und bringt eine Zahl für das Schloss an der Schatzkiste.
 
 | Datei | Inhalt |
 |---|---|

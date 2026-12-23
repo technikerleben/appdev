@@ -1,5 +1,5 @@
 import { entfernung, richtung, zaehleTreffer, temperatur, meterText, MAX_UNGENAU } from './geo.js';
-import { KARTE, STANDARD, richtig, pruefe, entpacke } from './strecke.js';
+import { KARTE, STANDARD, richtig, pruefe, entpacke, erneuere } from './strecke.js';
 import { zeigeEltern } from './eltern.js';
 
 const L = window.L, $ = id => document.getElementById(id);
@@ -13,9 +13,10 @@ export function h(tag, attr = {}, ...kinder) {
   e.append(...kinder.filter(x => x !== null && x !== undefined));
   return e;
 }
-const klapper = klein => h('img', { src: 'icon.svg', alt: 'Klapper, der Mühlenkobold', className: 'klapper' + (klein ? ' klein' : '') });
+const gras = art => h('img', { src: 'gras.svg', alt: '', className: 'gras ' + (art || '') });
+const wer = o => o.pokemon?.trim();
 
-let strecke = lies('strecke');
+let strecke = erneuere(lies('strecke'));
 if (!strecke || pruefe(strecke).length) strecke = structuredClone(STANDARD);
 const NEU = { i: 0, offen: false, fertig: false, tipps: 0 };
 let stand = lies('stand');
@@ -177,11 +178,11 @@ function starte(alsProbe, weiter) {
 export function zeigeStart() {
   laeuft = false; ['oben', 'suche', 'mitte'].forEach(i => { $(i).hidden = true; });
   if (!probe && stand && (stand.i || stand.offen)) {
-    return blatt(true, klapper(), h('h1', {}, strecke.titel), h('p', {}, stand.fertig ? 'Ihr habt den Schatz schon gefunden.' : `Ihr habt schon ${stand.i} von ${strecke.stationen.length} Zahlen.`),
+    return blatt(true, gras(), h('h1', {}, strecke.titel), h('p', {}, stand.fertig ? 'Ihr habt den Schatz schon gefunden.' : `Ihr habt schon ${stand.i} von ${strecke.stationen.length} Zahlen.`), team(),
       h('button', { className: 'gross', onclick: () => starte(false, true) }, stand.fertig ? 'Noch einmal ansehen' : 'Weitersuchen'),
       h('button', { className: 'gross zweit', onclick: () => { if (confirm('Wirklich von vorn anfangen? Die gefundenen Zahlen sind dann weg.')) starte(false, false); } }, 'Von vorn anfangen'), elternKnopf());
   }
-  blatt(true, klapper(), h('h1', {}, strecke.titel), h('p', {}, strecke.intro),
+  blatt(true, gras(), h('h1', {}, strecke.titel), h('p', {}, strecke.intro),
     h('button', { className: 'gross', onclick: () => starte(false, false) }, 'Los geht’s'),
     h('button', { className: 'gross zweit', onclick: () => starte(true, false) }, 'Zu Hause ausprobieren'), elternKnopf());
 }
@@ -210,15 +211,15 @@ function zeigeRaetsel() {
     const e = h('input', { className: 'antwort', autocomplete: 'off', autocapitalize: 'off', spellcheck: false, 'aria-label': 'Eure Antwort', placeholder: 'Eure Antwort' });
     feld = h('form', { onsubmit: ev => { ev.preventDefault(); richtig(s, e.value) ? geloest() : nein(e); } }, e, h('button', { className: 'gross' }, 'Antwort prüfen'));
   }
-  blatt(false, klapper(true), h('h2', {}, s.ort), h('p', { className: 'frage' }, s.frage), feld, tippBox, h('button', { className: 'text', onclick: schliesse }, 'Zurück zur Karte'));
+  blatt(false, gras('raschelt'), h('p', { className: 'ortname' }, s.ort), h('h2', {}, wer(s) ? `Ein wildes ${wer(s)} erscheint!` : 'Hier raschelt etwas!'), h('p', { className: 'frage' }, s.frage), feld, tippBox, h('button', { className: 'text', onclick: schliesse }, 'Zurück zur Karte'));
   maleTipps();
 }
 function geloest() {
-  const z = strecke.code[stand.i];
+  const z = strecke.code[stand.i], freund = wer(ziel());
   stand = { ...NEU, i: stand.i + 1 }; treffer = 0; sichere();
   klang([523, 784, 1047]); maleSchloss();
-  blatt(true, h('h2', {}, 'Richtig! Klapper rückt eine Zahl heraus.'), h('div', { className: 'ziffer' }, z),
-    h('p', {}, amEnde() ? 'Das war die letzte Zahl.' : `Noch ${strecke.stationen.length - stand.i} ${strecke.stationen.length - stand.i === 1 ? 'Zahl fehlt' : 'Zahlen fehlen'}.`),
+  blatt(true, h('h2', {}, freund ? `Richtig! ${freund} kommt in euer Team und bringt euch eine Zahl.` : 'Richtig! Ihr bekommt eine Zahl.'), h('div', { className: 'ziffer' }, z),
+    h('p', {}, amEnde() ? 'Euer Team ist komplett.' : `Noch ${strecke.stationen.length - stand.i} ${strecke.stationen.length - stand.i === 1 ? 'Zahl fehlt' : 'Zahlen fehlen'}.`),
     h('button', { className: 'gross', onclick: () => { schliesse(); maleSchloss(stand.i - 1); if (ich) probe ? zeigeBeide() : zentriere(); } }, amEnde() ? 'Auf zum Schatz' : 'Weiter geht’s'));
 }
 function zeigeSchloss() {
@@ -231,9 +232,10 @@ function zeigeSchloss() {
       else { klang([220, 175]); raeder.classList.remove('falsch'); void raeder.offsetWidth; raeder.classList.add('falsch'); hinweis('Klack … das Schloss bleibt zu.'); }
     } }, 'Schloss öffnen'), h('button', { className: 'text', onclick: schliesse }, 'Zurück zur Karte'));
 }
+const team = () => { const t = strecke.stationen.slice(0, stand.i).map(wer).filter(Boolean); return t.length ? h('div', {}, h('p', {}, 'Euer Team:'), h('ul', { className: 'team' }, ...t.map(n => h('li', {}, n)))) : null; };
 function zeigeEnde() {
   klang([523, 659, 784, 1047, 1319]); navigator.vibrate?.([100, 50, 100, 50, 400]);
-  blatt(true, klapper(), h('h1', {}, 'Offen!'), h('p', { className: 'frage' }, strecke.finale.ende),
+  blatt(true, gras(), h('h1', {}, 'Geschafft!'), h('p', { className: 'frage' }, strecke.finale.ende), team(),
     h('button', { className: 'gross', onclick: () => { probe = false; stoppeGps(); stand = lies('stand'); zeigeStart(); } }, 'Zum Anfang'));
   konfetti();
 }
@@ -301,10 +303,10 @@ new ResizeObserver(() => document.documentElement.style.setProperty('--sucheH', 
 if (!location.pathname.endsWith('/')) history.replaceState(null, '', location.pathname + '/' + location.hash);
 function ausLink() {
   if (!location.hash.startsWith('#s=')) return false;
-  let neu = null; try { neu = entpacke(location.hash.slice(3)); } catch { /* unten gemeldet */ }
+  let neu = null; try { neu = erneuere(entpacke(location.hash.slice(3))); } catch { /* unten gemeldet */ }
   history.replaceState(null, '', location.pathname);
   if (!neu || pruefe(neu).length) { zeigeStart(); hinweis('Der Link ist unvollständig. Bitte neu schicken lassen.', 6000); return true; }
-  blatt(true, klapper(), h('h2', {}, 'Neue Strecke bekommen'), h('p', {}, `„${neu.titel}“ mit ${neu.stationen.length} Stationen. Sie ersetzt die Strecke auf diesem Handy.`),
+  blatt(true, gras(), h('h2', {}, 'Neue Strecke bekommen'), h('p', {}, `„${neu.titel}“ mit ${neu.stationen.length} Stationen. Sie ersetzt die Strecke auf diesem Handy.`),
     h('button', { className: 'gross', onclick: () => { stand = null; merke('stand', null); umgebung.speichere(neu); zeigeStart(); } }, 'Übernehmen'),
     h('button', { className: 'gross zweit', onclick: zeigeStart }, 'Nicht übernehmen'));
   return true;

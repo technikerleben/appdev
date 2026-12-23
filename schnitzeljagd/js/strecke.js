@@ -6,39 +6,40 @@ export const KARTE = {
   grenzen: [[51.3986075, 7.3338650], [51.4040090, 7.3526297]]
 };
 
+// pokemon: wer an der Station wartet (darf fehlen)
 // art: 'eingabe'      -> loesungen = alle Antworten, die gelten
 // art: 'reihenfolge'  -> loesungen = die Teile in der richtigen Reihenfolge
 export const STANDARD = {
   version: 1,
-  titel: 'Klappers Schatz',
+  titel: 'Relaxo und der Schatz',
   code: '4729',
   zielZeigen: false,
-  intro: 'Im alten Mühlchen von Wengern wohnt Klapper, der Mühlenkobold. Er hat eure Schatzkiste mit einem Zahlenschloss verriegelt und die Zahlen im Dorf versteckt. Wer seine Rätsel löst, bekommt sie zurück.',
+  intro: 'In Wengern sind wilde Pokémon aufgetaucht! Ein Relaxo ist vor eurer Schatzkiste eingeschlafen, und die Zahlen für das Schloss haben sich vier andere Pokémon geschnappt. Findet sie, löst ihre Rätsel und holt sie in euer Team.',
   finale: {
-    ort: 'Spielplatz am Mühlchen', lat: 51.401251, lon: 7.342759, radius: 20,
-    weg: 'Alle Zahlen sind da! Lauft zurück zu dem Ort, den ihr gerade entziffert habt.',
-    text: 'Hier in der Nähe steht die Kiste. Dreht eure Zahlen ins Schloss.',
-    ende: 'Klapper gibt sich geschlagen. Der Schatz gehört euch!'
+    ort: 'Spielplatz am Mühlchen', pokemon: 'Relaxo', lat: 51.401251, lon: 7.342759, radius: 20,
+    weg: 'Euer Team ist komplett! Lauft zu dem Ort, den Enton euch verraten hat.',
+    text: 'Pssst, hier schläft Relaxo. Stellt leise eure Zahlen ein, dann wacht es auf und gibt die Kiste frei.',
+    ende: 'Relaxo gähnt, streckt sich und rollt zur Seite. Der Schatz gehört euch!'
   },
   stationen: [
-    { ort: 'Dorfkirche', lat: 51.401178, lon: 7.341965, radius: 20,
-      weg: 'Sucht das alte Haus mit Turm und Glocken.',
-      frage: 'Klapper zählt Glockenschläge: Um ein Uhr schlägt es einmal, um zwei Uhr zweimal, um drei Uhr dreimal. Wie viele Schläge sind das zusammen?',
+    { ort: 'Dorfkirche', pokemon: 'Palimpalim', lat: 51.401178, lon: 7.341965, radius: 20,
+      weg: 'Hört ihr das Klingeln? Dieses Pokémon mag Glocken. Sucht das alte Haus mit dem Turm.',
+      frage: 'Palimpalim läutet mit der Kirche um die Wette. Um ein Uhr schlägt es einmal, um zwei Uhr zweimal, um drei Uhr dreimal. Wie viele Schläge sind das zusammen?',
       art: 'eingabe', loesungen: ['6', 'sechs'],
       tipps: ['Rechnet alle drei Uhrzeiten zusammen.', '1 + 2 + 3'] },
-    { ort: 'Das Mühlchen', lat: 51.401211, lon: 7.343017, radius: 20,
-      weg: 'Klapper ist nach Hause gelaufen. Sucht das kleine Fachwerkhaus am Bach.',
-      frage: 'In der Mühle ist alles durcheinander. Tippt der Reihe nach an: Wie wird aus Korn ein Brot?',
+    { ort: 'Das Mühlchen', pokemon: 'Hefel', lat: 51.401211, lon: 7.343017, radius: 20,
+      weg: 'Hier duftet es nach frischem Teig. Sucht das kleine Fachwerkhaus am Bach.',
+      frage: 'Hefel hat Hunger und bringt alles durcheinander. Tippt der Reihe nach an: Wie wird aus Korn ein Brot?',
       art: 'reihenfolge', loesungen: ['Korn ernten', 'Mehl mahlen', 'Teig kneten', 'Brot backen', 'Aufessen'],
       tipps: ['Womit fängt der Bauer an?', 'Erst kommt das Korn, dann das Mehl.'] },
-    { ort: 'Brücke über die Elbsche', lat: 51.401727, lon: 7.343832, radius: 20,
-      weg: 'Folgt dem Wasser, bis ihr trocken auf die andere Seite kommt.',
-      frage: 'Ich habe ein Bett und schlafe nie. Ich laufe immer und habe keine Beine. Wer bin ich?',
-      art: 'eingabe', loesungen: ['Bach', 'der Bach', 'Fluss', 'der Fluss', 'Elbsche', 'die Elbsche', 'Elbschebach', 'Wasser', 'das Wasser', 'Ruhr', 'die Ruhr'],
-      tipps: ['Schaut mal nach unten.', 'Es ist nass und fließt zur Ruhr.'] },
-    { ort: 'Uferweg', lat: 51.401937, lon: 7.344594, radius: 20,
-      weg: 'Geht am Wasser entlang weiter, immer mit der Strömung.',
-      frage: 'Klapper hat euch einen Zettel hingelegt, aber er schreibt gern verkehrt herum: ZTALPLEIPS',
+    { ort: 'Brücke über die Elbsche', pokemon: 'Karpador', lat: 51.401727, lon: 7.343832, radius: 20,
+      weg: 'Platsch! Folgt dem Bach, bis ihr trocken auf die andere Seite kommt.',
+      frage: 'Karpador kann fast nur platschen. Aber wehe, es entwickelt sich! Welches riesige Pokémon wird aus ihm?',
+      art: 'eingabe', loesungen: ['Garados'],
+      tipps: ['Es ist blau, lang und sieht aus wie ein wütender Drache.', 'G A R _ D _ S'] },
+    { ort: 'Uferweg', pokemon: 'Enton', lat: 51.401937, lon: 7.344594, radius: 20,
+      weg: 'Da watschelt etwas Gelbes am Wasser. Geht am Bach entlang weiter, immer mit der Strömung.',
+      frage: 'Enton weiß, wo Relaxo schläft. Aber es hat Kopfweh und redet verkehrt herum: ZTALPLEIPS',
       art: 'eingabe', loesungen: ['Spielplatz', 'der Spielplatz', 'zum Spielplatz'],
       tipps: ['Fangt beim letzten Buchstaben an.', 'Dort gibt es etwas zum Klettern und Rutschen.'] }
   ]
@@ -55,9 +56,17 @@ export function richtig(station, antwort) {
   return a !== '' && station.loesungen.some(l => norm(l) === a);
 }
 
+// Strecken mit der alten Kobold-Geschichte: gesetzte Orte und Code behalten, Texte erneuern
+export function erneuere(s) {
+  if (s?.titel !== 'Klappers Schatz' || pruefe(s).length || s.stationen.length !== STANDARD.stationen.length) return s;
+  const n = structuredClone(STANDARD), ort = (neu, alt) => Object.assign(neu, { lat: alt.lat, lon: alt.lon, radius: alt.radius });
+  n.code = s.code; n.zielZeigen = !!s.zielZeigen; ort(n.finale, s.finale); n.stationen.forEach((o, i) => ort(o, s.stationen[i]));
+  return n;
+}
+
 export function pruefe(s) {
   const f = [], text = v => typeof v === 'string' && v.length <= 2000;
-  const ortOk = o => o && text(o.ort) && text(o.weg) && Number.isFinite(o.lat) && Math.abs(o.lat) <= 85
+  const ortOk = o => o && text(o.ort) && text(o.weg) && (o.pokemon === undefined || text(o.pokemon)) && Number.isFinite(o.lat) && Math.abs(o.lat) <= 85
     && Number.isFinite(o.lon) && Math.abs(o.lon) <= 180 && o.radius >= 5 && o.radius <= 200;
   if (!s || s.version !== 1 || !text(s.titel) || !text(s.intro)) return ['Das ist keine gültige Strecke.'];
   if (!Array.isArray(s.stationen) || !s.stationen.length || s.stationen.length > 12) return ['Es braucht 1 bis 12 Stationen.'];

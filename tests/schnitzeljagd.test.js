@@ -32,7 +32,7 @@ test('Schnitzeljagd: Antworten werden nachsichtig verglichen', async () => {
   const m = await lade(), s = m.STANDARD.stationen;
   assert.ok(m.richtig(s[0], ' Sechs '));
   assert.ok(!m.richtig(s[0], ''));
-  assert.ok(m.richtig(s[2], 'Der BACH!'));
+  assert.ok(m.richtig(s[2], ' GARADOS! '));
   assert.ok(m.richtig(s[1], [...s[1].loesungen]));
   assert.ok(!m.richtig(s[1], [...s[1].loesungen].reverse()));
   assert.strictEqual([...'ZTALPLEIPS'].reverse().join(''), 'SPIELPLATZ');
@@ -49,4 +49,14 @@ test('Schnitzeljagd: Strecke übersteht den Weg durch den Link, Unsinn nicht', a
 test('Schnitzeljagd: Offline-Liste nennt nur vorhandene Dateien', () => {
   const fs = require('node:fs'), t = fs.readFileSync('schnitzeljagd/sw.js', 'utf8');
   for (const [, d] of t.match(/DATEIEN = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)) assert.ok(fs.existsSync('schnitzeljagd/' + d), d);
+});
+
+test('Schnitzeljagd: alte Strecken behalten ihre Orte und bekommen neue Texte', async () => {
+  const m = await lade(), alt = structuredClone(m.STANDARD);
+  alt.titel = 'Klappers Schatz'; alt.code = '1111'; alt.stationen[0].lat = 51.4; delete alt.stationen[0].pokemon;
+  const neu = m.erneuere(alt);
+  assert.strictEqual(neu.stationen[0].lat, 51.4);
+  assert.strictEqual(neu.code, '1111');
+  assert.strictEqual(neu.stationen[0].pokemon, 'Palimpalim');
+  assert.strictEqual(m.erneuere(null), null);
 });
