@@ -116,13 +116,6 @@ def test(browser, mobile, url):
         assert pg.locator("#scene.discover").count() == 1
         click("#btnReview")
         idle()
-        if mobile:
-            go("Nach draußen")
-            click(hs("nascher"))
-            pg.wait_for_selector("#say")
-            assert "Metallkiste" in pg.inner_text("#say")
-            idle()
-            go("Zum Bauwagen")
         click(hs("metall"))
         click('#menu button:has-text("Öffnen")')
         pg.wait_for_selector("#say")
@@ -190,13 +183,16 @@ def test(browser, mobile, url):
         idle()
         go("Nach draußen")
         shot("wald")
-        click(hs("nascher"))
-        pg.wait_for_selector("#say")
-        assert "Familienfoto" in pg.inner_text("#say") and "Metallkiste" not in pg.inner_text("#say")
-        idle()
+        assert not pg.locator(hs("nascher")).count()
+        assert not pg.locator(hs("wimmel_hs")).count()
         use("taschenlampe", "hoehle")
         shot("licht")
-        for n in ("wimmel_hs", "hut_hs", "konfetti_hs"):
+        assert not pg.locator(hs("nascher")).count()
+        assert pg.locator(hs("wimmel_hs")).count() == 1
+        act("wimmel_hs")
+        assert state("inv").count("wimmelbild") == 1
+        assert not pg.locator(hs("wimmel_hs")).count()
+        for n in ("hut_hs", "konfetti_hs"):
             act(n)
         look("wimmelbild")
         click('[aria-label="Markieren"]')

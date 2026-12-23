@@ -21,8 +21,6 @@ export const LINES = {
   zange_hut: ['funki', '[giggles] Willst du den Hut etwa mit der Zange aufsetzen? Das kitzelt!'],
   familie: ['funki', 'Ein Familienfoto! Pumpernickel steht auf einer Kiste, damit er größer aussieht.'],
   wunsch: ['funki', '[giggles] Auf der Rückseite steht sein Wunschzettel. Einmal lange aufbleiben. Und eine Kiste Kekse, auf der ich stehen kann!'],
-  keks: ['funki', 'Die Wichtelin mit dem Keks kenne ich! Im Bauwagen ist ein Familienfoto von ihr. Öffne mal die Metallkiste links im Regal!'],
-  keks_foto: ['funki', '[giggles] Das ist doch die Wichtelin vom Familienfoto! Jetzt knabbert sie auch so einen Stern wie Pumpernickel.'],
   wachs_stern: ['funki', 'Ein Stern! Im neuen Jahr bringst du jemanden zum Strahlen.'],
   wachs_herz: ['funki', 'Ein Herz! Jemand, den du lieb hast, wird dich überraschen.'],
   wachs_mond: ['funki', 'Ein Mond! Im neuen Jahr erwartet dich ein Abenteuer nach Sonnenuntergang.'],
