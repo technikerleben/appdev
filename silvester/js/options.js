@@ -2,7 +2,7 @@
 export const OPTIONS_KEY = 'wichtel-alarm-optionen-v1';
 const labels = {
   tracks: 'Fußspuren im Schnee',
-  pictures: 'Merkringe und Bilder zum Anheften',
+  pictures: 'Markierungen und Bilder anheften',
   lamps: 'Tipps an den Kontrollleuchten',
   replay: 'Sätze und Tipps wiederholen',
   touch: 'Größere Tippflächen',
@@ -55,14 +55,14 @@ export function setupOptions(title) {
       const defaults = preferences();
       checks.forEach(c => c.checked = defaults[c.name]);
     };
-    dialog.onclose = () => {
-      if (dialog.returnValue === 'apply') {
+    dialog.querySelector('form').onsubmit = (event) => {
+      if (event.submitter?.value === 'apply') {
         checks.forEach(c => options[c.name] = c.checked);
         try { localStorage.setItem(OPTIONS_KEY, JSON.stringify(options)); }
         catch { button.textContent = 'Optionen · nur diesmal'; }
       }
-      dialog.remove();
     };
+    dialog.onclose = () => dialog.remove();
     document.body.append(dialog);
     dialog.showModal();
   };

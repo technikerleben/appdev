@@ -35,3 +35,11 @@
 .settings button { min-height: 42px; font-size: .94em; padding: 6px 12px; }
 .settings [value=cancel] { margin-left: auto; }
 .settings [value=apply] { background: #ffd477; color: #301607; font-weight: bold; }
+@media (max-height: 490px) {
+  .settings { padding: 0 12px; font-size: 16px; }
+  .settings h2 { margin: 4px 0; font-size: 1.35em; }
+  .settings p { display: none; }
+  .settings .switches { gap: 3px; }
+  .settings label { min-height: 41px; padding: 2px 6px; gap: 6px; }
+  .settings footer { padding: 6px 0; }
+}
