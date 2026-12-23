@@ -241,7 +241,7 @@ const HS = {
   metall: {
     name: 'Metallkiste',
     look: 'Eine Werkzeugkiste aus Metall.',
-    use: 'Ein Schraubenzieher und ein paar alte Schrauben.',
+    use: () => options.extras ? familyPhoto() : 'Ein Schraubenzieher und ein paar alte Schrauben.',
   },
   regal: {
     name: 'Holzkiste',
@@ -268,8 +268,11 @@ const HS = {
   },
   heizung: {
     name: 'Heizofen',
-    look: () =>
-      S.f.polaroid ? 'Ein kleiner Heizofen. Schön warm hier drin.' : 'Ein kleiner Heizofen. Dahinter klemmt etwas!',
+    look: () => {
+      if (options.extras && S.f.ofenGesehen) return line('warm');
+      S.f.ofenGesehen = true;
+      return S.f.polaroid ? 'Ein kleiner Heizofen. Schön warm hier drin.' : 'Ein kleiner Heizofen. Dahinter klemmt etwas!';
+    },
     take: 'Autsch, heiß!',
     use: 'Ich wärme mir die Hände. Herrlich.',
     item: (i) =>
@@ -435,6 +438,7 @@ const HS = {
     look: 'Bunte Lichter. Gelb und pink. Die Wichtel haben es sich gemütlich gemacht.',
     take: 'Die gehört den Wichteln.',
   },
+  nascher: { name: 'Wer knuspert da?', look: () => line('keks') },
   dorf: { name: 'Dorf', look: 'Da unten liegt das Dorf. Alle warten auf das Feuerwerk.' },
   berge: { name: 'Berge', look: 'Schneeberge im Mondlicht. Wunderschön.' },
   hoehle: {
@@ -571,6 +575,14 @@ function render() {
     return hint();
   }) : null);
 
+  stage.classList.toggle('party', options.extras && !!S.f.hutAuf);
+  stage.classList.toggle('excited', options.extras && fertig() === 4);
+  if (options.extras && S.scene === 'lager') {
+    const elf = document.createElement('div');
+    elf.className = 'snacker';
+    bindHs(elf, 'nascher');
+    sceneEl.append(elf);
+  }
   for (const [id, x, y, w, h, show] of sc.rects) {
     if (show && !show()) continue;
     const d = document.createElement('div');
@@ -1173,10 +1185,13 @@ async function lookItem(it) {
 }
 async function combine(a, b) {
   const pair = [a, b].sort().join('+');
+  if (options.extras && pair === 'fernglas+taschenlampe') return line('teleskop');
+  if (options.extras && pair === 'partyhut+zange') return line('zange_hut');
   if (pair === 'korken+luftschlange') return me('Damit kann ich die Party schmücken. Mehr aber auch nicht.');
   if (pair === 'polaroid+zange') return me('Das Foto habe ich ja schon.');
   if (a === 'konfetti' || b === 'konfetti') return me('Konfetti kommt erst ganz am Ende!');
   sfx.wrong();
+  if (options.extras) return line('quatsch');
   return me('Das passt nicht zusammen.');
 }
 async function useAlone(it) {
@@ -1209,10 +1224,15 @@ async function useAlone(it) {
     case 'partyhut':
       S.f.hutAuf = true;
       sfx.sparkle();
+      if (options.extras) {
+        stage.classList.add('party');
+        return line('hut_funki');
+      }
       return line('hut');
     case 'wachsgiessen':
       S.f.orakel = true;
       sfx.sparkle();
+      if (options.extras) return waxOracle();
       return line('orakel');
     case 'korken':
       sfx.plop();
@@ -1227,6 +1247,27 @@ async function useAlone(it) {
       return me('Der Schlüssel gehört ins Zündschloss am Pult.');
   }
   return me('Damit allein kann ich nichts anfangen.');
+}
+
+async function waxOracle() {
+  const signs = ['stern', 'herz', 'mond'];
+  const sign = rnd(signs.filter(s => s !== S.f.wachsForm));
+  S.f.wachsForm = sign;
+  const wax = document.createElement('div');
+  wax.className = 'wax';
+  wax.textContent = { stern: '★', herz: '♥', mond: '☽' }[sign];
+  layer.append(wax);
+  try { await line('wachs_' + sign); } finally { wax.remove(); }
+}
+
+async function familyPhoto() {
+  const src = await loadImg('raetsel_familie');
+  if (!src) return 'Ein Schraubenzieher und ein paar alte Schrauben.';
+  await showPicture({
+    src, name: 'familie', stage, scale: () => scale,
+    intro: () => line('familie'),
+    onFlip: () => line('wunsch'),
+  });
 }
 
 // ================= Bilder in Großansicht =================

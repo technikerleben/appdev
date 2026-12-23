@@ -71,7 +71,7 @@ export function pinClue(scene, id, marks) {
   scene.append(b);
 }
 
-export async function showPicture({ src, name, stage, scale, pin, intro, marks, saveMarks }) {
+export async function showPicture({ src, name, stage, scale, pin, intro, marks, saveMarks, onFlip }) {
   const search = name === 'raetsel_wimmelbild';
   const d = document.createElement('section');
   d.className = 'picwrap full';
@@ -174,6 +174,21 @@ export async function showPicture({ src, name, stage, scale, pin, intro, marks, 
       close();
       pin();
     });
+  if (onFlip) {
+    const wish = document.createElement('div');
+    wish.className = 'wish';
+    wish.innerHTML = '<strong>Mein Wunschzettel</strong>Einmal lange aufbleiben.<br>Und eine Kiste Kekse, auf der ich stehen kann!<em>Pumpernickel</em>';
+    paper.append(wish);
+    const flip = tool('Umdrehen', async () => {
+      const back = paper.classList.toggle('backside');
+      flip.textContent = back ? 'Foto zeigen' : 'Umdrehen';
+      if (back) {
+        ready = false;
+        await onFlip();
+        ready = true;
+      }
+    });
+  }
   const exit = tool('Schließen', close);
   area.onpointerdown = (e) => {
     if (!ready || drag) return;
