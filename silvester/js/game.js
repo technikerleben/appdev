@@ -1,4 +1,5 @@
 // Wichtel-Alarm um Mitternacht – ein kleines Silvester-Point-and-Click-Adventure
+import { options, setupOptions } from "./options.js";
 import { NAMES, LINES, ITEMS } from './texte.js';
 import {
   initAudio,
@@ -1500,6 +1501,7 @@ async function titleScreen() {
     <button class="startbtn">${saved ? 'Weiterspielen' : 'Spielen'}</button>
     ${saved ? '<button class="newbtn">Neu beginnen</button>' : ''}
     <div class="loading">Tippe auf Dinge, um sie anzusehen, zu nehmen oder zu benutzen.</div>`);
+  setupOptions(t);
   snow('full', true);
   preload();
   t.querySelector('.startbtn').addEventListener(
@@ -1577,6 +1579,7 @@ async function startGame(t, saved) {
   } catch {}
   fit();
   t.querySelector('.startbtn').remove();
+  t.querySelector(".settingsButton")?.remove();
   t.querySelector('.newbtn')?.remove();
   t.querySelector('.loading')?.remove();
   if (saved) return continueGame(t, saved);
