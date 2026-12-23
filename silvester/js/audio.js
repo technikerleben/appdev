@@ -161,6 +161,14 @@ function sample(n, vol = 1) {
 
 // ---------- Geräusche ----------
 export const sfx = {
+  wood() {
+    if (!ok()) return;
+    const t = now();
+    for (const offset of [0, .13, .17]) {
+      burst(t + offset, .035, { type: 'bandpass', freq: 980 + Math.random() * 600, vol: .09 });
+      tone(310, t + offset, .06, { vol: .045, glideTo: 110 });
+    }
+  },
   pickup() { if (!ok()) return; const t = now(); tone(880, t, 0.12, { vol: 0.2 }); tone(1320, t + 0.08, 0.25, { vol: 0.2 }); },
   wrong() { if (!ok()) return; const t = now(); tone(220, t, 0.2, { type: 'triangle', vol: 0.3, glideTo: 110 }); },
   whoosh() { if (!ok()) return; burst(now(), 0.4, { type: 'bandpass', freq: 400, sweepTo: 2200, q: 1.5, vol: 0.35, attack: 0.08 }); },

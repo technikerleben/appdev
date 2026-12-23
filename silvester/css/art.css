@@ -645,7 +645,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: url(../assets/img/raetsel/raetsel_familie.webp) 48% 24% / 355% auto;
+  background: url(../assets/img/raetsel/raetsel_familie.webp) 10% 27% / 425% auto;
   filter: brightness(.68);
   animation: peek 11s ease-in-out infinite;
 }
@@ -680,3 +680,78 @@
   text-shadow: 1px 5px #ad4b29, 0 12px 18px #241326;
   pointer-events: none;
 }
+.snacker::after {
+  content: '';
+  position: absolute;
+  width: 39px;
+  height: 39px;
+  left: 57px;
+  top: 78px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 33% 33%, #5a2816 7%, transparent 9%),
+              radial-gradient(circle at 70% 55%, #5a2816 8%, transparent 11%),
+              radial-gradient(circle at 40% 72%, #5a2816 7%, transparent 10%), #ce8442;
+  box-shadow: inset 1px 3px 4px #f7c883, 0 3px 4px #1a0804;
+  animation: nibble 11s ease-in-out infinite;
+}
+@keyframes nibble {
+  0%, 62%, 100% { translate: 0 88px; }
+  75%, 91% { translate: 0 0; }
+  80%, 85% { translate: -5px -9px; }
+}
+.branchSnow { top: 96px; left: 287px; z-index: 1; }
+.branchSnow i {
+  position: absolute;
+  width: 13px;
+  height: 10px;
+  background: #e4f5ff;
+  filter: blur(2px);
+  border-radius: 50%;
+  opacity: 0;
+  animation: drift 12s infinite;
+}
+@keyframes drift {
+  38% { translate: 0 0; opacity: 0; }
+  40% { opacity: .8; }
+  53% { translate: 58px 345px; opacity: 0; }
+}
+.lively .fireLight { animation-duration: 1.65s; }
+.sleep img:is(.ear, .tail) { position: absolute; inset: 0; }
+.sleep img.ear {
+  clip-path: polygon(36% 38%, 42% 23%, 50% 16%, 51% 38%);
+  animation: breathe 3.6s ease-in-out infinite, twitch 8.5s infinite;
+}
+.sleep img.tail {
+  clip-path: polygon(7% 76%, 16% 68%, 50% 76%, 62% 95%, 12% 100%);
+  animation: breathe 3.6s ease-in-out infinite, swish 11s infinite;
+}
+@keyframes twitch { 68%, 71%, 74% { translate: 0; } 69%, 72% { translate: 3px 3px; } }
+@keyframes swish { 20%, 35% { translate: 0; } 28% { translate: 3px -4px; } }
+.lively [data-hs=pk] img {
+  transform-origin: 50% 90%;
+  animation: rock 4s ease-in-out infinite;
+}
+@keyframes rock { 50% { rotate: 2deg; } }
+.hidingKey:before {
+  content: '';
+  position: absolute;
+  inset: 56% auto auto 22%;
+  width: 60px;
+  height: 64px;
+  background: url(../assets/img/objekte/item_schluessel.webp) center / contain no-repeat;
+  animation: hideKey 7s ease-in-out infinite;
+}
+@keyframes hideKey { 0%, 25%, 100% { translate: 0; } 12%, 18% { translate: -63px; rotate: -26deg; } }
+.lids {
+  position: absolute;
+  top: 33%;
+  left: 49%;
+  width: 13px;
+  height: 9px;
+  background: #e49969;
+  border-bottom: 2px solid #632e18;
+  border-radius: 50%;
+  box-shadow: 27px -4px #e49969;
+  animation: blink 4s infinite;
+}
+@keyframes blink { 0%, 95%, 100% { opacity: 0; } 97%, 98% { opacity: 1; } }

@@ -503,6 +503,23 @@ function spriteEl(sp) {
       im.src = src;
       im.draggable = false;
       el.appendChild(im);
+      if (options.life && sp.cls === 'sleep') {
+        // Bewegliche Details bleiben innerhalb der Silhouette der schlafenden Katze.
+        for (const part of ['ear', 'tail']) {
+          const detail = im.cloneNode();
+          detail.alt = '';
+          detail.className = part;
+          el.append(detail);
+        }
+      }
+      if (options.life && sp.hs === 'pk' && !S.f.erbsenPk) {
+        el.classList.add('hidingKey');
+        if (src.endsWith('pumpernickel_neutral.webp')) {
+          const lids = document.createElement('i');
+          lids.className = 'lids';
+          el.append(lids);
+        }
+      }
       if (sp.img === 'zettel') drawNote(im);
     } else {
       el.classList.add('ph');
@@ -564,6 +581,18 @@ function render() {
   }
   for (const child of [...sceneEl.children]) if (child !== bg) child.remove();
   sceneEl.dataset.place = S.scene;
+  sceneEl.classList.toggle('lively', options.life);
+  if (options.life && S.scene === 'lager') {
+    const snow = document.createElement('div');
+    snow.className = 'branchSnow deco';
+    for (let i = 0; i < 13; i++) {
+      const flake = document.createElement('i');
+      flake.style.left = Math.random() * 85 + 'px';
+      flake.style.animationDelay = Math.random() * .34 + 's';
+      snow.append(flake);
+    }
+    sceneEl.append(snow);
+  }
   sceneEl.classList.toggle('discover', options.discover && !dunkel());
   sceneEl.classList.toggle('touchHelp', options.touch);
   sceneEl.classList.toggle('nachtlicht', !!sc.dim);
@@ -1704,6 +1733,10 @@ async function startGame(t, saved) {
   }
   initAudio();
   startMusic();
+  if (options.life) setInterval(() => {
+    if (S.scene === 'bauwagen' && !S.busy && !S.done && !document.hidden && Math.random() < .6)
+      sfx.wood();
+  }, 9800);
   if (VOICE_MODE !== 'tts') {
     const firstLines = saved ? ['zurueck'] : ['intro_1', 'intro_2', 'intro_3', 'intro_4'];
     firstLines.forEach((id) => loadVoice(id));
