@@ -563,15 +563,15 @@
 .engraved i { width: 31px; height: 31px; }
 
 /* Flächen mit dicht benachbarten Objekten nur bis zur Mitte des Zwischenraums erweitern. */
-.touchHelp .sprite:not(.silhouette, .tucktop)::before {
+.touchHelp .sprite:not(.silhouette, .tucktop, .fixh)::before {
   content: '';
   position: absolute;
   inset: min(-6px, calc((100% - var(--hit)) / 2)) min(0px, calc((100% - var(--hit)) / 2));
 }
 .touchHelp .sprite:is([data-hs=fernglas_hs], [data-hs=lampe_hs])::before { inset: -19px 0; }
-.touchHelp .hs[data-hs=muetze]::after,
-.touchHelp .hs[data-hs=polaroid_hs]::after,
-.touchHelp .hs[data-hs=schloss]::after {
+.touchHelp .hs[data-hs=muetze]::before,
+.touchHelp .hs[data-hs=polaroid_hs]::before,
+.touchHelp .hs[data-hs=schloss]::before {
   content: '';
   position: absolute;
   inset: -17px -12px;
@@ -645,23 +645,24 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: url(../assets/img/raetsel/raetsel_familie.webp) 10% 27% / 425% auto;
+  background: url(../assets/img/raetsel/raetsel_familie.webp) 12% 24% / 425% auto;
   filter: brightness(.68);
+  mask-image: radial-gradient(ellipse, black 44%, transparent 70%);
   animation: peek 11s ease-in-out infinite;
 }
-@keyframes peek { 0%, 62%, 100% { translate: 0 59%; } 75%, 91% { translate: 0; } }
+@keyframes peek { 0%, 62%, 100% { translate: 0 32%; } 75%, 91% { translate: 0; } }
 .wish { display: none; }
 .backside .wish {
   display: grid;
   align-content: center;
-  gap: 42px;
+  gap: 32px;
   position: absolute;
   inset: 0;
   font-size: 55px;
   color: #69391b;
   text-align: center;
   background: radial-gradient(#fff5d6, #eabb78);
-  padding: 55px;
+  padding: 158px 50px 35px;
   border-radius: 12px;
 }
 .wish strong, .wish em { font: 58px 'Berkshire Swash', serif; }
@@ -695,7 +696,7 @@
   animation: nibble 11s ease-in-out infinite;
 }
 @keyframes nibble {
-  0%, 62%, 100% { translate: 0 88px; }
+  0%, 62%, 100% { translate: 0 46px; }
   75%, 91% { translate: 0 0; }
   80%, 85% { translate: -5px -9px; }
 }
@@ -735,13 +736,13 @@
 .hidingKey:before {
   content: '';
   position: absolute;
-  inset: 56% auto auto 22%;
+  inset: 56% auto auto 26%;
   width: 60px;
   height: 64px;
   background: url(../assets/img/objekte/item_schluessel.webp) center / contain no-repeat;
   animation: hideKey 7s ease-in-out infinite;
 }
-@keyframes hideKey { 0%, 25%, 100% { translate: 0; } 12%, 18% { translate: -63px; rotate: -26deg; } }
+@keyframes hideKey { 0%, 25%, 100% { translate: 0; } 12%, 18% { translate: -43px; rotate: -26deg; } }
 .lids {
   position: absolute;
   top: 33%;
