@@ -213,13 +213,17 @@ export function loadVoice(id) {
   }
   return voiceBuf.get(id);
 }
-let voiceSrc = null;
+const sources = new Set();
 export function playVoice(buf) {
   return new Promise((res) => {
     const s = ctx.createBufferSource(); s.buffer = buf;
     s.connect(voiceBus);
-    s.onended = () => { if (voiceSrc === s) voiceSrc = null; res('done'); };
-    voiceSrc = s; s.start();
+    s.onended = () => { sources.delete(s); res('done'); };
+    s.start();
+    sources.add(s);
   });
 }
-export function stopVoiceAudio() { if (voiceSrc) { try { voiceSrc.stop(); } catch {} voiceSrc = null; } }
+export function stopVoiceAudio() {
+  for (const s of sources) { try { s.stop(); } catch {} }
+  sources.clear();
+}

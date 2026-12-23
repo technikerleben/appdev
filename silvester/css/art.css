@@ -599,3 +599,21 @@
   0%, 38%, 100% { opacity: .14; scale: .65; }
   70% { opacity: 1; scale: 1.15; }
 }
+
+#layer .team {
+  display: flex;
+  position: absolute;
+  inset: auto 120px -28px;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.team img {
+  height: 410px;
+  filter: brightness(.78) drop-shadow(0 10px 24px #120900);
+  transition: filter .2s, translate .2s;
+}
+.team img.calling {
+  translate: 0 -35px;
+  filter: drop-shadow(0 0 24px #ffcf6a);
+}

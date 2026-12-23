@@ -12,6 +12,7 @@ import {
   sfx,
   duckMusic,
   loadVoice,
+  playVoice,
 } from './audio.js';
 import { fireworks } from './feuerwerk.js';
 
@@ -847,6 +848,33 @@ async function geschafft(key) {
     sceneEl.querySelector('.guard')?.remove();
   }
 }
+// Nur rechtzeitig geladene Zahlen abspielen. Die Anzeige gibt den Takt vor.
+function countdownTeam() {
+  const team = document.createElement('div');
+  team.className = 'team';
+  team.innerHTML = '<img src="assets/img/figuren/funki_jubelnd.webp" alt="Funki"><img src="assets/img/figuren/pumpernickel_begeistert.webp" alt="Pumpernickel">';
+  layer.append(team);
+  const voices = ['funki', 'pk'];
+  const buffers = new Map();
+  const ids = n => (n <= 3 ? voices : [voices[n % 2]]).map(v => 'zahl_' + n + '_' + v);
+  if (S.voice && VOICE_MODE !== 'tts') {
+    for (let i = 10; i >= 0; i--) {
+      for (const id of ids(i)) loadVoice(id).then(buf => { if (buf) buffers.set(id, buf); });
+    }
+  }
+  return (n) => {
+    [...team.children].forEach((img, i) => img.classList.toggle('calling', n <= 3 || n % 2 === i));
+    if (n === 0) team.remove();
+    stopVoice();
+    if (!S.voice) return;
+    const clips = ids(n).map(id => buffers.get(id)).filter(Boolean);
+    if (clips.length) {
+      for (const clip of clips) playVoice(clip).catch(() => {});
+    } else if (VOICE_MODE !== 'audio') {
+      speakTTS(LINES[ids(n)[0]][1].replace(/^\[.*?\]\s*/, ''), voices[n % 2]);
+    }
+  };
+}
 async function knopf() {
   if (!S.f.bereit) {
     sfx.wrong();
@@ -854,7 +882,8 @@ async function knopf() {
   }
   if (S.f.gezaehlt) return finale();
   sceneEl.querySelector('.pin')?.remove();
-  if (S.voice && VOICE_MODE !== 'tts') loadVoice('jetzt');
+  const count = options.count ? countdownTeam() : null;
+  if (!count && S.voice && VOICE_MODE !== 'tts') loadVoice('jetzt');
   await line('countdown');
   const big = document.createElement('div');
   big.className = 'countnum';
@@ -867,6 +896,7 @@ async function knopf() {
     big.classList.add('beat');
     uhr('23:59:' + String(60 - n));
     sfx.tick();
+    count?.(n);
     await wait(1000);
   }
   big.remove();
@@ -884,7 +914,8 @@ async function knopf() {
   cue.className = 'cue';
   cue.textContent = 'Jetzt drücken!';
   sceneEl.appendChild(cue);
-  voice('jetzt', LINES.jetzt[1].replace(/^\[.*?\]\s*/, ''), 'funki', () => S.done);
+  if (count) count(0);
+  else voice('jetzt', LINES.jetzt[1].replace(/^\[.*?\]\s*/, ''), 'funki', () => S.done);
 }
 
 // ================= Spielstand =================
