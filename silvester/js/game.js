@@ -1316,7 +1316,13 @@ async function tauschPK() {
   S.f.erbsenPk = true;
   saveGame(true);
   renderInv();
-  await line('pk_4');
+  if (options.story) {
+    await line('pk_schuld');
+    if (options.count) {
+      await line('einladung');
+      await line('pk_zaehlen');
+    } else await line('pk_dabei');
+  } else await line('pk_4');
   S.f.pkSchluessel = true;
   S.pkFace = 'neutral';
   render();
@@ -1451,8 +1457,9 @@ async function goTo(scene) {
   }
   if (scene === 'lager' && S.f.pkGesehen && !S.f.pkInfo && !S.f.pkSchluessel) {
     S.f.pkInfo = true;
-    if (S.voice && VOICE_MODE !== 'tts') ['pk_1', 'pk_frage', 'pk_2'].forEach((id) => loadVoice(id));
+    if (S.voice && VOICE_MODE !== 'tts') ['pk_1', 'pk_frage', 'pk_2', ...(options.story ? ['pk_bett'] : [])].forEach((id) => loadVoice(id));
     await line('pk_1');
+    if (options.story) await line('pk_bett');
     await line('pk_frage');
     await line('pk_2');
     S.pkFace = 'neutral';
