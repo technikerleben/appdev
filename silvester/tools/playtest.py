@@ -157,6 +157,9 @@ def test(browser, mobile, url):
         use("fernglas", "fenster")
         assert state("f.fernInfo")
         assert pg.locator(".schild").all_text_contents() == list("GENP")
+        assert pg.locator(".hatTip").count() == 0
+        assert pg.locator(hs("muetze")).count() == 1
+        assert pg.locator("#scene .bg").get_attribute("data-name") == "bg_feld_fernglas_muetze"
         shot("rockets")
         look("zettel")
         click('.picTools button:has-text("Anheften")')
@@ -171,6 +174,8 @@ def test(browser, mobile, url):
             go("Zum Bauwagen")
             use("fernglas", "fenster")
         act("muetze", "Ansehen")
+        assert state("f.pkGesehen") and not pg.locator(hs("muetze")).count()
+        assert pg.locator("#scene .bg").get_attribute("data-name") == "bg_feld_fernglas"
         click("#btnBack")
         idle()
         go("Nach draußen")

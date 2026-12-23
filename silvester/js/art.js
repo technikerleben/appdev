@@ -62,7 +62,6 @@ export function decorate(scene, S, onLamp) {
     if (f.hoehleHell) add('beam', 472, 571);
   }
   if (S.scene === 'schuppen' && f.licht && !f.zange) add('nail', 1214, 450);
-  if (S.scene === 'fernglas' && !f.pkGesehen) add('hatTip', 1478, 459);
   if (S.scene === 'pult') {
     const lamps = add('lamps', onLamp ? 640 : 725, onLamp ? 120 : 130);
     if (onLamp) {

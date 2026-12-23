@@ -185,29 +185,6 @@
 .sprite[data-hs='wimmel_hs'] img {
   filter: brightness(0.96);
 }
-.hatTip {
-  width: 100px;
-  height: 128px;
-  transform: translate(-50%, -50%);
-  background: url(../assets/img/bg/bg_feld_fernglas_muetze.webp) -1428px -395px / 1672px 941px;
-  clip-path: polygon(3% 12%, 22% 10%, 55% 18%, 85% 50%, 93% 81%, 32% 89%, 40% 43%, 26% 25%);
-  transform-origin: 55% 85%;
-  animation: peek 5s ease-in-out infinite;
-}
-@keyframes peek {
-  0%,
-  80%,
-  100% {
-    rotate: 0deg;
-  }
-  84%,
-  94% {
-    rotate: 5deg;
-  }
-  89% {
-    rotate: -4deg;
-  }
-}
 /* Die bemalten Knäufe stammen aus dem Foto der Wichtel. */
 .lever,
 .letterkey,
