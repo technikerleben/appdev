@@ -388,3 +388,14 @@ button:focus-visible,
 [data-place=fernglas] .pin.zettel { left: 540px; width: 520px; height: 211px; rotate: 0deg; }
 [data-place=fernglas] .pin.zettel img { height: auto; top: -74px; }
 .pin.clue span { z-index: 1; }
+
+.friends .endcard {
+  width: 790px;
+  top: 42%;
+  transform: translateY(-50%);
+  left: 32px;
+  padding: 45px 28px;
+  background: radial-gradient(ellipse, #060d2bc9, #030c2a85 54%, transparent 72%);
+}
+.friends .endcard .extra { font-size: 34px; line-height: 1.18; text-shadow: 0 2px 6px black; }
+.friends .endbtn { left: 25%; bottom: 76px; }

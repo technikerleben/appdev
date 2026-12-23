@@ -1768,6 +1768,7 @@ async function finale() {
   stopMusic();
   await wait(400);
   grandAuld();
+  const friends = options.ending ? loadImg('bg_freunde') : null;
   // Blick aufs Abschussfeld (Startbild des Feuerwerksvideos), dann Video oder gezeichnetes Feuerwerk
   const feld = await loadFirst(['bg_feld', 'bg_lager']);
   const still = overlay(feld ? `<img src="${feld}" alt="">` : '');
@@ -1792,6 +1793,16 @@ async function finale() {
       [1390, 515],
     ];
     await fireworks(c, { duration: 15000, text: '2027', from: GESTELLE, onLaunch: (d) => sfx.rocket(d) });
+  }
+  if (friends) {
+    const src = await Promise.race([friends, wait(700)]);
+    if (src) {
+      const ending = overlay('<img alt="Funki, Pumpernickel und Brummel mit Gehörschutz im Schnee">');
+      ending.firstChild.src = src;
+      ending.classList.add('friends', 'fade');
+      out.remove();
+      out = ending;
+    }
   }
   const card = document.createElement('div');
   card.className = 'endcard';
