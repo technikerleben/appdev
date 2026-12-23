@@ -1,7 +1,7 @@
 // Erst Netz, dann Speicher: Änderungen kommen sofort an, im Funkloch läuft das Spiel weiter.
-const NAME = 'schnitzeljagd-2';
+const NAME = 'schnitzeljagd-3';
 const DATEIEN = ['./', 'style.css', 'icon.svg', 'gras.svg', 'manifest.webmanifest', 'js/app.js', 'js/geo.js', 'js/strecke.js', 'js/eltern.js',
-  'karte/wengern.webp', 'fonts/baloo-2.woff2', 'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css'];
+  'karte/spielkarte.webp', 'karte/wengern.webp', 'fonts/baloo-2.woff2', 'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(k => Promise.all(k.filter(n => n.startsWith('schnitzeljagd-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));

@@ -11,7 +11,8 @@ Die Kinder laufen zu echten Orten. Ist das Handy nah genug, öffnet sich ein Rä
 | `js/app.js` | Karte, GPS, Kompass, Spielablauf |
 | `js/eltern.js` | Elternbereich: Orte setzen, Rätsel ändern, Link teilen |
 | `sw.js` | Offline-Speicher |
-| `karte/wengern.webp` | Kartenausschnitt für unterwegs |
+| `karte/spielkarte.webp` | vereinfachte Karte für die Kinder, aus dem OSM-Ausschnitt abgeleitet |
+| `karte/wengern.webp` | genauer Ausschnitt, nur beim Setzen der Stationen |
 
 - **Zu Hause ausprobieren:** simuliert das Laufen, ein Tipp auf die Karte versetzt die Gruppe.
 - **Elternbereich:** über den Startbildschirm oder den Knopf „Eltern“ im Spiel, PIN 2468 (`PIN` in `js/app.js`, nur gegen versehentliches Spicken).

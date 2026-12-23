@@ -2,7 +2,8 @@
 // Alles davon kann man auch in der App im Elternbereich anpassen und als Link weitergeben.
 
 export const KARTE = {
-  bild: 'karte/wengern.webp',
+  bild: 'karte/spielkarte.webp', // vereinfacht, für die Kinder
+  genau: 'karte/wengern.webp',   // zum Setzen der Stationen
   grenzen: [[51.3986075, 7.3338650], [51.4040090, 7.3526297]]
 };
 

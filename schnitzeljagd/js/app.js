@@ -31,8 +31,8 @@ const sichere = () => { if (!probe) merke('stand', stand); };
 const karte = L.map('karte', { zoomControl: false, maxZoom: 20, minZoom: 13 }).setView([51.40145, 7.3433], 17);
 karte.attributionControl.setPrefix(false).setPosition('bottomleft');
 const ATTR = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>';
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, maxZoom: 20, attribution: ATTR }).addTo(karte);
-L.imageOverlay(KARTE.bild, KARTE.grenzen, { attribution: ATTR, zIndex: 5 }).addTo(karte);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxNativeZoom: 19, maxZoom: 20, attribution: ATTR, className: 'blass' }).addTo(karte);
+const bild = L.imageOverlay(KARTE.bild, KARTE.grenzen, { attribution: ATTR, zIndex: 5 }).addTo(karte);
 const marken = L.layerGroup().addTo(karte);
 let ichMarke = null, ungenau = null;
 karte.on('click', e => {
@@ -274,10 +274,10 @@ const umgebung = {
   freigeben, ueberspringen: () => { if (amEnde()) return freigeben(); geloest(); }, zeigeStart,
   waehleAufKarte: o => new Promise(ok => {
     $('blatt').hidden = true; ['suche', 'mitte', 'oben'].forEach(i => { $(i).hidden = true; });
-    karte.setView([o.lat, o.lon], 18); marken.clearLayers();
+    bild.setUrl(KARTE.genau); karte.setView([o.lat, o.lon], 18); marken.clearLayers();
     L.circle([o.lat, o.lon], { radius: o.radius, color: '#d9432f', interactive: false }).addTo(marken);
     hinweis('Tippt auf den neuen Ort', 6000);
-    kartenWahl = p => { ['suche', 'mitte', 'oben'].forEach(i => { $(i).hidden = !laeuft; }); marken.clearLayers(); ok(p); };
+    kartenWahl = p => { ['suche', 'mitte', 'oben'].forEach(i => { $(i).hidden = !laeuft; }); marken.clearLayers(); bild.setUrl(KARTE.bild); ok(p); };
   }),
   speichere: s => {
     strecke = structuredClone(s); merke('strecke', strecke);

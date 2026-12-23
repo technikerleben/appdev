@@ -6,7 +6,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--tief);color:var(
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:4px solid var(--rot);outline-offset:2px}
-#karte{position:fixed;inset:0;background:#dfe5e2;z-index:0}
+.blass{filter:sepia(.35) opacity(.55)}
+#karte{position:fixed;inset:0;background:#f3ead6;z-index:0}
 .leaflet-container{font:inherit}
 .leaflet-control-attribution{font:12px/1.4 system-ui,sans-serif}
 .leaflet-bottom{bottom:var(--sucheH,0px)}
