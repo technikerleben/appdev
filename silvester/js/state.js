@@ -23,6 +23,11 @@ export const S = {
 export const has = (i) => S.inv.includes(i);
 export function repair(data, items) {
   const f = { ...data.f };
+  if (f.marks !== undefined) {
+    f.marks = Array.isArray(f.marks) ? f.marks.filter(m =>
+      Array.isArray(m) && m.length === 3 && m.slice(0, 2).every(v => Number.isFinite(v) && v >= 0 && v <= 1)
+      && Number.isInteger(m[2]) && m[2] >= 0 && m[2] < 4).slice(0, 100) : [];
+  }
   const inv = new Set(data.inv.filter((i) => Object.hasOwn(items, i)));
   const valid = (a, n, max) =>
     Array.isArray(a) && a.length === n && a.every((i) => Number.isInteger(i) && i >= 0 && i <= max);

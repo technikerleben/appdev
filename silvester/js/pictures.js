@@ -45,7 +45,33 @@ export function drawNote(img) {
   });
 }
 
-export async function showPicture({ src, name, stage, scale, pin, intro }) {
+const colors = ['#ffda45', '#66ffb5', '#79dfff', '#ff87b3'];
+function ringAt(parent, [u, v, color]) {
+  const ring = document.createElement('i');
+  ring.style.left = u * 100 + '%';
+  ring.style.top = v * 100 + '%';
+  ring.style.borderColor = colors[color];
+  parent.append(ring);
+}
+
+export function pinClue(scene, id, marks) {
+  const old = scene.querySelector('.pin');
+  old?.remove();
+  if (old?.dataset.clue === id) return;
+  const b = document.createElement('button');
+  b.dataset.clue = id;
+  b.className = 'pin clue ' + id;
+  b.setAttribute('aria-label', 'Bild abnehmen');
+  b.innerHTML = '<img alt=""><span>✕</span>';
+  const image = b.firstChild;
+  image.src = 'assets/img/raetsel/raetsel_' + id + '.webp';
+  if (id === 'zettel') drawNote(image);
+  if (id === 'wimmelbild') marks.forEach(m => ringAt(b, m));
+  b.onclick = () => b.remove();
+  scene.append(b);
+}
+
+export async function showPicture({ src, name, stage, scale, pin, intro, marks, saveMarks }) {
   const search = name === 'raetsel_wimmelbild';
   const d = document.createElement('section');
   d.className = 'picwrap full';
@@ -74,6 +100,7 @@ export async function showPicture({ src, name, stage, scale, pin, intro }) {
     x = 0,
     y = 0,
     mark = false,
+    color = 0,
     drag = null,
     ready = false,
     done;
@@ -119,7 +146,28 @@ export async function showPicture({ src, name, stage, scale, pin, intro }) {
       toggle.setAttribute('aria-pressed', String(mark));
     });
     toggle.setAttribute('aria-pressed', 'false');
-    tool('Löschen', () => paper.querySelectorAll('i').forEach((el) => el.remove()), 'Markierungen löschen');
+    if (marks) {
+      d.classList.add('notebook');
+      marks.forEach(m => ringAt(paper, m));
+      const buttons = ['Schornsteinfeger', 'Kleeblatt', 'Hufeisen', 'Schwein'].map((label, index) => {
+        const b = tool('', () => {
+          color = index;
+          mark = true;
+          toggle.setAttribute('aria-pressed', 'true');
+          buttons.forEach(el => el.setAttribute('aria-pressed', String(el === b)));
+        }, 'Markieren mit ' + label);
+        b.innerHTML = '<img alt="" src="assets/img/objekte/glueck_' + label.toLowerCase() + '.webp">';
+        b.style.setProperty('--ring', colors[index]);
+        b.setAttribute('aria-pressed', String(index === color));
+        b.className = 'marker';
+        return b;
+      });
+    }
+    tool('Löschen', () => {
+      paper.querySelectorAll('i').forEach(el => el.remove());
+      marks?.splice(0);
+      saveMarks?.();
+    }, 'Markierungen löschen');
   }
   if (pin)
     tool('Anheften', () => {
@@ -164,13 +212,15 @@ export async function showPicture({ src, name, stage, scale, pin, intro }) {
       return Math.hypot(e.clientX - q.x - q.width / 2, e.clientY - q.y - q.height / 2) < Math.max(14, q.width / 2);
     });
     if (hit) {
+      marks?.splice([...paper.querySelectorAll('i')].indexOf(hit), 1);
       hit.remove();
-      return;
+    } else {
+      if (marks?.length >= 100) return;
+      const point = [u, v, color];
+      ringAt(paper, point);
+      marks?.push(point);
     }
-    const ring = document.createElement('i');
-    ring.style.left = u * 100 + '%';
-    ring.style.top = v * 100 + '%';
-    paper.append(ring);
+    saveMarks?.();
   };
   await intro();
   ready = true;

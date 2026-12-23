@@ -18,7 +18,7 @@ import { fireworks } from './feuerwerk.js';
 import { S, has, fertig, repair, SAVE_KEY, CHAINS, HEBEL_ZIEL, CODE_ZIEL, TASTEN, WORT } from './state.js';
 import { focusHint, contextualTip } from './hints.js';
 import { voice, stopVoice, speakTTS, VOICE_MODE } from './speech.js';
-import { showPicture, drawNote } from './pictures.js';
+import { showPicture, drawNote, pinClue } from './pictures.js';
 import { decorate, icon } from './art.js';
 import { createScenes } from './scenes.js';
 import { createSnow } from './snow.js';
@@ -631,7 +631,7 @@ function renderInv() {
     const it = ITEMS[S.sel];
     $('#invName').textContent = it.name;
     const use = invActions.querySelector('[data-a=use]');
-    use.hidden = !!it.pic && !(S.scene === 'pult' && S.sel === 'polaroid');
+    use.hidden = !!it.pic && !canPin(S.sel);
     use.textContent = it.pic ? 'Anheften' : 'Benutzen';
     positionActions();
   }
@@ -840,6 +840,7 @@ async function knopf() {
     return me('Der Knopf ist gesperrt. Erst muss alles repariert sein.');
   }
   if (S.f.gezaehlt) return finale();
+  sceneEl.querySelector('.pin')?.remove();
   if (S.voice && VOICE_MODE !== 'tts') loadVoice('jetzt');
   await line('countdown');
   const big = document.createElement('div');
@@ -1135,7 +1136,7 @@ async function combine(a, b) {
   return me('Das passt nicht zusammen.');
 }
 async function useAlone(it) {
-  if (it === 'polaroid' && S.scene === 'pult') return pinPhoto();
+  if (canPin(it)) return pinPicture(it);
   if (ITEMS[it].pic) return showPic(ITEMS[it].pic, ITEMS[it].line);
   switch (it) {
     case 'taschenlampe':
@@ -1185,7 +1186,13 @@ async function useAlone(it) {
 }
 
 // ================= Bilder in Großansicht =================
-function pinPhoto() {
+function canPin(it) {
+  if (S.scene === 'pult' && it === 'polaroid') return true;
+  return options.pictures && ((S.scene === 'pult' && ['wimmelbild', 'zettel'].includes(it))
+    || (S.scene === 'fernglas' && it === 'zettel'));
+}
+function pinPicture(it) {
+  if (options.pictures) return pinClue(sceneEl, it, S.f.marks || []);
   const old = sceneEl.querySelector('.pin');
   if (old) {
     old.remove();
@@ -1206,7 +1213,9 @@ async function showPic(name, lineId) {
     name,
     stage,
     scale: () => scale,
-    pin: S.scene === 'pult' && lineId === 'polaroid' ? pinPhoto : null,
+    pin: canPin(lineId) ? () => pinPicture(lineId) : null,
+    marks: options.pictures && lineId === 'wimmelbild' ? (S.f.marks ??= []) : null,
+    saveMarks: options.pictures ? () => saveGame(true) : null,
     intro: async () => {
       if (!S.f['gesehen_' + lineId]) {
         await line(lineId);
