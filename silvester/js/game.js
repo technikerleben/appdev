@@ -116,9 +116,11 @@ function uhr(text) {
 
 // ================= Sprechen =================
 let skipFn = null;
+let lastSpeech;
 const PORTRAIT = { funki: ['funki_neutral', '✨'], pk: ['pumpernickel_neutral', '🧝'] };
 async function say(who, text, id, face) {
   hideMenu();
+  lastSpeech = [who, text, id, face];
   const clean = text.replace(/\[[^\]]*\]\s*/g, '');
   sayEl.className = who;
   sayEl.querySelector('.txt b').textContent = NAMES[who] || '';
@@ -1390,8 +1392,36 @@ async function hint() {
     if ((await choose([['Noch selbst probieren'], ['Lösung zeigen']])) === 0) return;
   }
   S.hint[c] = n;
-  const tip = contextualTip(c, n);
-  return line(tip || 'tipp_' + c + '_' + n);
+  const tip = contextualTip(c, n) || 'tipp_' + c + '_' + n;
+  const heard = S.f.heard ??= [];
+  if (!heard.some(entry => entry.id === tip)) heard.push({ chain: c, id: tip, n });
+  return line(tip);
+}
+
+// Nur die Sprachausgabe wiederholen, keine Gegenstände, Dialogaktionen oder Tippstufen.
+function review() {
+  if (S.busy || !lastSpeech || S.f.gezaehlt || S.done) return;
+  hideMenu();
+  const heard = (S.f.heard || []).filter(t => Object.hasOwn(LINES, t.id));
+  if (!heard.length) return run(() => say(...lastSpeech));
+  const names = ['Sicherung', 'Hebel', 'Zahlencode', 'Buchstaben', 'Schlüssel'];
+  const dialog = document.createElement('dialog');
+  dialog.className = 'settings replay';
+  dialog.innerHTML = '<form method="dialog"><h2>Noch mal hören</h2><button value="last">Letzter Satz</button><div class="switches"></div><footer><button>Zurück</button></footer></form>';
+  heard.forEach(({chain, n}, i) => {
+    const b = document.createElement('button');
+    b.value = String(i);
+    b.textContent = names[CHAINS.indexOf(chain)] + (n === 3 ? ' · Lösung' : ' · Tipp ' + n);
+    dialog.querySelector('.switches').prepend(b);
+  });
+  dialog.onclose = () => {
+    const choice = dialog.returnValue;
+    dialog.remove();
+    if (choice === 'last') run(() => say(...lastSpeech));
+    else if (choice && heard[choice]) run(() => line(heard[choice].id));
+  };
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 // ================= Szenenwechsel =================
@@ -1582,6 +1612,15 @@ async function startGame(t, saved) {
   if (t.dataset.starting) return;
   t.dataset.starting = 'yes';
   t.querySelectorAll('button').forEach((b) => (b.disabled = true));
+  if (options.replay) {
+    const replay = document.createElement('button');
+    replay.id = 'btnReview';
+    replay.title = 'Noch mal hören';
+    replay.setAttribute('aria-label', replay.title);
+    replay.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 9"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>';
+    replay.onclick = review;
+    $('#btnHint').after(replay);
+  }
   initAudio();
   startMusic();
   if (VOICE_MODE !== 'tts') {
@@ -1670,7 +1709,7 @@ function idleHint() {
       last = Date.now();
       said = false;
     }
-    if (!said && !S.f.gezaehlt && !S.busy && !S.talking && !S.done && Date.now() - last > 75000) {
+    if (!document.querySelector('dialog[open]') && !said && !S.f.gezaehlt && !S.busy && !S.talking && !S.done && Date.now() - last > 75000) {
       said = true;
       run(() => line('leerlauf'));
     }

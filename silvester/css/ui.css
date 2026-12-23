@@ -73,6 +73,8 @@ button:focus-visible,
 .counting #inv {
   visibility: hidden;
 }
+.speaking #btnReview, .launch #btnReview { display: none; }
+.replay button[value=last] { background: #ffda84; color: #381e08; margin: 12px 0; width: 100%; }
 .speaking #hud {
   visibility: visible;
 }

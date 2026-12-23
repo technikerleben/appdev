@@ -23,6 +23,10 @@ export const S = {
 export const has = (i) => S.inv.includes(i);
 export function repair(data, items) {
   const f = { ...data.f };
+  if (f.heard !== undefined) {
+    f.heard = Array.isArray(f.heard) ? f.heard.filter(t => t && CHAINS.includes(t.chain)
+      && [1, 2, 3].includes(t.n) && typeof t.id === 'string' && /^tipp_[a-z_0-9]+$/.test(t.id)).slice(0, 15) : [];
+  }
   if (f.marks !== undefined) {
     f.marks = Array.isArray(f.marks) ? f.marks.filter(m =>
       Array.isArray(m) && m.length === 3 && m.slice(0, 2).every(v => Number.isFinite(v) && v >= 0 && v <= 1)
