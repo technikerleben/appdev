@@ -3,6 +3,7 @@ import { statSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { repair, HEBEL_ZIEL, HEBEL_START, CODE_ZIEL, WORT, TASTEN, SCHILDER } from '../js/state.js';
 import { ITEMS, LINES } from '../js/texte.js';
+import { preferences } from '../js/options.js';
 const load = (f, inv = []) => repair({ f, inv }, ITEMS);
 
 test('Alle Gegenstände lassen sich ansehen', () => {
@@ -62,5 +63,35 @@ test('Funki und Pumpernickel haben für jede Zeile eine lokale Aufnahme', () => 
   for (const [id, [speaker]] of Object.entries(LINES)) {
     if (speaker === 'funki' || speaker === 'pk')
       assert.ok(statSync(new URL(`../assets/audio/stimmen/${id}.mp3`, import.meta.url)).size > 1000, id);
+  }
+});
+
+
+test('Einzelne Optionen lassen sich unabhängig ändern und zurücksetzen', () => {
+  const defaults = preferences();
+  assert.equal(defaults.discover, false);
+  assert.equal(defaults.ending, true);
+  assert.deepEqual(preferences({ending: false, count: 'ja', unknown: true}), {...defaults, ending: false});
+  assert.deepEqual(preferences(null), defaults);
+});
+test('Markierungen und gehörte Tipps werden geprüft und bleiben beim Laden erhalten', () => {
+  const data = load({
+    marks: [[0.8, 0.3, 1], [1.01, 0.3, 0], [0, 0, 7], null],
+    heard: [{chain: 'code', id: 'tipp_code_1', n: 1}, {chain: 'code', id: 'finale', n: 2}],
+  });
+  assert.deepEqual(data.f.marks, [[0.8, 0.3, 1]]);
+  assert.deepEqual(data.f.heard, [{chain: 'code', id: 'tipp_code_1', n: 1}]);
+  assert.deepEqual(repair(data, ITEMS), data);
+});
+test('Die Knallerbsen verraten das Lösungswort nicht', () => {
+  assert.ok(!ITEMS.knallerbsen.look.toUpperCase().includes(WORT));
+  for (const [id, [, text]] of Object.entries(LINES)) {
+    if (id !== 'ok_buchstaben') assert.ok(!text.toUpperCase().includes(WORT), id);
+  }
+});
+test('Countdown wechselt die Stimmen und ist am Schluss zweistimmig', () => {
+  for (let n = 10; n >= 0; n--) {
+    const team = n <= 3 ? ['pk', 'funki'] : [n % 2 ? 'pk' : 'funki'];
+    for (const who of team) assert.equal(LINES['zahl_' + n + '_' + who][0], who);
   }
 });

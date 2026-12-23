@@ -100,15 +100,55 @@ def test(browser, mobile, url):
         pg.evaluate("document.body.classList.remove('debug')")
         pg.wait_for_selector(".startbtn")
         shot("title")
+        click(".settingsButton")
+        shot("settings")
+        click(".classic")
+        assert not pg.locator(".settings input:checked").count()
+        click(".defaults")
+        assert not pg.locator("[name=discover]").is_checked()
+        click("[name=discover]")
+        click("button[value=apply]")
         click(".startbtn")
         pg.wait_for_selector("#say", timeout=8000)
         shot("intro")
         idle()
         shot("start")
+        assert pg.locator("#scene.discover").count() == 1
+        click("#btnReview")
+        idle()
+        click(hs("metall"))
+        click('#menu button:has-text("Öffnen")')
+        pg.wait_for_selector("#say")
+        pg.mouse.click(410, 225)
+        click('.picTools button:has-text("Umdrehen")')
+        pg.wait_for_selector(".backside .wish")
+        shot("wish")
+        idle()
         for n in ("lampe_hs", "fernglas_hs", "zettel_hs", "kalender_hs", "korken_hs"):
             act(n)
         act("regal", "Öffnen")
         assert len(state("inv")) == 6
+        if mobile:
+            pg.reload()
+            click(".settingsButton")
+            click(".classic")
+            click("button[value=apply]")
+            click(".startbtn")
+            pg.wait_for_selector("#say")
+            idle()
+            assert len(state("inv")) == 6
+            assert not pg.locator("#btnReview, #scene.discover").count()
+            click(hs("steuerpult"))
+            idle()
+            assert pg.locator(".lamps i").count() == 5 and not pg.locator("[data-lamp]").count()
+            click("#btnBack")
+            idle()
+        pg.reload()
+        click(".settingsButton")
+        click(".defaults")
+        assert pg.locator("[name=pictures]").is_checked()
+        click("button[value=apply]")
+        assert pg.evaluate("JSON.parse(localStorage.getItem('wichtel-alarm-optionen-v1')).pictures")
         resume()
         assert len(state("inv")) == 6
         look("zettel")
@@ -118,6 +158,18 @@ def test(browser, mobile, url):
         assert state("f.fernInfo")
         assert pg.locator(".schild").all_text_contents() == list("GENP")
         shot("rockets")
+        look("zettel")
+        click('.picTools button:has-text("Anheften")')
+        shot("vergleich")
+        click(".pin")
+        if not mobile:
+            click("#btnBack")
+            idle()
+            go("Nach draußen")
+            act("spuren", "Ansehen")
+            assert not state("f.pkGesehen")
+            go("Zum Bauwagen")
+            use("fernglas", "fenster")
         act("muetze", "Ansehen")
         click("#btnBack")
         idle()
@@ -131,9 +183,20 @@ def test(browser, mobile, url):
         click('[aria-label="Markieren"]')
         pg.mouse.click(400, 200)
         assert pg.locator(".zoomPaper i").count() == 1
+        click('[aria-label="Markieren mit Kleeblatt"]')
+        pg.mouse.click(490, 230)
+        assert pg.locator(".zoomPaper i").count() == 2
         click("[aria-label=Vergrößern]")
         shot("mark")
+        resume()
+        look("wimmelbild")
+        assert pg.locator(".zoomPaper i").count() == 2
+        assert [m[2] for m in state("f.marks")] == [0, 1]
         idle()
+        item("partyhut")
+        click("#invActions [data-a=use]")
+        idle()
+        assert pg.locator("#stage.party").count() == 1
         if mobile:
             use("knallerbsen", "pk")
             assert state("inv").count("knallerbsen") == state("inv").count("schluessel") == 1
@@ -146,6 +209,13 @@ def test(browser, mobile, url):
         shot("shed")
         for n in ("zange_hs", "wachs_hs", "luftschlange_hs"):
             act(n)
+        for _ in range(2):
+            last = state("f.wachsForm")
+            item("wachsgiessen")
+            click("#invActions [data-a=use]")
+            pg.wait_for_selector(".wax")
+            idle()
+            assert state("f.wachsForm") != last
         item("korken")
         shot("inv")
         assert pg.evaluate(
@@ -181,9 +251,16 @@ def test(browser, mobile, url):
         click(hs("steuerpult"))
         idle()
         shot("panel")
-        for i in range(2):
-            click("#btnHint")
-            idle()
+        click("[data-lamp=sicherung]")
+        idle()
+        assert state("hint.sicherung") == 1
+        click("#btnReview")
+        click(".replay .switches button")
+        pg.wait_for_selector("#say")
+        idle()
+        assert state("hint.sicherung") == 1
+        click("#btnHint")
+        idle()
         click("#btnHint")
         pg.wait_for_selector("#say")
         pg.mouse.click(415, 240)
@@ -192,6 +269,9 @@ def test(browser, mobile, url):
         use("sicherung", "fach")
         use("schluessel", "schloss")
         assert state("inv").count("knallerbsen") == 1 and "schluessel" not in state("inv")
+        look("wimmelbild")
+        click('.picTools button:has-text("Anheften")')
+        assert pg.locator(".pin.wimmelbild i").count() == 2
         look("polaroid")
         click('.picTools button:has-text("Anheften")')
         idle()
@@ -225,13 +305,17 @@ def test(browser, mobile, url):
         click(hs("knopf"))
         pg.wait_for_selector("#say")
         pg.mouse.click(415, 240)
+        pg.wait_for_selector(".team")
+        pg.wait_for_selector(".countnum")
+        shot("team")
         pg.wait_for_selector(".cue", timeout=13000)
         shot("counted")
         assert pg.inner_text("#uhr") == "23:59:59"
         click(hs("knopf"))
         pg.wait_for_selector(".endbtn", timeout=38000)
         shot("end")
-        assert pg.locator(".endcard.on").is_visible()
+        assert pg.locator(".friends .endcard.on").is_visible()
+        assert {"zahl_10_funki.mp3", "zahl_9_pk.mp3", "zahl_1_funki.mp3", "zahl_1_pk.mp3"} <= {url.rsplit("/", 1)[-1] for url in voices}
         assert pg.evaluate("localStorage.getItem('wichtel-alarm-spielstand-v2')===null")
         loaded = {url.rsplit("/", 1)[-1] for url in voices}
         assert {"intro_1.mp3", "kater_weg.mp3", "pk_3.mp3", "tipp_frage.mp3", "finale.mp3"} <= loaded, loaded

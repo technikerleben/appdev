@@ -4,18 +4,30 @@ Ein Silvesterabenteuer für Familien. Funki möchte das Feuerwerk starten, aber 
 
 Das Spiel ist eine statische Seite unter `/silvester/`. Zum lokalen Spielen im Wurzelverzeichnis des Repos `python3 -m http.server 8000` starten und [das Spiel](http://localhost:8000/silvester/) im Browser öffnen. Die Gestaltung basiert auf [Der leere Baum](https://github.com/technikerleben/der-leere-baum).
 
+## Änderungen ausprobieren und zurücknehmen
+
+Auf dem Titelbildschirm rechts oben **Spieloptionen** öffnen. Im laufenden Spiel zuerst die Seite neu laden. Nach **Übernehmen** mit **Weiterspielen** fortsetzen. Die Auswahl gilt für diesen Browser und bleibt auch nach einer neuen Partie erhalten. Bei gesperrtem Browserspeicher gilt sie nur für diese Sitzung.
+
+- Einzelne Häkchen schalten die jeweilige Erweiterung ein oder aus. Geschichte, Countdown und Schlussbild lassen sich unabhängig kombinieren.
+- **Wie bisher** deaktiviert alle elf Erweiterungen. Die Korrekturen am Lösungswort und die Regel für die Knallerbsen bleiben erhalten.
+- **Empfohlen** aktiviert alles außer den Leuchtpunkten. Der Entdeckermodus ist für Kinder gedacht, die beim Finden kleiner Gegenstände Hilfe brauchen.
+- **Abbrechen** verwirft die Auswahl. **Neu beginnen** löscht dagegen den Spielstand.
+
+Die Optionen liegen unter `wichtel-alarm-optionen-v1`, getrennt vom Spielstand. Die Vorgaben für alle Browser ohne eigene Auswahl stehen in `js/options.js`. Der Git-Zweig [silvester-vor-erweiterungen-460004c](https://github.com/technikerleben/appdev/tree/silvester-vor-erweiterungen-460004c/silvester) sichert den vollständigen Ausgangsstand. Für eine technische Rücknahme nur die betroffenen Dateien im Ordner `silvester/` wiederherstellen, damit andere Projekte unverändert bleiben.
+
 ## Bedienung
 
 - Tippe auf ein Objekt und wähle eine Aktion. Wähle im Inventar einen Gegenstand und danach sein Ziel im Bild oder einen zweiten Gegenstand. Ein erneuter Tipp auf den gewählten Gegenstand hebt die Auswahl auf.
-- Mit „Ansehen“ öffnest du Hinweise. Vergrößere und verschiebe die Bilder. Im Wimmelbild kannst du Fundstellen markieren und durch einen weiteren Tipp wieder entfernen. Am Pult lässt sich das Foto anheften.
+- Mit „Ansehen“ öffnest du Hinweise. Vergrößere und verschiebe die Bilder. Im Wimmelbild kannst du Fundstellen markieren und durch einen weiteren Tipp wieder entfernen. Wähle für jeden Glücksbringer das passende Symbol. Die farbigen Markierungen bleiben gespeichert. Am Pult lassen sich Foto, Wimmelbild und Zettel anheften, beim Blick durchs Fernglas der Zettel. Ein Tipp auf das angeheftete Bild nimmt es ab.
 - Auf kleinen Bildschirmen öffnet der erste Tipp auf das Buchstabenfeld eine größere Tastatur. Tippe einen gewählten Buchstaben erneut an, um ihn zu entfernen.
-- Ein Tipp während einer Sprechblase springt zum nächsten Satz. Funki oben rechts gibt zum aktuellen Rätsel bis zu drei Tipps. Vor der Auflösung fragt er nach.
+- Ein Tipp während einer Sprechblase springt zum nächsten Satz. Funki oben rechts gibt zum aktuellen Rätsel bis zu drei Tipps. Vor der Auflösung fragt er nach. Die fünf Kontrollleuchten führen zum jeweiligen Rätselhinweis. Der runde Pfeil neben Funki wiederholt den letzten Satz oder einen bereits gehörten Tipp. Die Tippstufe bleibt dabei gleich.
 - Das Spiel speichert lokal im Browser. „Weiterspielen“ lädt den letzten sicheren Stand. Nach einer Unterbrechung im Countdown kann man ihn erneut starten. „Neu beginnen“ löscht den Spielstand.
 
 ## Aufbau
 
 | Datei | Aufgabe |
 | --- | --- |
+| `js/options.js`, `css/options.css` | Spieloptionen am Titelbild und Dialog zum Wiederholen |
 | `js/game.js` | Aktionen, Dialogablauf, Inventar, Pult und Finale |
 | `js/state.js` | Spielzustand, Rätselziele und Reparatur älterer Spielstände |
 | `js/scenes.js` | Hintergründe, Gegenstände und Klickflächen auf der Bühne mit 1672 × 941 Bildpunkten |
@@ -29,7 +41,7 @@ Der Speicher verwendet weiter den Schlüssel `wichtel-alarm-spielstand-v2` und s
 
 ## Medien und Einstellungen
 
-Funki und Pumpernickel sprechen mit vorproduzierten deutschen Piper-Stimmen. Die MP3-Dateien liegen unter `assets/audio/stimmen/<Zeilen-ID>.mp3`. Die Vorlagen einschließlich der dynamisch ausgewählten Tipps stehen in `LINES` in `js/texte.js`. Alle übrigen Kommentare und die Vorlesefunktion für die Antwortauswahl verwenden weiterhin die Browserstimme.
+Funki und Pumpernickel sprechen mit vorproduzierten deutschen Piper-Stimmen. Beim Countdown sprechen sie abwechselnd, ab drei gemeinsam. Der Ton richtet sich nach dem Takt der angezeigten Zahlen. Fehlende Aufnahmen ersetzt nach Möglichkeit eine einzelne Browserstimme. Die MP3-Dateien liegen unter `assets/audio/stimmen/<Zeilen-ID>.mp3`. Die Vorlagen einschließlich der dynamisch ausgewählten Tipps stehen in `LINES` in `js/texte.js`. Alle übrigen Kommentare und die Vorlesefunktion für die Antwortauswahl verwenden weiterhin die Browserstimme.
 
 In `js/speech.js` ist `VOICE_MODE` auf `hybrid` gesetzt. Wenn eine Aufnahme fehlt oder nicht rechtzeitig lädt, springt die Browserstimme ein. Die Modi `tts` und `audio` stehen für reine Browserstimmen bzw. reine Aufnahmen bei den Dialogen zur Verfügung. Beim Spielen ist keine Verbindung zu einem Sprachdienst für die MP3s erforderlich.
 
