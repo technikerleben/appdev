@@ -534,3 +534,30 @@
   translate: 0 -12px;
 }
 .trail i:nth-child(even) { translate: 0 12px; }
+
+.lamps.engraved {
+  z-index: 4;
+  gap: 1px;
+  padding: 3px 8px;
+  background: linear-gradient(#a06027, #5c2d10 60%, #814419);
+  border: 3px solid #e3a652;
+  border-radius: 22px;
+  pointer-events: auto;
+  box-shadow: inset 0 3px 5px #ffe09775, 0 5px 8px #2e1407aa;
+}
+.engraved button {
+  display: grid;
+  place-items: center;
+  grid-template-rows: 36px 46px;
+  width: 100px;
+  padding: 5px;
+  border: none;
+  border-radius: 12px;
+  background: #35180555;
+  text-shadow: 0 -2px 2px #1e0e01;
+  color: #ffcb71;
+  font: bold 32px Georgia, serif;
+}
+.engraved button:hover { background: #eba04a36; }
+.engraved svg { width: 47px; height: 45px; filter: drop-shadow(0 -2px 1px #351906); }
+.engraved i { width: 31px; height: 31px; }

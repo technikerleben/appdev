@@ -558,7 +558,13 @@ function render() {
   for (const child of [...sceneEl.children]) if (child !== bg) child.remove();
   sceneEl.dataset.place = S.scene;
   sceneEl.classList.toggle('nachtlicht', !!sc.dim);
-  decorate(sceneEl, S);
+  decorate(sceneEl, S, options.lamps ? (chain) => run(() => {
+    hideMenu();
+    if (S.sel) deselect();
+    if (S.f['ok_' + chain]) return line('ok_' + chain);
+    S.focus = chain;
+    return hint();
+  }) : null);
 
   for (const [id, x, y, w, h, show] of sc.rects) {
     if (show && !show()) continue;
@@ -826,7 +832,10 @@ async function geschafft(key) {
   sfx.success();
   sceneEl.classList.toggle('unlock', !left);
   render();
-  if (!left) sfx.hum();
+  if (!left) {
+    sfx.hum();
+    if (options.lamps) setTimeout(sfx.keyturn, 460);
+  }
   await line('ok_' + key);
   await line(left ? ['', 'noch_eins', 'noch_zwei', 'noch_drei', 'noch_vier'][left] : 'alles_bereit');
   if (!left) {
