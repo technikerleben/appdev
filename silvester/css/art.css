@@ -561,3 +561,41 @@
 .engraved button:hover { background: #eba04a36; }
 .engraved svg { width: 47px; height: 45px; filter: drop-shadow(0 -2px 1px #351906); }
 .engraved i { width: 31px; height: 31px; }
+
+/* Flächen mit dicht benachbarten Objekten nur bis zur Mitte des Zwischenraums erweitern. */
+.touchHelp .sprite:not(.silhouette, .tucktop)::before {
+  content: '';
+  position: absolute;
+  inset: min(-6px, calc((100% - var(--hit)) / 2)) min(0px, calc((100% - var(--hit)) / 2));
+}
+.touchHelp .sprite:is([data-hs=fernglas_hs], [data-hs=lampe_hs])::before { inset: -19px 0; }
+.touchHelp .hs[data-hs=muetze]::after,
+.touchHelp .hs[data-hs=polaroid_hs]::after,
+.touchHelp .hs[data-hs=schloss]::after {
+  content: '';
+  position: absolute;
+  inset: -17px -12px;
+}
+#scene.discover :is(.hs, .sprite, .trail)::after {
+  content: '';
+  position: absolute;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fffdd1;
+  box-shadow: 0 0 0 4px #a95a2355, 0 0 17px 9px #ffcf52;
+  translate: -50% -50%;
+  animation: findObject 4s ease-in-out infinite;
+  pointer-events: none;
+}
+#scene.discover .tucktop::after { top: 20%; }
+#scene.discover .hs[data-hs=fensterbank]::after { left: 84%; }
+#scene.discover .hs[data-hs=kiste]::after { top: 67%; }
+#scene.discover .hs[data-hs=stumpf]::after { top: 67%; }
+@keyframes findObject {
+  0%, 38%, 100% { opacity: .14; scale: .65; }
+  70% { opacity: 1; scale: 1.15; }
+}

@@ -559,6 +559,8 @@ function render() {
   }
   for (const child of [...sceneEl.children]) if (child !== bg) child.remove();
   sceneEl.dataset.place = S.scene;
+  sceneEl.classList.toggle('discover', options.discover && !dunkel());
+  sceneEl.classList.toggle('touchHelp', options.touch);
   sceneEl.classList.toggle('nachtlicht', !!sc.dim);
   decorate(sceneEl, S, options.lamps ? (chain) => run(() => {
     hideMenu();
