@@ -14,7 +14,7 @@ Die Kinder laufen zu echten Orten. Ist das Handy nah genug, öffnet sich ein Rä
 | `karte/wengern.webp` | Kartenausschnitt für unterwegs |
 
 - **Zu Hause ausprobieren:** simuliert das Laufen, ein Tipp auf die Karte versetzt die Gruppe.
-- **Elternbereich:** auf dem Startbild antippen, im Spiel den Knopf „Eltern“ gedrückt halten.
+- **Elternbereich:** über den Startbildschirm oder den Knopf „Eltern“ im Spiel, PIN 2468 (`PIN` in `js/app.js`, nur gegen versehentliches Spicken).
 - **Freigabe:** zwei GPS-Messungen nacheinander im Radius, jeweils auf 50 m oder besser genau.
 - **Weitergeben:** Die geänderte Strecke steckt vollständig im geteilten Link. Es gibt keinen Server, der Standort verlässt das Handy nicht. Außerhalb des gespeicherten Ausschnitts lädt die Karte Kacheln von openstreetmap.org, der Server sieht dabei die Kartengegend.
 - **GPS auf Vercel:** `vercel.json` sperrt den Standort für das ganze Repo und erlaubt ihn nur für diesen Ordner.

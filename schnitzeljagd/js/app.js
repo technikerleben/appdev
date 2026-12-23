@@ -286,13 +286,22 @@ const umgebung = {
   },
   standard: () => structuredClone(STANDARD)
 };
-const elternKnopf = () => h('button', { className: 'text', onclick: () => zeigeEltern(umgebung) }, 'Für Eltern: Strecke einrichten');
-// Während des Spiels nur mit langem Druck, damit Kinder nicht aus Versehen spicken
-let druck, offenDurchDruck = false;
-$('eltern').addEventListener('pointerdown', () => { offenDurchDruck = false; druck = setTimeout(() => { offenDurchDruck = true; zeigeEltern(umgebung); }, 1200); });
-['pointerup', 'pointerleave', 'pointercancel'].forEach(t => $('eltern').addEventListener(t, () => clearTimeout(druck)));
-$('eltern').addEventListener('click', e => { if (e.detail === 0) zeigeEltern(umgebung); else if (!offenDurchDruck) hinweis('Für Erwachsene: Knopf gedrückt halten'); });
-$('eltern').addEventListener('contextmenu', e => e.preventDefault());
+const elternKnopf = () => h('button', { className: 'text', onclick: elternTor }, 'Für Eltern: Strecke einrichten');
+// Nur pro forma, damit Kinder nicht aus Versehen spicken. Die PIN steht offen im Code.
+const PIN = '2468';
+function elternTor() {
+  const e = h('input', { className: 'antwort', inputMode: 'numeric', autocomplete: 'off', maxLength: 4, 'aria-label': 'PIN', placeholder: 'PIN' });
+  const pruefePin = () => {
+    if (e.value === PIN) return zeigeEltern(umgebung);
+    e.value = ''; e.classList.remove('falsch'); void e.offsetWidth; e.classList.add('falsch'); hinweis('Die PIN stimmt nicht.');
+  };
+  e.addEventListener('input', () => { if (e.value.length === 4) pruefePin(); });
+  blatt(false, h('h2', {}, 'Für Eltern'), h('p', {}, 'Bitte die PIN eingeben.'),
+    h('form', { onsubmit: ev => { ev.preventDefault(); pruefePin(); } }, e, h('button', { className: 'gross' }, 'Öffnen')),
+    h('button', { className: 'text', onclick: () => umgebung.zurueck() }, 'Zurück'));
+  e.focus();
+}
+$('eltern').addEventListener('click', elternTor);
 
 $('mitte').addEventListener('click', zentriere);
 $('oeffnen').addEventListener('click', () => amEnde() ? zeigeSchloss() : zeigeRaetsel());
