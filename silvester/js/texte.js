@@ -90,7 +90,6 @@ export const LINES = {
   pk_nein: ['pk', '[scoffs] Pah! Das knallt doch nicht!'],
   pk_3: ['pk', '[excited] Knallerbsen! Ich nehme nur ein paar. Die Schachtel behaltet ihr. Hier ist der Schlüssel!'],
   pk_4: ['pk', '[cheerfully] Frohes neues Jahr! Ich zeige den anderen meinen Schatz!'],
-  pk_danach: ['pk', 'Peng! Peng! Hihi! Das ist das beste Silvester aller Zeiten!'],
 
   // --- Kleine Extras ---
   hut: ['funki', '[giggles] Der Partyhut steht dir super! Jetzt bist du bereit für Silvester.'],
@@ -105,7 +104,6 @@ export const LINES = {
   tipp_fach: ['funki', 'Das leere Fach links am Pult wartet auf die Sicherung.'],
   tipp_kiste: ['funki', 'Schau nach, was unter Brummel auf der Kiste lag.'],
   tipp_licht: ['funki', 'Auf der Fensterbank im Bauwagen findest du eine Taschenlampe. Benutze sie im Schuppen.'],
-  tipp_knall: ['funki', 'Du hast schon etwas im Gepäck, das Peng macht!'],
   tipp_erbsen: ['funki', 'Wähle die Knallerbsen aus und tippe auf Brummels Kiste. Der Knall verjagt ihn.'],
   tipp_schloss: ['funki', 'Steck den Schlüssel rechts neben den Hebeln ins Schloss.'],
   tipp_tausch: ['funki', 'Pumpernickel möchte etwas, das knallt. Durchsuche die Holzkiste im Bauwagen.'],
@@ -155,7 +153,7 @@ export const ITEMS = {
     name: 'Knallerbsen',
     emoji: '💥',
     img: 'item_knallerbsen',
-    look: 'Eine Schachtel Knallerbsen. Wenn man sie auf den Boden wirft, machen sie PENG!',
+    look: 'Eine Schachtel Knallerbsen. Beim Aufprall auf den Boden knallen sie laut.',
   },
   taschenlampe: {
     name: 'Taschenlampe',

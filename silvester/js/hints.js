@@ -26,7 +26,7 @@ export function contextualTip(c, n) {
     if (has('sicherung')) return 'tipp_fach';
     if (S.f.katzeWeg) return 'tipp_kiste';
     if (!S.f.licht && n === 2) return 'tipp_licht';
-    if (has('knallerbsen') && n === 2) return 'tipp_knall';
+    if (has('knallerbsen') && n === 2) return 'tipp_laut';
     if (S.f.licht && has('knallerbsen') && n === 3) return 'tipp_erbsen';
   }
   if (c === 'schluessel' && has('schluessel')) return 'tipp_schloss';

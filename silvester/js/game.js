@@ -425,6 +425,7 @@ const HS = {
   },
 
   // --- Wichtel-Lager ---
+  spuren: { name: 'Kleine Fußspuren', look: () => line('spuren') },
   tanne: { name: 'Große Tanne', look: 'Eine riesige, alte Tanne. Unten hat sie ein Loch. Wohnt da etwa jemand?' },
   lichter: {
     name: 'Lichterkette',
@@ -583,6 +584,14 @@ function render() {
       run(() => goTo(ex.go));
     });
     sceneEl.appendChild(b);
+  }
+  // Erst nach einem Blick durchs Fernglas, wenn die Mütze übersehen wurde.
+  if (options.tracks && S.scene === 'lager' && S.f.fernInfo && !S.f.pkGesehen) {
+    const tracks = document.createElement('div');
+    tracks.className = 'trail';
+    for (let i = 0; i < 8; i++) tracks.append(document.createElement('i'));
+    bindHs(tracks, 'spuren');
+    sceneEl.append(tracks);
   }
   S.pop.clear();
   $('#btnBack').style.display = sc.back ? 'block' : 'none';
@@ -945,6 +954,7 @@ function onHotspot(id, e) {
     polaroid_hs: 'hebel',
     heizung: 'hebel',
     muetze: 'schluessel',
+    spuren: 'schluessel',
     pk: 'schluessel',
     hoehle: 'code',
     wimmel_hs: 'code',
@@ -1030,7 +1040,7 @@ async function useItemOn(item, id) {
   if (item === 'konfetti') return me('Konfetti werfen wir erst, wenn das Feuerwerk startet!');
   if (item === 'knallerbsen' && !h.item) {
     sfx.snap();
-    return me('Peng! Hihi. Aber hier bringt das nichts.');
+    return me('Huch, war das laut! Aber hier bringt das nichts.');
   }
   if (dunkel()) return me(DUNKEL);
   const r = h.item ? await h.item(item) : null;
@@ -1145,7 +1155,7 @@ async function useAlone(it) {
         return catRun();
       }
       sfx.snaps(2);
-      return me('Peng! Peng! Hihi. Aber ich sollte nicht alle verknallen.');
+      return me('Die knallen ja ganz schön laut! Ich spare mir den Rest.');
     case 'luftschlange':
       return me('Ich rolle sie aus. Sie ist richtig lang!');
     case 'zange':
@@ -1226,7 +1236,7 @@ async function kistenSuchen() {
   return pick(
     'knallerbsen',
     'erbsen',
-    'Ich klappe die Kiste oben im Regal auf … Kabel, Schrauben und eine Schachtel Knallerbsen! Die machen PENG, wenn man sie wirft.'
+    'Ich klappe die Kiste oben im Regal auf … Kabel, Schrauben und eine Schachtel Knallerbsen! Die knallen bestimmt ganz schön laut.'
   );
 }
 async function catRun() {
@@ -1277,7 +1287,7 @@ async function sieheMuetze() {
   render(); // Mütze verschwindet aus dem Bild
 }
 async function tauschPK() {
-  if (S.f.pkSchluessel) return line('pk_danach');
+  if (S.f.pkSchluessel) return line('pk_freude');
   if (!has('knallerbsen')) return;
   await line('pk_3');
   give('schluessel');
@@ -1315,7 +1325,7 @@ function choose(options) {
   });
 }
 async function talkPK() {
-  if (S.f.pkSchluessel) return line('pk_danach');
+  if (S.f.pkSchluessel) return line('pk_freude');
   let weiter = true;
   while (weiter) {
     const opts = [

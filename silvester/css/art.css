@@ -511,3 +511,26 @@
   border-radius: 6px;
   box-shadow: 0 0 6px #b6844e55;
 }
+
+.trail {
+  position: absolute;
+  left: 645px;
+  top: 696px;
+  width: 332px;
+  height: 83px;
+  rotate: -13deg;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  cursor: pointer;
+}
+.trail i {
+  width: 25px;
+  height: 16px;
+  border-radius: 45% 65% 65% 45%;
+  background: #070d27ae;
+  box-shadow: inset -3px 1px 5px #03051b, 1px 3px 2px #8cafe77a;
+  border-left: 6px solid #131f40;
+  translate: 0 -12px;
+}
+.trail i:nth-child(even) { translate: 0 12px; }
