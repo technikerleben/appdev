@@ -1523,12 +1523,12 @@ function review() {
     b.textContent = names[CHAINS.indexOf(chain)] + (n === 3 ? ' · Lösung' : ' · Tipp ' + n);
     dialog.querySelector('.switches').prepend(b);
   });
-  dialog.onclose = () => {
-    const choice = dialog.returnValue;
-    dialog.remove();
+  dialog.querySelector('form').onsubmit = (event) => {
+    const choice = event.submitter?.value;
     if (choice === 'last') run(() => say(...lastSpeech));
     else if (choice && heard[choice]) run(() => line(heard[choice].id));
   };
+  dialog.onclose = () => dialog.remove();
   document.body.append(dialog);
   dialog.showModal();
 }
