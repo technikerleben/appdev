@@ -40,7 +40,7 @@ const EXT = ['webp', 'png', 'jpg'];
 const folder = (n) =>
   /^bg_/.test(n)
     ? 'bg'
-    : /^(funki_|pumpernickel_|brummel_)/.test(n)
+    : /^(funki_|pumpernickel_|brummel_|wichtelin_)/.test(n)
       ? 'figuren'
       : /^raetsel_/.test(n)
         ? 'raetsel'
@@ -343,7 +343,7 @@ const HS = {
     look: () => (S.f.ok_schluessel ? 'Der Schlüssel steckt.' : 'Ein Schlüsselloch. Der Zündschlüssel fehlt.'),
     item: (i) => (i === 'schluessel' ? einsetzen('schluessel') : null),
   },
-  knopf: { name: 'Roter Knopf' },
+  knopf: { name: 'Roter Knopf', tap: knopf },
   pultfenster: { name: 'Fenster', look: 'Draußen ist es dunkel. Noch.' },
 
   // --- Fernglas ---
@@ -438,7 +438,7 @@ const HS = {
     look: 'Bunte Lichter. Gelb und pink. Die Wichtel haben es sich gemütlich gemacht.',
     take: 'Die gehört den Wichteln.',
   },
-  nascher: { name: 'Wer knuspert da?', look: () => line('keks') },
+  nascher: { name: 'Wichtelin mit Sternkeks', tap: () => line(S.f.familienfotoGesehen ? 'keks_foto' : 'keks') },
   dorf: { name: 'Dorf', look: 'Da unten liegt das Dorf. Alle warten auf das Feuerwerk.' },
   berge: { name: 'Berge', look: 'Schneeberge im Mondlicht. Wunderschön.' },
   hoehle: {
@@ -606,12 +606,6 @@ function render() {
 
   stage.classList.toggle('party', options.extras && !!S.f.hutAuf);
   stage.classList.toggle('excited', options.extras && fertig() === 4);
-  if (options.extras && S.scene === 'lager') {
-    const elf = document.createElement('div');
-    elf.className = 'snacker';
-    bindHs(elf, 'nascher');
-    sceneEl.append(elf);
-  }
   for (const [id, x, y, w, h, show] of sc.rects) {
     if (show && !show()) continue;
     const d = document.createElement('div');
@@ -1047,9 +1041,9 @@ function onHotspot(id, e) {
     zettel_hs: 'buchstaben',
   };
   if (focus[id]) S.focus = focus[id];
-  if (id === 'knopf' && !S.sel) {
+  if (h.tap && !S.sel) {
     hideMenu();
-    run(knopf);
+    run(h.tap);
     return;
   }
   if (h.go) {
@@ -1294,7 +1288,10 @@ async function familyPhoto() {
   if (!src) return 'Ein Schraubenzieher und ein paar alte Schrauben.';
   await showPicture({
     src, name: 'familie', stage, scale: () => scale,
-    intro: () => line('familie'),
+    intro: () => {
+      S.f.familienfotoGesehen = true;
+      return line('familie');
+    },
     onFlip: () => line('wunsch'),
   });
 }

@@ -116,6 +116,13 @@ def test(browser, mobile, url):
         assert pg.locator("#scene.discover").count() == 1
         click("#btnReview")
         idle()
+        if mobile:
+            go("Nach draußen")
+            click(hs("nascher"))
+            pg.wait_for_selector("#say")
+            assert "Metallkiste" in pg.inner_text("#say")
+            idle()
+            go("Zum Bauwagen")
         click(hs("metall"))
         click('#menu button:has-text("Öffnen")')
         pg.wait_for_selector("#say")
@@ -138,6 +145,9 @@ def test(browser, mobile, url):
             idle()
             assert len(state("inv")) == 6
             assert not pg.locator("#btnReview, #scene.discover").count()
+            go("Nach draußen")
+            assert not pg.locator(hs("nascher")).count()
+            go("Zum Bauwagen")
             click(hs("steuerpult"))
             idle()
             assert pg.locator(".lamps i").count() == 5 and not pg.locator("[data-lamp]").count()
@@ -180,6 +190,10 @@ def test(browser, mobile, url):
         idle()
         go("Nach draußen")
         shot("wald")
+        click(hs("nascher"))
+        pg.wait_for_selector("#say")
+        assert "Familienfoto" in pg.inner_text("#say") and "Metallkiste" not in pg.inner_text("#say")
+        idle()
         use("taschenlampe", "hoehle")
         shot("licht")
         for n in ("wimmel_hs", "hut_hs", "konfetti_hs"):

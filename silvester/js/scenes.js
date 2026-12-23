@@ -1,4 +1,5 @@
 // Bildkoordinaten, Ausgänge und interaktive Objekte auf der Bühne.
+import { options } from './options.js';
 import { S, SCHILDER } from './state.js';
 export function createScenes(pultWidgets) {
   return {
@@ -157,6 +158,7 @@ export function createScenes(pultWidgets) {
         { go: 'bauwagen', label: 'Zum Bauwagen', dir: '▶' },
       ],
       sprites: () => [
+        options.extras && { hs: 'nascher', img: 'wichtelin_keks', x: 147, y: 596, w: 173, emoji: '🍪' },
         !S.f.hut && { hs: 'hut_hs', img: 'item_partyhut', x: 1040, y: 580, w: 68, emoji: '🥳' },
         !S.f.konfetti && { hs: 'konfetti_hs', img: 'item_konfetti', x: 1160, y: 580, w: 105, emoji: '🎊' }, // Tüte liegt mittig, die Konfetti bleiben auf dem Stumpf
         S.f.hoehleHell &&

@@ -81,6 +81,8 @@ Der Browserdurchlauf startet einen lokalen Server, spielt bis zur Schlusskarte u
 4. **Buchstaben** – Nimm den Zettel und schaue mit dem Fernglas durchs Fenster. Lies die Schilder in der Reihenfolge Stern, Mond, Herz, Blume. Das ergibt PENG.
 5. **Schlüssel** – Tippe im Fernglas rechts neben dem Stern die rote Mütze an. Öffne die Holzkiste im Bauwagen und gib Pumpernickel im Wald ein paar Knallerbsen. Die Schachtel bleibt im Inventar. Stecke den Schlüssel ins Zündschloss.
 
+Mit aktivierter Option „Geheimnisse und Funkis Scherze“ gibt die Wichtelin mit dem Sternkeks links neben der Höhle einen freiwilligen Hinweis. Öffne im Bauwagen die linke Metallkiste auf dem Regal für das Familienfoto. „Umdrehen“ zeigt den Wunschzettel. Das Foto für die Hebel liegt weiterhin hinter dem Ofen.
+
 Drücke den roten Knopf einmal zum Start des Countdowns und beim Signal erneut für das Feuerwerk.
 
 </details>
