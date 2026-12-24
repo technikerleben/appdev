@@ -71,6 +71,8 @@ test('Einzelne Optionen lassen sich unabhängig ändern und zurücksetzen', () =
   const defaults = preferences();
   assert.equal(defaults.discover, false);
   assert.equal(defaults.ending, true);
+  assert.equal(defaults.longFireworks, true);
+  assert.equal(preferences({longFireworks: false}).longFireworks, false);
   assert.deepEqual(preferences({ending: false, count: 'ja', unknown: true}), {...defaults, ending: false});
   assert.deepEqual(preferences(null), defaults);
 });

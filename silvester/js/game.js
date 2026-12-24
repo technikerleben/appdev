@@ -31,8 +31,9 @@ const CONFIG = {
 };
 const W = 1672,
   H = 941;
-// Vorhandene Videos in assets/video/. Neue Datei hinzugefügt? Hier eintragen.
-const VIDEOS = new Set(['vid_feuerwerk']);
+const SHORT_SHOW = { video: 'vid_feuerwerk', sound: 'feuerwerk', fallbackMs: 15000 };
+const LONG_SHOW = { video: 'Feuerwerk-2027', sound: 'feuerwerk_lang', fallbackMs: 24000 };
+let show, finaleClip;
 if (params.has('debug')) document.body.classList.add('debug');
 
 // ================= Bilder laden =================
@@ -1607,26 +1608,35 @@ function overlay(html = '') {
   layer.appendChild(d);
   return d;
 }
-function playVideo(name, onStart) {
-  return new Promise((res) => {
-    if (!VIDEOS.has(name)) return res(null);
+// Dasselbe Element lädt und spielt die ausgewählte Fassung. Der Ton läuft separat über Web Audio.
+function prepareVideo() {
+  const v = document.createElement('video');
+  Object.assign(v, { muted: true, playsInline: true, preload: 'auto' });
+  v.setAttribute('playsinline', '');
+  v.src = 'assets/video/' + show.video + '.mp4';
+  return v;
+}
+
+function playVideo() {
+  return new Promise((resolve) => {
+    const v = finaleClip ??= prepareVideo();
+    if (v.error) return resolve(null);
     const d = overlay();
-    const v = document.createElement('video');
-    Object.assign(v, { muted: true, playsInline: true, preload: 'auto' });
-    v.setAttribute('playsinline', '');
-    v.src = `assets/video/${name}.mp4`;
-    let started = false,
-      ended = false,
-      timer;
+    let ended = false, timer, track;
+    const silence = () => {
+      if (track) track.stop();
+      track = null;
+    };
     const complete = (ok) => {
       if (ended) return;
       ended = true;
       clearTimeout(timer);
+      silence();
       if (!ok) {
         v.pause();
         d.remove();
       }
-      res(ok ? d : null);
+      resolve(ok ? d : null);
     };
     const arm = () => {
       clearTimeout(timer);
@@ -1634,17 +1644,19 @@ function playVideo(name, onStart) {
     };
     v.addEventListener('playing', () => {
       if (ended) return;
-      if (!started) onStart?.();
-      started = true;
+      silence();
+      track = sfx.feuerwerk(show.sound, v.currentTime);
       d.classList.add('fade');
+      arm();
     });
+    v.addEventListener('waiting', silence);
+    v.addEventListener('pause', silence);
     v.addEventListener('timeupdate', () => {
       if (!ended) arm();
     });
     v.addEventListener('ended', () => complete(true));
     v.addEventListener('error', () => complete(false));
     arm();
-
     d.appendChild(v);
     v.play().catch(() => complete(false));
   });
@@ -1724,7 +1736,8 @@ async function startGame(t, saved) {
     replay.onclick = review;
     $('#btnHint').after(replay);
   }
-  initAudio();
+  show = options.longFireworks ? LONG_SHOW : SHORT_SHOW;
+  initAudio(show.sound);
   startMusic();
   if (options.life) setInterval(() => {
     if (S.scene === 'bauwagen' && !S.busy && !S.done && !document.hidden && Math.random() < .6)
@@ -1734,7 +1747,7 @@ async function startGame(t, saved) {
     const firstLines = saved ? ['zurueck'] : ['intro_1', 'intro_2', 'intro_3', 'intro_4'];
     firstLines.forEach((id) => loadVoice(id));
   }
-  if (VIDEOS.has('vid_feuerwerk')) setTimeout(() => fetch('assets/video/vid_feuerwerk.mp4').catch(() => {}), 8000);
+  setTimeout(() => { finaleClip ??= prepareVideo(); }, 8000);
   try {
     if (S.voice && VOICE_MODE !== 'audio' && window.speechSynthesis && window.SpeechSynthesisUtterance) {
       const u = new SpeechSynthesisUtterance(' ');
@@ -1842,7 +1855,7 @@ async function finale() {
   still.classList.add('fade');
   await wait(2200);
   // Der Ton des Videos liegt als eigene Datei vor und läuft über Web Audio (zuverlässig auch auf dem iPhone)
-  let out = await playVideo('vid_feuerwerk', () => sfx.feuerwerk());
+  let out = await playVideo();
   if (out) still.remove();
   else {
     out = still;
@@ -1859,7 +1872,7 @@ async function finale() {
       [1015, 515],
       [1390, 515],
     ];
-    await fireworks(c, { duration: 15000, text: '2027', from: GESTELLE, onLaunch: (d) => sfx.rocket(d) });
+    await fireworks(c, { duration: show.fallbackMs, text: '2027', from: GESTELLE, onLaunch: (d) => sfx.rocket(d) });
   }
   if (friends) {
     const src = await Promise.race([friends, wait(700)]);

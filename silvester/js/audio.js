@@ -11,7 +11,7 @@ const hz = (n) => {
   return 440 * Math.pow(2, (NOTE[m[1]] + (+m[2] + 1) * 12 - 69) / 12);
 };
 
-export function initAudio() {
+export function initAudio(fireworkSound = 'feuerwerk') {
   if (ctx) { ctx.resume(); return; }
   document.addEventListener('visibilitychange', () => { if (document.hidden) ctx.suspend(); else ctx.resume(); });
   ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -33,7 +33,7 @@ export function initAudio() {
   const vg = ctx.createGain(); vg.gain.value = 0.35; verb.connect(vg); vg.connect(master);
   musicMute.connect(verb);
   const sv = ctx.createGain(); sv.gain.value = 0.25; sfxMute.connect(sv); sv.connect(verb);
-  loadSamples();
+  loadSamples(fireworkSound);
   noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const nd = noise.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
@@ -143,20 +143,19 @@ export function duckMusic(on) {
 }
 
 // ---------- Aufgenommene Geräusche (assets/audio/sfx), sonst Synthese als Rückfall ----------
-const SAMPLES = ['katze_schnurren', 'katze_fauchen', 'katze_miau', 'feuerwerk'];  // feuerwerk = Ton des Feuerwerksvideos
 const sampleBuf = {};
-function loadSamples() {
-  SAMPLES.forEach((n) => fetch(`assets/audio/sfx/${n}.mp3`)
+function loadSamples(fireworkSound) {
+  ['katze_schnurren', 'katze_fauchen', 'katze_miau', fireworkSound].forEach((n) => fetch(`assets/audio/sfx/${n}.mp3`)
     .then((r) => (r.ok ? r.arrayBuffer() : null))
     .then((ab) => ab && new Promise((res) => ctx.decodeAudioData(ab, res, () => res(null))))
     .then((buf) => { if (buf) sampleBuf[n] = buf; })
     .catch(() => {}));
 }
-function sample(n, vol = 1) {
+function sample(n, vol = 1, offset = 0) {
   const buf = sampleBuf[n]; if (!buf) return false;
   const s = ctx.createBufferSource(), g = ctx.createGain();
-  s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(sfxBus); s.start();
-  return true;
+  s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(sfxBus); s.start(0, offset);
+  return s;
 }
 
 // ---------- Geräusche ----------
@@ -176,7 +175,7 @@ export const sfx = {
   // Knallerbse: kurzer, trockener Knall
   snap() { if (!ok()) return; const t = now(); burst(t, 0.06, { type: 'highpass', freq: 1200, vol: 0.9 }); burst(t, 0.12, { type: 'lowpass', freq: 600, vol: 0.5 }); },
   snaps(n = 3) { if (!ok()) return; for (let i = 0; i < n; i++) setTimeout(() => sfx.snap(), i * 170 + Math.random() * 60); },
-  feuerwerk() { if (ok()) sample('feuerwerk', 1); },
+  feuerwerk(name, offset) { if (ok()) return sample(name, 1, offset); },
   purr() { if (!ok() || sample('katze_schnurren', 1.2)) return; tone(60, now(), 1.2, { type: 'sawtooth', vol: 0.05 }); },
   hiss() { if (!ok() || sample('katze_fauchen', 1.1)) return; burst(now(), 0.55, { freq: 3500, vol: 0.3, attack: 0.03 }); },
   meow() {

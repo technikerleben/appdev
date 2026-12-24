@@ -9,7 +9,8 @@ Das Spiel ist eine statische Seite unter `/silvester/`. Zum lokalen Spielen im W
 Auf dem Titelbildschirm rechts oben **Spieloptionen** öffnen. Im laufenden Spiel zuerst die Seite neu laden. Nach **Übernehmen** mit **Weiterspielen** fortsetzen. Die Auswahl gilt für diesen Browser und bleibt auch nach einer neuen Partie erhalten. Bei gesperrtem Browserspeicher gilt sie nur für diese Sitzung.
 
 - Einzelne Häkchen schalten die jeweilige Erweiterung ein oder aus. Geschichte, Countdown und Schlussbild lassen sich unabhängig kombinieren.
-- **Wie bisher** deaktiviert alle elf Erweiterungen. Die Korrekturen am Lösungswort und die Regel für die Knallerbsen bleiben erhalten.
+- **Wie bisher** deaktiviert alle zwölf Erweiterungen. Die Korrekturen am Lösungswort und die Regel für die Knallerbsen bleiben erhalten.
+- **Langes Feuerwerk (24 Sekunden)** zeigt Stern, Mond, Herz und Blume vor dem bisherigen Feuerwerk mit der Jahreszahl. Ohne Häkchen läuft die ursprüngliche zehnsekündige Fassung.
 - **Empfohlen** aktiviert alles außer den Leuchtpunkten. Der Entdeckermodus ist für Kinder gedacht, die beim Finden kleiner Gegenstände Hilfe brauchen.
 - **Abbrechen** verwirft die Auswahl. **Neu beginnen** löscht dagegen den Spielstand.
 
@@ -54,7 +55,9 @@ Die Modelle stammen aus [rhasspy/piper-voices auf Hugging Face](https://huggingf
 
 Für neue Zeilen genügen Node.js, Python mit `piper-tts==1.9.2`, FFmpeg mit libmp3lame und die beiden Modelle samt ihren gleichnamigen `.onnx.json`-Dateien in einem gemeinsamen lokalen Ordner. Aus dem Ordner `silvester` beispielsweise `python3 tools/stimmen.py /pfad/zu/modellen intro_1 pk_3` ausführen. Ohne Zeilen-IDs erzeugt das Skript alle Aufnahmen neu. Eigene Aufnahmen können die einzelnen MP3s direkt ersetzen.
 
-Die Bilder liegen unter `assets/img/`. Für die Hebel, die Mütze und den Zettel zählt auch die Position der Bilddetails. Nach einem Austausch die Ausschnitte in `css/art.css` und `js/pictures.js` prüfen. Das Finale nutzt `assets/video/vid_feuerwerk.mp4` mit eigener Tonspur unter `assets/audio/sfx/`. Bei einem Wiedergabefehler startet das gezeichnete Feuerwerk.
+Die Bilder liegen unter `assets/img/`. Für die Hebel, die Mütze und den Zettel zählt auch die Position der Bilddetails. Nach einem Austausch die Ausschnitte in `css/art.css` und `js/pictures.js` prüfen. Beim Start lädt das Spiel nur die gewählte Fassung des Feuerwerks. [Feuerwerk-2027.mp4](assets/video/Feuerwerk-2027.mp4) enthält 14 Sekunden neue Partikelanimation vor dem bisherigen [vid_feuerwerk.mp4](assets/video/vid_feuerwerk.mp4). Das neue Video lässt sich einzeln mit Ton abspielen. Die Geräusche sind aus der vorhandenen Feuerwerksaufnahme geschnitten und zeitlich an die Explosionen angepasst.
+
+Im Spiel bleibt das Video stummgeschaltet. Web Audio spielt je nach Fassung `assets/audio/sfx/feuerwerk_lang.mp3` oder `feuerwerk.mp3` über den Geräuschkanal ab und setzt nach einer Ladepause an der aktuellen Videoposition wieder ein. Bei einem Videofehler übernimmt das gezeichnete Ersatzfeuerwerk für 24 beziehungsweise 15 Sekunden.
 
 - `?von=Oma%20und%20Opa` ändert die Unterzeile im Abspann.
 - `?gruss=Prosit%20Neujahr!` ändert die Überschrift.

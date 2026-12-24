@@ -11,6 +11,7 @@ const labels = {
   extras: 'Geheimnisse und Funkis Scherze',
   story: 'Pumpernickels Geschichte',
   count: 'Gesprochener Countdown',
+  longFireworks: 'Langes Feuerwerk (24 Sekunden)',
   ending: 'Schlussbild mit den Freunden',
 };
 export function preferences(saved) {

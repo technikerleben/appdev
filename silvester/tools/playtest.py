@@ -106,6 +106,7 @@ def test(browser, mobile, url):
         assert not pg.locator(".settings input:checked").count()
         click(".defaults")
         assert not pg.locator("[name=discover]").is_checked()
+        assert pg.locator("[name=longFireworks]").is_checked()
         click("[name=discover]")
         click("button[value=apply]")
         click(".startbtn")
@@ -327,7 +328,15 @@ def test(browser, mobile, url):
         shot("counted")
         assert pg.inner_text("#uhr") == "23:59:59"
         click(hs("knopf"))
-        pg.wait_for_selector(".endbtn", timeout=38000)
+        pg.wait_for_selector("video, .fwcanvas", timeout=11000)
+        if pg.locator("video").count():
+            pg.wait_for_function("document.querySelector('video')?.currentTime > 1", timeout=9000)
+            clip = pg.locator("video")
+            assert clip.get_attribute("src").endswith("Feuerwerk-2027.mp4")
+            assert abs(clip.evaluate("v => v.duration") - 24) < .1 and clip.evaluate("v => v.muted")
+            pg.wait_for_function("document.querySelector('video')?.currentTime > 11", timeout=16000)
+            shot("symbols")
+        pg.wait_for_selector(".endbtn", timeout=41000)
         shot("end")
         assert pg.locator(".friends .endcard.on").is_visible()
         assert {"zahl_10_funki.mp3", "zahl_9_pk.mp3", "zahl_1_funki.mp3", "zahl_1_pk.mp3"} <= {url.rsplit("/", 1)[-1] for url in voices}
