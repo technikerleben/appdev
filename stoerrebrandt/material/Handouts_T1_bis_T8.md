@@ -2,7 +2,7 @@
 
 Die druckfertige Fassung ist `Handouts_T1_bis_T8.html`, ein Blatt je Handout. T7 und T7b liegen getrennt in `Handout_T7_Vertrag.html`.
 
-Alle Daten folgen der Setzung aus Stufe 0: Gegenwart ist **Efferd 1047 BF** (Ankunft am 1. Efferd, vierzig Tage vor Fristende), die Frist endet am **11. Travia 1047 BF**, der Nordstützpunkt heißt **Tranhafen**, Harksons Schiff ist die **Nordwind**.
+Alle Daten folgen der Setzung aus Stufe 0: Gegenwart ist **Efferd 1047 BF** (Havena-Finale am 22. Rondra, Ankunft am 1. Efferd, vierzig Tage vor Fristende), die Frist endet am **11. Travia 1047 BF**, der Nordstützpunkt heißt **Tranhafen**, Harksons Schiff ist die **Nordwind**.
 
 ---
 

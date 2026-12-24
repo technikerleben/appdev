@@ -46,6 +46,8 @@ Teil 3 führt nach Thorwal und Olport (Asgrim Harkson, die Frist „Jahr und Tag
 
 # 4 Zeitstruktur
 
+**Datum:** Nacht 3, das Finale an den Nebelstegen, ist der **22. Rondra 1047 BF**. Die Ankunft in Havena war damit am 20. Rondra. Am 24. Rondra laufen die Helden nach Thorwal aus und erreichen es am 1. Efferd.
+
 Havena läuft gegen eine Frist von drei Nächten bis zur nächsten Verladung. Die Frist wird nicht verschoben, wenn die Gruppe trödelt; stattdessen steigt der Preis (Zeugen werden eingeschüchtert, Nivesa verschwindet, das Armenhaus bekommt Besuch).
 
 | Nacht | Ereignis |
