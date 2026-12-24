@@ -533,6 +533,7 @@ function place(el,v3,dx){tmp.copy(v3).project(camera);
   el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%) translateY(${dx||0}px)`}
 function loop(now){
   requestAnimationFrame(loop);
+  if(document.getElementById('buehne')?.classList.contains('film')) return;
   if(fly){let k=Math.min(1,(now-fly.s)/(reduce?1:fly.dur));const e=ease(k);camera.position.lerpVectors(fly.p0,fly.p1,e);controls.target.lerpVectors(fly.t0v,fly.t1,e);if(k>=1)fly=null}
   controls.update();
   const tt=now/1000;waterMat.opacity=.38+Math.sin(tt*1.3)*.05;
@@ -549,7 +550,7 @@ if(innerWidth<=760){$('panel').classList.add('min');document.body.classList.add(
 requestAnimationFrame(loop);
 }
 </script>
-<!-- Bühne: zeigt Bilder an, die das Spielleiter-Cockpit im selben Browser schickt.
+<!-- Bühne: zeigt Bilder und das Thorwal-Intro auf Anforderung des Cockpits.
      Die Karte speichert davon nichts; nach dem Neuladen ist die Bühne leer. -->
 <style>
 #buehne{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;
@@ -560,13 +561,98 @@ requestAnimationFrame(loop);
   border:.6vh solid #e8d9b8;border-radius:.4vh;box-shadow:0 2vh 8vh rgba(0,0,0,.7);
   transform:scale(.985);transition:transform .45s ease}
 #buehne.on img{transform:scale(1)}
+#buehne.film{padding:0;background:#000}
+#buehne.film img,#buehne:not(.film) video{display:none}
+#buehne video{width:100%;height:100%;object-fit:contain}
+#buehne button{position:absolute;border:1px solid #d5b579;background:#282018;color:#ffefcf;padding:.9em 1.6em;font:600 1.25rem system-ui;cursor:pointer;border-radius:.45em}
+#buehne button[hidden]{display:none}
+#buehne:has(button:not([hidden])){cursor:auto}
 @media (prefers-reduced-motion:reduce){#buehne,#buehne img{transition:none}}
 </style>
-<div id="buehne" aria-hidden="true"><img alt=""></div>
+<div id="buehne" aria-hidden="true">
+  <img alt="">
+  <video playsinline preload="auto" aria-label="Stoerrebrandt – Teil III – Thorwal"></video>
+  <button type="button" hidden>▶︎ Mit Ton starten</button>
+</div>
 <script>
 (function(){
   var KEY='stoerrebrandt-buehne', stage=document.getElementById('buehne'), img=stage.querySelector('img');
-  var bc=null, last='', current=null;
+  var bc=null, current=null;
+  const video=stage.querySelector('video'), consent=stage.querySelector('button');
+  const recent=new Set();
+  let active=false, state='idle', request=0, pendingImage=0, lastSecond=-1;
+  function report(type='state'){
+    send({type,current,film:{state,time:active?video.currentTime:0,duration:Math.round(video.duration)||35}});
+  }
+  function prepare(){
+    if(state!=='idle' && state!=='error') return;
+    state='loading';
+    video.src='../material/videos/thorwal-intro.mp4';
+    video.load();
+    report();
+  }
+  function reset(){
+    ++request;
+    active=false;
+    consent.hidden=true;
+    stage.classList.remove('film');
+    video.pause();
+    if(video.readyState>0 && video.currentTime>0) video.currentTime=0;
+    if(state!=='idle' && state!=='error') state=video.readyState>=3?'ready':'loading';
+    lastSecond=-1;
+  }
+  function failed(){
+    if(active) hide();
+    state='error';
+    report();
+  }
+  async function play(){
+    const token=++request;
+    consent.hidden=true;
+    state='starting';
+    report();
+    try{
+      await video.play();
+      if(token!==request) return;
+      state='playing';
+      report();
+    }catch(error){
+      if(token!==request) return;
+      if(error.name!=='NotAllowedError'){ failed(); return; }
+      state='blocked';
+      consent.hidden=false;
+      consent.focus({preventScroll:true});
+      report();
+    }
+  }
+  function intro(action){
+    if(action==='prepare'){ prepare(); return; }
+    if(action==='start' && !active){
+      img.removeAttribute("src");
+      ++pendingImage;
+      prepare();
+      active=true;
+      current='Thorwal';
+      stage.classList.add('on','film');
+      stage.setAttribute('aria-hidden','false');
+      play();
+    }else if(active && action==='pause' && state==='playing'){
+      ++request;
+      video.pause();
+      state='paused';
+      report();
+    }else if(active && action==='resume' && state==='paused') play();
+  }
+  consent.addEventListener('click',e=>{ e.stopPropagation(); if(active) play(); });
+  video.addEventListener('canplay',()=>{
+    if(!active && state==='loading'){ state='ready'; report(); }
+  });
+  video.addEventListener('error',failed);
+  video.addEventListener('ended',()=>{ if(active){ hide(); report(); } });
+  video.addEventListener('timeupdate',()=>{
+    const sec=Math.floor(video.currentTime);
+    if(active && lastSecond!==sec){ lastSecond=sec; report(); }
+  });
   try{ if('BroadcastChannel' in window) bc=new BroadcastChannel(KEY); }catch(e){}
   function send(m){
     m.id=Date.now()+'-'+Math.random().toString(36).slice(2,8);
@@ -579,20 +665,33 @@ requestAnimationFrame(loop);
     try{ return new URL(src,location.href).origin===location.origin; }catch(e){ return false; }
   }
   function hide(){
+    ++pendingImage;
+    reset();
     stage.classList.remove('on'); stage.setAttribute('aria-hidden','true'); current=null;
     setTimeout(function(){ if(!stage.classList.contains('on')) img.removeAttribute('src'); },500);
   }
   function show(src,label){
-    var pre=new Image();
-    pre.onload=function(){ img.src=src; stage.classList.add('on'); stage.setAttribute('aria-hidden','false'); current=label||'Bild'; send({type:'state',current:current}); };
-    pre.onerror=function(){ send({type:'state',current:current,error:'Bild nicht gefunden'}); };
+    const token=++pendingImage, pre=new Image();
+    pre.onload=function(){
+      if(token!==pendingImage) return;
+      if(active) reset();
+      img.src=src;
+      stage.classList.add('on');
+      stage.setAttribute('aria-hidden','false');
+      current=label||'Bild';
+      report();
+    };
+    pre.onerror=function(){ if(token===pendingImage) report(); };
     pre.src=src;
   }
   function handle(m){
-    if(!m||typeof m!=='object'||!m.id||m.id===last) return;
-    last=m.id;
-    if(m.type==='ping'){ send({type:'pong',current:current}); return; }
-    if(m.type==='hide'){ hide(); send({type:'state',current:null}); return; }
+    if(!m||typeof m!=='object'||!m.id||recent.has(m.id)) return;
+    // BroadcastChannel und storage können dieselbe Nachricht zeitversetzt liefern.
+    recent.add(m.id);
+    if(recent.size>64) recent.delete(recent.values().next().value);
+    if(m.type==='ping'){ report('pong'); return; }
+    if(m.type==='intro'){ intro(m.action); return; }
+    if(m.type==='hide'){ hide(); report(); return; }
     if(m.type==='show'&&allowed(m.src)) show(m.src,String(m.label||'').slice(0,80));
   }
   if(bc) bc.onmessage=function(e){ handle(e.data); };
@@ -600,9 +699,9 @@ requestAnimationFrame(loop);
     if(e.key!==KEY||!e.newValue) return;
     try{ handle(JSON.parse(e.newValue)); }catch(err){}
   });
-  stage.addEventListener('click',function(){ hide(); send({type:'state',current:null}); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&stage.classList.contains('on')){ hide(); send({type:'state',current:null}); } });
-  send({type:'pong',current:null});
+  stage.addEventListener('click',function(){ hide(); report(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&stage.classList.contains('on')){ hide(); report(); } });
+  report('pong');
 })();
 </script>
 </body>

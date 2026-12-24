@@ -10,6 +10,7 @@ Spielleiter-Cockpits für eine mehrteilige DSA-Kampagne. Jede Seite ist eine ein
 | `thorwal/index.html` | Teil 3 – Thorwal | elf Knoten mit Vorlesetexten, Kalender der vierzig Tage, neun Handouts fertig |
 | `karte/index.html` | Teil 3 – Thorwal | interaktive 3D-Stadtkarte mit Heldenposition und Reiseweg |
 | `material/` | Zusammenfassungen, Spielertexte, Bildprompts, Planung | laufend |
+| `material/videos/thorwal-intro.mp4` | Thorwal-Vorspann mit Ton für das Kartenfenster | 35 Sekunden, 1080p, 11,6 MB |
 | `material/pdf/` | Handouts als druckfertige A4-PDF, einzeln und gesammelt | T1–T8, T7, T7b fertig |
 | `o1-…webp` bis `o8-…webp` | Teil 3 – Thorwal | Ortsbilder nach `material/Thorwal_Bildprompt_Orte.md` |
 | `material/handout-bilder/` | Jedes Handout-Blatt als Bild (WebP, 160 dpi) für die Anzeige auf dem Fernseher | T1–T8, T7 Blatt I–III, T7b |
@@ -60,10 +61,18 @@ Notizen, Marker, Knotenfortschritt und die Heldengruppe liegen im `localStorage`
 
 Die Karte enthält bewusst nur Ortsnamen und Bilder, keine Abenteuerinhalte. Beschreibungen, Knoten und Kürzel stehen ausschließlich im Cockpit und im Material.
 
-## Fernseher: Bilder vom Cockpit auf die Karte schicken
+## Fernseher im Thorwal-Cockpit
 
 Für den Spieltisch mit zweitem Bildschirm: Cockpit und Karte laufen als zwei Fenster im selben Browser, die Karte im Vollbild (F11) auf dem Fernseher. Im Cockpit oben links zeigt die Karte „Fernseher“, ob die Karte gefunden wurde. Die Knöpfe „Auf TV“ an Porträts und Handouts schicken das Bild auf die Karte, „Ausblenden“ holt die Karte zurück. Auf dem Fernseher schließt auch ein Klick oder Esc die Anzeige.
 
-Technisch sprechen beide Seiten über einen `BroadcastChannel` namens `stoerrebrandt-buehne`, ersatzweise über `storage`-Ereignisse. Das braucht keinen Server, funktioniert aber nur im selben Browser auf demselben Rechner und nur, wenn beide Seiten von derselben Adresse kommen (beide von Vercel oder beide aus demselben lokalen Ordner).
+### Intro abspielen
+
+1. Im Bereich **Fernseher** auf **Karte öffnen** klicken und das Kartenfenster auf den zweiten Bildschirm ziehen. Sobald beide Fenster verbunden sind, lädt die Karte das Intro vor.
+2. **Intro abspielen** wählen. Falls der Browser den Ton blockiert, im Kartenfenster **Mit Ton starten** anklicken.
+3. Im Cockpit stehen **Pause**, **Fortsetzen** und **Beenden** zur Verfügung. Am Ende des Films erscheint die Karte automatisch wieder. Auch ein Klick auf den Film oder Esc im Kartenfenster beendet die Wiedergabe. Die Kameraposition bleibt erhalten.
+
+Die MP4 wird direkt im Kartenfenster geladen. Das Cockpit sendet Steuerbefehle und empfängt die aktuelle Spielzeit. Zum lokalen Betrieb beide Seiten über denselben lokalen Webserver öffnen.
+
+Technisch sprechen beide Seiten über einen `BroadcastChannel` namens `stoerrebrandt-buehne`, ersatzweise über `storage`-Ereignisse. Das braucht keinen Server, funktioniert aber nur im selben Browser auf demselben Rechner und nur, wenn beide Seiten von derselben Adresse kommen (beide von Vercel oder beide vom selben lokalen Webserver).
 
 Die Karte speichert nichts davon. Die Bilder kommen nur während der Sitzung vom Cockpit herüber und sind nach dem Neuladen weg. Die Karte enthält damit weiterhin keine Abenteuerinhalte.
