@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Letzter Orbit · Fremder Boden</title>
+<link rel="preload" href="/letzter-orbit/art/orbit.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/letzter-orbit/game.css">
+<script defer src="/letzter-orbit/graphics.js"></script>
+<script defer src="/letzter-orbit/game.js"></script>
+</head>
+<body>
+<main id="game">
+<header>
+<h1><canvas width="42" height="28" id="logo"></canvas>LETZTER <em>ORBIT</em></h1>
+<div id="location"><i data-icon="pin"></i><span id="place"></span></div>
+<div id="stats" title="Sauerstoff im Raumanzug"><span>O₂</span><div id="gauge"></div><span id="air"></span></div>
+<nav>
+<button id="sound" aria-label="Ton einschalten" title="Ton"></button>
+<button id="full" aria-label="Vollbild" title="Vollbild"><i data-icon="full"></i></button>
+<button id="menu" aria-label="Bordmenü" title="Bordmenü"><i data-icon="menu"></i></button>
+</nav>
+</header>
+<section id="world" aria-label="Spielwelt">
+<canvas id="canvas" width="960" height="400"></canvas>
+<div id="points"></div>
+<div id="speech" role="status" hidden></div>
+</section>
+<section id="deck">
+<div id="line">
+<div id="action" aria-live="polite"></div>
+<button id="detect" title="Interaktive Stellen anzeigen (Leertaste)" aria-label="Interaktive Stellen anzeigen" aria-pressed="false"><i data-icon="eye"></i></button>
+<button id="ari"><i data-icon="bot"></i>ARI<span> fragen</span></button>
+</div>
+<div id="panel">
+<div id="verbs"></div>
+<section id="cargo"><div class="label">INVENTAR<span></span><b id="count"></b></div><div id="items"></div></section>
+</div>
+</section>
+</main>
+<dialog id="dialog"><div id="content"></div></dialog>
+</body></html>

@@ -1,0 +1,307 @@
+'use strict';
+const verbs={go:'Gehe zu',look:'Schau an',take:'Nimm',open:'Öffne',close:'Schließe',use:'Benutze',talk:'Rede mit',push:'Drücke',pull:'Ziehe'};
+const rooms={land:'Absturzstelle',pod:'Kapsel 03',ridge:'Hochebene'};
+const items={
+ tool:['Multitool','Schrauben, schneiden, hebeln. Die Garantie der KEPLER ist ohnehin abgelaufen.'],
+ scanner:['Scanner','Speichert Funkfrequenzen. Ich kann ihn mit dem Radar in der Kapsel synchronisieren.'],
+ rod:['Teleskopstab','Ausgefahren reicht er bis zur Mastspitze. Ich brauche noch etwas zum Abspannen.'],
+ cord:['Fallschirmleine','Die hält selbst eine Kapsel. Ein Antennenmast dürfte kein Problem sein.'],
+ hose:['Druckschlauch','Der Schlauch vom Landepuffer passt an den Sauerstoffgenerator.'],
+ boom:['Antennenstütze','Teleskopstab mit zwei Spannleinen. Damit lässt sich der Mast aufrichten.']
+};
+const storage='letzter-orbit.1',fresh=()=>({room:'land',air:38,bag:['tool','scanner'],pump:false,cuff:false,caseOpen:false,mast:false,tuned:false,done:false,x:182,y:174,face:1});
+let s=fresh(),persistent=true;
+try{let saved=JSON.parse(localStorage.getItem(storage));if(saved&&rooms[saved.room]&&saved.bag.every(k=>items[k]))s=saved}catch{persistent=false}
+const person={x:s.x,y:s.y,face:s.face,dest:null,phase:0,act:-1000};
+let verb='go',held='',hover='',speechUntil=0,now=0,previous=0,show=false;
+const has=id=>s.bag.includes(id),remove=id=>s.bag=s.bag.filter(k=>k!==id);
+const world=$('world'),dialog=$('dialog');
+function save(){
+ Object.assign(s,{x:person.x,y:person.y,face:person.face});
+ try{localStorage.setItem(storage,JSON.stringify(s))}catch{persistent=false}
+}
+// Sound effects only. A filtered noise bed changes with the airlock.
+let ac,wind,enabled=false;
+function sound(){
+ if(!ac){
+  ac=new AudioContext();let n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);
+  const a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+  const filter=ac.createBiquadFilter();filter.frequency.value=300;n.buffer=b;n.loop=true;wind=ac.createGain();
+  n.connect(filter).connect(wind).connect(ac.destination);n.start();
+ }
+ enabled=!enabled;if(enabled)ac.resume();else ac.suspend();adjustWind();tone(660);soundUI()
+}
+function adjustWind(){if(wind)wind.gain.setTargetAtTime(s.room==='pod'?.045:.14,ac.currentTime,.25)}
+function soundUI(){
+ $('sound').innerHTML=icon(enabled?'sound':'mute');$('sound').setAttribute('aria-label',enabled?'Ton ausschalten':'Ton einschalten');
+}
+function tone(hz=430,d=.08,v=.03){
+ if(!enabled)return;
+ const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz;o.type='sine';o.connect(g).connect(ac.destination);
+ g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)
+}
+$('sound').onclick=sound;soundUI();
+function say(msg,ai=false){
+ const el=$('speech');el.classList.toggle('ai',ai);el.textContent=(ai?'ARI · ':'')+msg;el.hidden=false;
+ speechUntil=now+Math.max(3900,msg.length*69);
+}
+function quiet(){$('speech').hidden=true}
+function popup(title,body,options=[],back='Zurück'){
+ const c=$('content');c.replaceChildren();
+ function add(tag,txt){let e=document.createElement(tag);e.textContent=txt;c.append(e);return e}
+ add('h2',title);for(let line of body.split('|'))add('p',line);
+ for(let [name,fn] of [...options,[back,null]])add('button',name).onclick=()=>{dialog.close();if(fn)fn()};
+ if(!dialog.open)dialog.showModal();
+}
+function objective(){
+ if(s.done)return 'Kapsel 07 hat geantwortet. Ihr Treffpunkt liegt jenseits der Schlucht.';
+ if(!s.pump)return 'Sichere die Sauerstoffversorgung. Der Generator in Kapsel 03 meldet einen Druckverlust.';
+ if(!s.cuff)return 'Dichte die undichte Manschette deines Raumanzugs ab.';
+ if(!s.tuned)return 'Finde die Notfrequenz der anderen Rettungskapseln.';
+ if(!s.mast)return 'Setze das Funkrelais auf der Hochebene instand.';
+ return 'Sende über das Relais auf der Notfrequenz von Kapsel 07.'
+}
+function hint(){
+ if(!s.pump)return has('hose')?'Benutze den Druckschlauch mit dem Generator links in der Kapsel.':'Links an der Außenwand liegen Schläuche frei. Löse einen mit dem Multitool vom Landepuffer.';
+ if(!s.cuff)return 'Öffne den orangefarbenen Werkzeugkoffer auf dem Sitz der Kapsel. Er enthält ein Dichtset.';
+ if(!s.tuned)return 'Benutze den Scanner aus dem Inventar mit dem Radar der Kapsel.';
+ if(!s.mast){
+  if(has('boom'))return 'Benutze die Antennenstütze mit dem Relais rechts auf der Hochebene.';
+  if(!has('cord'))return 'Nimm eine Leine vom Fallschirm rechts an der Absturzstelle.';
+  return 'Wähle im Inventar den Teleskopstab und dann die Fallschirmleine. Damit kannst du den Mast abstützen.'
+ }
+ return s.done?'Das erste Kapitel ist abgeschlossen. Den Funkspruch findest du im Bordmenü.':'Benutze das Relais auf der Hochebene und wähle den Kanal, den dein Scanner gespeichert hat.'
+}
+function ari(){
+ popup('ARI / Anzugfunk',objective(),[
+ ['Was ist passiert?',()=>popup('ARI / Flugprotokoll','Die KEPLER ist beim Bremsmanöver auseinandergebrochen. Wir sind in Kapsel 03 auf Kharon IV gelandet.|Ein Rückkehrschiff kreist noch im Orbit. Für den Aufstieg brauchen wir eine Landefähre. Vielleicht wissen die anderen, wo der Hangar liegt.',[],'Verstanden')],
+ ['Wie steht es um meinen Anzug?',()=>popup('Anzugdiagnose','Sauerstoff '+s.air+' %. '+(s.cuff?'Manschette dicht.':'Die Manschette ist eingerissen. Die Notdichtung hält nur für kurze Wege.')+'|'+(s.pump?'Der Generator füllt deinen Tank beim Betreten der Kapsel wieder auf.':'Der Sauerstoffgenerator hat ein Leck. Deine Reserve reicht bis zur Kapsel.')+'|Hin- und Rückweg zur Hochebene kosten je 8 %. Hier vor Ort kannst du dir Zeit lassen.')],
+ ['Gib mir einen Tipp.',()=>popup('ARI / Hinweis',hint())]
+ ],'Funk beenden')
+}
+function menu(){
+ popup('Letzter Orbit / I · Fremder Boden',rooms[s.room]+' · Kharon IV|'+objective()+'|'+(persistent?'Der Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.'),[
+ ...(s.done?[['Funkspruch abspielen',ending]]:[]),
+ ['Steuerung',()=>popup('Steuerung','Klicke oder tippe auf den Boden zum Laufen. Bei „Gehe zu“ wählst du an Objekten direkt die naheliegende Aktion. Du kannst vorher auch ein Verb wählen.|Wähle im Inventar einen Gegenstand und danach sein Ziel. Erneutes Antippen oder Esc hebt die Auswahl auf.|Das Auge oder die Leertaste zeigt interaktive Stellen. Im Hochformat kannst du die Landschaft seitlich verschieben. ARI kennt dein Ziel.')],
+ ['Kapitel neu starten',()=>popup('Neustart','Deinen bisherigen Fortschritt in diesem Kapitel löschen?',[['Neu starten',()=>{s=fresh();person.dest=null;enter('land',182,1);quiet()}]],'Abbrechen')]
+ ],'Weiterspielen')
+}
+$('menu').onclick=menu;$('ari').onclick=ari;
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('Vollbild ist in diesem Browser nicht verfügbar.',true)}};
+function toggleShow(){
+ show=!show;$('points').classList.toggle('show',show);$('detect').setAttribute('aria-pressed',show)
+}
+$('detect').onclick=toggleShow;
+document.addEventListener('keydown',e=>{
+ if(dialog.open)return;
+ if(e.key==='Escape'){reset();quiet();person.dest=null}
+ if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();toggleShow()}
+});
+function reset(){held='';verb='go';command()}
+function command(){
+ const obj=nearby().find(o=>o.id===hover),name=obj?.name||items[hover]?.[0]||'';
+ let v=verb==='go'&&obj?obj.default:verb;
+ if(held)v='use';
+ if(verb==='go'&&items[hover])v='use';
+ $('action').innerHTML='<strong>'+verbs[v]+'</strong> '+(held?items[held][0]+' mit ':'')+(name||'…');
+ for(let b of $('verbs').children)b.setAttribute('aria-pressed',b.id===verb);
+ for(let b of $('items').querySelectorAll('button'))b.setAttribute('aria-pressed',held===b.dataset.item)
+}
+function target(b,id,fn){
+ b.onpointerenter=e=>{if(e.pointerType==='mouse'){hover=id;command()}};
+ b.onpointerleave=()=>{hover='';command()};
+ b.onclick=fn
+}
+for(const [id,name]of Object.entries(verbs)){
+ let b=document.createElement('button');b.id=id;b.innerHTML='<i>'+icon(id)+'</i>'+name;
+ b.onclick=()=>{person.dest=null;held='';verb=id;quiet();command();tone()};$('verbs').append(b)
+}
+function ui(){
+ $('place').textContent=rooms[s.room];
+ $('air').textContent=s.air+'%';$('stats').style.color=s.air<25?'#ff8b67':'';
+ $('gauge').innerHTML=Array.from({length:16},(_,i)=>'<b class="'+(i<Math.round(s.air*.16)?'on':'')+'"></b>').join('');
+ $('count').textContent='0'+s.bag.length+' / 06';
+ $('items').replaceChildren();hover='';
+ for(const id of s.bag){
+  let b=document.createElement('button');b.dataset.item=id;b.title=items[id][0];b.setAttribute('aria-label',b.title);b.append(itemArt(id));
+  target(b,id,()=>inventory(id));$('items').append(b)
+ }
+ while($('items').children.length<6)$('items').append(document.createElement('div'));
+ $('points').replaceChildren();
+ for(const obj of nearby()){
+  const b=document.createElement('button');b.className='spot '+(obj.extra||'');b.setAttribute('aria-label',obj.name);b.id='obj-'+obj.id;
+  const [x,y,w,h]=obj.box;Object.assign(b.style,{left:x/4.8+'%',top:y/2+'%',width:w/4.8+'%',height:h/2+'%'});
+  target(b,obj.id,()=>visit(obj));$('points').append(b)
+ }
+ command();save()
+}
+function inventory(id){
+ person.dest=null;quiet();tone();
+ if(verb==='look'){say(id==='scanner'&&s.tuned?'Kapsel 07 · Notkanal 43,6 MHz. Im Rauschen höre ich eine Stimme.':items[id][1]);reset();return}
+ if(held===id)return reset();
+ if(held){
+  if([held,id].sort().join()==='cord,rod'){
+   remove('rod');remove('cord');s.bag.push('boom');say('Den Stab ausgezogen, die Leine halbiert. Fertig ist die Antennenstütze.');tone(870)
+  }else say('Die beiden passen nicht zusammen.');
+  reset();ui();return
+ }
+ verb='use';held=id;command()
+}
+// Hit boxes and walk-to points in logical 480 by 200 scene coordinates.
+function obj(id,name,box,x,def,look,extra){return {id,name,box,x,default:def,look,extra}}
+function nearby(){
+ switch(s.room){
+ case 'land':return [
+ obj('shell','Kapsel 03',[4,40,128,112],143,'look','Die Kapsel hat mich runtergebracht. Für den Weg nach oben brauche ich eine Landefähre.'),
+ obj('hose','Landepuffer',[7,109,48,39],60,'look',has('hose')||s.pump?'Die restlichen Leitungen sind verschmort.':'Der blaue Schlauch ist verschmort. Der rote hat zwei intakte Schnellkupplungen.'),
+ obj('pod','Einstieg',[79,96,65,66],125,'go','Die Luke ist offen. Der Sauerstoffgenerator sitzt links im Innenraum.'),
+ obj('planet','Ringplanet',[289,0,143,80],218,'look','Da oben wartet unser Rückkehrschiff. Von hier aus sehe ich nur Eis und Staub.'),
+ obj('smoke','Rauchsäule',[238,84,54,49],246,'look','Das könnte der Antrieb der KEPLER sein. Von der Hochebene sehe ich mehr.'),
+ obj('plants','Leuchtpflanzen',[135,120,31,34],162,'look','Das Licht pulsiert im Takt meiner Schritte. Wenn ich stehen bleibe, leuchtet es noch kurz nach.'),
+ obj('cord','Fallschirm',[353,54,125,101],375,'take','Die Seide ist zerrissen. Ein paar der Leinen sehen noch gut aus.'),
+ obj('ridge','Hochebene',[449,152,31,42],449,'go','Hinter den Felsen führt ein Pfad nach oben.','exit')];
+ case 'pod':return [
+ obj('pump','Sauerstoffgenerator',[5,33,99,120],112,'use',s.pump?'Die neue Leitung ist dicht.':'Der rote Druckschlauch ist hin. Außen am Landepuffer ist der gleiche Typ verbaut.'),
+ obj('radar','Radar',[162,84,96,66],236,'use','Das Radar hat die letzten Funksignale gespeichert. Ich kann sie auf den Scanner übertragen.'),
+ obj('window','Sichtfenster',[149,43,127,38],224,'look','Die Scheibe ist heil. Ungewöhnlich für ein Bauteil dieses Schiffes.'),
+ obj('box','Werkzeugkoffer',[298,99,51,37],294,'open',s.caseOpen?'Ich habe alles Brauchbare mitgenommen.':'Mein Werkzeugkoffer! Da müsste noch das Dichtset für die Manschette drin sein.'),
+ obj('out','Absturzstelle',[382,24,90,138],408,'go','Draußen ist es kalt und die Luft ist giftig. Dafür stimmt die Aussicht.')];
+ case 'ridge':return [
+ obj('back','Absturzstelle',[0,153,33,42],29,'go','Der Weg zurück zu Kapsel 03.','exit left'),
+ obj('plant','Schirmpilze',[0,41,69,94],77,'look','Sie wenden sich dem Licht an meinem Helm zu. Zum ersten Mal fühle ich mich hier beobachtet.'),
+ obj('debris','Trümmerteil',[33,137,54,27],92,'look','Eine Abdeckung des Hangars. Vielleicht hat eine der Fähren den Absturz überstanden.'),
+ obj('wreck','Wrack der KEPLER',[198,74,164,54],256,'look','Der Rumpf ist in zwei Teile zerbrochen. Der Hangar fehlt.'),
+ obj('relay','Funkrelais',[402,8,77,132],407,'use',s.mast?'Das Relais hat wieder Empfang.':'Der Mast ist geknickt. Mit einem langen Stab und zwei Spannleinen könnte ich ihn stützen.')];
+ }
+}
+function walk(x,y,action){
+ quiet();person.dest={x:Math.min(458,Math.max(22,x)),y:Math.max(s.room==='ridge'?170:165,Math.min(186,y)),action};
+}
+$('canvas').onclick=e=>{
+ const b=e.currentTarget.getBoundingClientRect();
+ const x=(e.clientX-b.left)*480/b.width,y=(e.clientY-b.top)*200/b.height;
+ if(held||verb!=='go'){
+  say(verb==='talk'?'Kharon IV schweigt.':verb==='look'?'Rostroter Staub. Er knirscht sogar im Funk.':'Hier finde ich dafür keinen Ansatzpunkt.');reset();return
+ }
+ walk(x,y)
+};
+function visit(o){
+ const v=verb==='go'?o.default:verb,item=held;reset();
+ if(v==='look'&&!item){person.dest=null;person.face=o.box[0]+o.box[2]/2>person.x?1:-1;say(o.look);return}
+ walk(o.x,171,()=>{
+  person.face=o.x<o.box[0]+o.box[2]/2?1:-1;person.act=now;
+  handle(o.id,v,item);ui()
+ })
+}
+function center(){
+ world.scrollLeft=person.x/480*world.scrollWidth-world.clientWidth*.5
+}
+function enter(room,x,face){
+ s.room=room;Object.assign(person,{x,y:174,face,act:-1000,dest:null});reset();ui();center();adjustWind();tone(212,.18);
+ world.animate([{opacity:.25},{opacity:1}],{duration:380})
+}
+function handle(id,v,item){
+ if(item){
+  if(id==='hose'&&item==='tool')return getHose();
+  if(id==='pump'&&item==='hose'){
+   remove('hose');s.pump=true;s.air=100;tone(880);
+   return say('Leitung dicht. Der Tank ist voll. Ab jetzt kann ich hier jederzeit nachfüllen.')
+  }
+  if(id==='radar'&&item==='scanner'){
+   s.tuned=true;tone(920);return say('Signal von Kapsel 07 auf 43,6 MHz. Im Scanner gespeichert. Ob mich dort jemand hört?',true)
+  }
+  if(id==='relay'&&item==='boom'){
+   remove('boom');s.mast=true;tone(900);return say('Der Mast hält. Ich kann das Relais wieder benutzen.')
+  }
+  if(id==='relay'&&item==='scanner')return radio();
+  if(id==='box'&&item==='tool')return openCase();
+  if(id==='cord'&&item==='tool')return takeCord();
+  if(id==='relay'&&['rod','cord'].includes(item))return say('Erst muss ich den Stab und die Leine im Inventar verbinden.');
+  if(item==='scanner')return say(nearby().find(o=>o.id===id).look,true);
+  return say('Das passt hier nicht. Vielleicht sieht ARI einen anderen Weg.')
+ }
+ if(v==='talk'){
+  if(id==='relay')return radio();
+  return say(['plant','plants'].includes(id)?'Hallo? … Wenn das gerade ein Gruß war, habe ich ihn verpasst.':'Keine Antwort. Immerhin unterbricht mich hier keiner.')
+ }
+ if(v==='go'){
+  if(id==='pod'){enter('pod',377,-1);if(s.pump){s.air=100;say('Tank aufgefüllt.',true)}else say('Die Manschette leckt. Und links am Generator ist die Druckleitung gerissen.',true);return}
+  if(id==='out'||id==='back'){
+   if(id==='back')s.air-=8;
+   enter('land',id==='back'?427:153,id==='back'?-1:1);return
+  }
+  if(id==='ridge'){
+   if(!s.pump)return say('Vor dem Aufstieg brauche ich eine sichere Sauerstoffquelle. Der Generator in der Kapsel ist defekt.',true);
+   if(!s.cuff)return say('Die Manschette hält den Aufstieg nicht durch. Im Werkzeugkoffer liegt ein Dichtset.',true);
+   if(s.air<16)return say('Zu wenig Luft für Hin- und Rückweg. Geh zum Auftanken in die Kapsel.',true);
+   s.air-=8;enter('ridge',46,1);return say('Die KEPLER. Oder was davon übrig ist.')
+  }
+ }
+ if(id==='box'&&['open','take','use'].includes(v))return openCase();
+ if(id==='hose'&&['pull','take','use','open'].includes(v))return say(s.pump||has('hose')?'Der brauchbare Schlauch ist schon ausgebaut.':'Die Kupplung klemmt. Dafür habe ich doch ein Multitool.');
+ if(id==='cord'&&['pull','take','use'].includes(v))return takeCord();
+ if(id==='pump'&&['use','push','open'].includes(v)){
+  if(s.pump){s.air=100;return say('Der Tank ist voll.',true)}
+  return say(has('hose')?'Der Ersatzschlauch muss noch an den Generator.':'Die Leitung ist gerissen. Der Landepuffer außen links hat den gleichen Anschluss.')
+ }
+ if(id==='radar'&&['use','push'].includes(v))return say(s.tuned?'Kapsel 07 · 43,6 MHz.':'Funkspeicher verfügbar. Bitte Scanner mit dem Radar verbinden.',true);
+ if(id==='relay'&&['use','push','pull'].includes(v))return radio();
+ if(id==='planet'&&v==='take')return say('Mein Rucksack ist etwas zu klein.');
+ if(id==='shell'&&v==='open')return say('Die Luke steht schon offen.');
+ if(id==='shell'&&v==='use')return handle('pod','go');
+ if(id==='out'||id==='pod')return say('Die Luke klemmt in der offenen Position. Glück im Unglück.');
+ say(v==='take'?'Das lasse ich lieber hier.':'Das bringt mich dem Orbit keinen Schritt näher.')
+}
+function getHose(){
+ if(has('hose')||s.pump)return say('Ein Schlauch reicht.');
+ s.bag.push('hose');tone(750);say('Der Druckschlauch ist frei. Jetzt kann ich den Generator reparieren.')
+}
+function takeCord(){
+ if(s.mast||has('cord')||has('boom'))return say('Die übrigen Leinen sind gerissen.');
+ s.bag.push('cord');tone(680);say('Eine intakte Fallschirmleine. Die nehme ich mit.')
+}
+function openCase(){
+ if(s.caseOpen)return say('Der Koffer ist leer.');
+ s.caseOpen=s.cuff=true;s.bag.push('rod');tone(770);
+ say('Mit dem Dichtset ist die Manschette wieder dicht. Den Teleskopstab packe ich ein.')
+}
+function radio(){
+ if(s.done)return ending();
+ if(!s.mast)return say('Der Mast ist geknickt. Ein Teleskopstab und etwas zum Abspannen müssten reichen.');
+ if(!s.tuned)return say('Ohne Notkanal sende ich ins Leere. Das Radar in der Kapsel hat einen Funkspeicher.');
+ popup('Funkrelais / Notruf','Auf welchem Kanal soll ich senden?', ['41,3','43,6','46,3'].map(freq=>[freq+' MHz',()=>{
+  if(freq==='43,6'){s.done=true;save();tone(1050,.2);ending()}
+  else say('Nur Rauschen. Ich sollte mir den Scanner noch einmal anschauen.')
+ }]))
+}
+function ending(){
+ popup('Kapsel 07 / 43,6 MHz','„Drei? Hier ist Sieben. Wir haben deine Kapsel fallen sehen. Ich dachte … Ach, ist das gut, dich zu hören.“|„Der Hangar liegt hinter der Schlucht. Eine Landefähre steht noch. Bring Werkzeug mit. Und beeil dich. Wir haben gerade ein zweites Signal empfangen.“|Kapitel I abgeschlossen · Fremder Boden',[],'Weiter erkunden')
+}
+function frame(t){
+ now=t;const dt=Math.min(50,t-previous);previous=t;
+ const d=person.dest;
+ if(d&&!dialog.open){
+  const dx=d.x-person.x,dy=d.y-person.y,dist=Math.hypot(dx,dy),step=.119*dt;
+  if(dist<=step){
+   person.x=d.x;person.y=d.y;person.dest=null;
+   if(d.action)d.action();else save()
+  }else{
+   if(Math.abs(dx)>.5)person.face=Math.sign(dx);
+   person.x+=dx*step/dist;person.y+=dy*step/dist;
+   let before=person.phase;person.phase+=step*.105;
+   if(Math.floor(before/Math.PI)!==Math.floor(person.phase/Math.PI))tone(92,.11,.056);
+   if(world.scrollWidth>world.clientWidth)center()
+  }
+ }
+ if(now>speechUntil)quiet();
+ const el=$('speech');
+ if(!el.hidden){
+  const margin=el.offsetWidth/2+8;
+  const x=person.x/480*world.scrollWidth-world.scrollLeft;
+  el.style.left=world.scrollLeft+Math.min(world.clientWidth-margin,Math.max(margin,x))+'px';
+  el.style.top=(person.y/2-(s.room==='pod'?43:30))+'%';
+ }
+ render(s,person,t);requestAnimationFrame(frame)
+}
+window.addEventListener('resize',center);
+ui();center();requestAnimationFrame(frame)
