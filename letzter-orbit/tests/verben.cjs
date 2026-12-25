@@ -6,28 +6,28 @@ module.exports=function checkVerbs(context,doc){
   prepare(room,log,flags){
    s={...JSON.parse(this.start),room,...flags};
    s.log.push(...log);
-   s.bag=plan.inventory(new Set(log));
+   s.bag=plan.inventory(new Set(log)).filter(id=>!fitted(id));
    Object.assign(person,{x:180,y:171,face:1,dest:null,transport:null});
    dialog.close();reset();quiet();ui();
    return rescueObjects()
   },
-  finish:()=>advance(10000),rescueAction
+  finish:()=>advance(10000),rescueAction,rescueHint
  })`,context);
  const verbs=doc.verbs.children.map(b=>b.id);
  assert.deepEqual(verbs,['go','look','take','open','close','use','talk','push','pull']);
- // [old tap action, explicit verbs in addition to "look", observable effect].
+ // [tap action, explicit verbs in addition to "look", observable effect].
  const exit=room=>['go','open use','room:'+room];
  const matrix={
   wheel:['open','open use','III · Drei Plätze, zwei Anschlüsse'],
   patient:['talk','talk','Enna / Der dritte Sitz'],jona:['talk','talk','Jona / Der dunkle Flur'],
   cot:['use','use push','Außenschleuse'],list:['look',''],
-  belt:['open','open','Gepäckband'],fuse:['use','use push','Sicherungskasten'],
-  locker:['open','open','Krankenstation / Schrank'],bed:['use','use push','Krankenstation / Liege'],
-  cart:['use','',''],monitor:['look',''],pipes:['use','use','Maschinenraum / Tankstand'],
-  lever:['pull','pull use','Treibstoff / MÖWE'],tank:['look',''],
-  hold:['open','open use','MÖWE / Sitz drei'],stern:['open','open','Heck / Tankklappe'],
-  port:['use','push use','Plattform / Sauerstoff'],lift:['use','use pull','Ladeplattform / Noch offen'],
-  cockpit:['use','use','Ladeplattform / Noch offen'],spare:['open','open take use','Kapsel 07 / Notfach'],
+  belt:['open','open','cover'],fuse:['look','use push','s4'],
+  locker:['open','open','Krankenstation / Schrank'],bed:['look','use push','blocked'],
+  cart:['look','',''],monitor:['look',''],pipes:['use','use','Tankstand / Leitungstest'],
+  lever:['look','pull use','pumping'],tank:['look',''],
+  hold:['open','open use','folded'],stern:['open','open','c2'],
+  port:['look','push use','b4'],lift:['use','use pull','Ladeplattform / Noch offen'],
+  cockpit:['use','use','Ladeplattform / Noch offen'],spare:['open','open use','spareOpen'],
   seats:['use','use','Cockpit / Sitzplan'],skyline:['look',''],
   tohangar:exit('hangar'),tohall:exit('hall'),tolock:exit('lock'),tomed:exit('med'),toengine:exit('engine')
  };
@@ -76,39 +76,82 @@ module.exports=function checkVerbs(context,doc){
      assert.equal(doc.speech.textContent,line,label);
     }else if(effect.startsWith('room:')){
      assert.equal(game.current().room,effect.slice(5),label)
+    }else if(['cover','folded','spareOpen','pumping','s4','a1','b2','b4','c2','c4'].includes(effect)){
+     assert(!doc.dialog.open&&!doc.speech.hidden&&doc.speech.textContent,label);
+     const after=game.current();
+     if(['cover','folded','spareOpen','pumping'].includes(effect))assert.equal(after[effect],true,label);
+     else{
+      const changed=v!=='open'||!['a1','b2'].includes(effect);
+      assert.equal(after.log.includes(effect),changed,label);
+      if(effect==='c4')assert.equal(after.pumping,false,label);
+      if(effect==='a1')assert.equal(after.bag.includes('rail'),changed,label);
+      if(effect==='b2')assert.equal(after.bag.includes('bottle'),changed,label)
+     }
     }else if(effect==='blocked'){
      assert(!doc.dialog.open&&!doc.speech.hidden&&doc.speech.textContent,label)
     }else if(effect==='roll'){
      assert.equal(vm.runInContext('person.transport?.mode',context),false,label)
     }else{
      assert(doc.dialog.open,label);
-     assert.equal(doc.content.children[0].textContent,effect,label)
+     assert.equal(doc.content.children[0].textContent,effect,label);
+     if(id==='pipes')assert(game.current().log.includes('c1'),label)
     }
    }
   }
  }
  scene('hangar',[],{},{hold:['open','open use','blocked']});
  scene('lock',['s1'],{},{tohall:['go','open use','blocked']});
- scene('hall',lit,{cover:true,linked:true},{belt:['open','open','blocked'],fuse:['use','use push','blocked']});
- scene('hall',['s1','s2'],{},{fuse:['use','use push','blocked'],tomed:['go','open use','blocked'],toengine:['go','open use','blocked']});
+ scene('hall',lit,{cover:true,linked:true},{belt:['open','open','blocked'],fuse:['look','use push','blocked']});
+ scene('hall',['s1','s2'],{},{fuse:['look','use push','blocked'],tomed:['go','open use','blocked'],toengine:['go','open use','blocked']});
  scene('hall',['s1','s2','s3'],{cover:true,linked:true},{belt:['open','open','blocked'],tomed:['go','open use','blocked'],toengine:['go','open use','blocked']});
- scene('med',lit,{},{bed:['use','use push','blocked']});
+ scene('med',lit,{},{bed:['look','use push','blocked']});
  scene('med',parts,{},{locker:['open','open','blocked']});
- scene('med',bed,{}, {locker:['open','open','blocked'],bed:['push','push use','roll']});
+ scene('med',bed,{}, {locker:['open','open','blocked'],bed:['look','push use','roll']});
  const consent=['talk','talk','Außenschleuse'];
  scene('lock',bed,{bedOut:true},{patient:consent,jona:consent});
- scene('engine',lit,{}, {lever:['pull','pull use','blocked']});
- scene('engine',fuel,{}, {pipes:['use','use','Treibstoff / MÖWE']});
- scene('engine',fuel,{pumping:true},{pipes:['use','use','Treibstoff / MÖWE'],lever:['push','push use','Treibstoff / MÖWE']});
+ scene('engine',lit,{}, {lever:['look','pull use','blocked']});
+ scene('engine',fuel,{}, {pipes:['use','use','blocked']});
+ scene('engine',fuel,{pumping:true},{pipes:['use','use','blocked'],lever:['look','push use','c4']});
  scene('hangar',air,{connected:true},{wheel:exit('lock')});
  const waiting=['talk','talk','Ladeplattform / Noch offen'];
- scene('hangar',[...bed,'a4'],{folded:true,bedOut:true},{wheel:exit('lock'),hold:['open','open use take pull','blocked'],port:['use','use push','blocked'],patient:waiting,jona:waiting});
- scene('hangar',air,{folded:true,connected:true},{wheel:exit('lock'),hold:['open','open use take pull','MÖWE / Sitz drei']});
+ scene('hangar',[...bed,'a4'],{folded:true,bedOut:true},{wheel:exit('lock'),hold:['open','open use take pull','blocked'],port:['look','use push','blocked'],patient:waiting,jona:waiting});
+ scene('hangar',air,{folded:true,connected:true},{wheel:exit('lock'),hold:['open','open use take pull','a1']});
  scene('canyon',lit);
+ scene('canyon',lit,{spareOpen:true},{spare:['open','open take use','b2']});
  scene('pit',aboard);
  assert.deepEqual([...tested].sort(),Object.keys(matrix).sort());
  assert(customReplies.size>=12);
  console.log('Chapter III: '+tested.size+' targets, '+pairs+' verb checks, '+denied+' refusals without state changes OK');
+ // The last ARI hint must follow substeps even between two log entries.
+ for(const [id,room,flags,target,v,words] of [
+  ['s3','hall',{},'belt','open',/Öffne.*Wartungsklappe/],
+  ['s3','hall',{cover:true},'belt','tool',/Benutze das Multitool/],
+  ['s4','hall',{linked:true},'fuse','push',/Drücke.*Sicherungskasten/],
+  ['a1','hangar',{folded:true},'hold','take',/Nimm.*Haltegriff/],
+  ['a3','med',{fitFirst:'rail'},'bed','splint',/Benutze die Beinschiene/],
+  ['a3','med',{fitFirst:'splint'},'bed','rail',/Benutze den Haltegriff/],
+  ['b2','canyon',{},'spare','open',/Öffne das Notfach/],
+  ['b2','canyon',{spareOpen:true},'spare','take',/Nimm.*Ersatzflasche/],
+  ['b4','hangar',{connected:true},'port','push',/Drücke.*Sauerstoffanschluss/],
+  ['c1','engine',{},'pipes','use',/Benutze den Tankstand/],
+  ['c2','hangar',{},'stern','open',/Öffne die Tankklappe/],
+  ['c4','engine',{},'lever','pull',/Ziehe.*Hebel/],
+  ['c4','engine',{pumping:true},'lever','push',/Drücke.*Hebel/]
+ ]){
+  const log=id==='s3'?['s1','s2']:id==='s4'?['s1','s2','s3']:
+   id==='a3'?parts:id==='b4'?air:id==='c4'?fuel:lit;
+  const obj=game.prepare(room,log,flags).find(x=>x.id===target);
+  assert.match(game.rescueHint(id),words);
+  assert(obj.allowed.includes(v)||game.current().bag.includes(v),id);
+  const choice=doc.verbs.children.find(b=>b.id===v)||doc.items.children.find(b=>b.dataset.item===v);
+  choice.onclick();doc.points.children.find(b=>b.id==='obj-'+target).onclick();game.finish();
+  const after=game.current();
+  if(id==='s3'&&!flags.cover)assert(after.cover);
+  else if(id==='b2'&&!flags.spareOpen)assert(after.spareOpen);
+  else if(id==='c4'&&!flags.pumping)assert(after.pumping);
+  else assert(after.log.includes(id),id)
+ }
+ console.log('Chapter III: ARI hints lead to working actions OK');
  // The shared fallback must not override earlier one-off jokes or start a journey.
  for(const [room,id,v,reply] of [
   ['land','planet','take',/Rucksack/],['ridge','plant','talk',/Gruß/],

@@ -40,9 +40,14 @@ const journal3={
  e1:'Enna ist auf ihrem Platz, Jona sitzt vorne. Jetzt bin ich dran.',e2:'Drei von drei. Die MÖWE hat Startfreigabe.'
 };
 for(const n of plan.nodes)records[n.id]=[n.name,journal3[n.id]];
+// Fitted parts count towards the puzzle even after leaving the inventory.
+function fitted(id){
+ return (id==='link'&&s.linked)||(id==='pack'&&s.connected)||
+  ((id==='rail'||id==='splint')&&s.fitFirst===id)
+}
 function complete(id){
  const node=plan.byId[id];
- if(!ready(id)||!node.use.every(has))return false;
+ if(!ready(id)||!node.use.every(k=>has(k)||fitted(k)))return false;
  node.use.forEach(remove);s.bag.push(...node.add);record(id);
  tone(796,.12);ui();return true
 }
@@ -58,25 +63,25 @@ function nextJob(group){
  return plan.nodes.find(n=>n.group===group&&ready(n.id))
 }
 function rescueHint(id){
- if(id==='s1')return s.room==='hangar'?'Gehe ganz nach rechts zum Handrad neben dem gelben Kasten.':'Geh zurück zum Hangar. Rechts neben dem gelben Kasten ist eine Seitentür.';
- if(id==='s2')return 'Sprich in der Schleuse noch mit '+(s.metEnna?'Jona.':s.metJona?'Enna.':'Enna und Jona.');
- if(id==='s3')return 'Öffne die Klappe am Gepäckband im Flur. Löse das Kupferstück mit dem Multitool.';
- if(id==='s4')return s.linked?'Drücke den Prüftaster am Sicherungskasten im Flur.':'Setze das Kupferstück in den Sicherungskasten im Flur.';
- if(id==='a4')return s.bedOut?'Frag Enna in der Schleuse, ob sie bereit ist.':'Schiebe die Liege aus der Krankenstation. Wähle dafür „Drücke“.';
- if(id==='c3')return 'Am Tankstand müssen drei Striche zur Fähre zeigen und einer zurück. Drücke auf Test.';
- if(id==='c4'&&!s.pumping)return 'Ziehe den gelben Hebel im Maschinenraum.';
- if(id==='e1')return 'Sprich mit Enna auf der Plattform im Hangar. Sie gibt das Zeichen zum Einfahren.';
- if(id==='e2')return 'Öffne den Sitzplan im Cockpit. Ändere „Fracht“ in „Rettungsliege“ und starte den Besatzungstest.';
- return ({
-  a1:'Öffne die Serviceklappe am Rumpf der MÖWE. Klappe Sitz drei um und ziehe den Griff heraus.',
-  a2:'Nimm die kurze Beinschiene aus dem Schrank links in der Krankenstation.',
-  a3:'Benutze die Liege in der Krankenstation. Setze die Schiene ein und hake den Griff ein.',
-  b1:'Benutze das Multitool mit dem Sauerstoffwagen rechts in der Krankenstation.',
-  b2:'Vom Hangar links über den Steg zu Kapsel 07. Öffne das Fach unter der Rampe und nimm die Flasche.',
-  b4:'Benutze das Sauerstoff-Set mit dem Dreieck rechts unter dem Cockpit. Dann drücke auf „Prüfen“.',
-  c1:'Wähle am Tankstand im Maschinenraum „Leitungen testen“.',
-  c2:'Öffne die Tankklappe links am Heck der MÖWE und teste die Lichter.'
- })[id]||plan.byId[id].hint
+ if(id==='s1')return s.room==='hangar'?'Benutze das Handrad neben dem gelben Kasten.':'Gehe zurück zum Hangar. Benutze das Handrad rechts neben dem gelben Kasten.';
+ if(id==='s2')return 'Rede in der Schleuse noch mit '+(s.metEnna?'Jona.':s.metJona?'Enna.':'Enna und Jona.');
+ if(id==='s3')return s.cover?'Benutze das Multitool mit dem Halter am Gepäckband.':'Öffne die Wartungsklappe am Gepäckband im Flur.';
+ if(id==='s4')return s.linked?'Wähle „Drücke“ am Sicherungskasten im Flur.':'Benutze das Kupferstück mit dem Sicherungskasten im Flur.';
+ if(id==='a1')return s.folded?'Nimm den Haltegriff an der offenen Serviceklappe der MÖWE.':'Öffne die Serviceklappe an der Seite der MÖWE.';
+ if(id==='a2')return 'Öffne den Schrank links in der Krankenstation und nimm die kurze Beinschiene.';
+ if(id==='a3')return s.fitFirst==='rail'?'Benutze die Beinschiene mit der Rettungsliege.':s.fitFirst==='splint'?'Benutze den Haltegriff mit der Rettungsliege.':'Benutze den Haltegriff und die Beinschiene nacheinander mit der Rettungsliege.';
+ if(id==='a4')return s.bedOut?'Rede mit Enna in der Schleuse. Frag sie, ob sie bereit ist.':'Wähle „Drücke“ an der Rettungsliege in der Krankenstation.';
+ if(id==='b1')return 'Benutze das Multitool mit dem Sauerstoffwagen rechts in der Krankenstation.';
+ if(id==='b2')return s.spareOpen?'Nimm die Ersatzflasche aus dem offenen Notfach an Kapsel 07.':'Öffne das Notfach unter der Rampe von Kapsel 07. Vom Hangar geht es links über den Steg dorthin.';
+ if(id==='b3')return 'Benutze die Ersatzflasche mit dem Verteiler im Inventar.';
+ if(id==='b4')return s.connected?'Wähle „Drücke“ am Sauerstoffanschluss unter dem Cockpit.':'Benutze das Sauerstoff-Set mit dem Sauerstoffanschluss unter dem Cockpit.';
+ if(id==='c1')return 'Benutze den Tankstand im Maschinenraum.';
+ if(id==='c2')return 'Öffne die Tankklappe links am Heck der MÖWE.';
+ if(id==='c3')return 'Benutze den Tankstand. Drei Striche zur Fähre, einer zurück. Dann „Test“.';
+ if(id==='c4')return s.pumping?'Drücke den gelben Hebel im Maschinenraum zurück.':'Ziehe den gelben Hebel im Maschinenraum.';
+ if(id==='e1')return 'Rede mit Enna auf der Plattform im Hangar. Sie gibt das Zeichen zum Einfahren.';
+ if(id==='e2')return 'Benutze den Sitzplan im Cockpit. Ändere „Fracht“ in „Rettungsliege“ und starte den Besatzungstest.';
+ return plan.byId[id].hint
 }
 function rescueGoal(tip=false){
  if(seen('e2'))return 'Kapitel III abgeschlossen. Alle drei sind an Bord. Der Start folgt in Kapitel IV.';
@@ -104,15 +109,15 @@ function clue3(id){
   s1:'Hörst du das Klopfen? Es kommt von der anderen Seite der Hangarwand.',
   s2:'Die beiden kennen unterschiedliche Teile des Schiffs.',
   s3:'Zwei gelbe Blitze. Welches Gerät darf heute ausfallen?',
-  s4:'Die Sicherung hat zwei versetzte Löcher. Danach fehlt noch der Test.',
-  a1:'Enna hat den dritten Sitz selbst umgebaut. Schau an der Seite der MÖWE nach dem Kufenzeichen.',
+  s4:s.linked?'Gelb heißt hier, dass der Test noch aussteht.':'Die Sicherung hat zwei versetzte Löcher. Danach fehlt noch der Test.',
+  a1:s.folded?'Die Stange unter dem Sitz hat zwei Krallen. Die kenne ich von der Liege.':'Enna hat den dritten Sitz selbst umgebaut. Schau an der Seite der MÖWE nach dem Kufenzeichen.',
   a2:'Du kennst die Krankenstation besser als ich. Was passt zu Ennas Bein?',
   a3:'Vergleiche die Zeichnung auf der Liege mit deinem Inventar.',
   a4:s.bedOut?'Ich würde Enna das letzte Wort lassen.':'Die Liege rollt endlich. Versuch es am Fußende.',
   b1:'Auf der Krankenstation stehen noch Geräte für den Transport.',
-  b2:'Schau auf die Packliste in der Außenschleuse.',
+  b2:s.spareOpen?'Die kleine Flasche hat das passende Ventil.':'Schau auf die Packliste in der Außenschleuse.',
   b3:'Schau dir die beiden Anschlüsse in deinem Inventar an.',
-  b4:'An der Ladeplattform siehst du das Dreieck wieder.',
+  b4:s.connected?'Die Flasche ist voll. Aber ist die Leitung auch dicht?':'An der Ladeplattform siehst du das Dreieck wieder.',
   c1:'An der Wand im Maschinenraum stehen drei Rohre. Die Lampen darüber sind zum Testen da.',
   c2:'Die Rohre enden an der MÖWE. Ihre Richtung erkennst du dort.',
   c3:'Die Pfeile vom Heck findest du im Logbuch. Achte auf die Zahl der Striche.',
@@ -155,47 +160,59 @@ function crewTalk(who){
 }
 function conveyor(item){
  if(seen('s3'))return say('Nur noch der leere Halter. Die Koffer müssen heute laufen.');
- if(!s.cover)return popup('Gepäckband','Auf der Klappe ist ein gelber Blitz. Genau wie am Sicherungskasten.',[['Klappe öffnen',()=>{remember('cover');say('Das Kupferstück ist mit zwei Schrauben befestigt.')} ]]);
+ if(!s.cover){
+  if(item)return say('Die Schrauben liegen unter der Klappe.');
+  remember('cover');return say('Das Kupferstück ist mit zwei Schrauben befestigt.')
+ }
  if(item!=='tool')return say('Zwei Schrauben. Dafür habe ich doch was.');
  complete('s3');say('Passt in die Handfläche. Hoffentlich auch in den Kasten.')
 }
 function fuse(item){
  if(seen('s4'))return say('Das Licht bleibt an. Ich fasse da nichts mehr an.');
- if(item==='link')remember('linked');
- if(!s.linked)return say('Die Sicherung ist gebrochen. Ich brauche ein Kupferstück mit zwei versetzten Zapfen.');
- popup('Sicherungskasten','Beide Zapfen sitzen. Die Taste leuchtet gelb.',[['Prüftaster drücken',()=>{
-  complete('s4');say('Licht im Flur. Beide Türen sind frei. Die Ladeplattform läuft auch wieder.',true)
- }]],'Später prüfen')
+ if(item==='link'){
+  remove(item);remember('linked');return say('Beide Zapfen sitzen. Die Taste leuchtet gelb.')
+ }
+ if(!s.linked)return say('Die Taste bleibt dunkel. Die Sicherung ist gebrochen.');
+ if(complete('s4'))say('Licht im Flur. Beide Türen sind frei. Die Ladeplattform läuft auch wieder.',true)
 }
-function thirdSeat(){
+function thirdSeat(item,v){
  if(!seen('s4'))return say('Die Klappe hat keinen Strom. Ich muss erst das Licht im Flur reparieren.');
  if(seen('a1'))return say('Sitz drei ist umgeklappt. Platz für die Liege.');
- popup('MÖWE / Sitz drei',s.folded?'Unter der Sitzfläche klemmt ein Griff mit zwei Krallen.':'Hinter der Klappe ist ein Sitz. Auf dem Hebel sind zwei Kufen abgebildet.',s.folded?
- [['Haltegriff herausziehen',()=>{complete('a1');say('Den kenne ich. Der gehört ans Fußende meiner Liege.')}]]:
- [['Sitz umklappen',()=>{remember('folded');thirdSeat()}]])
-}
-function stretcher(item,v){
- if(seen('a3')){
-  if(v==='push'||v==='use')return rollBed(false);
-  return say('Jetzt kann ich die Liege zur Schleuse schieben.')
+ if(!s.folded){
+  remember('folded');return say('Sitz drei klappt um. Darunter steckt ein Griff mit zwei Krallen.')
  }
- if(!has('rail')||!has('splint'))return say(!has('rail')&&!has('splint')?'Die Beinschiene und der Griff fehlen.':has('rail')?'Mir fehlt noch die kurze Beinschiene.':'Der Griff fehlt. Enna sagte, er steckt unter Sitz drei.');
- if(item==='rail'||item==='splint')remember('fitFirst',item);
- const first=s.fitFirst;
- const attach=id=>{remember('fitFirst',id);stretcher()};
- const lock=()=>{complete('a3');say('Die Rollen sind frei. Jetzt kann ich die Liege schieben.')};
- popup('Krankenstation / Liege',first?(first==='rail'?'Der Griff sitzt. Die Polsterung für das Bein fehlt.':'Schiene eingesetzt. Jetzt noch den Griff am Fußende einhaken.'):'Beide Teile sind da. Womit fange ich an?',[
-  ...(first==='rail'?[]:[['Griff einhaken',first?lock:()=>attach('rail')]]),
-  ...(first==='splint'?[]:[['Schiene einsetzen',first?lock:()=>attach('splint')]])
- ],'Später')
+ if(v==='open')return say('Die Klappe ist offen. Der Griff steckt noch im Sitz.');
+ if(complete('a1'))say('Den kenne ich. Der gehört ans Fußende meiner Liege.')
+}
+function bedStatus(){
+ if(seen('a3'))return 'Schiene und Griff sitzen. Die Rollen sind frei.';
+ if(s.fitFirst==='rail')return 'Der Griff sitzt. Die Halterung für die Schiene ist noch leer.';
+ if(s.fitFirst==='splint')return 'Die Schiene sitzt. Am Fußende fehlt noch der Griff.';
+ return 'Die Rollen sind blockiert. Auf der Zeichnung sind eine Beinschiene und ein Griff mit zwei Krallen.'
+}
+function stretcher(item){
+ if(seen('a3'))return rollBed(false);
+ if(!item||item===s.fitFirst)return say(bedStatus());
+ if(!s.fitFirst){
+  remove(item);remember('fitFirst',item);return say(bedStatus())
+ }
+ if(complete('a3'))say(bedStatus())
 }
 function oxygen(item){
  if(seen('b4'))return say('Die Luft reicht für alle drei.');
- if(item==='pack')remember('connected');
- if(!s.connected)return say(has('pack')?'Das Sauerstoff-Set passt hier hinein.':'Hier passt der Verteiler vom Wagen hin. Ich brauche noch eine Flasche mit demselben Dreieck.');
- popup('Plattform / Sauerstoff','Die Kappe sitzt auf dem freien Ende. Wenn der Zeiger im grünen Feld bleibt, ist die Leitung dicht.',[['Prüfen',()=>{
-  complete('b4');popup('Sauerstoff / Platz 3','Der Zeiger bleibt im grünen Feld. Enna kann ihren Anzug anschließen.',[],'Fertig');gauge3(3,3)
- }]],'Später prüfen')
+ if(item==='pack'){
+  remove(item);remember('connected');return say('Das Set sitzt. Die Prüftaste leuchtet gelb.')
+ }
+ if(!s.connected)return say('Der Zeiger rührt sich nicht. Am Anschluss fehlt die Luft für Enna.');
+ if(complete('b4'))say('Der Zeiger bleibt im grünen Feld. Enna hat ihre eigene Luft.')
+}
+function spareBottle(item,v){
+ if(seen('b2'))return say('Das Fach ist leer. Die großen Flaschen links bleiben hier.');
+ if(!s.spareOpen){
+  remember('spareOpen');return say('Eine kleine Ersatzflasche. Der Zeiger steht auf voll.')
+ }
+ if(v==='open')return say('Die Klappe ist schon offen. Die Flasche liegt noch drin.');
+ if(complete('b2'))say('Eine für Enna. Mein eigener Vorrat bleibt, wo er ist.')
 }
 function gauge3(n,total){
  const bar=document.createElement('div');bar.className='checkbar';
@@ -203,16 +220,12 @@ function gauge3(n,total){
  $('content').children[0].append(bar)
 }
 function stern(){
- if(seen('c2'))return fuelSigns();
- popup('Heck / Tankklappe','Eine Anzeige zeigt in die Fähre, eine aus ihr heraus. Die gleichen Lampen gibt es am Tankstand.',[['Lichter testen',()=>{complete('c2');fuelSigns()}]])
-}
-function fuelSigns(){
- popup('MÖWE / Tankleitungen','Zum Schiff · drei Striche|Zurück zum Tank · ein Strich|Ich habe mir beide Pfeile im Logbuch notiert.',[],'Klappe schließen');
- const bar=document.createElement('div');bar.className='pipes';bar.textContent='III  →  MÖWE  →  I';$('content').children[0].append(bar)
+ if(!seen('c2'))complete('c2');
+ say('Drei Striche zur MÖWE, einer zurück zum Tank. Die Pfeile stehen jetzt im Logbuch.')
 }
 function pumpStation(msg=''){
- if(seen('c3'))return lever();
- if(!seen('c1'))return popup('Maschinenraum / Tankstand','Staub auf der Tafel. Ich wische mit dem Handschuh drüber. Drei Rohre, zwei Wähler. Das mittlere Rohr hat einen Riss.',[['Leitungen testen',()=>{complete('c1');pumpStation()}]]);
+ if(seen('c3'))return say(leverStatus());
+ if(!seen('c1'))complete('c1');
  const marks=n=>['–','I','II','III'][n||0];
  function turn(k){remember(k,(s[k]||0)%3+1);pumpStation()}
  function test(){
@@ -221,20 +234,24 @@ function pumpStation(msg=''){
   if(s.send===s.backflow)return pumpStation('Zwei Richtungen brauchen zwei verschiedene Rohre.');
   if(!seen('c2'))return pumpStation('Am Heck der MÖWE muss ich noch die Pfeile prüfen.');
   if(s.send!==3)return pumpStation('Die Spur läuft rückwärts. Ich habe die Leitungen vertauscht.');
-  complete('c3');lever()
+  complete('c3');say(leverStatus())
  }
- popup('Tankstand / Leitungstest',(msg||'Die Lampen blinken von links nach rechts einmal, zweimal und dreimal. Tippe auf die Wähler, um sie zu drehen.')+'|'+(seen('c2')?'Logbuch · III zur Fähre, I zurück.':'Die Pfeile am Heck der MÖWE zeigen die Richtung.'),[
+ popup('Tankstand / Leitungstest',(msg||'Die Lampen blinken einmal, zweimal und dreimal. Das mittlere Rohr ist gerissen.')+'|'+(seen('c2')?'Logbuch · III zur Fähre, I zurück.':'Die Pfeile am Heck der MÖWE zeigen die Richtung.'),[
   ['Zum Schiff · '+marks(s.send),()=>turn('send')],['Zurück · '+marks(s.backflow),()=>turn('backflow')],['Test',test]
  ],'Tankstand verlassen')
 }
+function leverStatus(){
+ if(seen('c4'))return 'Tank voll, Schläuche ab. Kein Tropfen auf den Schuhen.';
+ if(s.pumping)return 'Die Tanks sind voll. Die Schläuche hängen noch am Heck.';
+ if(seen('c3'))return 'Die Sperre ist weg. Der gelbe Hebel ist frei.';
+ return 'Der Hebel ist gesperrt. Die Lampe am Tankstand blinkt.'
+}
 function lever(){
- if(!seen('c3'))return say('Gesperrt. Ich muss erst beide Leitungen am Tankstand prüfen.');
- if(seen('c4'))return say('Tank voll, Schläuche ab. Kein Tropfen auf den Schuhen.');
- popup('Treibstoff / MÖWE',s.pumping?'Voll. Die Schläuche hängen noch am Heck.':'Der Weg zur Fähre und zurück ist frei.',[
-  s.pumping?['Hebel zurückdrücken',()=>{s.pumping=false;complete('c4');say('Die Schläuche sind ab. Der Weg ist frei.',true)}]:
-  ['Hebel ziehen',()=>{remember('pumping');tone(160,.35);lever()}]
- ],'Zurück');
- gauge3(s.pumping?8:1,8)
+ if(!seen('c3')||seen('c4'))return say(leverStatus());
+ if(!s.pumping){
+  remember('pumping');tone(160,.35);return say(leverStatus())
+ }
+ s.pumping=false;complete('c4');say(leverStatus())
 }
 function boarding(){
  if(seen('e1'))return enter('pit',240,1,'Alle da. Wieso zählt der Computer nur zwei?');
@@ -312,16 +329,18 @@ const rescueRules={
  port:rule('device',['push','use'],{talk:'Das ist die Leitung für Luft. Die für Gespräche ist im Helm.'}),
  lift:rule('device',['use','pull'],{push:'Die Plattform soll hoch. Tiefer wäre schon Keller.'}),
  cockpit:rule('device',['use'],{take:'Ohne den Rest der Fähre fliegt es sich schlecht.'}),
- spare:rule('container',['open','take','use'],{talk:'„Im Notfall öffnen.“ Von einem Kennwort steht hier nichts.'}),
+ spare:rule('container',['open','use'],{take:'Das Fach ist noch zu. Die ganze Rampe passt nicht in meinen Rucksack.',talk:'„Im Notfall öffnen.“ Von einem Kennwort steht hier nichts.'}),
  seats:rule('device',['use'],{take:'Ich kenne alle drei Namen auswendig.'}),
  skyline:rule('view',[],{pull:'Als ich das letzte Mal dem Horizont näher kam, sind wir hier gelandet.'})
 };
+const openSpare={...rule('container',['open','take','use'],{talk:rescueRules.spare.replies.talk}),containerName:'Notfach unter der Rampe'};
 const fullLever=rule('device',['use','push'],{...rescueRules.lever.replies,pull:'Weiter zu mir geht nur, wenn ich ihn mitnehme.'});
-const foldedSeat=rule('container',['open','use','take','pull'],{talk:'Auf Platz drei meldet sich gerade niemand.'});
+const foldedSeat={...rule('container',['open','use','take','pull'],{talk:'Auf Platz drei meldet sich gerade niemand.'}),containerName:'Serviceklappe'};
 function rescueObjects(){
  function spot(id,name,box,x,verb,look,action,extra){
   const commands=verb==='go'?passage:
    id==='lever'&&s.pumping?fullLever:
+   id==='spare'&&s.spareOpen?openSpare:
    id==='hold'&&s.folded?foldedSeat:rescueRules[id];
   return {...obj(id,name,box,x,verb,look,extra),...commands,action}
  }
@@ -343,8 +362,8 @@ function rescueObjects(){
   door('lock',[207,156,64,39],233,395,-1,'','exit down'),
   door('med',[20,40,81,104],83,415,-1,'Mein alter Arbeitsplatz. Sogar der Wagen steht noch da.'),
   door('engine',[375,50,87,96],396,66,1,'Drei Rohre. Bei einem davon sehe sogar ich, was kaputt ist.'),
-  spot('belt',s.cover?'Halter am Gepäckband':'Wartungsklappe',[187,108,83,36],187,'open',seen('s3')?'Der Halter ist leer.':'Ein Blitz auf der Klappe. Das Zeichen ist auch am Sicherungskasten.',conveyor),
-  spot('fuse','Sicherungskasten',[272,39,61,64],281,'use',seen('s4')?'Alle Lampen leuchten.':'Ein Kupferstück ist zerbrochen. Der Halter hat zwei versetzte Löcher.',fuse)
+  spot('belt',s.cover?'Halter am Gepäckband':'Wartungsklappe',[187,108,83,36],187,'open',seen('s3')?'Der Halter ist leer.':s.cover?'Das Kupferstück ist mit zwei Schrauben befestigt.':'Ein Blitz auf der Klappe. Das Zeichen ist auch am Sicherungskasten.',conveyor),
+  spot('fuse','Sicherungskasten',[272,39,61,64],281,'look',seen('s4')?'Alle Lampen leuchten.':s.linked?'Das Kupferstück sitzt. Die Taste leuchtet gelb.':'Ein Kupferstück ist zerbrochen. Der Halter hat zwei versetzte Löcher.',fuse)
  ];
  if(s.room==='med')return [
   door('hall',[409,47,63,101],426,82,1,'','exit'),
@@ -355,8 +374,8 @@ function rescueObjects(){
     ['Lange Schiene nehmen',()=>say('Die gehört an die Decke. So lang sind Ennas Beine nun auch wieder nicht.')]
    ])
   }),
-  ...(!s.bedOut?[spot('bed','Rettungsliege',[164,103,102,55],279,seen('a3')?'push':'use',seen('a3')?'Ich kann sie schieben.':'Auf der Zeichnung sind eine Beinschiene und ein Griff mit zwei Krallen.',stretcher)]:[]),
-  spot('cart','Sauerstoffwagen',[347,98,50,54],339,'use',seen('b1')?'Der Wagen hat eine eigene Leitung.':'Der Verteiler mit dem Dreieck ist angeschraubt.',()=>{
+  ...(!s.bedOut?[spot('bed','Rettungsliege',[164,103,102,55],279,'look',bedStatus(),stretcher)]:[]),
+  spot('cart','Sauerstoffwagen',[347,98,50,54],339,'look',seen('b1')?'Der Verteiler ist ab. Der Wagen hat eine eigene Leitung.':'Der Verteiler mit dem Dreieck ist angeschraubt.',()=>{
    if(seen('b1'))return say('Den Verteiler habe ich schon abgenommen.');
    complete('b1');say('Ein dreieckiger Anschluss. Wo habe ich das schon mal gesehen?')
   }),
@@ -365,7 +384,7 @@ function rescueObjects(){
  if(s.room==='engine')return [
   door('hall',[5,55,77,91],66,397,-1,'','exit left'),
   spot('pipes','Tankstand',[153,44,162,94],211,'use','Drei Leitungen. Die mittlere ist gesperrt.',()=>pumpStation()),
-  spot('lever','Gelber Hebel',[316,68,42,71],307,s.pumping?'push':'pull',s.pumping?'Die Tanks sind voll. Die Schläuche hängen noch.':'Die Sperre löst sich nach dem Leitungstest.',()=>lever()),
+  spot('lever','Gelber Hebel',[316,68,42,71],307,'look',leverStatus(),lever),
   spot('tank','Vorratstank',[380,20,90,121],358,'look','Genug Treibstoff für die MÖWE. Jetzt muss er nur noch in die richtigen Rohre.')
  ];
  if(s.room==='pit')return [
@@ -374,19 +393,16 @@ function rescueObjects(){
   spot('skyline','Horizont',[116,23,240,78],240,'look','Von hier sieht der Planet fast friedlich aus.')
  ];
  if(s.room==='canyon'&&seen('s4'))return [
-  spot('spare','Notfach unter der Rampe',[132,128,45,36],192,'open',seen('b2')?'Das Fach ist leer.':'Das Dreieck von der Packliste.',()=>{
-   if(seen('b2'))return say('Das Fach ist leer. Die großen Flaschen links bleiben hier.');
-   popup('Kapsel 07 / Notfach','Eine kleine versiegelte Flasche. Die Anzeige steht auf voll.',[['Ersatzflasche nehmen',()=>{complete('b2');say('Eine für Enna. Mein eigener Vorrat bleibt, wo er ist.')} ]])
-  })
+  spot('spare',s.spareOpen&&!seen('b2')?'Ersatzflasche im Notfach':'Notfach unter der Rampe',[132,128,45,36],192,'open',seen('b2')?'Das Fach ist leer.':s.spareOpen?'Im offenen Fach liegt eine volle Ersatzflasche.':'Das Dreieck von der Packliste.',spareBottle)
  ];
  if(s.room!=='hangar')return [];
  return [
   spot('wheel',seen('s1')?'Außenschleuse':'Handrad der Seitentür',[441,82,39,68],431,seen('s1')?'go':'open',seen('s1')?'Jona und ich haben die Tür geöffnet.':'Da klopft jemand von der anderen Seite.',sideDoor,seen('s1')?'exit':''),
   spot('cockpit','Cockpit',[248,64,82,34],256,'use','Das Cockpit liegt direkt über der Ladeplattform.',boarding),
-  spot('hold','Serviceklappe',[209,91,38,34],214,'open','Zwei Kufen auf dem kleinen Schild. Dahinter liegt der dritte Sitz.',thirdSeat),
+  spot('hold',s.folded&&!seen('a1')?'Haltegriff an der Serviceklappe':'Serviceklappe',[209,91,38,34],214,'open',seen('a1')?'Sitz drei ist umgeklappt. Der Griff ist ab.':s.folded?'Unter der Sitzfläche steckt der Haltegriff.':'Zwei Kufen auf dem kleinen Schild. Dahinter liegt der dritte Sitz.',thirdSeat),
   ...(seen('s4')?[
    spot('stern','Tankklappe',[113,68,55,52],150,'open','Zwei Pfeile. Einer führt zur Fähre, der andere von ihr weg.',stern),
-   spot('port','Sauerstoffanschluss',[304,97,26,34],289,'use','Eine dreieckige Buchse für die Luft am dritten Platz.',oxygen),
+   spot('port','Sauerstoffanschluss',[304,97,26,34],289,'look',seen('b4')?'Der Zeiger steht im grünen Feld.':s.connected?'Das Set ist angeschlossen. Die Prüftaste leuchtet gelb.':'Eine dreieckige Buchse für die Luft am dritten Platz.',oxygen),
    spot('lift','Ladehebel',[350,111,34,45],389,'use','Drei Lampen. Liege, Luft und Treibstoff.',boarding),
    ...(seen('a4')&&!seen('e1')?[enna([229,112,72,48],224),jona([330,98,20,59],306)]:[])
   ]:[])

@@ -17,7 +17,7 @@ function run(checkScene){
  if(checkScene)return checkScene(context,doc);
  return (...keys)=>{
  for(const id of keys){
- function find(n){return n.tagName==='button'&&n.textContent===id?n:n.children.map(find).find(Boolean)} let b=doc.dialog.open?find(doc.content):doc.points.children.find(x=>x.id==='obj-'+id)||doc.items.children.find(x=>x.dataset.item===id.replace('@',''))||doc[id];
+ function find(n){return n.tagName==='button'&&n.textContent===id?n:n.children.map(find).find(Boolean)} let b=doc.dialog.open?find(doc.content):doc.points.children.find(x=>x.id==='obj-'+id)||doc.items.children.find(x=>x.dataset.item===id.replace('@',''))||doc.verbs.children.find(x=>x.id===id)||doc[id];
  assert(b?.onclick,'Missing '+id+' '+state);b.onclick();for(let j=0;j<ticks;j++)raf(ts+=400)
  }
  return JSON.parse(state)
@@ -100,20 +100,36 @@ assert.equal(click('down').air,air-36);
 state=JSON.stringify({...old,room:'hangar',air:6,chapter2:true,log:['canyon','hangar']});
 click=run();assert.equal(click('leave','bank','tanks').air,100);
 console.log('Bridge: reserve, reversal, reload midway both ways, winch, old hangar save OK')
-state=atStart;click=run();
+// An existing chapter II save predates the new compartment flag.
+const legacyStart=JSON.parse(atStart);delete legacyStart.spareOpen;
+state=JSON.stringify(legacyStart);click=run();assert.equal(click().spareOpen,false);
 const check=id=>assert(click().log.includes(id),'Expected '+id+' '+state);
-click('wheel','Handrad drehen','jona','Weiter','patient','Weiter','tohall','tomed','belt','Klappe öffnen','tool','belt','link','fuse','Später prüfen');
+click('wheel','Handrad drehen','jona','Weiter','patient','Weiter','tohall','tomed','open','belt','tool','belt','link','fuse');
 assert.equal(click().room,'hall');check('s3');
-click=run();click('fuse','Prüftaster drücken');check('s4');
+assert(click().linked&&!click().bag.includes('link'));
+const linked=state;
+click=run();click('fuse');assert.equal(state,linked);
+click('push','fuse');check('s4');
 const lit=state;
-click('tomed','locker','Lange Schiene nehmen','locker','Kurze Beinschiene nehmen','splint','bed','tool','cart','tohall','tolock','tohangar','hold','Sitz umklappen','Haltegriff herausziehen','stern','Lichter testen','Klappe schließen');
+click('tomed','locker','Lange Schiene nehmen','locker','Kurze Beinschiene nehmen','tool','cart','tohall','tolock','tohangar','hold','pull','hold','stern');
 check('c2');check('a1');check('b1');check('a2');
-click('leave','bank','spare','Ersatzflasche nehmen','tanks');
+click('leave','bank','spare');assert(click().spareOpen&&!click().bag.includes('bottle'));
+click=run();click('take','spare','tanks');
 assert.equal(click().bag.length,6);
-click=run();click('bottle','reg','cross','gate','pack','port','Später prüfen');
-click=run();click('port','Prüfen','Fertig','wheel','tohall','toengine','lever','pipes','Leitungen testen','Zum Schiff · –','Zurück · –','Test','Zum Schiff · I','Test','Zum Schiff · II','Test','Hebel ziehen','Zurück');
+click=run();click('bottle','reg','cross','gate','pack','port');assert(click().connected&&!click().bag.includes('pack'));
+click=run();click('port','push','port','wheel','tohall','toengine','lever','pipes','Zum Schiff · –','Zurück · –','Test','Zum Schiff · I','Test','Zum Schiff · II','Test');
+const free=state;
+click('push','lever');assert.equal(state,free);
+click('pull','lever');
 check('b4');check('c3');assert(click().pumping);
-click=run();click('lever','Hebel zurückdrücken','tohall','tomed','rail','bed','Schiene einsetzen','bed');
+// Restore the exact pre-V3 pumping format and complete the chapter.
+const pumping=JSON.parse(state);delete pumping.spareOpen;
+state=JSON.stringify(pumping);click=run();
+assert(click().pumping);click('lever');assert(click().pumping);
+click('push','lever','tohall','tomed','rail','bed');
+assert.equal(click().fitFirst,'rail');assert(!click().bag.includes('rail'));
+click=run();click('splint','bed','bed');assert.equal(click().room,'med');
+click('push','bed');
 check('a3');check('c4');assert.equal(click().room,'lock');assert(click().bedOut);
 click=run();click('patient','Warte noch','jona','Gemeinsam zur MÖWE','patient','Plattform hochfahren','cockpit');
 check('e1');assert.equal(click().room,'pit');
@@ -122,19 +138,34 @@ assert.equal(click().bag.length,2);
 click=run();click('stats','Karte','Scanner','Umgebung scannen  ·  15 %','stats','Logbuch','Drei Stimmen abspielen','Weiter erkunden','menu','Kapitel neu starten','Neu starten');
 assert(!click().log.includes('s1')&&click().plotted&&click().room==='hangar'&&click().bag.length===2);
 console.log('Chapter III: six items, restart, return, transport, interrupted repairs, pumping, seating and end OK');
-state=lit;click=run();click('toengine','pipes','Leitungen testen','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','Tankstand verlassen');
+// Full run without either directional verb, including the fuse and the lever.
+state=atStart;click=run();
+click('wheel','Handrad drehen','patient','Weiter','jona','Weiter','tohall','belt','tool','belt','link','fuse','use','fuse');check('s4');
+click('toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','Tankstand verlassen');
 assert(!click().log.includes('c3'));
-click('tohall','tolock','tohangar','scanner','stern','Lichter testen','Klappe schließen','hold','Sitz umklappen','Haltegriff herausziehen','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','bed','Schiene einsetzen','Griff einhaken','bed','patient','Gemeinsam zur MÖWE');
-check('a4');click('lift','Weiter','leave','bank','spare','Ersatzflasche nehmen','tanks','cross','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','Hebel ziehen','Hebel zurückdrücken','tohall','tolock','tohangar','pack','port','Prüfen','Fertig','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
-check('e2');console.log('Alternative order OK');
+click('tohall','tolock','tohangar','scanner','stern','hold','use','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','splint','bed','rail','bed','use','bed','patient','Gemeinsam zur MÖWE');
+check('a4');click('lift','Weiter','leave','bank','spare','use','spare','tanks','cross','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','use','lever','use','lever','tohall','tolock','tohangar','pack','port','use','port','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
+check('e2');console.log('Full Chapter III with alternative order and without Drücke or Ziehe OK');
 state=JSON.stringify({...JSON.parse(atStart),energy:0,log:JSON.parse(atStart).log.filter(id=>id!=='enna')});
-click=run();click('terminal','Dem Klopfen rechts folgen','Handrad drehen','patient','Weiter','jona','Weiter','tohall','belt','Klappe öffnen','tool','belt','link','fuse','Prüftaster drücken');
-click('ari','Aufgaben der Crew','Luft für drei','Was genau soll ich tun?','Funk beenden','tolock','tohangar','hold','Sitz umklappen','Haltegriff herausziehen','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','rail','bed','Schiene einsetzen');
-ticks=1;click('bed');ticks=24;click=run();
+click=run();click('terminal','Dem Klopfen rechts folgen','Handrad drehen','patient','Weiter','jona','Weiter','tohall','belt','tool','belt','link','fuse','push','fuse');
+click('ari','Aufgaben der Crew','Luft für drei','Was genau soll ich tun?','Funk beenden','tomed','locker','Kurze Beinschiene nehmen','splint','bed');
+assert.equal(click().fitFirst,'splint');assert(!click().bag.includes('splint'));
+click=run();click('tohall','tolock','tohangar','hold','take','hold','wheel','tohall','tomed','rail','bed');check('a3');
+ticks=1;click('use','bed');ticks=24;click=run();
 assert.equal(click().room,'med');assert(!click().bedOut);
-click('bed','patient');ticks=1;click('Gemeinsam zur MÖWE');ticks=24;
+click('use','bed','patient');ticks=1;click('Gemeinsam zur MÖWE');ticks=24;
 click=run();assert.equal(click().room,'lock');assert(click().bedOut);
 click('patient','Gemeinsam zur MÖWE');check('a4');assert.equal(click().energy,0);
 console.log('Chapter III: old save, Enna first, no battery, hints, interrupted stretcher trips OK');
+// Old saves kept mounted items in the bag until confirmation.
+const oldFuse=JSON.parse(linked);oldFuse.bag.push('link');state=JSON.stringify(oldFuse);
+click=run();assert(!click().bag.includes('link'));click('use','fuse');check('s4');
+const oldBed={...JSON.parse(lit),room:'med',fitFirst:'rail',bag:['tool','scanner','rail','splint']};
+oldBed.log.push('a1','a2');state=JSON.stringify(oldBed);click=run();
+assert(!click().bag.includes('rail'));click('splint','bed');check('a3');
+const oldPort={...JSON.parse(lit),room:'hangar',connected:true,bag:['tool','scanner','pack']};
+oldPort.log.push('b1','b2','b3');state=JSON.stringify(oldPort);click=run();
+assert(!click().bag.includes('pack'));click('use','port');check('b4');
+console.log('Legacy saves with attached parts OK');
 state=atStart;
 run(require('./verben.cjs'));

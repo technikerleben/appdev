@@ -12,7 +12,7 @@ const items={
  boom:['Antennenstütze','Teleskopstab mit zwei Spannleinen. Damit lässt sich der Mast aufrichten.']
 };
 for(const [id,description] of Object.entries(rescueItems))items[id]=[plan.objects[id],description];
-const storage='letzter-orbit.1',fresh=()=>({room:'land',air:38,energy:65,log:[],bag:['tool','scanner'],pump:false,cuff:false,caseOpen:false,mast:false,tuned:false,done:false,x:182,y:174,face:1});
+const storage='letzter-orbit.1',fresh=()=>({room:'land',air:38,energy:65,log:[],bag:['tool','scanner'],pump:false,cuff:false,caseOpen:false,spareOpen:false,mast:false,tuned:false,done:false,x:182,y:174,face:1});
 let s=fresh(),persistent=true,returning=false;
 try{let saved=JSON.parse(localStorage.getItem(storage));if(saved&&rooms[saved.room]&&saved.bag.every(k=>items[k])){s=saved;returning=true}}catch{persistent=false}
 migrate();
@@ -128,10 +128,10 @@ function reset(){held='';verb='go';command()}
 function command(){
  const obj=nearby().find(o=>o.id===hover);
  const item=hover.startsWith('@')?items[hover.slice(1)]:null;
- const name=obj?.name||item?.[0]||'';
  let v=verb==='go'&&obj?obj.default:verb;
  if(held)v='use';
  if(verb==='go'&&item)v='use';
+ const name=(v==='open'&&obj?.containerName)||obj?.name||item?.[0]||'';
  $('action').innerHTML='<strong>'+verbs[v]+'</strong> '+(held?items[held][0]+' mit ':'')+(name||'…');
  for(let b of $('verbs').children)b.setAttribute('aria-pressed',b.id===verb);
  for(let b of $('items').querySelectorAll('button'))b.setAttribute('aria-pressed',held===b.dataset.item)
@@ -464,7 +464,7 @@ document.addEventListener('visibilitychange',()=>{previous=0});
 function frame(t){
  const dt=previous?Math.min(800,t-previous):0;previous=t;
  if(dialog.open||document.hidden){
-  // Let the handle finish moving under the pump dialog without advancing game time.
+  // Finish the lever movement even if the player immediately opens a menu.
   if(!document.hidden&&s.room==='engine'&&leverPose&&leverPose.value!==Number(!!s.pumping))render(s,person,now);
   requestAnimationFrame(frame);return
  }

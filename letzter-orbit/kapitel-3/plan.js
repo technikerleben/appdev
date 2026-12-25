@@ -38,14 +38,14 @@ const plan = (() => {
   'Suche die gezackte Markierung ein zweites Mal. Welches Gerät brauchen wir nicht mehr?',['link']);
  step('s4','Licht im Korridor','hall',['s3'],
   'Unter dem gebrochenen Einsatz im Sicherungskasten sind zwei versetzte Aussparungen zu erkennen.',
-  'Das Kupferstück am Kasten einsetzen und den Prüftaster drücken. Beim erneuten Benutzen bleibt die Reparatur erhalten.',
+  'Das Kupferstück am Kasten einsetzen. Sobald die Taste gelb leuchtet, „Drücke“ oder „Benutze“ am Kasten wählen.',
   'Licht läuft den Flur entlang. Links fährt die Medizintür auf, rechts läuft der Lüfter des Maschinenraums an. Die Ladeplattform der MÖWE hat Strom. Alle drei Aufgaben lassen sich ab jetzt mischen.',
   'Ohne Ersatzteil leuchtet nur die unterbrochene Leitung. Der Taster verbraucht nichts.',
   'Die beiden Zapfen passen in den Halter unter dem Prüftaster.',[],['link']);
 
  step('a1','Der fehlende Griff','hangar',['s4'],
   'Am Laderaum der MÖWE zeigt ein Schild zwei Kufen mit einem waagerechten Strich dazwischen. Die Griffstange steckt unter der Sitzfläche. Enna kennt den Umbau.',
-  'Die Serviceklappe am Rumpf öffnen. Sitz drei umklappen und den abnehmbaren Haltegriff aus der Transportsicherung ziehen.',
+  'Die Serviceklappe öffnen. Sitz drei klappt um. Am freigelegten Griff „Ziehe“, „Nimm“ oder „Benutze“ wählen.',
   'Wo eben noch der Sitz war, passen jetzt die Kufen der Liege hinein. Ein Griff mit zwei Krallen liegt im Inventar. Die seitliche O₂-Buchse bleibt zugänglich.',
   'Die Sitzschale selbst ist vernietet. Enna erklärt per Funk, dass nur die Querstrebe mitgenommen wird.',
   'Sieh unter den dritten Sitz. Der Quergriff hat dieselben Krallen wie die Liege.',['rail']);
@@ -57,13 +57,13 @@ const plan = (() => {
   'Der gepolsterte Einsatz hat die gleiche Länge wie die Aussparung in der Liege.',['splint']);
  step('a3','Die Liege lösen','med',['a1','a2'],
   'Auf einer Zeichnung fehlen zwei Teile. Am Fußende hängt die Liege am Boden fest.',
-  'Schiene in die Liege einsetzen und Griff am Fußende einhaken. Beide Teile werden bei der Montage zusammen verbaut.',
-  'Die Schiene rastet ein. Mit einem Zug am Griff kommt die Liege frei. Die Liege steht auf Rollen. Die großen Teile bleiben als sichtbare Objekte im Raum.',
+  'Schiene und Griff einzeln mit der Liege benutzen. Die Reihenfolge ist frei. Das erste Teil bleibt auch bei einem Raumwechsel an der Liege.',
+  'Beide Teile sitzen. Die Rollen sind frei.',
   'Mit nur einem Teil zeigt die Zeichnung das fehlende Gegenstück. Nichts geht verloren.',
   'Die kurze Schiene passt in die Liege. Mit dem Griff kannst du sie vom Boden lösen.',[],['rail','splint']);
  step('a4','Zusammen schieben','lock',['a3'],
   'Die freien Rollen zeigen zum Flur. Auf dem Boden läuft eine breite Spur zurück zur Schleuse.',
-  'In der Krankenstation „Drücke“ auf die Liege wählen. Kurze Fahrt durch den geöffneten Flur. In der Schleuse Enna fragen, ob sie bereit ist. Jona hilft Enna auf die Liege. Gemeinsam zur Plattform im Hangar rollen.',
+  'In der Krankenstation „Drücke“ oder „Benutze“ an der Liege wählen. Kurze Fahrt durch den geöffneten Flur. In der Schleuse Enna fragen, ob sie bereit ist. Jona hilft Enna auf die Liege. Gemeinsam zur Plattform im Hangar rollen.',
   'Enna wartet gesichert auf der Plattform, sie atmet weiter aus ihrem eigenen Tank. Jona steht am Ladehebel. Der Weg durch die Schleuse bleibt frei. Die beiden sprechen ab jetzt von hier aus.',
   'Bei „Warte noch“ bleibt die Liege in der Schleuse. Sprich Jona noch einmal an, wenn du so weit bist.',
   'Enna entscheidet, wann es losgeht. Sprich sie an, sobald die Liege bei ihr ist.');
@@ -76,7 +76,7 @@ const plan = (() => {
   'Am Wagen ist ein Eingang für eine eigene Flasche eingezeichnet.',['reg']);
  step('b2','Der Vorrat unter der Rampe','seven',['s4'],
   'Jona erinnert sich an das Dreieck unter der Rampe von Kapsel 07. In der Schleuse hängt die passende Packliste. Der Hinweis funktioniert auch ohne den Verteiler.',
-  'Vom Hangar über den Steg zurück. An den Reserveflaschen auftanken, wenn nötig. Das dreieckige Notfach unter der Kapselrampe öffnen und die versiegelte Flasche nehmen.',
+  'Vom Hangar über den Steg zurück. An den Reserveflaschen auftanken, wenn nötig. Das dreieckige Notfach unter der Kapselrampe öffnen. An der Ersatzflasche „Nimm“ oder „Benutze“ wählen.',
   'Das Fach steht offen. Beide großen Reserveflaschen bleiben zum Nachfüllen nutzbar. Ein kleines Fenster zeigt, wie voll die Flasche ist.',
   'Die großen Flaschen bleiben am Ladeanschluss. ARI weist auf die kleinere, abnehmbare Reserve unter der Rampe hin.',
   'Untersuche die Unterkante der Rampe von Kapsel 07. Dort ist ein Dreieck.',['bottle']);
@@ -88,20 +88,20 @@ const plan = (() => {
   'Beide Dreiecke gehören zusammen. Verbinde die Teile im Inventar.',['pack'],['reg','bottle']);
  step('b4','Hält die Leitung?','hangar',['b3'],
   'An der Seite der Ladeplattform sitzt ein dreieckiger Anschluss mit einer Kappe. Er ist auch bei hochgeklapptem Sitz frei.',
-  'Das Sauerstoff-Set einstecken. Die Kappe bleibt auf dem Schlauch. Auf „Prüfen“ drücken. Wenn der Zeiger im grünen Feld bleibt, ist die Leitung dicht.',
+  'Das Sauerstoff-Set einstecken. Danach „Drücke“ oder „Benutze“ am Anschluss wählen. Bleibt der Zeiger im grünen Feld, ist die Leitung dicht.',
   'Zwei Bordanzeigen und eine separate Flasche leuchten. Der dritte Platz ist versorgt. Wenn Enna einsteigt, kann sie ihren Anzug dort anschließen.',
   'Am defekten Anschluss im Cockpit fehlt die ganze Leitung. Das Symbol am Modul findet sich außen am Liegeplatz wieder.',
   'Die Kappe hält die Luft im Schlauch. Du kannst ihn schon jetzt prüfen.',[],['pack']);
 
  step('c1','Drei Leitungen','engine',['s4'],
   'Unter der Staubschicht zeigt die Tafel am Tankstand drei Wege. Nur der mittlere ist gesperrt. Die äußeren Leitungen sind beim Aufprall aus ihren Beschriftungen gerissen.',
-  'Mit dem Handschuh über die Tafel wischen. Den Testlauf wählen. Von links nach rechts blinken die Anschlüsse einmal, zweimal und dreimal. ARI speichert das Muster als Striche.',
+  'Den Tankstand benutzen. Der Leitungstest startet von selbst. Von links nach rechts blinken die Anschlüsse einmal, zweimal und dreimal. ARI speichert das Muster als Striche.',
   'Die Lichter blinken weiter. Welches Rohr führt zur Fähre und welches zurück? Das lässt sich am Heck erkennen.',
   'Ein Startversuch bleibt im Prüfmodus. Die Automatik sperrt den Tank, bis die Zuordnung stimmt.',
   'Schalte den Leitungstest im Maschinenraum ein. Die Zeichen erscheinen auch am anderen Ende.');
  step('c2','Was am Heck ankommt','hangar',['s4'],
-  'Hinter der Tankklappe am Heck der MÖWE sind zwei Anzeigen mit Richtungspfeilen. Eine zeigt zum Schiff, die andere vom Schiff weg. Der Schalter „Lichter testen“ ist mit dem Tankstand verbunden.',
-  'Tankklappe öffnen. Test hier einschalten, falls er noch nicht läuft. In die Fähre zeigen drei Striche, aus der Fähre ein Strich. Ablesen oder mit dem Scanner sichern.',
+  'Hinter der Tankklappe am Heck der MÖWE sind zwei Anzeigen mit Richtungspfeilen. Eine zeigt zum Schiff, die andere vom Schiff weg. Die Lichter sind mit dem Tankstand verbunden.',
+  'Tankklappe öffnen oder den Scanner an die Klappe halten. Drei Striche zeigen in die Fähre, einer heraus. Die Pfeile landen automatisch im Logbuch.',
   'Die beiden Pfeile mit ihren Strichen stehen im Logbuch. Dieser Fund ist vor oder nach dem Besuch im Maschinenraum möglich.',
   'Ein leerer Scannerakku blockiert nichts. Die Streifen sind auch im Sichtfenster der Tankklappe ablesbar.',
   'Achte auf die Pfeilspitzen an der Fähre. Welche Leitung führt hinein?');
@@ -113,9 +113,9 @@ const plan = (() => {
   'Drei Striche führen zur Fähre. Ein Strich bringt den Rücklauf zum Tank.');
  step('c4','Noch ein Tropfen','engine',['c3'],
   'Am Tank leuchtet der Pfeil für den Rückweg. Der Weg zur MÖWE ist frei.',
-  'Den gelben Hebel ziehen. Sobald der Tank voll ist, den Hebel zurückdrücken. Erst dann lösen sich die Schläuche.',
+  'Den gelben Hebel ziehen. Sobald der Tank voll ist, den Hebel zurückdrücken. Auch zweimal „Benutze“ erledigt beide Schritte.',
   'Die Tanks sind bereit. Die Schläuche ziehen sich am Heck ein und die Startbahn bleibt frei.',
-  'Bleibt der Hebel oben, meldet das Cockpit „Leitung verbunden“. Der zweite Klick parkt den Hebel, ohne erneut zu tanken.',
+  'Am Hebel lässt sich ablesen, ob die Schläuche noch angeschlossen sind.',
   'Die Schläuche hängen noch an der Fähre. Drücke den Hebel zurück.');
 
  step('e1','Ennas Platz','hangar',['a4','b4','c4'],

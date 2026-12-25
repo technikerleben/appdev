@@ -34,6 +34,11 @@ function migrate(){
  if(!Array.isArray(s.log))s.log=[];
  s.log=s.log.filter(id=>Object.hasOwn(records,id));
  if(!Number.isFinite(s.energy))s.energy=65;
+ // Older dialogs left parts in the bag until the final check.
+ s.bag=s.bag.filter(id=>!fitted(id));
+ for(const state of [s,s.checkpoint,s.rescueSave,s.rescueSave?.checkpoint]){
+  if(state)state.spareOpen??=false
+ }
  syncRecords()
 }
 const sites={land:'rotor',pod:'radar',ridge:'growth'};
