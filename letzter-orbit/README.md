@@ -3,7 +3,7 @@
 Ein deutschsprachiges Point-and-Click-Adventure auf Kharon IV.
 
 - Kapitel I „Fremder Boden“ beginnt nach der Notlandung und endet mit dem ersten Funkkontakt.
-- Kapitel II „Der vierte Takt“ beginnt rechts am Funkrelais auf der Hochebene. Untersuche Kapsel 07, birg die Daten des Flugschreibers und bringe die Landefähre im Hangar wieder ans Netz. Das Kapitel endet mit der Berechnung des Startfensters. Die Rettung der Crew und der Start sind noch offen.
+- Kapitel II „Der vierte Takt“ beginnt rechts am Funkrelais auf der Hochebene. Seile dich zur Kapsel 07 ab, birg die Daten des Flugschreibers und folge dem ansteigenden Wracksteg zum offenen Hangartor. Bringe dort die Landefähre wieder ans Netz. Das Kapitel endet mit der Berechnung des Startfensters. Die Rettung der Crew und der Start sind noch offen.
 - Ein alter Spielstand bleibt gültig. Beim ersten Abstieg wird zusätzlich ein Kontrollpunkt für „Kapitel neu starten“ angelegt. „Ganzes Spiel neu starten“ löscht nach Bestätigung auch Kapitel I.
 
 Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, beispielsweise mit `python3 -m http.server 8000`. Dann [das Spiel](http://localhost:8000/letzter-orbit/) öffnen. Kein Build, keine externen Ressourcen.
@@ -15,7 +15,7 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 - Das Auge zeigt interaktive Stellen. ARI bietet Ziel, Anzugdiagnose und Hinweise. Über die seitlichen Pfeile oder per Wischgeste lässt sich die Landschaft verschieben.
 - Über die Sauerstoffanzeige oder die Taste A öffnet sich das Anzugdisplay. Die Karte wächst beim Erkunden. Das Logbuch merkt sich Entdeckungen, Reparaturen und Entscheidungen.
 - Eine neue Umgebungsmessung kostet 15 % Akku. Wiederholungen sind kostenlos. Kapsel 03 lädt den Akku beim Betreten. Die drei Messungen aus Kapitel I sind optional. Eine Warnung an Sieben oder die Aufzeichnung des Signals hilft beim Flugschreiber. In der Schlucht und im Hangar gibt es je eine weitere lokale Messung.
-- Der Aufstieg von der Absturzstelle kostet 8 % Sauerstoff, das Seil in die Silberschlucht 12 % und der Steg zum Hangar 6 % je Richtung. Reserveflaschen an Kapsel 07 füllen Luft und Akku auf. Es gibt keinen Echtzeit-Countdown.
+- Der Aufstieg von der Absturzstelle kostet 8 % Sauerstoff, das Seil in die Silberschlucht 12 % und der Wracksteg zum Hangartor 6 % je vollständiger Überquerung. Reserveflaschen an Kapsel 07 füllen Luft und Akku auf. Es gibt keinen Echtzeit-Countdown.
 - Die Sprechblase oben aktiviert die deutsche Sprachausgabe des Browsers. Der Lautsprecher schaltet Umgebungsgeräusche und Effekte getrennt davon. Die Texte bleiben lesbar.
 - Im Bordmenü stehen Steuerung und Neustart. Der aktuelle Stand wird im lokalen Browserspeicher unter `letzter-orbit.1` gesichert.
 
@@ -27,5 +27,5 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 - `terrain.js` bestimmt die begehbaren Flächen, die Hindernisse und die kürzeste Verbindung über die sichtbaren Eckpunkte.
 - `voice.js` nutzt die Web Speech API und bevorzugt Geräte-Stimmen. Stimmenangebot und Netzwerkbedarf hängen vom Browser und vom Betriebssystem ab.
 - `graphics.js` zeichnet die Figur, die Inventarobjekte und die Umgebungsanimationen. Die logischen Szenenkoordinaten reichen von (0, 0) bis (480, 200).
-- `art/` enthält fünf eigens generierte Panoramen, den Vordergrund, den mehrteiligen Raumanzug und eine eigens gestaltete Pixelschrift.
+- `art/` enthält sechs eigens generierte Panoramen, den Vordergrund, den mehrteiligen Raumanzug und eine eigens gestaltete Pixelschrift.
 - `game.css` enthält die responsive Bedienoberfläche.

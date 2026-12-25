@@ -106,7 +106,10 @@ function panel(tab='status'){
     (id==='pod'?'Durch die offene Luke im Westen.':'Aufstieg im Osten. Plane 16 % Sauerstoff für Hin- und Rückweg ein.'))
   }
   if(s.done)note((s.room==='canyon'?'Hier · ':'')+'Silberschlucht','12 % vom Relais aus. Sauerstoff und Strom an Kapsel 07.');
-  if(s.chapter2)note((s.room==='hangar'?'Hier · ':'')+'Hangar','Über den Steg im Osten · 6 % je Richtung.');
+  if(s.chapter2){
+   note((s.room==='bridge'?'Hier · ':'')+'Wracksteg','Von Kapsel 07 nach Osten, dann über dem Fluss bergauf. 6 % je Überquerung.');
+   note((s.room==='hangar'?'Hier · ':'')+'Hangar','Durch das offene Tor am oberen Ende des Stegs.')
+  }
   if(s.log.includes('trace'))note('Signalquelle',s.unlocked?'Flugschreiber der KEPLER.':'In der Silberschlucht.')
  }else if(tab==='scan'){
   const found=scans(),known=s.log.includes(activeSite());
@@ -142,7 +145,7 @@ function drawMap(el){
   }
   g.stroke()
  }
- const pts=s.done?{pod:[76,127],land:[189,49],ridge:[314,119],canyon:[458,48],hangar:[591,136]}:{pod:[96,127],land:[320,155],ridge:[557,67]};
+ const pts=s.done?{pod:[66,157],land:[157,93],ridge:[264,32],canyon:[360,176],bridge:[478,109],hangar:[602,54]}:{pod:[96,127],land:[320,155],ridge:[557,67]};
  g.setLineDash([6,6]);g.lineWidth=2;g.strokeStyle='#c9f4e3';g.beginPath();for(const point of Object.values(pts))g.lineTo(...point);g.stroke();g.setLineDash([]);
  for(const [id,[x,y]]of Object.entries(pts)){
   const active=s.room===id,known=s.log.includes(id);

@@ -151,6 +151,9 @@ dialog.display{width:min(94vw,680px);padding:0;border-color:#58758b;background:l
  #world[data-room=canyon] #scene,#world[data-room=hangar] #scene{width:111%;top:-3.24cqw}
 }
 #obj-climb:after{top:77%}
+.spot.up:after{transform:rotate(-90deg)}
+.spot.down:after{transform:rotate(90deg)}
+.spot.gate:after{top:57%}
 .pulses{display:flex;gap:.45em;margin-top:.85em;padding:.6em;border:1px solid #40516b;background:#0a1022}
 .pulses i{height:.8em;flex:1;background:#27314d;border:1px solid #636689;animation:pulse 2.4s steps(1) infinite}
 .pulses i:last-child{animation-name:pause}

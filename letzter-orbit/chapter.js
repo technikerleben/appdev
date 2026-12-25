@@ -1,9 +1,11 @@
 'use strict';
 // Kapitel II – the relay is the checkpoint. The first three surveys stay optional.
 const chapterTitle='II · Der vierte Takt';
-const secondSites={canyon:'pulse',hangar:'bus'};
+const secondSites={canyon:'pulse',bridge:'hull',hangar:'bus'};
 Object.assign(records,{
- canyon:['Silberschlucht','Am Sicherungsseil geht es zurück zur Hochebene. Kapsel 07 liegt im Tal. Auf der anderen Seite des Flusses sehe ich den Hangar.'],
+ canyon:['Silberschlucht','Am Sicherungsseil geht es zurück zur Hochebene. Hinter Kapsel 07 verlaufen zwei Spuren nach Osten, bis zum Rand der Schlucht.'],
+ bridge:['Wracksteg','Die Hangarsektion ist beim Absturz aus der KEPLER gerissen und im gegenüberliegenden Felshang stecken geblieben. Der ausgefahrene Ladesteg reicht gerade bis zu diesem Ufer.'],
+ hull:['Rumpfkennung','KEPLER · Hangardeck. Der Steg ist verbogen, aber beide Auflager halten. Durch das offene Frachttor komme ich zur Fähre.'],
  seven:['Kapsel 07','Jona und die verletzte Enna warten an der äußeren Schleuse des Hangars. Die Flaschen an der Kapsel sind voll.'],
  pulse:['Sendepause','Drei Impulse, dann Stille. Der Flugschreiber nimmt im vierten Takt Befehle entgegen.'],
  unlocked:['Flugschreiber','Der Gehäuseverschluss ist entriegelt. Im Inneren steckt der letzte Bahnspeicher der KEPLER.'],
@@ -25,23 +27,28 @@ function secondGoal(tip=false){
  if(!s.unlocked)return step('Untersuche den orangefarbenen Sender in der Schlucht.',s.log.includes('warn')?'Jona hat den Sender bereits entriegelt. Öffne das Gehäuse.':'Öffne den Flugschreiber und sende den Befehl im vierten Takt. Da ist die Leitung frei.');
  if(!has('core')&&!s.installed)return step('Birg die Bahndaten aus dem Flugschreiber.','Benutze dein Multitool mit dem orangefarbenen Flugschreiber.');
  if(!s.grounded&&!has('cable'))return step('Suche ein Ersatzteil für den Massekontakt der Fähre.','Rechts neben dem Flugschreiber liegt eine lose Abdeckung. Löse ihr Masseband mit dem Multitool.');
- if(!s.grounded)return step('Stelle den Massekontakt am Triebwerk der Fähre wieder her.','Der Weg rechts in der Schlucht führt zum Hangar. Benutze das Masseband mit dem Triebwerk links am Heck.');
+ if(!s.grounded)return step('Stelle den Massekontakt am Triebwerk der Fähre wieder her.','Hinter Kapsel 07 führt der Wracksteg zum offenen Hangartor hinauf. Benutze das Masseband mit dem Triebwerk links am Heck.');
  if(!s.online)return step('Versorge den Flugrechner über den gelben Stromverteiler.',s.pressure?'Lass die Kühlung an. Schalte die Pumpe aus und die Navigation ein.':'Schalte am Verteiler erst die Kühlung ein, dann die Pumpe. Die Navigation muss dabei aus sein.');
  if(!s.installed)return step('Setze den Bahnspeicher in die Fähre ein.','Benutze den Bahnspeicher mit dem blauen Cockpitfenster der MÖWE.');
  return step('Berechne den Kurs am Hangarterminal.','Benutze das grüne Terminal links von der Fähre und wähle „Startfenster berechnen“.')
 }
 function chapterObjects(){
+ if(s.room==='bridge')return [
+  obj('bank','Silberschlucht',[0,141,42,42],24,'go','Hier liegt das freie Ende des Ladestegs auf. Links geht es zurück zu Kapsel 07.','exit left'),
+  obj('falls','Silberfluss',[106,59,142,58],177,'look','Von der Hochebene sah der Fluss so schmal aus. Jetzt spüre ich die Gischt am Visier.'),
+  obj('hull','Hangarsektion der KEPLER',[301,12,63,76],326,'look','Die abgerissene Hangarsektion steckt im Fels. Ihre Laderampe ist unsere Brücke.'),
+  obj('gate','Hangartor',[370,44,80,61],420,'go','Durch das aufgerissene Frachttor sehe ich das Heck einer Landefähre.','exit gate')];
  if(s.room==='canyon')return [
-  obj('climb','Hochebene',[0,8,42,158],29,'go','Ein Sicherungsseil mit automatischer Winde. Der Aufstieg kostet 12 % Sauerstoff.','exit left'),
+  obj('climb','Hochebene',[0,8,42,158],32,'go','Ein Sicherungsseil mit automatischer Winde. Der Aufstieg kostet 12 % Sauerstoff.','exit up'),
   obj('seven','Kapsel 07',[81,44,96,112],165,'use','Unten an der Luke blinkt der Funkhörer. Die Spuren zweier Menschen führen zum Steg. Eine Spur schleift.'),
   obj('tanks','Reserveflaschen',[47,98,34,52],78,'use','Zwei Sauerstoffflaschen und eine Ladebuchse. Mein Anzug hat denselben Anschluss.'),
   obj('river','Silberfluss',[217,75,111,75],263,'look','Das Wasser dampft. Wer den schmalen Wartungssteg da drüben gebaut hat, verdient eine Gehaltserhöhung.'),
   obj('beacon','Flugschreiber',[335,104,64,49],339,s.unlocked&&!has('core')&&!s.installed?'take':'open',
    s.unlocked?'Der Schreiber ist entriegelt.': 'Ein Ortungssender der KEPLER. Die Lampe blinkt dreimal, dann bleibt sie einen Takt dunkel.'),
   obj('plate','Lose Abdeckung',[405,116,55,40],415,'look',has('cable')||s.grounded?'Nur noch verbogenes Blech.':'Unter der Abdeckung ist ein geflochtenes Masseband verschraubt.'),
-  obj('cross','Hangar',[447,157,33,36],449,'go','Der Steg zum Hangar. Der Weg kostet 6 % Sauerstoff.','exit')];
+  obj('cross','Wracksteg',[442,155,38,38],454,'go','Hinter den Platten beginnt ein Metallsteg. Er führt über den Fluss.','exit')];
  return [
-  obj('leave','Silberschlucht',[0,146,34,46],28,'go','Über den Steg zurück zu Kapsel 07.','exit left'),
+  obj('leave','Wracksteg',[0,146,34,46],28,'go','Durch das offene Tor hinaus auf den Ladesteg.','exit left'),
   obj('terminal','Hangarterminal',[40,87,49,60],96,'use','Das grüne Terminal hat einen eigenen Notstromanschluss.'),
   obj('engine','Triebwerk',[101,68,57,47],124,'look',s.grounded?'Das Masseband sitzt fest.':'Der Massekontakt ist abgerissen. Funken springen über den Spalt.'),
   obj('shuttle','Landefähre MÖWE',[159,86,188,51],212,'look','Enna hat einen kleinen Vogel auf die Tragfläche gemalt. Die MÖWE. Sie hat es tatsächlich geschafft.'),
@@ -55,8 +62,26 @@ function descend(){
   s.checkpoint=JSON.parse(JSON.stringify({...s,room:'ridge',x:423,y:153,face:1}));
   s.chapter2=true
  }
- s.air-=12;enter('canyon',43,1);
- if(first)popup(chapterTitle,'Silberschlucht · 180 Meter unter dem Relais|Das Seil schwingt noch. Vor der Kapsel liegen zwei Paar Fußspuren. Daneben im Staub eine Nachricht, mit einem Handschuh geschrieben.|„Drei, hör den Funk ab.“',[],'Seil aushaken')
+ s.air-=12;enter('canyon',32,1);
+ rideCable(false,()=>{
+  if(first)popup(chapterTitle,'Silberschlucht · 180 Meter unter dem Relais|Das Seil schwingt noch. Vor der Kapsel liegen zwei Paar Fußspuren. Daneben im Staub eine Nachricht, mit einem Handschuh geschrieben.|„Drei, hör den Funk ab.“',[],'Seil aushaken')
+ })
+}
+// Charge for a full crossing only. A detour back to the same bank is free.
+function approach(from){
+ const uphill=from==='canyon',first=!s.log.includes('bridge');
+ s.bridgeFrom=from;
+ enter('bridge',uphill?40:405,uphill?1:-1);
+ if(first)say(uphill?'Da oben steckt der abgerissene Hangar im Fels. Der Ladesteg führt direkt zum Tor.':'Der Ladesteg führt hinunter zum Ufer von Kapsel 07.')
+}
+function finishBridge(to){
+ const crossed=s.bridgeFrom!==to;
+ if(crossed)s.air-=6;
+ delete s.bridgeFrom;
+ if(to==='canyon')return enter('canyon',428,-1);
+ const first=!s.log.includes('hangar');
+ enter('hangar',39,1);
+ if(first)say('Die MÖWE! Ich erkenne den kleinen Vogel, den Enna auf die Tragfläche gemalt hat.')
 }
 function sevenRadio(){
  s.seven=true;record('seven');save();
@@ -174,12 +199,15 @@ function secondAction(id,v,item){
  if(v==='talk'&&id!=='seven'&&id!=='terminal')return say('Ich versuche es besser über Funk.');
  if(id==='climb'){
   if(s.air<20)return say('Für den Weg zurück zu Kapsel 03 brauchst du 20 %. Fülle den Tank an Kapsel 07.',true);
-  s.air-=12;enter('ridge',425,-1);return}
+  person.face=1;
+  return rideCable(true,()=>{s.air-=12;enter('ridge',440,-1)})}
  if(id==='cross'){
   if(s.air<12)return say('Ich brauche 12 % für den Hin- und Rückweg. An Kapsel 07 hängen Reserveflaschen.',true);
-  s.air-=6;enter('hangar',39,1);return say('Die MÖWE. Enna hat sogar den kleinen Vogel auf die Tragfläche gemalt.')
+  return approach('canyon')
  }
- if(id==='leave'){s.air-=6;enter('canyon',435,-1);return}
+ if(id==='leave')return approach('hangar');
+ if(id==='gate')return finishBridge('hangar');
+ if(id==='bank')return finishBridge('canyon');
  if(id==='seven')return sevenRadio();
  if(id==='tanks'){s.air=s.energy=100;tone(790);return say('Sauerstoff und Akku sind voll.',true)}
  if(id==='beacon')return recorder();

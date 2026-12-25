@@ -1,6 +1,6 @@
 'use strict';
 const verbs={go:'Gehe zu',look:'Schau an',take:'Nimm',open:'Öffne',close:'Schließe',use:'Benutze',talk:'Rede mit',push:'Drücke',pull:'Ziehe'};
-const rooms={land:'Absturzstelle',pod:'Kapsel 03',ridge:'Hochebene',canyon:'Silberschlucht',hangar:'Hangar'};
+const rooms={land:'Absturzstelle',pod:'Kapsel 03',ridge:'Hochebene',canyon:'Silberschlucht',bridge:'Wracksteg',hangar:'Hangar'};
 const items={
  cable:['Masseband','Kupfergeflecht mit zwei Ringösen. Es verbindet das Triebwerk der Fähre mit ihrer Hülle.'],
  core:['Bahnspeicher','Das ist die letzte bekannte Bahn des Rückkehrschiffs. Der Speicher passt ins Cockpit der MÖWE.'],
@@ -96,7 +96,7 @@ function toggleShow(){
 }
 $('detect').onclick=toggleShow;
 document.addEventListener('keydown',e=>{
- if(dialog.open)return;
+ if(dialog.open||person.ride)return;
  if(e.key.toLowerCase()==='a'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){panel();return}
  if(e.key==='Escape'){reset();quiet();person.dest=null}
  if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();toggleShow()}
@@ -160,7 +160,7 @@ function inventory(id){
 function obj(id,name,box,x,def,look,extra){return {id,name,box,x,default:def,look,extra}}
 function nearby(){
  switch(s.room){
- case 'canyon':case 'hangar':return chapterObjects();
+ case 'canyon':case 'bridge':case 'hangar':return chapterObjects();
  case 'land':return [
  obj('shell','Kapsel 03',[4,40,128,112],143,'look','Die Kapsel hat mich runtergebracht. Für den Weg nach oben brauche ich eine Landefähre.'),
  obj('hose','Landepuffer',[7,109,48,39],60,'look',has('hose')||s.pump?'Die restlichen Leitungen sind verschmort.':'Der blaue Schlauch ist verschmort. Der rote hat zwei intakte Schnellkupplungen.'),
@@ -184,7 +184,7 @@ function nearby(){
  obj('debris','Trümmerteil',[33,137,54,27],92,'look','Eine Abdeckung des Hangars. Vielleicht hat eine der Fähren den Absturz überstanden.'),
  obj('wreck','Wrack der KEPLER',[198,74,164,54],256,'look','Der Rumpf ist in zwei Teile zerbrochen. Der Hangar fehlt.'),
  obj('relay','Funkrelais',[402,8,77,132],413,'use',s.mast?'Das Relais hat wieder Empfang.':'Der Mast ist geknickt. Mit einem langen Stab und zwei Spannleinen könnte ich ihn stützen.'),
- ...(s.done?[obj('down','Silberschlucht',[435,141,45,31],427,'go','Das Sicherungsseil führt hinunter zu Kapsel 07. Der Abstieg kostet 12 % Sauerstoff.','exit')]:[])];
+ ...(s.done?[obj('down','Silberschlucht',[434,135,46,36],445,'go','Mit der Winde am Felsrand komme ich zu Kapsel 07 hinunter. Der Abstieg kostet 12 % Sauerstoff.','exit down')]:[])];
  }
 }
 function walk(x,y,action){
@@ -206,7 +206,7 @@ function visit(o){
  if(v==='look'&&!item){
   person.dest=null;face();person.act=now;person.pose='inspect';say(o.look);return
  }
- const heights={relay:149,cord:159,pump:165,hose:162,pod:164,box:163,radar:162,ridge:155,rotor:173,growth:178};
+ const heights={relay:149,cord:159,pump:165,hose:162,pod:164,box:163,radar:162,ridge:155,cross:166,rotor:173,growth:178,gate:101,down:145,climb:163};
  walk(o.x,heights[o.id]||171,()=>{
   face();person.act=now;
   const repair=(item==='hose'&&o.id==='pump')||(item==='boom'&&o.id==='relay');
@@ -240,6 +240,17 @@ function enter(room,x,face){
  Object.assign(person,{...onGround(room,x,174),scanAt:null,repairAt:-2000,face,stride:0,act:-1000,dest:null});reset();ui();center();adjustWind();tone(212,.18);
  // Keep the scroll container and all hit targets stable during transitions.
  $('canvas').animate([{opacity:.25},{opacity:1}],{duration:380})
+}
+// The winch animates only the visible stretch of cliff. Save on solid ground.
+function rideCable(up,arrive){
+ person.ride={up,arrive,start:now};
+ person.dest=null;person.stride=0;person.act=-2000;
+ $('game').inert=true;
+ tone(up?330:195,.42)
+}
+function figureHeight(p){
+ // Elevation on the ramp changes, but the camera distance barely changes.
+ return s.room==='bridge'?bridgeHeight(p.x):suitHeight(p.y,s.room==='pod')
 }
 function handle(id,v,item){
  if(secondSites[s.room])return secondAction(id,v,item);
@@ -331,7 +342,7 @@ function advance(dt){
   const d=person.dest,dx=d.x-person.x,dy=d.y-person.y;
   const dist=Math.hypot(dx,dy),step=Math.min(remaining,dist);
   if(Math.abs(dx)>.5)person.face=Math.sign(dx);
-  person.phase+=step*Math.PI*suitUnits/(stepLength*suitHeight(person.y,s.room==='pod'));
+  person.phase+=step*Math.PI*suitUnits/(stepLength*figureHeight(person));
   remaining-=step;
   if(dist>step){
    person.x+=dx*step/dist;person.y+=dy*step/dist;
@@ -353,6 +364,10 @@ function frame(t){
  if(dialog.open||document.hidden){requestAnimationFrame(frame);return}
  now+=dt;
  if(person.dest)advance(dt);
+ if(person.ride&&now-person.ride.start>=1900){
+  const {arrive}=person.ride;
+  person.ride=null;$('game').inert=false;arrive()
+ }
  person.stride=Math.min(1,Math.max(0,person.stride+(person.dest?dt/130:-dt/120)));
  if(now>speechUntil&&!$('speech').hidden)$('speech').hidden=true;
  const el=$('speech');
@@ -360,7 +375,7 @@ function frame(t){
   const margin=el.offsetWidth/2+8;
   const x=person.x/480*world.scrollWidth-world.scrollLeft;
   el.style.left=world.scrollLeft+Math.min(world.clientWidth-margin,Math.max(margin,x))+'px';
-  const aboveHelmet=person.y-suitHeight(person.y,s.room==='pod')-6;
+  const aboveHelmet=person.y-figureHeight(person)-6;
   el.style.top=Math.max(el.offsetHeight+4,$('scene').offsetTop+aboveHelmet*$('scene').offsetHeight/200)+'px';
  }
  render(s,person,now);requestAnimationFrame(frame)

@@ -98,9 +98,10 @@ const parts={
  boot:[1160,788,330,186,1260,834]
 };
 const suitUnits=1787,stepLength=640;
-function astronaut(g,p,t,inside,repaired){
+const bridgeHeight=x=>55-(x-40)*.014;
+function astronaut(g,p,t,inside,repaired,height=suitHeight(p.y,inside)){
  if(!suit.naturalWidth)return;
- const scale=2*suitHeight(p.y,inside)/suitUnits;
+ const scale=2*height/suitUnits;
  const stride=p.stride,cycle=p.phase,breath=Math.sin(t*.0028);
  const age=t-p.act;
  const pose=p.pose;
@@ -109,8 +110,8 @@ function astronaut(g,p,t,inside,repaired){
  const inspect=pose==='inspect'?pulse:0;
  const crouch=(pose==='low'||pose==='repair')?pulse:0;
  const reach=pose==='inspect'?.68*inspect:pulse;
- const hipY=-887+stride*(47+41*Math.cos(2*cycle))+reach*25+crouch*300;
- const lean=.012+stride*.072+reach*.16+crouch*.46+inspect*.05;
+ const hipY=-887+stride*(47+41*Math.cos(2*cycle))+reach*25+crouch*300+(p.ride?105:0);
+ const lean=p.ride?-.11:.012+stride*.072+reach*.16+crouch*.46+inspect*.05;
  let sheet=farSuit||suit;
  const draw=(name,x,y,angle=0,sx=1,sy=sx)=>{
   const [u,v,w,h,ox,oy]=parts[name];
@@ -142,8 +143,8 @@ function astronaut(g,p,t,inside,repaired){
  }
  function arm(side){
   const wave=Math.cos(cycle)*stride*side;
-  const upper=.06+.48*wave+breath*.017-(side>0?reach*1.1-crouch*.12:0);
-  const lower=-.32+.41*wave-(side>0?reach*1.28+inspect*.75+(pose==='repair'?Math.sin(age*.031)*pulse*.22:0):0);
+  const upper=p.ride?-.48:.06+.48*wave+breath*.017-(side>0?reach*1.1-crouch*.12:0);
+  const lower=p.ride?-2.4:-.32+.41*wave-(side>0?reach*1.28+inspect*.75+(pose==='repair'?Math.sin(age*.031)*pulse*.22:0):0);
   const x=side>0?-68:73,y=-426;
   const ex=x-39*Math.cos(upper)-225*Math.sin(upper);
   const ey=y-39*Math.sin(upper)+225*Math.cos(upper);
@@ -159,7 +160,7 @@ function astronaut(g,p,t,inside,repaired){
   draw('sleeve',x,y,upper)
  }
  g.save();g.translate(p.x*2,p.y*2);g.scale(scale*p.face,scale);
- g.fillStyle='#160f2b74';g.beginPath();g.ellipse(-28,-7,417,53,0,0,Math.PI*2);g.fill();
+ if(!p.ride){g.fillStyle='#160f2b74';g.beginPath();g.ellipse(-28,-7,417,53,0,0,Math.PI*2);g.fill()}
  g.imageSmoothingEnabled=true;
  leg(-1);
  g.save();g.translate(0,hipY);g.rotate(lean);arm(-1);g.restore();
@@ -263,7 +264,7 @@ function sparks(g,x,y,age){
 }
 
 const ctx=$('canvas').getContext('2d'),backgrounds={};
-for(const name of ['land','pod','ridge','canyon','hangar']){
+for(const name of ['land','pod','ridge','canyon','bridge','hangar']){
  const img=new Image();
  img.onload=()=>{
   const plate=document.createElement('canvas');plate.width=960;plate.height=400;
@@ -284,7 +285,26 @@ function render(s,p,t){
   let col=on?aqua:'#ff3315';g.fillStyle=col;g.fillRect(x-3,y-3,6,6);
   glow(x,y,12,col,.56+.42*Math.cos(4*a));g.fillStyle=light;g.fillRect(x-1,y-1,2,2)
  }
- if(room==='canyon'){
+ if(room==='bridge'){
+  for(const [x,y] of [[134,157],[184,149],[231,142],[274,136],[314,131],[354,125],[390,119]]){
+   glow(x,y,7,'#ff9126',.4+.22*Math.sin(3*a-x*.03))
+  }
+  for(const x of [394,426])glow(x,x===394?57:52,9,aqua,.38+.1*Math.cos(4*a));
+  for(let i=0;i<21;i++){
+   const f=(i*.163+a*.64)%1;
+   g.fillStyle='#c2fbff88';g.fillRect(233+i%6,78+f*32,.5,1.8);
+   glow(218+i*1.52+Math.sin(a+i)*3,114-f*4,7,'#c7efff',.1*(1-f))
+  }
+  glow(25,118,14,aqua,.18+.12*Math.cos(3*a));
+  if(s.online)glow(418,86,9,aqua,.65);
+ }else if(room==='canyon'){
+  // The cut edge of the landing ramp continues in the next scene.
+  const ramp=backgrounds.bridge;
+  if(ramp.width===960){
+   g.save();g.beginPath();g.moveTo(433,174);g.lineTo(446,162);
+   g.lineTo(480,157);g.lineTo(480,175);g.lineTo(445,178);g.closePath();g.clip();
+   g.drawImage(ramp,230,260,100,50,430,153,50,25);g.restore()
+  }
   const beat=(a%11)/2.75,flash=beat<3&&beat%1<.16;
   if(!flash){g.fillStyle='#622332dc';g.fillRect(377,109,9,8)}
   else glow(381,113,22,'#ffb73a',.95);
@@ -380,6 +400,13 @@ function render(s,p,t){
     line(g,428,12,463,12,2,silver);glow(446,6,8,aqua,.8)
    }
    lamp(454,68,s.mast);
+   if(s.done){
+    const r=painter(g);
+    r(449,134,19,10,ink);r(450,135,17,7,gray);r(453,134,10,8,red);
+    for(let i=0;i<5;i++)r(453+i*2,135,1,6,gold);
+    line(g,463,137,478,147,3,ink);line(g,464,137,479,147,1,gold);
+    glow(451,137,4,aqua,.85)
+   }
    if(s.mast)sparks(g,424,113,t-p.repairAt);
    if(s.done)for(let k=0;k<3;k++){
     const f=(a*.41+k/3)%1;
@@ -391,7 +418,15 @@ function render(s,p,t){
   }
  }
  if(room==='land'||room==='ridge')foreground(g,room,p,a,false,glow);
- g.restore();astronaut(g,p,t,room==='pod',s.cuff);
+ let actor=p,height=room==='bridge'?bridgeHeight(p.x):suitHeight(p.y,room==='pod');
+ if(p.ride){
+  const u=Math.min(1,Math.max(0,(t-p.ride.start)/1900));
+  const travel=.5-.5*Math.cos(Math.PI*u);
+  actor={...p,x:32+Math.sin(u*Math.PI*2),y:p.y*(p.ride.up?1-travel:travel)};
+  line(g,26,0,actor.x-6,actor.y-32,2,red);
+  line(g,26,0,actor.x-6,actor.y-32,1,gold)
+ }
+ g.restore();astronaut(g,actor,t,room==='pod',s.cuff,height);
  g.save();g.scale(2,2);
  if(room==='land'||room==='ridge'){
   foreground(g,room,p,a,true,glow);
