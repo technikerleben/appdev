@@ -1777,7 +1777,7 @@ async function startGame(t, saved) {
   S.busy = true;
   S.scene = 'bauwagen';
   t.querySelector('img')?.classList.add('kb-in');
-  await wait(2600); // Kamerafahrt auf die Bauwagentür (kein Introvideo)
+  await wait(2600); // Fahrt zum Bauwagenfenster, dann in den Innenraum überblenden
   render();
   t.style.transition = 'opacity 1.2s';
   t.style.opacity = 0;

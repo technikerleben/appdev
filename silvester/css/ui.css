@@ -290,7 +290,6 @@ button:focus-visible,
   line-height: 60px;
 }
 .tonhinweis {
-  bottom: 300px;
   font-size: calc(38px * var(--ratio));
   text-shadow:
     0 2px 6px #180900,
@@ -314,9 +313,6 @@ button:focus-visible,
   border-radius: 42px;
   background: #170f1caa;
   opacity: 1;
-}
-.kb-in {
-  transform-origin: 36% 58%;
 }
 .endcard {
   z-index: 4;
