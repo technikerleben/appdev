@@ -62,12 +62,16 @@ function suitHeight(y,inside){
 }
 const suit=new Image();
 // Shade the far limbs once, not on every draw call during a step.
-let farSuit;
+let farSuit,nearSuit;
 suit.onload=()=>{
  const sheet=document.createElement('canvas');
- sheet.width=suit.naturalWidth;sheet.height=suit.naturalHeight;
+ sheet.width=suit.naturalWidth/4;sheet.height=suit.naturalHeight/4;
  const paint=sheet.getContext('2d');
- paint.drawImage(suit,0,0);
+ paint.imageSmoothingQuality='high';
+ paint.drawImage(suit,0,0,sheet.width,sheet.height);
+ nearSuit=document.createElement('canvas');
+ nearSuit.width=sheet.width;nearSuit.height=sheet.height;
+ nearSuit.getContext('2d').drawImage(sheet,0,0);
  paint.globalCompositeOperation='source-atop';
  paint.fillStyle='rgba(20,14,48,.35)';
  paint.fillRect(0,0,sheet.width,sheet.height);
@@ -101,7 +105,8 @@ function astronaut(g,p,t,inside,repaired){
  const draw=(name,x,y,angle=0,sx=1,sy=sx)=>{
   const [u,v,w,h,ox,oy]=parts[name];
   g.save();g.translate(x,y);g.rotate(angle);g.scale(sx,sy);
-  g.drawImage(sheet,u,v,w,h,u-ox,v-oy,w,h);
+  const f=sheet===suit?1:.25;
+  g.drawImage(sheet,u*f,v*f,w*f,h*f,u-ox,v-oy,w,h);
   g.restore()
  };
  function led(x,y,r,color){
@@ -145,10 +150,10 @@ function astronaut(g,p,t,inside,repaired){
  }
  g.save();g.translate(p.x*2,p.y*2);g.scale(scale*p.face,scale);
  g.fillStyle='#160f2b74';g.beginPath();g.ellipse(-28,-7,417,53,0,0,Math.PI*2);g.fill();
- g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';
+ g.imageSmoothingEnabled=true;
  leg(-1);
  g.save();g.translate(0,hipY);g.rotate(lean);arm(-1);g.restore();
- sheet=suit;
+ sheet=nearSuit||suit;
  leg(1);
  g.translate(0,hipY+breath*5);g.rotate(lean);draw('torso',0,0);
  led(-221,-861,8+2*Math.sin(t*.005),aqua);
@@ -249,11 +254,17 @@ function sparks(g,x,y,age){
 
 const ctx=$('canvas').getContext('2d'),backgrounds={};
 for(const name of ['land','pod','ridge']){
- const img=new Image();img.src='/letzter-orbit/art/'+name+'.webp';backgrounds[name]=img;
+ const img=new Image();
+ img.onload=()=>{
+  const plate=document.createElement('canvas');plate.width=960;plate.height=400;
+  const c=plate.getContext('2d');c.imageSmoothingQuality='high';
+  c.drawImage(img,0,0,960,400);backgrounds[name]=plate
+ };
+ img.src='/letzter-orbit/art/'+name+'.webp';backgrounds[name]=img;
 }
 function render(s,p,t){
  const g=ctx,room=s.room,img=backgrounds[room],a=t/1000;
- if(!img.naturalWidth)return;
+ if(!img.width&&!img.naturalWidth)return;
  g.drawImage(img,0,0,960,400);
  g.save();g.scale(2,2);
  function glow(x,y,r,color,k){

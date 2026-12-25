@@ -65,7 +65,7 @@ function panel(tab='status'){
  }
  const head=element('div',c,'hudHead');
  element('h2',head,'','Anzugdisplay');
- element('span',head,'','03 / '+rooms[s.room]);
+ element('span',head,'',rooms[s.room]);
  btn(head,'×',()=>dialog.close(),'dismiss').setAttribute('aria-label','Anzugdisplay schließen');
  const tabs=element('div',c,'tabs');
  for(const [id,title] of Object.entries({status:'Systeme',scan:'Scanner',map:'Karte',log:'Logbuch'})){
@@ -80,7 +80,9 @@ function panel(tab='status'){
   const status=element('div',body,'diagnosis');
   const suitView=element('canvas',status,'model');
   suitView.width=196;suitView.height=254;
-  astronaut(suitView.getContext('2d'),{x:48,y:123,face:1,phase:0,stride:0,act:-10000},0,true,s.cuff);
+  const outline=suitView.getContext('2d');
+  outline.translate(0,-98);
+  astronaut(outline,{x:48,y:170,face:1,phase:0,stride:0,act:-10000},0,true,s.cuff);
   const gauges=element('div',status,'readings');
   for(const [name,value,key]of [['Sauerstoff',s.air,'oxygen'],['Energie',s.energy,'power']]){
    const label=element('div',gauges,'meterLabel',name);

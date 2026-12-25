@@ -100,10 +100,12 @@ document.addEventListener('keydown',e=>{
 });
 function reset(){held='';verb='go';command()}
 function command(){
- const obj=nearby().find(o=>o.id===hover),name=obj?.name||items[hover]?.[0]||'';
+ const obj=nearby().find(o=>o.id===hover);
+ const item=hover.startsWith('@')?items[hover.slice(1)]:null;
+ const name=obj?.name||item?.[0]||'';
  let v=verb==='go'&&obj?obj.default:verb;
  if(held)v='use';
- if(verb==='go'&&items[hover])v='use';
+ if(verb==='go'&&item)v='use';
  $('action').innerHTML='<strong>'+verbs[v]+'</strong> '+(held?items[held][0]+' mit ':'')+(name||'…');
  for(let b of $('verbs').children)b.setAttribute('aria-pressed',b.id===verb);
  for(let b of $('items').querySelectorAll('button'))b.setAttribute('aria-pressed',held===b.dataset.item)
@@ -128,7 +130,7 @@ function ui(){
  $('items').replaceChildren();hover='';
  for(const id of s.bag){
   let b=document.createElement('button');b.dataset.item=id;b.title=items[id][0];b.setAttribute('aria-label',b.title);b.append(itemArt(id));
-  target(b,id,()=>inventory(id));$('items').append(b)
+  target(b,'@'+id,()=>inventory(id));$('items').append(b)
  }
  while($('items').children.length<6)$('items').append(document.createElement('div'));
  $('points').replaceChildren();
@@ -181,7 +183,7 @@ function nearby(){
  }
 }
 function walk(x,y,action){
- quiet();person.act=-2000;
+ quiet();person.act=-2000;person.scanAt=null;
  const path=route(s.room,person,x,y);
  person.dest={...path.shift(),path,action}
 }
@@ -313,27 +315,37 @@ function radio(){
 function ending(){
  popup('Kapsel 07 / 43,6 MHz','„Drei? Hier ist Sieben. Wir haben deine Kapsel fallen sehen. Ich dachte … Ach, ist das gut, dich zu hören.“|„Der Hangar liegt hinter der Schlucht. Eine Landefähre steht noch. Bring Werkzeug mit. Und beeil dich. Wir haben gerade ein zweites Signal empfangen.“|Kapitel I abgeschlossen · Fremder Boden',[],'Weiter erkunden')
 }
-function frame(t){
- now=t;const dt=Math.min(50,t-previous);previous=t;
- const d=person.dest;
- if(d&&!dialog.open){
-  const dx=d.x-person.x,dy=d.y-person.y,dist=Math.hypot(dx,dy),step=(s.room==='pod'?.119:.093)*dt;
-  if(dist<=step){
-   person.x=d.x;person.y=d.y;
-   if(d.path.length){Object.assign(d,d.path.shift())}
-   else{
+function advance(dt){
+ const before=person.phase;
+ let remaining=(s.room==='pod'?.119:.093)*dt;
+ // Consume the whole distance even if the frame spans multiple waypoints.
+ while(person.dest&&remaining>0){
+  const d=person.dest,dx=d.x-person.x,dy=d.y-person.y;
+  const dist=Math.hypot(dx,dy),step=Math.min(remaining,dist);
+  if(Math.abs(dx)>.5)person.face=Math.sign(dx);
+  person.phase+=step*Math.PI*suitUnits/(stepLength*suitHeight(person.y,s.room==='pod'));
+  remaining-=step;
+  if(dist>step){
+   person.x+=dx*step/dist;person.y+=dy*step/dist;
+   break
+  }
+  person.x=d.x;person.y=d.y;
+  if(d.path.length)Object.assign(d,d.path.shift());
+  else{
    person.dest=null;
    if(d.action)d.action();else save()
-   }
-  }else{
-   if(Math.abs(dx)>.5)person.face=Math.sign(dx);
-   person.x+=dx*step/dist;person.y+=dy*step/dist;
-   let before=person.phase;person.phase+=step*Math.PI*suitUnits/(stepLength*suitHeight(person.y,s.room==='pod'));
-   if(Math.floor(before/Math.PI)!==Math.floor(person.phase/Math.PI))tone(92,.11,.056);
-   if(world.scrollWidth>world.clientWidth)follow()
   }
  }
- if(!dialog.open)person.stride=Math.min(1,Math.max(0,person.stride+(person.dest?dt/130:-dt/120)));
+ if(Math.floor(before/Math.PI)!==Math.floor(person.phase/Math.PI))tone(92,.11,.056);
+ if(world.scrollWidth>world.clientWidth)follow()
+}
+document.addEventListener('visibilitychange',()=>{previous=0});
+function frame(t){
+ const dt=previous?Math.min(800,t-previous):0;previous=t;
+ if(dialog.open||document.hidden){requestAnimationFrame(frame);return}
+ now+=dt;
+ if(person.dest)advance(dt);
+ person.stride=Math.min(1,Math.max(0,person.stride+(person.dest?dt/130:-dt/120)));
  if(now>speechUntil&&!$('speech').hidden)$('speech').hidden=true;
  const el=$('speech');
  if(!el.hidden){
@@ -343,7 +355,7 @@ function frame(t){
   const aboveHelmet=person.y-suitHeight(person.y,s.room==='pod')-6;
   el.style.top=Math.max(el.offsetHeight+4,$('scene').offsetTop+aboveHelmet*$('scene').offsetHeight/200)+'px';
  }
- render(s,person,t);requestAnimationFrame(frame)
+ render(s,person,now);requestAnimationFrame(frame)
 }
 window.addEventListener('resize',center);
 Object.assign(person,onGround(s.room,person.x,person.y));

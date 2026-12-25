@@ -63,7 +63,7 @@ dialog::backdrop{background:#050611ae}
 dialog h2{color:var(--orange);font-size:1.2em;margin:0 0 .65em;font-weight:400}
 dialog p{margin:.65em 0}
 dialog button{width:100%;background:#272c47;border:1px solid #474f6c;text-align:left;padding:.45em .7em;margin-top:.38em}
-dialog button:last-child{color:var(--cyan)}
+dialog:not(.display) button:last-child{color:var(--cyan)}
 @media(orientation:portrait){
 #world:has(#obj-pump) #speech{max-width:95%;font-size:3.1cqw;line-height:1.2}
 #game{width:100%}header{height:11cqw;gap:2.2cqw}h1{font-size:3.7cqw;gap:1.2cqw}#logo{width:7cqw}#location{display:none}#stats{font-size:3cqw}#gauge b{width:.72cqw;height:2.35cqw}nav{font-size:4cqw;gap:1cqw}nav button,#detect{width:7cqw;height:8cqw}
