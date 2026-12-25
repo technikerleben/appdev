@@ -264,12 +264,36 @@ function sparks(g,x,y,age){
 }
 
 const ctx=$('canvas').getContext('2d'),backgrounds={};
+// Hull stencils in scene pixels. Keep the seams and wear visible under the paint.
+function hullNumber(g,room){
+ const digits={
+  0:[30,51,51,51,51,51,30],
+  3:[62,3,3,30,3,3,62],
+  7:[63,51,6,12,12,24,24]
+ };
+ const [code,x,y]=room==='land'?['03',100,208]:['07',190,197];
+ g.save();g.translate(x,y);g.transform(1,-.155,.07,1,0,0);
+ for(let i=0;i<2;i++){
+  digits[code[i]].forEach((bits,row)=>{
+   for(let col=0;col<6;col++){
+    if(!(bits&(32>>col)))continue;
+    const u=i*23+col*3,v=row*3;
+    g.fillStyle='#ffefc881';g.fillRect(u,v+1,3.3,3.3);
+    g.fillStyle='#1c1929ef';g.fillRect(u,v,3.3,3.3);
+    if((row*13+col*17+i)%7===0){g.fillStyle='#d3b99f80';g.fillRect(u+1,v+1,1,1)}
+   }
+  })
+ }
+ g.restore()
+}
 for(const name of ['land','pod','ridge','canyon','bridge','hangar']){
  const img=new Image();
  img.onload=()=>{
   const plate=document.createElement('canvas');plate.width=960;plate.height=400;
   const c=plate.getContext('2d');c.imageSmoothingQuality='high';
-  c.drawImage(img,0,0,960,400);backgrounds[name]=plate
+  c.drawImage(img,0,0,960,400);
+  if(name==='land'||name==='canyon')hullNumber(c,name);
+  backgrounds[name]=plate
  };
  img.src='/letzter-orbit/art/'+name+'.webp';backgrounds[name]=img;
 }

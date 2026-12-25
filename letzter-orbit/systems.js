@@ -2,21 +2,21 @@
 // Permanent IDs keep saves independent of the text in the journal.
 const records={
  land:['Absturzstelle','Ich bin auf Kharon IV gestrandet. Mein Tank steht bei 38 %. Ohne Landefähre komme ich nicht zum Rückkehrschiff.'],
- pod:['Kapsel 03','Die Kapsel hat den Aufprall überstanden. Über den Bordanschluss kann ich den Anzugakku aufladen.'],
+ pod:['Kapsel 03','Die Kapsel hat den Aufprall überstanden. Hier lädt sich mein Anzug wieder auf.'],
  ridge:['Hochebene','Von hier sehe ich die KEPLER. Der Hangar fehlt zwischen den beiden Wrackteilen.'],
- hose:['Ersatzteil','Ein Druckschlauch vom Landepuffer ist noch intakt.'],
+ hose:['Ersatzteil','Ich habe den roten Schlauch von der Kapsel abgebaut. Er passt an den Generator.'],
  pump:['Sauerstoff','Der Generator läuft. Wenn ich in die Kapsel gehe, füllt sich mein Tank.'],
- cuff:['Manschette','Das Leck ist abgedichtet. Die Handschuhanzeige leuchtet wieder türkis.'],
+ cuff:['Dichtung','Der Handschuh ist dicht. Das Licht am Handgelenk leuchtet wieder türkis.'],
  tuned:['Radar','Notfrequenz von Kapsel 07 · 43,6 MHz.'],
  cord:['Fallschirm','Eine der Fallschirmleinen ist noch tragfähig.'],
  boom:['Antennenstütze','Der Teleskopstab lässt sich mit der Leine abspannen.'],
- mast:['Funkrelais','Der Mast auf der Hochebene steht wieder.'],
+ mast:['Funkmast','Der Mast auf der Hochebene steht wieder.'],
  done:['Antwort von Sieben','Die Crew meldet eine Landefähre hinter der Schlucht und ein zweites Signal.'],
- rotor:['Schubdüse','Die Notbatterie versorgt einen Empfänger. Alle elf Sekunden blitzt seine Diode auf. Der Impuls kommt von außen.'],
+ rotor:['Schubdüse','Alle elf Sekunden blinkt ein Licht an der Düse auf. Irgendwo da draußen sendet jemand ein Signal.'],
  growth:['Schirmpilze','Die Pilze leuchten alle elf Sekunden auf, selbst wenn ich stillstehe. Der Boden vibriert kurz zuvor.'],
- radar:['Ereignisspeicher','Das Bordradar hat nach der Landung ein regelmäßiges Echo aus dem Boden registriert. Die Auswertung des Funkkanals läuft separat.'],
- trace:['Unter der Schlucht','ARI hat die drei Messungen verglichen. Ein Ortungssender unter der Schlucht löst die Lichtimpulse aus.'],
- warn:['Nachricht an Sieben','Ich habe die Position durchgegeben. Jona hat die Fernentriegelung des Senders vorbereitet.'],
+ radar:['Radaraufzeichnung','Das Radar hat ein Echo aus dem Boden aufgezeichnet. Es kommt immer im gleichen Abstand.'],
+ trace:['In der Schlucht','ARI hat die drei Messungen verglichen. Ein Sender in der Schlucht bringt die Pilze zum Leuchten.'],
+ warn:['Nachricht an Sieben','Ich habe die Position durchgegeben. Jona hat das Schloss am Sender für mich geöffnet.'],
  wait:['Beobachtung','Ich habe ARI gebeten, die Impulse weiter aufzuzeichnen. Das Signal setzt jeden vierten Takt aus.']
 };
 function record(id){
@@ -91,7 +91,7 @@ function panel(tab='status'){
    const track=element('div',gauges,'track');
    element('div',track,key).style.width=value+'%'
   }
-  for(const [name,ok,a,b]of [['Manschette',s.cuff,'Dicht','Leck'],['Generator',s.pump,'Aktiv','Defekt'],['Funkrelais',s.mast,'Bereit','Kein Netz']]){
+  for(const [name,ok,a,b]of [['Dichtung',s.cuff,'Dicht','Leck'],['Generator',s.pump,'Aktiv','Defekt'],['Funkmast',s.mast,'Bereit','Kein Netz']]){
    const row=element('div',gauges,'report',name);element('span',row,ok?'ok':'fault',ok?a:b)
   }
   note('Auftrag',objective());
@@ -102,10 +102,10 @@ function panel(tab='status'){
   for(const id of ['pod','land','ridge']){
    const known=s.log.includes(id);
    note((s.room===id?'Hier · ':'')+(known?rooms[id]:'Unbekannt'),known?
-    ({pod:'Bordstrom'+(s.pump?' und Sauerstoff verfügbar.':' verfügbar.'),land:'Zwischen Kapsel und Aufstieg.',ridge:s.mast?'Relais bereit.':'Der Mast ist beschädigt.'})[id]:
+    ({pod:'Bordstrom'+(s.pump?' und Sauerstoff verfügbar.':' verfügbar.'),land:'Zwischen Kapsel und Aufstieg.',ridge:s.mast?'Funkmast bereit.':'Der Mast ist beschädigt.'})[id]:
     (id==='pod'?'Durch die offene Luke im Westen.':'Aufstieg im Osten. Plane 16 % Sauerstoff für Hin- und Rückweg ein.'))
   }
-  if(s.done)note((s.room==='canyon'?'Hier · ':'')+'Silberschlucht','12 % vom Relais aus. Sauerstoff und Strom an Kapsel 07.');
+  if(s.done)note((s.room==='canyon'?'Hier · ':'')+'Silberschlucht','12 % vom Funkmast aus. Sauerstoff und Strom an Kapsel 07.');
   if(s.chapter2){
    note((s.room==='bridge'?'Hier · ':'')+'Wracksteg','Von Kapsel 07 nach Osten, dann über dem Fluss bergauf. 6 % je Überquerung.');
    note((s.room==='hangar'?'Hier · ':'')+'Hangar','Durch das offene Tor am oberen Ende des Stegs.')
@@ -162,7 +162,7 @@ function drawMap(el){
 function ari(){
  const choices=[
   ['Was ist passiert?',flightTalk],
-  ['Wie steht es um meinen Anzug?',()=>popup('Anzugdiagnose','Sauerstoff '+s.air+' %. Energie '+s.energy+' %. '+(s.cuff?'Die Manschette ist dicht.':'Die Manschette ist eingerissen. Die Notdichtung hält nur für kurze Wege.'),[
+  ['Wie steht es um meinen Anzug?',()=>popup('Anzugdiagnose','Sauerstoff '+s.air+' %. Energie '+s.energy+' %. '+(s.cuff?'Am Handschuh entweicht keine Luft mehr.':'Am Handschuh ist ein Riss. Damit kommst du nur kurze Strecken weit.'),[
    ['Zeig mir die Systeme.',()=>panel()],['Zurück zum Funk',ari]])],
   [scans().length?'Was sagen die Messungen?':'Empfängst du noch etwas?',signalTalk],
   ['Gib mir einen Tipp.',()=>popup('ARI / Hinweis',hint(),[['Noch eine Frage.',ari]],'Funk beenden')]
@@ -180,18 +180,18 @@ function flightTalk(){
  ],'Funk beenden')
 }
 function signalTalk(){
- if(s.unlocked)return popup('ARI / Flugschreiber','Der zweite Sender gehört zur KEPLER. Der vierte Takt ist für den Empfang reserviert. Und ich hatte mich schon auf außerirdisches Radio gefreut.',[['Zurück zum Funk',ari]],'Funk beenden');
+ if(s.unlocked)return popup('ARI / Flugschreiber','Der zweite Sender gehört zur KEPLER. Beim vierten Takt hört er zu. Und ich hatte mich schon auf außerirdisches Radio gefreut.',[['Zurück zum Funk',ari]],'Funk beenden');
  const found=scans();
  if(found.length<3){
-  const clue=found.length?'Die Messungen ergeben einen Takt von elf Sekunden. Ich brauche Vergleichswerte aus allen drei Gebieten.':'Alle elf Sekunden knackst es im Empfänger. Der Scanner könnte herausfinden, woher das kommt.';
+  const clue=found.length?'Alle elf Sekunden kommt ein Signal. Miss an allen drei Orten, damit ich die Quelle finden kann.':'Alle elf Sekunden knackst es im Empfänger. Der Scanner könnte herausfinden, woher das kommt.';
   return popup('ARI / Nebensignal',clue,[['Scanner aufrufen',()=>panel('scan')],['Zurück zum Funk',ari]],'Funk beenden')
  }
  record('trace');save();
  if(s.log.includes('warn')||s.log.includes('wait')){
   const entry=s.log.includes('warn')?'warn':'wait';
-  return popup('ARI / Nebensignal',entry==='warn'?'Jona hat unsere Warnung bestätigt und die Fernentriegelung vorbereitet.':'Jeder vierte Impuls fehlt. Das Muster wiederholt sich. Ich habe die Aufnahme gesichert.',[['Position anzeigen',()=>panel('map')],['Zurück zum Funk',ari]],'Funk beenden')
+  return popup('ARI / Nebensignal',entry==='warn'?'Jona hat die Warnung gehört. Du kannst den Sender jetzt einfach öffnen.':'Jeder vierte Impuls fehlt. Das Muster wiederholt sich. Ich habe die Aufnahme gesichert.',[['Position anzeigen',()=>panel('map')],['Zurück zum Funk',ari]],'Funk beenden')
  }
- const result='Die Schirmpilze blitzen auf, bevor der Empfänger reagiert. Das Bodenradar bestätigt die Richtung. Unter der Schlucht sendet ein Ortungsgerät.';
+ const result='Die Schirmpilze blitzen auf, bevor der Empfänger reagiert. Das Radar hat den Sender gefunden. Er liegt unten in der Schlucht.';
  const choices=s.done?[
   ['Warne Sieben vor dem Abstieg.',()=>{record('warn');save();signalTalk()}],
   ['Zeichne erst das Muster auf.',()=>{record('wait');save();signalTalk()}]

@@ -29,3 +29,9 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 - `graphics.js` zeichnet die Figur, die Inventarobjekte und die Umgebungsanimationen. Die logischen Szenenkoordinaten reichen von (0, 0) bis (480, 200).
 - `art/` enthält sechs eigens generierte Panoramen, den Vordergrund, den mehrteiligen Raumanzug und eine eigens gestaltete Pixelschrift.
 - `game.css` enthält die responsive Bedienoberfläche.
+
+## Entwurf für Kapitel III
+
+Der [interaktive Rätselbaum](kapitel-3/) enthält die Lösungen und einen Wegeplan. Er läuft unabhängig vom Spiel. Beim Neuladen beginnt die Simulation von vorn. Die Daten in `kapitel-3/plan.js` beschreiben Voraussetzungen, Gegenstände, Hinweise und Reaktionen auf Fehlversuche.
+
+Mit `node kapitel-3/pruefen.cjs` lassen sich alle erreichbaren Kombinationen abgeschlossener Stationen auf Sackgassen, fehlende Gegenstände und das Limit von sechs Inventarplätzen prüfen. Das ist ein Test des Entwurfs. Die neuen Räume sind noch nicht im Spiel.

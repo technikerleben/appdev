@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Letzter Orbit · Rätselbaum für Kapitel III</title>
+<link rel="stylesheet" href="plan.css">
+<script defer src="plan.js"></script>
+<script defer src="ansicht.js"></script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="brand"><span>LETZTER <em>ORBIT</em></span><span>Entwurf · Kapitel III</span></div>
+  <h1>Drei Plätze, zwei Anschlüsse</h1>
+  <p>Enna hat den dritten Sitz der MÖWE selbst eingebaut. Jetzt ist sie diejenige, die ihn braucht.</p>
+ </div>
+</header>
+<nav><div class="wrap nav">
+ <button id="treeTab" aria-pressed="true" aria-controls="tree">Rätselbaum</button>
+ <button id="mapTab" aria-pressed="false" aria-controls="map">Wege &amp; Szenen</button>
+ <a href="../">Zum Spiel ↗</a>
+</div></nav>
+<main class="wrap">
+ <section id="tree">
+  <div class="intro"><p><b>Ablauf testen · mit Lösungen</b> Wähle eine Station und markiere sie im Detailfenster als erledigt. Türkise Stationen sind verfügbar. Die Simulation hat keinen Zugriff auf den Spielstand.</p></div>
+  <div class="tools">
+   <div><strong id="score" aria-live="polite"></strong><progress id="progress" value="0" max="18"></progress></div>
+   <button id="undo">↶ Zurück</button><button id="clear">Von vorn</button>
+  </div>
+  <div class="layout">
+   <div class="board">
+    <div id="start" class="common"></div>
+    <div class="join" aria-hidden="true"></div>
+    <div class="lanes"><div id="a"></div><div id="b"></div><div id="c"></div></div>
+    <div class="join reverse" aria-hidden="true"></div>
+    <div id="end" class="common"></div>
+   </div>
+   <aside id="inspector" aria-label="Rätseldetails">
+    <button id="close" aria-label="Zurück zum Baum">×</button>
+    <div id="detail"></div>
+   </aside>
+  </div>
+ </section>
+ <section id="map" hidden>
+  <div class="intro"><p><b>Der abgerissene Hangarblock</b> Hinter dem Frachttor liegen ein kleiner Sanitätsraum und die Technik für die Betankung der Fähren. Das Hauptwrack bleibt am Horizont.</p></div>
+  <div class="route">
+   <div class="area old capsule"><span>Kapsel 07</span></div>
+   <div class="area old bridge"><span>Wracksteg</span></div>
+   <div class="area old hangar"><span>Hangar</span></div>
+   <div class="area pit">Cockpit<small>über die Fähre</small></div>
+   <div class="area lock">Außenschleuse<small>Jona und Enna</small></div>
+   <div class="area hall">Versorgungs&shy;korridor</div>
+   <div class="area med">Krankenstation</div>
+   <div class="area engine">Maschinenraum</div>
+  </div>
+  <p class="caption">Mit Bild · schon spielbar &nbsp; / &nbsp; Mit Rahmen · neue Szenen</p>
+  <h2>Was man schon vor dem Ortswechsel sieht</h2>
+  <div class="cards">
+   <article><b>01 · Hangar und Schleuse</b><p>Links bleibt der Wracksteg. Rechts neben dem gelben Verteiler wird die Wand um ein Tor erweitert. Drei Schläge, dann erscheint eine Helmlampe im Sichtfenster. Auf der Gegenseite ist dasselbe Handrad zu sehen.</p></article>
+   <article><b>02 · Außenschleuse</b><p>Die äußere Luke ist verschüttet. Jona kniet neben Enna in einem geschützten Vorraum. Hinter ihnen führt eine Bodenschiene durch die Flurtür. Beim Rückweg bleiben die Figuren an ihrem letzten Ort.</p></article>
+   <article><b>03 · Versorgungskorridor</b><p>Links liegt die Krankenstation, rechts der Maschinenraum. Das Kupferstück am Gepäckband und das gebrochene Gegenstück im Sicherungskasten sind in derselben Einstellung sichtbar. Nach der Reparatur wechselt die Markierung von Kreuz zu Haken.</p></article>
+   <article><b>04 · Krankenstation</b><p>Liege, Schrank und mobiler Wagen stehen getrennt. Leere Halterungen bleiben sichtbar. Die Bodenschiene führt die Liege durch den Flur zur Schleuse und von dort zur Ladeplattform. Keine Treppe auf der Transportstrecke.</p></article>
+   <article><b>05 · Maschinenraum</b><p>Die drei Rohre verschwinden in der Hangarwand und tauchen am Heck der Fähre wieder auf. Pfeile und Striche sind auch ohne Farbe lesbar. Ein kleiner Sichtschlitz zeigt die Heckflosse der MÖWE.</p></article>
+   <article><b>06 · Cockpit</b><p>Der Einstieg liegt an der Fähre. Ein Blick durch die Frontscheibe zeigt den gelben Verteiler. Über dem dritten Sitz hängt noch das alte Frachtschild. Der grüne Kurs aus Kapitel II bleibt im Rechner.</p></article>
+  </div>
+  <h2>Übergaben und Spielstände</h2>
+  <div class="cards">
+   <article><b>Einsteigen und zurückkehren</b><p>Der berechnete Kurs öffnet das Kapitel, auch bei älteren Spielständen. Der erste Gang zur Außenschleuse setzt einen eigenen Kontrollpunkt. Der bestehende Kontrollpunkt von Kapitel II bleibt erhalten. Alle Wege sind in beide Richtungen begehbar.</p></article>
+   <article><b>Sauerstoff und Energie</b><p>Der Steg kostet weiter 6 % je vollständiger Überquerung. Kapsel 07 bleibt die Tankstelle. ARI warnt, wenn die Luft für den Rückweg knapp wird. Innenwege kosten keine zusätzlichen Prozentpunkte. Ein leerer Scanner verhindert keine Lösung.</p></article>
+   <article><b>ARI und Hinweise</b><p>ARI nennt zuerst das offene Ziel, auf Nachfrage einen Hinweis und erst auf ausdrücklichen Wunsch den nächsten Handgriff. Die drei Aufgaben lassen sich einzeln anwählen. Eine frühere Warnung oder Aufzeichnung bleibt im Logbuch. Keine davon wird vorausgesetzt.</p></article>
+   <article><b>Zwischenstände sichern</b><p>Beim Speichern auch den Aufenthaltsort der Liege, die Stellung des Tankhebels und die Belegung der Sitze merken. Eine unterbrochene Fahrt setzt am letzten sicheren Halt wieder ein. Der Neustart setzt auch alle Anzeigen und Figuren zurück.</p></article>
+   <article><b>Abschluss</b><p>Die 47 Minuten aus dem Funkspruch erzeugen keinen echten Zeitdruck. Die drei Systeme melden sich einzeln. Bei „Drei von drei“ übernimmt Kapitel IV. Der Start bleibt dort eine bewusste Handlung.</p></article>
+   <article><b>Was der Test abdeckt</b><p>Der Baum prüft Abhängigkeiten und Inventar nach jeweils abgeschlossenen Stationen. Laufwege, einzelne Handgriffe, Animationen, Dialoge und Zwischenstände innerhalb einer Station sind Regieangaben für die spätere Spielversion.</p></article>
+  </div>
+ </section>
+</main>
+<footer class="wrap">LETZTER ORBIT &nbsp; / &nbsp; Kharon IV &nbsp; · &nbsp; Werkstattfassung</footer>
+</body></html>

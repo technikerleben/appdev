@@ -2,13 +2,13 @@
 const verbs={go:'Gehe zu',look:'Schau an',take:'Nimm',open:'Öffne',close:'Schließe',use:'Benutze',talk:'Rede mit',push:'Drücke',pull:'Ziehe'};
 const rooms={land:'Absturzstelle',pod:'Kapsel 03',ridge:'Hochebene',canyon:'Silberschlucht',bridge:'Wracksteg',hangar:'Hangar'};
 const items={
- cable:['Masseband','Kupfergeflecht mit zwei Ringösen. Es verbindet das Triebwerk der Fähre mit ihrer Hülle.'],
- core:['Bahnspeicher','Das ist die letzte bekannte Bahn des Rückkehrschiffs. Der Speicher passt ins Cockpit der MÖWE.'],
+ cable:['Kupferband','Ein flaches Band aus Kupfer. Damit kann ich das Triebwerk wieder mit der Hülle verbinden.'],
+ core:['Speicherchip','Der Chip zeigt, wo unser Schiff entlangfliegt. Er passt ins Cockpit der MÖWE.'],
  tool:['Multitool','Schrauben, schneiden, hebeln. Die Garantie der KEPLER ist ohnehin abgelaufen.'],
- scanner:['Scanner','Speichert Funkfrequenzen. Ich kann ihn mit dem Radar in der Kapsel synchronisieren.'],
- rod:['Teleskopstab','Ausgefahren reicht er bis zur Mastspitze. Ich brauche noch etwas zum Abspannen.'],
+ scanner:['Scanner','Der Scanner kann sich einen Funkkanal merken. Ich sollte ihn ans Radar in der Kapsel halten.'],
+ rod:['Teleskopstab','Wenn ich ihn ausziehe, reicht er bis zur Mastspitze. Mir fehlt noch eine Leine.'],
  cord:['Fallschirmleine','Die hält selbst eine Kapsel. Ein Antennenmast dürfte kein Problem sein.'],
- hose:['Druckschlauch','Der Schlauch vom Landepuffer passt an den Sauerstoffgenerator.'],
+ hose:['Druckschlauch','Der rote Schlauch von der Außenwand passt an den Sauerstoffgenerator.'],
  boom:['Antennenstütze','Teleskopstab mit zwei Spannleinen. Damit lässt sich der Mast aufrichten.']
 };
 const storage='letzter-orbit.1',fresh=()=>({room:'land',air:38,energy:65,log:[],bag:['tool','scanner'],pump:false,cuff:false,caseOpen:false,mast:false,tuned:false,done:false,x:182,y:174,face:1});
@@ -63,22 +63,22 @@ function popup(title,body,options=[],back='Zurück'){
 }
 function objective(){
  if(s.done)return secondGoal();
- if(!s.pump)return 'Sichere die Sauerstoffversorgung. Der Generator in Kapsel 03 meldet einen Druckverlust.';
- if(!s.cuff)return 'Dichte die undichte Manschette deines Raumanzugs ab.';
- if(!s.tuned)return 'Finde die Notfrequenz der anderen Rettungskapseln.';
- if(!s.mast)return 'Setze das Funkrelais auf der Hochebene instand.';
- return 'Sende über das Relais auf der Notfrequenz von Kapsel 07.'
+ if(!s.pump)return 'Der Sauerstoff wird knapp. Repariere den Generator in Kapsel 03.';
+ if(!s.cuff)return 'Am Handschuh entweicht Luft. Flicke die Dichtung.';
+ if(!s.tuned)return 'Finde heraus, auf welchem Kanal die anderen Kapseln funken.';
+ if(!s.mast)return 'Repariere den Funkmast auf der Hochebene.';
+ return 'Ruf Kapsel 07 über den Funkmast.'
 }
 function hint(){
- if(!s.pump)return has('hose')?'Benutze den Druckschlauch mit dem Generator links in der Kapsel.':'Links an der Außenwand liegen Schläuche frei. Löse einen mit dem Multitool vom Landepuffer.';
- if(!s.cuff)return 'Öffne den orangefarbenen Werkzeugkoffer auf dem Sitz der Kapsel. Er enthält ein Dichtset.';
+ if(!s.pump)return has('hose')?'Benutze den Druckschlauch mit dem Generator links in der Kapsel.':'Draußen hängen links an Kapsel 03 Schläuche. Löse den roten mit dem Multitool.';
+ if(!s.cuff)return 'Öffne den orangefarbenen Werkzeugkoffer auf dem Sitz der Kapsel. Er enthält ein Flickset.';
  if(!s.tuned)return 'Benutze den Scanner aus dem Inventar mit dem Radar der Kapsel.';
  if(!s.mast){
-  if(has('boom'))return 'Benutze die Antennenstütze mit dem Relais rechts auf der Hochebene.';
+  if(has('boom'))return 'Befestige die Antennenstütze am Funkmast rechts auf der Hochebene.';
   if(!has('cord'))return 'Nimm eine Leine vom Fallschirm rechts an der Absturzstelle.';
   return 'Wähle im Inventar den Teleskopstab und dann die Fallschirmleine. Damit kannst du den Mast abstützen.'
  }
- return s.done?secondGoal(true):'Benutze das Relais auf der Hochebene und wähle den Kanal, den dein Scanner gespeichert hat.'
+ return s.done?secondGoal(true):'Am Funkmast kannst du den Kanal wählen, den dein Scanner gespeichert hat.'
 }
 function menu(){
  popup('Letzter Orbit / '+(s.chapter2?chapterTitle:'I · Fremder Boden'),rooms[s.room]+' · Kharon IV|'+objective()+'|'+(persistent?'Der Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.'),[
@@ -163,19 +163,19 @@ function nearby(){
  case 'canyon':case 'bridge':case 'hangar':return chapterObjects();
  case 'land':return [
  obj('shell','Kapsel 03',[4,40,128,112],143,'look','Die Kapsel hat mich runtergebracht. Für den Weg nach oben brauche ich eine Landefähre.'),
- obj('hose','Landepuffer',[7,109,48,39],60,'look',has('hose')||s.pump?'Die restlichen Leitungen sind verschmort.':'Der blaue Schlauch ist verschmort. Der rote hat zwei intakte Schnellkupplungen.'),
+ obj('hose','Schläuche',[7,109,48,39],60,'look',has('hose')||s.pump?'Die restlichen Leitungen sind verschmort.':'Der blaue Schlauch ist verschmort. Beim roten sind beide Enden noch heil.'),
  obj('pod','Einstieg',[79,96,65,66],125,'go','Die Luke ist offen. Der Sauerstoffgenerator sitzt links im Innenraum.'),
  obj('planet','Ringplanet',[289,0,143,80],218,'look','Da oben wartet unser Rückkehrschiff. Von hier aus sehe ich nur Eis und Staub.'),
  obj('smoke','Rauchsäule',[238,84,54,49],246,'look','Das könnte der Antrieb der KEPLER sein. Von der Hochebene sehe ich mehr.'),
  obj('plants','Leuchtpflanzen',[135,120,31,34],162,'look','Das Licht pulsiert im Takt meiner Schritte. Wenn ich stehen bleibe, leuchtet es noch kurz nach.'),
- obj('rotor','Schubdüse',[239,151,64,28],230,'look','Eine abgerissene Schubdüse. Die kleine Diode am Empfänger blinkt noch. Vielleicht erkennt der Scanner etwas.'),
+ obj('rotor','Schubdüse',[239,151,64,28],230,'look','Eine abgerissene Schubdüse. Da blinkt noch ein Lämpchen. Vielleicht erkennt der Scanner etwas.'),
  obj('cord','Fallschirm',[353,54,125,101],375,'take','Die Seide ist zerrissen. Ein paar der Leinen sehen noch gut aus.'),
  obj('ridge','Hochebene',[449,152,31,42],449,'go','Hinter den Felsen führt ein Pfad nach oben.','exit')];
  case 'pod':return [
- obj('pump','Sauerstoffgenerator',[5,33,99,120],128,'use',s.pump?'Die neue Leitung ist dicht.':'Der rote Druckschlauch ist hin. Außen am Landepuffer ist der gleiche Typ verbaut.'),
+ obj('pump','Sauerstoffgenerator',[5,33,99,120],128,'use',s.pump?'Die neue Leitung ist dicht.':'Der rote Schlauch ist gerissen. Draußen an der Kapsel habe ich so einen gesehen.'),
  obj('radar','Radar',[162,84,96,66],258,'use','Das Radar hat die letzten Funksignale gespeichert. Ich kann sie auf den Scanner übertragen.'),
  obj('window','Sichtfenster',[149,43,127,38],224,'look','Die Scheibe ist heil. Ungewöhnlich für ein Bauteil dieses Schiffes.'),
- obj('box','Werkzeugkoffer',[298,99,51,37],279,'open',s.caseOpen?'Ich habe alles Brauchbare mitgenommen.':'Mein Werkzeugkoffer! Da müsste noch das Dichtset für die Manschette drin sein.'),
+ obj('box','Werkzeugkoffer',[298,99,51,37],279,'open',s.caseOpen?'Ich habe alles Brauchbare mitgenommen.':'Mein Werkzeugkoffer! Da müsste noch das Flickset für meinen Handschuh drin sein.'),
  obj('out','Absturzstelle',[382,24,90,138],408,'go','Draußen ist es kalt und die Luft ist giftig. Dafür stimmt die Aussicht.')];
  case 'ridge':return [
  obj('back','Absturzstelle',[0,153,33,42],29,'go','Der Weg zurück zu Kapsel 03.','exit left'),
@@ -183,7 +183,7 @@ function nearby(){
  obj('growth','Leuchtpilze',[151,141,49,41],143,'look','Sie blitzen auf, obwohl ich stillstehe. Woher kommt der Takt?'),
  obj('debris','Trümmerteil',[33,137,54,27],92,'look','Eine Abdeckung des Hangars. Vielleicht hat eine der Fähren den Absturz überstanden.'),
  obj('wreck','Wrack der KEPLER',[198,74,164,54],256,'look','Der Rumpf ist in zwei Teile zerbrochen. Der Hangar fehlt.'),
- obj('relay','Funkrelais',[402,8,77,132],413,'use',s.mast?'Das Relais hat wieder Empfang.':'Der Mast ist geknickt. Mit einem langen Stab und zwei Spannleinen könnte ich ihn stützen.'),
+ obj('relay','Funkmast',[402,8,77,132],413,'use',s.mast?'Endlich habe ich wieder Empfang.':'Der Mast ist geknickt. Mit einem langen Stab und einer Leine könnte ich ihn stützen.'),
  ...(s.done?[obj('down','Silberschlucht',[434,135,46,36],445,'go','Mit der Winde am Felsrand komme ich zu Kapsel 07 hinunter. Der Abstieg kostet 12 % Sauerstoff.','exit down')]:[])];
  }
 }
@@ -235,11 +235,14 @@ world.onscroll=panButtons;
 for(const [id,sign] of [['west',-1],['east',1]]){
  $(id).onclick=()=>world.scrollBy({left:sign*world.clientWidth*.66,behavior:'smooth'})
 }
-function enter(room,x,face){
+function enter(room,x,face,firstLine='',ariVoice=false){
+ // ui() records the visit. Check the existing journal before that happens.
+ const firstVisit=!s.log.includes(room);
  s.room=room;if(room==='pod')s.energy=100;
  Object.assign(person,{...onGround(room,x,174),scanAt:null,repairAt:-2000,face,stride:0,act:-1000,dest:null});reset();ui();center();adjustWind();tone(212,.18);
  // Keep the scroll container and all hit targets stable during transitions.
- $('canvas').animate([{opacity:.25},{opacity:1}],{duration:380})
+ $('canvas').animate([{opacity:.25},{opacity:1}],{duration:380});
+ if(firstVisit&&firstLine)say(firstLine,ariVoice)
 }
 // The winch animates only the visible stretch of cliff. Save on solid ground.
 function rideCable(up,arrive){
@@ -266,7 +269,7 @@ function handle(id,v,item){
    s.tuned=true;tone(920);return say('Signal von Kapsel 07 auf 43,6 MHz. Im Scanner gespeichert. Ob mich dort jemand hört?',true)
   }
   if(id==='relay'&&item==='boom'){
-   remove('boom');s.mast=true;tone(900);return say('Der Mast hält. Ich kann das Relais wieder benutzen.')
+   remove('boom');s.mast=true;tone(900);return say('Der Mast hält. Jetzt kann ich funken.')
   }
   if(id==='relay'&&item==='scanner')return radio();
   if(id==='rotor'&&item==='tool')return say('Ich würde den Empfänger lieber erst scannen.');
@@ -282,26 +285,32 @@ function handle(id,v,item){
   return say(['plant','plants'].includes(id)?'Hallo? … Wenn das gerade ein Gruß war, habe ich ihn verpasst.':'Keine Antwort. Immerhin unterbricht mich hier keiner.')
  }
  if(v==='go'){
-  if(id==='pod'){if(s.pump)s.air=100;enter('pod',377,-1);if(s.pump){say('Tank aufgefüllt.',true)}else say(s.cuff?'Die Manschette hält. Am Generator fehlt noch die Druckleitung.':'Die Manschette leckt. Und links am Generator ist die Druckleitung gerissen.',true);return}
+  if(id==='pod'){
+   const refilled=s.pump&&s.air<100;
+   if(s.pump)s.air=100;
+   enter('pod',377,-1,'Am Handschuh entweicht Luft. Und links am Sauerstoffgenerator ist ein Schlauch gerissen.',true);
+   if(refilled)$('stats').animate([{backgroundColor:'#287566'},{backgroundColor:'#162736'}],{duration:1000});
+   return
+  }
   if(id==='out'||id==='back'){
    if(id==='back')s.air-=8;
    enter('land',id==='back'?427:153,id==='back'?-1:1);return
   }
   if(id==='ridge'){
    if(!s.pump)return say('Vor dem Aufstieg brauche ich eine sichere Sauerstoffquelle. Der Generator in der Kapsel ist defekt.',true);
-   if(!s.cuff)return say('Die Manschette hält den Aufstieg nicht durch. Im Werkzeugkoffer liegt ein Dichtset.',true);
+   if(!s.cuff)return say('Am Handschuh geht zu viel Luft verloren. Im Werkzeugkoffer liegt ein Flickset.',true);
    if(s.air<16)return say('Zu wenig Luft für Hin- und Rückweg. Geh zum Auftanken in die Kapsel.',true);
-   s.air-=8;enter('ridge',46,1);return say('Die KEPLER. Oder was davon übrig ist.')
+   s.air-=8;return enter('ridge',46,1,'Die KEPLER. Oder was davon übrig ist.')
   }
  }
  if(id==='box'&&['open','take','use'].includes(v))return openCase();
- if(id==='hose'&&['pull','take','use','open'].includes(v))return say(s.pump||has('hose')?'Der brauchbare Schlauch ist schon ausgebaut.':'Die Kupplung klemmt. Dafür habe ich doch ein Multitool.');
+ if(id==='hose'&&['pull','take','use','open'].includes(v))return say(s.pump||has('hose')?'Der brauchbare Schlauch ist schon ausgebaut.':'Der Schlauch klemmt fest. Dafür habe ich doch ein Multitool.');
  if(id==='cord'&&['pull','take','use'].includes(v))return takeCord();
  if(id==='pump'&&['use','push','open'].includes(v)){
   if(s.pump){s.air=100;return say('Der Tank ist voll.',true)}
-  return say(has('hose')?'Der Ersatzschlauch muss noch an den Generator.':'Die Leitung ist gerissen. Der Landepuffer außen links hat den gleichen Anschluss.')
+  return say(has('hose')?'Der Ersatzschlauch muss noch an den Generator.':'Der Schlauch ist gerissen. Draußen links an der Kapsel hängt ein passender Ersatz.')
  }
- if(id==='radar'&&['use','push'].includes(v))return say(s.tuned?'Kapsel 07 · 43,6 MHz.':'Funkspeicher verfügbar. Bitte Scanner mit dem Radar verbinden.',true);
+ if(id==='radar'&&['use','push'].includes(v))return say(s.tuned?'Kapsel 07 · 43,6 MHz.':'Das Radar hat einen Funkspruch gespeichert. Halte den Scanner ans Radar.',true);
  if(id==='relay'&&['use','push','pull'].includes(v))return radio();
  if(id==='planet'&&v==='take')return say('Mein Rucksack ist etwas zu klein.');
  if(id==='shell'&&v==='open')return say('Die Luke steht schon offen.');
@@ -320,13 +329,13 @@ function takeCord(){
 function openCase(){
  if(s.caseOpen)return say('Der Koffer ist leer.');
  s.caseOpen=s.cuff=true;s.bag.push('rod');tone(770);
- say('Mit dem Dichtset ist die Manschette wieder dicht. Den Teleskopstab packe ich ein.')
+ say('Der Handschuh ist geflickt. Den Teleskopstab nehme ich auch mit.')
 }
 function radio(){
  if(s.done)return ending();
- if(!s.mast)return say('Der Mast ist geknickt. Ein Teleskopstab und etwas zum Abspannen müssten reichen.');
- if(!s.tuned)return say('Ohne Notkanal sende ich ins Leere. Das Radar in der Kapsel hat einen Funkspeicher.');
- popup('Funkrelais / Notruf','Auf welchem Kanal soll ich senden?', ['41,3','43,6','46,3'].map(freq=>[freq+' MHz',()=>{
+ if(!s.mast)return say('Der Mast ist geknickt. Wenn ich eine Leine am Teleskopstab festbinde, müsste er halten.');
+ if(!s.tuned)return say('Auf welchem Kanal funken die anderen? Das Radar in der Kapsel könnte es wissen.');
+ popup('Funkmast / Notruf','Auf welchem Kanal soll ich senden?', ['41,3','43,6','46,3'].map(freq=>[freq+' MHz',()=>{
   if(freq==='43,6'){s.done=true;record('done');save();tone(1050,.2);ending()}
   else say('Nur Rauschen. Ich sollte mir den Scanner noch einmal anschauen.')
  }]))
