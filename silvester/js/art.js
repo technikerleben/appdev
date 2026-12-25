@@ -32,13 +32,6 @@ export function decorate(scene, S, onLamp) {
     add('fireLight', 269, 663);
     if (f.erbsen) add('openChest', 849, 113);
     else add('paperEdge', 898, 123);
-    const flakes = add('windowSnow', 1230, 140);
-    for (let i = 0; i < 34; i++) {
-      const flake = document.createElement('i');
-      flake.style.left = Math.random() * 100 + '%';
-      flake.style.animationDelay = -8 * Math.random() + 's';
-      flakes.append(flake);
-    }
   }
   if (S.scene === 'lager') {
     add('warmHalo', 396, 377);

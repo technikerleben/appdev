@@ -4,6 +4,7 @@ export function createScenes(pultWidgets) {
   return {
     bauwagen: {
       bg: 'bg_pult',
+      snow: true,
       rects: [
         ['tuer', 0, 30, 165, 760],
         ['uhr', 218, 91, 168, 185],
@@ -55,6 +56,7 @@ export function createScenes(pultWidgets) {
     },
     pult: {
       bg: 'bg_pult_nah',
+      snow: true,
       back: 'bauwagen',
       rects: [
         ['fach', 209, 356, 368, 168],

@@ -99,25 +99,14 @@
     translate: 60px -45px;
   }
 }
-.windowSnow {
-  width: 410px;
-  height: 295px;
-  overflow: hidden;
-  clip-path: polygon(0 26%, 100% 0, 100% 100%, 0 100%);
+/* Außen schneit es durchgehend. Innen sind nur die Glasflächen frei. */
+#scene[data-place='bauwagen'] + #scenesnow {
+  /* Großes Fenster und schmales Türfenster */
+  clip-path: path('M1672 12 L1258 157 Q1236 164 1236 194 L1236 450 Q1236 478 1262 487 L1672 565 Z M49 198 Q49 179 60 183 L91 194 Q101 198 101 215 L101 418 Q101 430 90 432 L59 435 Q49 435 49 418 Z');
 }
-.windowSnow i {
-  position: absolute;
-  top: -8px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #fffdfaab;
-  animation: drift 8s linear infinite;
-}
-@keyframes drift {
-  to {
-    translate: -44px 317px;
-  }
+#scene[data-place='pult'] + #scenesnow {
+  /* Die geöffnete Pultklappe verdeckt die obere linke Ecke der Scheibe. */
+  clip-path: path('M1589 0 L1536 90 L1536 243 Q1536 281 1561 290 L1672 318 L1672 0 Z');
 }
 .nail {
   width: 12px;
@@ -670,9 +659,9 @@
   filter: blur(2px);
   border-radius: 50%;
   opacity: 0;
-  animation: drift 12s infinite;
+  animation: branchDrift 12s infinite;
 }
-@keyframes drift {
+@keyframes branchDrift {
   38% { translate: 0 0; opacity: 0; }
   40% { opacity: .8; }
   53% { translate: 58px 345px; opacity: 0; }
