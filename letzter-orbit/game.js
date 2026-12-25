@@ -13,8 +13,8 @@ const items={
 };
 for(const [id,description] of Object.entries(rescueItems))items[id]=[plan.objects[id],description];
 const storage='letzter-orbit.1',fresh=()=>({room:'land',air:38,energy:65,log:[],bag:['tool','scanner'],pump:false,cuff:false,caseOpen:false,mast:false,tuned:false,done:false,x:182,y:174,face:1});
-let s=fresh(),persistent=true;
-try{let saved=JSON.parse(localStorage.getItem(storage));if(saved&&rooms[saved.room]&&saved.bag.every(k=>items[k]))s=saved}catch{persistent=false}
+let s=fresh(),persistent=true,returning=false;
+try{let saved=JSON.parse(localStorage.getItem(storage));if(saved&&rooms[saved.room]&&saved.bag.every(k=>items[k])){s=saved;returning=true}}catch{persistent=false}
 migrate();
 const person={x:s.x,y:s.y,face:s.face,dest:null,phase:0,stride:0,act:-1000};
 let verb='go',held='',hover='',speechUntil=0,now=0,previous=0,show=false;
@@ -103,12 +103,13 @@ function hint(){
  return s.done?secondGoal(true):'Am Funkmast kannst du den Kanal wählen, den dein Scanner gespeichert hat.'
 }
 function menu(){
- popup('Letzter Orbit / '+(s.rescueSave?rescueTitle:s.chapter2?chapterTitle:'I · Fremder Boden'),rooms[s.room]+' · Kharon IV|'+objective()+'|'+(persistent?'Der Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.'),[
+ popup('Kepler 03 / '+(s.rescueSave?rescueTitle:s.chapter2?chapterTitle:'I · Fremder Boden'),rooms[s.room]+' · Kharon IV|'+objective()+'|'+(persistent?'Der Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.'),[
  ['Anzugdisplay',()=>panel()],
+ ...(globalThis.openIntro?[['Intro ansehen',()=>openIntro(true)]]:[]),
  ...(s.done?[['Funkspruch abspielen',ending]]:[]),
  ['Steuerung',()=>popup('Steuerung','Klicke oder tippe auf den Boden zum Laufen. Bei „Gehe zu“ wählst du an Objekten direkt die naheliegende Aktion. Du kannst vorher auch ein Verb wählen.|Wähle im Inventar einen Gegenstand und danach sein Ziel. Erneutes Antippen oder Esc hebt die Auswahl auf.|Das Auge oder die Leertaste zeigt interaktive Stellen. Verschiebe die Landschaft mit den seitlichen Pfeilen oder per Wischgeste. ARI kennt dein Ziel.|Über die Sauerstoffanzeige oder A öffnest du das Anzugdisplay. Dort findest du Scanner, Karte und Logbuch.|Die Sprechblase oben schaltet Stimmen ein und aus. Der Lautsprecher regelt die Geräusche.')],
  ...(s.rescueSave?[[ 'Kapitel neu starten',()=>popup('Neustart','Zum Handrad im Hangar zurückkehren? Nur der Fortschritt in Kapitel III geht verloren.',[['Neu starten',restartRescue]],'Abbrechen')]]:s.checkpoint?[['Kapitel neu starten',()=>popup('Neustart','Zum ersten Abstieg zurückkehren? Dein Fortschritt in Kapitel II geht verloren.',[['Neu starten',()=>{s=s.checkpoint;person.dest=null;descend()}]],'Abbrechen')]]:[]),
- [s.checkpoint||s.rescueSave?'Ganzes Spiel neu starten':'Kapitel neu starten',()=>popup('Neustart','Den gesamten Spielstand löschen?',[['Neu starten',()=>{s=fresh();person.dest=null;enter('land',182,1);quiet()}]],'Abbrechen')]
+ [s.checkpoint||s.rescueSave?'Ganzes Spiel neu starten':'Kapitel neu starten',()=>popup('Neustart','Den gesamten Spielstand löschen?',[['Neu starten',()=>{s=fresh();person.dest=null;enter('land',182,1);quiet();globalThis.openIntro?.()}]],'Abbrechen')]
  ],'Weiterspielen')
 }
 $('stats').onclick=()=>panel();$('menu').onclick=menu;$('ari').onclick=ari;

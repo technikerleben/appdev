@@ -102,7 +102,7 @@ function help(){
  box('ARI / Bordfunk',task()[0],[['Auf Mensch, bitte.',()=>box('ARI / Hinweis',task()[1],[],'Danke')]],'Funk beenden')
 }
 function menuFlight(){
- box('Letzter Orbit / Kapitel IV',(saved?'Eigener Spielstand auf diesem Gerät.':'Speichern ist auf diesem Gerät nicht möglich.')+'|Tippe direkt auf die Szene oder wähle unten eine Aktion. Das Auge zeigt alle Ziele. Du kannst dir Zeit lassen.',[
+ box('Kepler 03 / Kapitel IV',(saved?'Eigener Spielstand auf diesem Gerät.':'Speichern ist auf diesem Gerät nicht möglich.')+'|Tippe direkt auf die Szene oder wähle unten eine Aktion. Das Auge zeigt alle Ziele. Du kannst dir Zeit lassen.',[
   ['Flugbuch',flightBook],['Zu Kapitel I bis III',()=>location.assign('../')],
   ['Kapitel IV neu starten',()=>box('Neustart','Nur den Flug ab der MÖWE neu beginnen? Dein Spielstand der ersten drei Kapitel bleibt erhalten.',[
    ['Neu starten',()=>{f=freshFlight();f.started=true;arrive('pit',60)}]
@@ -315,7 +315,7 @@ const actionSet=()=>({
   ['Schlussdialog',null,epilogue,'talk'],['Flugbuch',null,flightBook,'open'],['Bordmenü',null,menuFlight,'menu']
  ]
 })[f.room];
-function focusText(){return selected?(selected==='pair'?'Schienen':'Multitool')+' mit …':({pit:'Cockpit der MÖWE',orbit:'Anflug auf die ALBATROS',bay:'An Bord der ALBATROS',helm:'Brücke der ALBATROS',home:'Ende · Letzter Orbit'})[f.room]}
+function focusText(){return selected?(selected==='pair'?'Schienen':'Multitool')+' mit …':({pit:'Cockpit der MÖWE',orbit:'Anflug auf die ALBATROS',bay:'An Bord der ALBATROS',helm:'Brücke der ALBATROS',home:'Ende · Kepler 03'})[f.room]}
 function refreshFlight(){
  $('place').textContent=locations[f.room];$('action').textContent=focusText();
  $('goal').textContent=task()[0];$('crew').textContent=known('roster')?'Alle da':'3 / 3';

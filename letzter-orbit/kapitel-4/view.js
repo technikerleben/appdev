@@ -174,7 +174,7 @@ function paintFlight(time){
   }else{
    disk(g,363,131,112,true);drawCarrier(g,11+115*ease((v-.48)*2),88,170-(v-.48)*174,t,.25);
    if(v>.8){
-    g.fillStyle=white;g.font='17px Orbit,monospace';g.fillText('LETZTER ORBIT',24,42);
+    g.fillStyle=white;g.font='17px Orbit,monospace';g.fillText('KEPLER 03',24,42);
     g.font='10px Orbit,monospace';g.fillStyle=aqua;g.fillText('Kurs nach Hause',25,59)
    }
   }

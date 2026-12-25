@@ -1,6 +1,8 @@
-# Letzter Orbit
+# Kepler 03
 
 Ein deutschsprachiges Point-and-Click-Adventure auf Kharon IV.
+
+Beim ersten Start kann das 68 Sekunden lange Intro abgespielt oder übersprungen werden. Bei vorhandenem Spielstand startet das Spiel direkt. Das Bordmenü bietet „Intro ansehen“ an. Der Film lädt erst nach Auswahl. Die eingeblendeten Dialoge spricht optional die Browserstimme.
 
 - Kapitel I „Fremder Boden“ beginnt nach der Notlandung und endet mit dem ersten Funkkontakt.
 - Kapitel II „Der vierte Takt“ beginnt rechts am Funkrelais auf der Hochebene. Seile dich zur Kapsel 07 ab, birg die Daten des Flugschreibers und folge dem ansteigenden Wracksteg zum offenen Hangartor. Bringe dort die Landefähre wieder ans Netz. Das Kapitel endet mit der Berechnung des Startfensters.
@@ -38,5 +40,7 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 Der [interaktive Rätselbaum](kapitel-3/) enthält die Lösungen und einen Wegeplan. Die Simulation läuft unabhängig vom Spielstand. Beide verwenden dieselben Voraussetzungen und Inventarregeln aus `kapitel-3/plan.js`.
 
 Mit `node kapitel-3/pruefen.cjs` lassen sich alle erreichbaren Kombinationen abgeschlossener Stationen auf Sackgassen, fehlende Gegenstände und das Limit von sechs Inventarplätzen prüfen.
+
+`node tests/intro.cjs` prüft die Startauswahl, Wiedergabe, Dialogzeitpunkte und den Ausstieg bei einem Ladefehler mit simulierten Medienereignissen.
 
 `node tests/spiel.cjs` spielt die drei Kapitel mit simulierten Klicks und vereinfachter Browserumgebung durch. Es prüft auch alternative Reihenfolgen, Neustarts und das Laden unterbrochener Fahrten. Die Darstellung und die Gerätestimmen müssen separat im Browser geprüft werden.
