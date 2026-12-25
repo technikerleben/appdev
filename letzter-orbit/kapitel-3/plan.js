@@ -26,7 +26,7 @@ const plan = (() => {
   'Das Klopfen klingt auf der rechten Seite des Hangars lauter.');
  step('s2','Drei Plätze','lock',['s1'],
   'Enna sitzt mit gestrecktem Bein an der Wand. Jona hält die Helmlampe auf eine Skizze mit drei Sitzen. Das Symbol am dritten sieht aus wie zwei Kufen.',
-  'Mit beiden sprechen, in beliebiger Reihenfolge. Enna nach dem dritten Sitz fragen, Jona nach dem Zustand des Wracks. „Zeig mir die Skizze“ wiederholt beide Hinweise.',
+  'Als Sanitäter direkt mit Enna sprechen. Wenn sie schon über Funk mit dir gesprochen hat, erinnert sie dich an dein Versprechen. Sie erklärt den dritten Sitz. Jona zeigt dir den Weg zur Krankenstation. Die Reihenfolge der Gespräche ist frei.',
   'Enna erklärt den umklappbaren Sitz. „Gepäck, hat er gesagt. Gut, dass ich nicht auf ihn gehört habe.“ Jona zeigt die dunkle Tür zum Versorgungsflur. Drei Aufgaben erscheinen im Logbuch.',
   'Enna lässt sich nicht tragen. Sie will die rollbare Liege aus der Krankenstation. Jona bleibt bei ihr.',
   'Warum hat Enna neben den dritten Sitz zwei Kufen gezeichnet?');
@@ -51,7 +51,7 @@ const plan = (() => {
   'Sieh unter den dritten Sitz. Der Quergriff hat dieselben Krallen wie die Liege.',['rail']);
  step('a2','Die kurze Schiene','med',['s4'],
   'Im offenen Schrank hängen eine lange Deckenschiene und eine kurze, gepolsterte Beinschiene. Nur eine trägt das Symbol der Liege.',
-  'Die kurze Schiene mit dem Kufenzeichen nehmen. Lässt sich auch vor dem Besuch der Fähre erledigen.',
+  'Die kurze Schiene mit dem Kufenzeichen nehmen. Der Sanitäter erkennt sie sofort. „ARI, diesmal kann ich dir erklären, wie das geht.“ Das geht auch vor dem Besuch der Fähre.',
   'Die Halterung im Schrank wird leer. An der Liege blinkt das passende Symbol.',
   'Die lange Schiene bleibt im Schrank. Sie gehört an die Decke.',
   'Der gepolsterte Einsatz hat die gleiche Länge wie die Aussparung in der Liege.',['splint']);

@@ -62,6 +62,15 @@ dialog{background:#171931;color:var(--white);border:2px solid #75769c;padding:cl
 dialog::backdrop{background:#050611ae}
 dialog h2{color:var(--orange);font-size:1.2em;margin:0 0 .65em;font-weight:400}
 dialog p{margin:.65em 0}
+dialog.conversation{width:min(94vw,670px);max-height:92dvh;font-size:clamp(16px,2.4vh,20px)}
+.conversation p{display:grid;grid-template-columns:3.3em 1fr;gap:.45em;line-height:1.4}
+.conversation b{font-weight:400;color:#ffd69c}
+.conversation .ari{color:var(--cyan)}
+.conversation .enna{color:#d3afff}
+@media(max-height:500px){
+ dialog.conversation{padding:10px 16px}
+ .conversation p{line-height:1.22;margin:.48em 0}
+}
 dialog button{width:100%;background:#272c47;border:1px solid #474f6c;text-align:left;padding:.45em .7em;margin-top:.38em}
 dialog:not(.display) button:last-child{color:var(--cyan)}
 @media(orientation:portrait){

@@ -1,8 +1,8 @@
 'use strict';
 // Permanent IDs keep saves independent of the text in the journal.
 const records={
- land:['Absturzstelle','Ich bin auf Kharon IV gestrandet. Mein Tank steht bei 38 %. Ohne Landefähre komme ich nicht zum Rückkehrschiff.'],
- pod:['Kapsel 03','Die Kapsel hat den Aufprall überstanden. Hier lädt sich mein Anzug wieder auf.'],
+ land:['Absturzstelle','Sanitäter der KEPLER. Kapsel 03. Ich bin wach, ich kann laufen und ich weiß, wie ich heiße. Wo die anderen sind, weiß ich nicht.'],
+ pod:['Kapsel 03','Hier lädt sich mein Anzug wieder auf. ARI hat jetzt den ausdrücklichen Befehl, den Technikkram für mich zu übersetzen.'],
  ridge:['Hochebene','Von hier sehe ich die KEPLER. Der Hangar fehlt zwischen den beiden Wrackteilen.'],
  hose:['Ersatzteil','Ich habe den roten Schlauch von der Kapsel abgebaut. Er passt an den Generator.'],
  pump:['Sauerstoff','Der Generator läuft. Wenn ich in die Kapsel gehe, füllt sich mein Tank.'],
@@ -165,7 +165,8 @@ function ari(){
   ['Wie steht es um meinen Anzug?',()=>popup('Anzugdiagnose','Sauerstoff '+s.air+' %. Energie '+s.energy+' %. '+(s.cuff?'Am Handschuh entweicht keine Luft mehr.':'Am Handschuh ist ein Riss. Damit kommst du nur kurze Strecken weit.'),[
    ['Zeig mir die Systeme.',()=>panel()],['Zurück zum Funk',ari]])],
   [scans().length?'Was sagen die Messungen?':'Empfängst du noch etwas?',signalTalk],
-  ['Gib mir einen Tipp.',()=>popup('ARI / Hinweis',hint(),[['Noch eine Frage.',ari]],'Funk beenden')]
+  [s.log.includes('pod')?'Auf Mensch, bitte.':'Gib mir einen Tipp.',()=>popup('ARI / Hinweis',hint(),[['Noch eine Frage.',ari]],'Funk beenden')],
+  ...(s.log.includes('pod')?[['Gespräch aus Kapsel 03 abspielen',basicTraining]]:[])
  ];
  popup('ARI / Anzugfunk',objective(),choices,'Funk beenden')
 }

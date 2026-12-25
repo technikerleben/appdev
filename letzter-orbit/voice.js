@@ -31,24 +31,29 @@ const speech=(()=>{
    const note=document.createElement('p');note.textContent=message;$('content').append(note)
   }else if($('speech').hidden||$('speech').textContent.includes('Sprachausgabe aktiviert'))say(message,true)
  }
- function speak(text,role='suit'){
-  stop();
-  if(!enabled)return;
+ function sentences(text){
   const spoken=text.replaceAll('KEPLER','Kepler').replaceAll('Kharon IV','Kharon vier')
    .replace(/Kapsel 0(\d)/g,'Kapsel null $1').replaceAll('MHz','Megahertz')
    .replaceAll('%',' Prozent').replace(/[|·]/g,' ').replace(/[„“]/g,'');
-  const chunks=spoken.match(/[^.!?…]+[.!?…]*/g)?.map(x=>x.trim()).filter(Boolean)||[];
+  return spoken.match(/[^.!?…]+[.!?…]*/g)?.map(x=>x.trim()).filter(Boolean)||[]
+ }
+ function speak(text,role='suit'){
+  stop();
+  if(!enabled)return;
+  const lines=Array.isArray(text)?text:[[role,text]];
+  const chunks=lines.flatMap(([part,line])=>sentences(line).map(sentence=>[part,sentence]));
   function next(){
    if(!chunks.length){current=null;return}
    try{
     refresh();
-    const u=new window.SpeechSynthesisUtterance(chunks.shift());
-    const index={suit:0,ari:1,radio:2}[role];
-    const voice=voices[index]||voices[0];
+    const [speaker,sentence]=chunks.shift();
+    const u=new window.SpeechSynthesisUtterance(sentence);
+    const index={suit:0,ari:1,radio:2,enna:3}[speaker];
+    const voice=voices[index]||(speaker==='enna'?voices[1]:null)||voices[0];
     if(voice)u.voice=voice;
     u.lang=voice?.lang||'de-DE';
-    u.pitch=role==='ari'?1.16:role==='radio'?1.04:.93;
-    u.rate=role==='ari'?1.03:.96;
+    u.pitch={ari:1.16,radio:1.04,enna:1.08,suit:.93}[speaker]??1;
+    u.rate=speaker==='ari'?1.03:.96;
     current=u;
     u.onend=()=>{if(current===u)next()};
     u.onerror=e=>{

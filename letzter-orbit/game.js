@@ -4,7 +4,7 @@ const rooms={land:'Absturzstelle',pod:'Kapsel 03',ridge:'Hochebene',canyon:'Silb
 const items={
  cable:['Kupferband','Ein flaches Band aus Kupfer. Damit kann ich das Triebwerk wieder mit der Hülle verbinden.'],
  core:['Speicherchip','Der Chip zeigt, wo unser Schiff entlangfliegt. Er passt ins Cockpit der MÖWE.'],
- tool:['Multitool','Schrauben, schneiden, hebeln. Die Garantie der KEPLER ist ohnehin abgelaufen.'],
+ tool:['Multitool','Schere, Zange, Schraubendreher. Mit der Schere bin ich richtig gut.'],
  scanner:['Scanner','Der Scanner kann sich einen Funkkanal merken. Ich sollte ihn ans Radar in der Kapsel halten.'],
  rod:['Teleskopstab','Wenn ich ihn ausziehe, reicht er bis zur Mastspitze. Mir fehlt noch eine Leine.'],
  cord:['Fallschirmleine','Die hält selbst eine Kapsel. Ein Antennenmast dürfte kein Problem sein.'],
@@ -55,11 +55,32 @@ function popup(title,body,options=[],back='Zurück'){
  quiet();
  dialog.className='';const c=$('content');c.replaceChildren();
  function add(tag,txt){let e=document.createElement(tag);e.textContent=txt;c.append(e);return e}
- add('h2',title);for(let line of body.split('|'))add('p',line);
+ const conversation=Array.isArray(body);
+ add('h2',title);
+ if(conversation){
+  dialog.className='conversation';
+  for(const [role,line] of body){
+   const row=add('p',''),label=document.createElement('b');
+   label.textContent={suit:'Ich',ari:'ARI',enna:'Enna',radio:'Jona'}[role];
+   label.className=role;row.append(label,line)
+  }
+ }else for(let line of body.split('|'))add('p',line);
  for(let [name,fn] of [...options,[back,null]])add('button',name).onclick=()=>{speech.stop();dialog.close();if(fn)fn()};
  if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
+ if(conversation){speech.speak(body);return}
  if(title.startsWith('ARI /')||title==='Anzugdiagnose')speech.speak(body,'ari');
  if(title.startsWith('Kapsel 07 /'))speech.speak(body.split('|').slice(0,2).join(' '),'radio');
+}
+function basicTraining(){
+ popup('Kapsel 03 / Grundkurs',[
+  ['ari','Druckverlust im Primärkreislauf der Sauerstoffversorgung.'],
+  ['suit','ARI, ich bin Sanitäter. Mein Grundkurs in Raumschifftechnik hat sechs Stunden gedauert.'],
+  ['ari','Acht.'],
+  ['suit','Zwei Stunden gingen für den Beamer drauf. Übersetz mir den Technikkram ab jetzt in menschliche Sprache. Das ist ein Befehl.'],
+  ['ari','Links am Generator ist ein Schlauch gerissen. Und dein Handschuh hat ein Loch.'],
+  ['suit','Danke. Wo ist der Werkzeugkoffer?']
+ ],[],'An die Arbeit')
 }
 function objective(){
  if(s.done)return secondGoal();
@@ -175,7 +196,7 @@ function nearby(){
  obj('pump','Sauerstoffgenerator',[5,33,99,120],128,'use',s.pump?'Die neue Leitung ist dicht.':'Der rote Schlauch ist gerissen. Draußen an der Kapsel habe ich so einen gesehen.'),
  obj('radar','Radar',[162,84,96,66],258,'use','Das Radar hat die letzten Funksignale gespeichert. Ich kann sie auf den Scanner übertragen.'),
  obj('window','Sichtfenster',[149,43,127,38],224,'look','Die Scheibe ist heil. Ungewöhnlich für ein Bauteil dieses Schiffes.'),
- obj('box','Werkzeugkoffer',[298,99,51,37],279,'open',s.caseOpen?'Ich habe alles Brauchbare mitgenommen.':'Mein Werkzeugkoffer! Da müsste noch das Flickset für meinen Handschuh drin sein.'),
+ obj('box','Werkzeugkoffer',[298,99,51,37],279,'open',s.caseOpen?'Ich habe alles Brauchbare mitgenommen.':'Orange. Genau wie mein Notfallkoffer. Da müsste ein Flickset für den Handschuh drin sein.'),
  obj('out','Absturzstelle',[382,24,90,138],408,'go','Draußen ist es kalt und die Luft ist giftig. Dafür stimmt die Aussicht.')];
  case 'ridge':return [
  obj('back','Absturzstelle',[0,153,33,42],29,'go','Der Weg zurück zu Kapsel 03.','exit left'),
@@ -183,7 +204,7 @@ function nearby(){
  obj('growth','Leuchtpilze',[151,141,49,41],143,'look','Sie blitzen auf, obwohl ich stillstehe. Woher kommt der Takt?'),
  obj('debris','Trümmerteil',[33,137,54,27],92,'look','Eine Abdeckung des Hangars. Vielleicht hat eine der Fähren den Absturz überstanden.'),
  obj('wreck','Wrack der KEPLER',[198,74,164,54],256,'look','Der Rumpf ist in zwei Teile zerbrochen. Der Hangar fehlt.'),
- obj('relay','Funkmast',[402,8,77,132],413,'use',s.mast?'Endlich habe ich wieder Empfang.':'Der Mast ist geknickt. Mit einem langen Stab und einer Leine könnte ich ihn stützen.'),
+ obj('relay','Funkmast',[402,8,77,132],413,'use',s.mast?'Die Schiene hält. Der Empfang auch.':'Ein glatter Bruch. Den kann ich schienen. Ich brauche einen Stab und etwas zum Festbinden.'),
  ...(s.done?[obj('down','Silberschlucht',[434,135,46,36],445,'go','Mit der Winde am Felsrand komme ich zu Kapsel 07 hinunter. Der Abstieg kostet 12 % Sauerstoff.','exit down')]:[])];
  }
 }
@@ -242,7 +263,10 @@ function enter(room,x,face,firstLine='',ariVoice=false){
  Object.assign(person,{...onGround(room,x,174),scanAt:null,repairAt:-2000,face,stride:0,act:-1000,dest:null});reset();ui();center();adjustWind();tone(212,.18);
  // Keep the scroll container and all hit targets stable during transitions.
  $('canvas').animate([{opacity:.25},{opacity:1}],{duration:380});
- if(firstVisit&&firstLine)say(firstLine,ariVoice)
+ if(firstVisit&&firstLine){
+  if(typeof firstLine==='function')firstLine();
+  else say(firstLine,ariVoice)
+ }
 }
 // The winch animates only the visible stretch of cliff. Save on solid ground.
 function rideCable(up,arrive){
@@ -263,13 +287,13 @@ function handle(id,v,item){
   if(id==='hose'&&item==='tool')return getHose();
   if(id==='pump'&&item==='hose'){
    remove('hose');s.pump=true;s.air=100;tone(880);
-   return say('Leitung dicht. Der Tank ist voll. Ab jetzt kann ich hier jederzeit nachfüllen.')
+   return say('Schlauch dicht. Tank voll. Jetzt kann ich hier jederzeit Sauerstoff nachfüllen.')
   }
   if(id==='radar'&&item==='scanner'){
    s.tuned=true;tone(920);return say('Signal von Kapsel 07 auf 43,6 MHz. Im Scanner gespeichert. Ob mich dort jemand hört?',true)
   }
   if(id==='relay'&&item==='boom'){
-   remove('boom');s.mast=true;tone(900);return say('Der Mast hält. Jetzt kann ich funken.')
+   remove('boom');s.mast=true;tone(900);return say('Mein erster Patient mit Antenne. Jetzt kann ich funken.')
   }
   if(id==='relay'&&item==='scanner')return radio();
   if(id==='rotor'&&item==='tool')return say('Ich würde den Empfänger lieber erst scannen.');
@@ -288,7 +312,7 @@ function handle(id,v,item){
   if(id==='pod'){
    const refilled=s.pump&&s.air<100;
    if(s.pump)s.air=100;
-   enter('pod',377,-1,'Am Handschuh entweicht Luft. Und links am Sauerstoffgenerator ist ein Schlauch gerissen.',true);
+   enter('pod',377,-1,basicTraining);
    if(refilled)$('stats').animate([{backgroundColor:'#287566'},{backgroundColor:'#162736'}],{duration:1000});
    return
   }
@@ -333,7 +357,7 @@ function openCase(){
 }
 function radio(){
  if(s.done)return ending();
- if(!s.mast)return say('Der Mast ist geknickt. Wenn ich eine Leine am Teleskopstab festbinde, müsste er halten.');
+ if(!s.mast)return say('Ich könnte den Mast schienen. Mit dem Teleskopstab und einer Leine.');
  if(!s.tuned)return say('Auf welchem Kanal funken die anderen? Das Radar in der Kapsel könnte es wissen.');
  popup('Funkmast / Notruf','Auf welchem Kanal soll ich senden?', ['41,3','43,6','46,3'].map(freq=>[freq+' MHz',()=>{
   if(freq==='43,6'){s.done=true;record('done');save();tone(1050,.2);ending()}

@@ -7,6 +7,7 @@ Object.assign(records,{
  bridge:['Wracksteg','Der Hangar ist beim Absturz abgerissen. Er steckt im Fels gegenüber. Seine Laderampe reicht gerade bis ans Ufer.'],
  hull:['Schiffsname','An der Wand steht KEPLER. Der Steg ist verbogen, hält aber noch. Hinter dem großen Tor sehe ich die Fähre.'],
  seven:['Kapsel 07','Jona und die verletzte Enna warten an der äußeren Schleuse des Hangars. Die Flaschen an der Kapsel sind voll.'],
+ enna:['Enna','Enna hat sich das Bein gebrochen. Ich kenne ihr „Gut“ von der Krankenstation. Ich habe ihr versprochen, dass wir zusammen fliegen.'],
  pulse:['Sendepause','Dreimal blinkt das Licht, dann ist Pause. Genau dann kann ich das Schloss öffnen.'],
  unlocked:['Flugschreiber','Der Flugschreiber ist offen. Innen steckt ein Chip mit den Flugdaten.'],
  core:['Speicherchip','Der Chip zeigt, wo wir unser Schiff finden. Er gehört ins Cockpit der Fähre.'],
@@ -23,7 +24,7 @@ function secondGoal(tip=false){
  const step=(goal,help)=>tip?help:goal;
  if(s.plotted)return 'Kapitel II abgeschlossen. Der Flugplan ist im Hangarcomputer gespeichert. Für den Start fehlt ein dritter Sauerstoffanschluss.';
  if(!s.chapter2)return step('Steige rechts vom Funkmast in die Silberschlucht hinab.',s.air<32?'Tanke in Kapsel 03 auf. Für den Abstieg brauchst du 32 % einschließlich Rückweg.':'Folge dem Pfeil rechts unterhalb des Funkmasts. Sieben hat dort ein Seil befestigt.');
- if(!s.seven)return step('Finde heraus, wo die Besatzung von Kapsel 07 ist.','Benutze die offene Luke von Kapsel 07 oder funke Sieben über das Hangarcomputer an.');
+ if(!s.seven)return step('Finde heraus, wo die Besatzung von Kapsel 07 ist.','Benutze die offene Luke von Kapsel 07 oder funke Sieben über den Hangarcomputer an.');
  if(!s.unlocked)return step('Untersuche den orangefarbenen Sender in der Schlucht.',s.log.includes('warn')?'Jona hat den Sender bereits entriegelt. Öffne das Gehäuse.':'Öffne den Flugschreiber und sende den Befehl im vierten Takt. Da ist die Leitung frei.');
  if(!has('core')&&!s.installed)return step('Hol den Speicherchip aus dem Flugschreiber.','Benutze dein Multitool mit dem orangefarbenen Flugschreiber.');
  if(!s.grounded&&!has('cable'))return step('Am Triebwerk fehlt ein Stück Kupferband. Finde Ersatz.','Rechts neben dem Flugschreiber liegt eine lose Abdeckung. Löse ihr Kupferband mit dem Multitool.');
@@ -83,13 +84,27 @@ function finishBridge(to){
 function sevenRadio(){
  s.seven=true;record('seven');save();
  const message=s.plotted?'„Enna sagt, wir sollen ihren Platz freihalten. Sie hat noch nie einen Start der MÖWE verpasst.“':
+  s.installed?'„Am Hangarcomputer kannst du jetzt die Startzeit berechnen.“':
   s.unlocked?'„Bring den Chip zur Fähre. Ohne ihn finden wir das Rückkehrschiff nie.“':
   s.log.includes('warn')?'„Danke für die Warnung! Ich hab das Schloss am Sender für dich geöffnet.“':
   '„Das zweite Signal kommt vom Flugschreiber. Er weiß, wo unser Schiff ist. Warte, bis das Licht kurz ausbleibt. Dann kannst du ihn öffnen.“';
  popup('Kapsel 07 / Jona','„Drei? Jona hier. Ich hab Enna über den Steg gebracht. Ihr Bein ist gebrochen. Wir warten an der Außenschleuse des Hangars.“|'+message,[
-  ['Was braucht die Fähre?',()=>popup('Kapsel 07 / Jona','„Am Triebwerk fehlt ein Kupferband. Schau mal unter dem Blech neben dem Sender. Danach kannst du den Strom einschalten.“',[],'Verstanden')],
+  ['Kann ich Enna sprechen?',ennaRadio],
+  ['Was braucht die Fähre?',()=>popup('Kapsel 07 / Jona',s.grounded?secondGoal(true):'„Am Triebwerk fehlt ein Kupferband. Schau mal unter dem Blech neben dem Sender. Danach kannst du den Strom einschalten.“',[],'Verstanden')],
   ['Wo kann ich auftanken?',()=>popup('Kapsel 07 / Jona','„Links an unserer Kapsel hängen zwei Flaschen. Nimm dir, was du brauchst.“',[],'Danke')]
  ],'Funk beenden')
+}
+function ennaRadio(){
+ record('enna');save();
+ popup('Funk / Außenschleuse',[
+  ['suit','Enna? Ich bin’s. Wie geht’s dir?'],
+  ['enna','Gut.'],
+  ['suit','Du weißt, dass ich das auf der Krankenstation auch nie geglaubt habe.'],
+  ['enna','Das Bein tut höllisch weh. Wie geht’s der MÖWE?'],
+  ['suit','Die MÖWE ist nach dir dran. Kannst du die Zehen bewegen?'],
+  ['enna',s.grounded?'Ja. Und sag mir bitte, dass du das Kupferband am Triebwerk festgeschraubt hast.':'Ja. Am Triebwerk fehlt ein Kupferband. Unter dem Blech beim Sender ist eins.'],
+  ['suit',s.grounded?'Sitzt fest. Jetzt bist du dran. Ich hol dich ab. Wir fliegen zusammen.':'Gut. Ich kümmere mich drum. Und dann hol ich dich ab. Wir fliegen zusammen.']
+ ],[['Zurück zu Jona',sevenRadio]],'Funk beenden')
 }
 function releaseRecorder(){
  s.unlocked=true;record('unlocked');tone(870,.2);ui();say('Das Schloss springt auf. Zwei Schrauben halten den Chip fest.')
