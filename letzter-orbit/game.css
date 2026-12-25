@@ -147,3 +147,23 @@ dialog.display{width:min(94vw,680px);padding:0;border-color:#58758b;background:l
  .track{margin:.18em 0 .34em}.radar{max-width:22dvh}
  .diagnosis{padding:.38em 0}.note{padding:.4em 0}
 }
+@media(orientation:landscape){
+ #world[data-room=canyon] #scene,#world[data-room=hangar] #scene{width:111%;top:-3.24cqw}
+}
+#obj-climb:after{top:77%}
+.pulses{display:flex;gap:.45em;margin-top:.85em;padding:.6em;border:1px solid #40516b;background:#0a1022}
+.pulses i{height:.8em;flex:1;background:#27314d;border:1px solid #636689;animation:pulse 2.4s steps(1) infinite}
+.pulses i:last-child{animation-name:pause}
+@keyframes pulse{0%{background:#ffaf52;box-shadow:0 0 .6em #ff914c99}19%,100%{background:#27314d;box-shadow:none}}
+@keyframes pause{0%{border-color:var(--cyan)}23%,100%{border-color:#636689}}
+dialog button[aria-pressed=true]{color:var(--cyan);border-color:#53bca7;background:#13404a}
+dialog button:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
+.loadInfo{min-height:5.2em}
+.rail{display:flex;gap:.22em;padding:.35em 0 .45em}
+.rail i{flex:1;background:#0c1323;height:.66em;border:1px solid #495476}
+.rail .cool{background:var(--cyan)}
+.rail .aux{background:var(--orange)}
+.trajectory{display:block;width:100%;margin-top:.65em;background:#071827;border:1px solid #365368}
+.ascent{stroke-dasharray:400;animation:plot 2s ease-out}
+@keyframes plot{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.ascent,.pulses i{animation:none}.pulses i:not(:last-child){background:var(--orange)}}

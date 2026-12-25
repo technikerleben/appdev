@@ -39,7 +39,17 @@ function line(ctx,x,y,u,v,size,c){
 function itemArt(id){
  const el=document.createElement('canvas');el.width=el.height=32;
  const c=el.getContext('2d'),r=painter(c),l=(...a)=>line(c,...a);
- if(id==='tool'){
+ if(id==='core'){
+  r(6,5,20,20,gray);r(7,4,18,19,silver);r(8,5,16,17,deep);r(10,6,12,10,ink);
+  for(let i=0;i<5;i++){r(9+i*3,23,2,4,gold);r(11+i*2,8,1,i%2?5:3,aqua)}
+  r(10,17,12,3,orange);r(11,17,8,1,gold);r(19,5,4,2,white)
+ }else if(id==='cable'){
+  for(const [w,col] of [[7,red],[5,orange],[2,gold]])l(7,23,22,8,w,col);
+  for(let i=0;i<4;i++)l(8+i*3,19-i*3,12+i*3,23-i*3,1,red);
+  for(const [x,y] of [[7,23],[23,7]]){
+   r(x-4,y-4,9,10,gray);r(x-4,y-4,9,8,silver);r(x-3,y-5,7,2,white);r(x-2,y-2,5,5,ink)
+  }
+ }else if(id==='tool'){
   l(6,23,21,8,5,gray);l(5,23,21,7,3,silver);l(4,22,12,14,6,red);l(4,21,12,13,5,orange);l(4,21,12,13,2,gold);
   for(let i=0;i<3;i++)l(6+i*2,21-i*2,8+i*2,23-i*2,1,red);
   r(17,7,10,7,gray);r(18,5,8,8,white);r(21,3,7,8,ink);l(17,7,21,3,2,white);l(22,12,27,7,2,silver);r(14,14,3,3,ink);r(14,14,2,2,aqua);
@@ -253,7 +263,7 @@ function sparks(g,x,y,age){
 }
 
 const ctx=$('canvas').getContext('2d'),backgrounds={};
-for(const name of ['land','pod','ridge']){
+for(const name of ['land','pod','ridge','canyon','hangar']){
  const img=new Image();
  img.onload=()=>{
   const plate=document.createElement('canvas');plate.width=960;plate.height=400;
@@ -274,7 +284,57 @@ function render(s,p,t){
   let col=on?aqua:'#ff3315';g.fillStyle=col;g.fillRect(x-3,y-3,6,6);
   glow(x,y,12,col,.56+.42*Math.cos(4*a));g.fillStyle=light;g.fillRect(x-1,y-1,2,2)
  }
- if(room==='pod'){
+ if(room==='canyon'){
+  const beat=(a%11)/2.75,flash=beat<3&&beat%1<.16;
+  if(!flash){g.fillStyle='#622332dc';g.fillRect(377,109,9,8)}
+  else glow(381,113,22,'#ffb73a',.95);
+  for(const [x,y] of [[187,115],[195,127],[151,64],[452,62],[23,131]]){
+   glow(x,y,10,aqua,.23+.17*Math.sin(a*2+x)+(flash?.33:0))
+  }
+  for(let j=0;j<20;j++){
+   const k=(j*.153+a*.69)%1;
+   g.fillStyle='#e2ffff88';g.fillRect(320+j%6,68+k*25,.6,1+j%4);
+   glow(307+j*1.6+Math.sin(j+a)*4,99-k*5,6,'#a4edff',.11*(1-k))
+  }
+  glow(132,111,12,'#ff9b4c',.48+.18*Math.sin(a*3));
+  if(!s.grounded&&!s.bag.includes('cable')){
+   line(g,421,140,441,148,3,red);line(g,421,139,441,147,1,gold)
+  }
+  if(s.unlocked){
+   g.fillStyle=ink;g.fillRect(368,130,21,11);
+   g.fillStyle=gray;g.fillRect(368,130,21,1);
+   if(!s.installed&&!s.bag.includes('core')){
+    g.fillStyle=aqua;g.fillRect(372,133,12,4);glow(378,135,9,aqua,.55)
+   }
+  }
+ }else if(room==='hangar'){
+  for(let i=0;i<3;i++){
+   const y=85+14*i,on=s.online||!!(s.circuits&1<<i);
+   line(g,413,y,428,y,5,on?blue:'#502437');
+   line(g,414,y,427,y,2,on?aqua:'#bb5e36');
+   if(on)glow(420,y,14,aqua,.46)
+  }
+  const f=a*1.65%5;
+  for(let j=0;j<18;j++){
+   const v=f-j*.024;
+   if(v<0||v>1)continue;
+   g.globalAlpha=1-v;
+   g.fillStyle=j%2?gold:white;
+   g.fillRect(282+Math.sin(17*j)*v*18,6+v*v*50,.7,1+v*3)
+  }
+  g.globalAlpha=1;
+  if(s.grounded){
+   line(g,115,106,108,121,3,red);line(g,108,121,140,108,3,red);
+   line(g,115,105,108,120,1,gold);line(g,108,120,140,107,1,gold);
+   sparks(g,119,108,t-p.repairAt)
+  }else sparks(g,119,108,t%2300);
+  glow(63,102,13,aqua,.2+.1*Math.sin(a*3));
+  if(s.online){
+   for(const [x,y] of [[264,81],[277,84],[289,88],[301,90]])glow(x,y,9,aqua,.54+.2*Math.cos(a*2));
+   glow(131,91,20,aqua,.62);glow(124,155,25,aqua,.17)
+  }
+  if(s.installed)lamp(268,106,true)
+ }else if(room==='pod'){
   lamp(89,64,s.pump);
   if(s.caseOpen)prop(g,'box',303,94,38,33);
   if(s.tuned)glow(216,99,9,aqua,.38+.2*Math.cos(a*4));
@@ -330,10 +390,10 @@ function render(s,p,t){
    for(let i=0;i<20;i++){g.fillStyle=gold;g.globalAlpha=(1-(a*.4+i*.13)%1);g.fillRect(310+i%9+Math.sin(i+a)*3,90-((a*.4+i*.13)%1)*22,.8,1)}
   }
  }
- if(room!=='pod')foreground(g,room,p,a,false,glow);
+ if(room==='land'||room==='ridge')foreground(g,room,p,a,false,glow);
  g.restore();astronaut(g,p,t,room==='pod',s.cuff);
  g.save();g.scale(2,2);
- if(room!=='pod'){
+ if(room==='land'||room==='ridge'){
   foreground(g,room,p,a,true,glow);
   if(room==='land')prop(g,'stone',-24,165,84,38);
   else prop(g,'stone',389,163,98,43)

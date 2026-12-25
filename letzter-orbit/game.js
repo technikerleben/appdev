@@ -1,7 +1,9 @@
 'use strict';
 const verbs={go:'Gehe zu',look:'Schau an',take:'Nimm',open:'Öffne',close:'Schließe',use:'Benutze',talk:'Rede mit',push:'Drücke',pull:'Ziehe'};
-const rooms={land:'Absturzstelle',pod:'Kapsel 03',ridge:'Hochebene'};
+const rooms={land:'Absturzstelle',pod:'Kapsel 03',ridge:'Hochebene',canyon:'Silberschlucht',hangar:'Hangar'};
 const items={
+ cable:['Masseband','Kupfergeflecht mit zwei Ringösen. Es verbindet das Triebwerk der Fähre mit ihrer Hülle.'],
+ core:['Bahnspeicher','Das ist die letzte bekannte Bahn des Rückkehrschiffs. Der Speicher passt ins Cockpit der MÖWE.'],
  tool:['Multitool','Schrauben, schneiden, hebeln. Die Garantie der KEPLER ist ohnehin abgelaufen.'],
  scanner:['Scanner','Speichert Funkfrequenzen. Ich kann ihn mit dem Radar in der Kapsel synchronisieren.'],
  rod:['Teleskopstab','Ausgefahren reicht er bis zur Mastspitze. Ich brauche noch etwas zum Abspannen.'],
@@ -60,7 +62,7 @@ function popup(title,body,options=[],back='Zurück'){
  if(title.startsWith('Kapsel 07 /'))speech.speak(body.split('|').slice(0,2).join(' '),'radio');
 }
 function objective(){
- if(s.done)return 'Kapsel 07 hat geantwortet. Ihr Treffpunkt liegt jenseits der Schlucht.';
+ if(s.done)return secondGoal();
  if(!s.pump)return 'Sichere die Sauerstoffversorgung. Der Generator in Kapsel 03 meldet einen Druckverlust.';
  if(!s.cuff)return 'Dichte die undichte Manschette deines Raumanzugs ab.';
  if(!s.tuned)return 'Finde die Notfrequenz der anderen Rettungskapseln.';
@@ -76,14 +78,15 @@ function hint(){
   if(!has('cord'))return 'Nimm eine Leine vom Fallschirm rechts an der Absturzstelle.';
   return 'Wähle im Inventar den Teleskopstab und dann die Fallschirmleine. Damit kannst du den Mast abstützen.'
  }
- return s.done?'Das erste Kapitel ist abgeschlossen. Den Funkspruch findest du im Bordmenü.':'Benutze das Relais auf der Hochebene und wähle den Kanal, den dein Scanner gespeichert hat.'
+ return s.done?secondGoal(true):'Benutze das Relais auf der Hochebene und wähle den Kanal, den dein Scanner gespeichert hat.'
 }
 function menu(){
- popup('Letzter Orbit / I · Fremder Boden',rooms[s.room]+' · Kharon IV|'+objective()+'|'+(persistent?'Der Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.'),[
+ popup('Letzter Orbit / '+(s.chapter2?chapterTitle:'I · Fremder Boden'),rooms[s.room]+' · Kharon IV|'+objective()+'|'+(persistent?'Der Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.'),[
  ['Anzugdisplay',()=>panel()],
  ...(s.done?[['Funkspruch abspielen',ending]]:[]),
  ['Steuerung',()=>popup('Steuerung','Klicke oder tippe auf den Boden zum Laufen. Bei „Gehe zu“ wählst du an Objekten direkt die naheliegende Aktion. Du kannst vorher auch ein Verb wählen.|Wähle im Inventar einen Gegenstand und danach sein Ziel. Erneutes Antippen oder Esc hebt die Auswahl auf.|Das Auge oder die Leertaste zeigt interaktive Stellen. Verschiebe die Landschaft mit den seitlichen Pfeilen oder per Wischgeste. ARI kennt dein Ziel.|Über die Sauerstoffanzeige oder A öffnest du das Anzugdisplay. Dort findest du Scanner, Karte und Logbuch.|Die Sprechblase oben schaltet Stimmen ein und aus. Der Lautsprecher regelt die Geräusche.')],
- ['Kapitel neu starten',()=>popup('Neustart','Deinen bisherigen Fortschritt in diesem Kapitel löschen?',[['Neu starten',()=>{s=fresh();person.dest=null;enter('land',182,1);quiet()}]],'Abbrechen')]
+ ...(s.checkpoint?[['Kapitel neu starten',()=>popup('Neustart','Zum ersten Abstieg zurückkehren? Dein Fortschritt in Kapitel II geht verloren.',[['Neu starten',()=>{s=s.checkpoint;person.dest=null;descend()}]],'Abbrechen')]]:[]),
+ [s.checkpoint?'Ganzes Spiel neu starten':'Kapitel neu starten',()=>popup('Neustart','Den gesamten Spielstand löschen?',[['Neu starten',()=>{s=fresh();person.dest=null;enter('land',182,1);quiet()}]],'Abbrechen')]
  ],'Weiterspielen')
 }
 $('stats').onclick=()=>panel();$('menu').onclick=menu;$('ari').onclick=ari;
@@ -157,6 +160,7 @@ function inventory(id){
 function obj(id,name,box,x,def,look,extra){return {id,name,box,x,default:def,look,extra}}
 function nearby(){
  switch(s.room){
+ case 'canyon':case 'hangar':return chapterObjects();
  case 'land':return [
  obj('shell','Kapsel 03',[4,40,128,112],143,'look','Die Kapsel hat mich runtergebracht. Für den Weg nach oben brauche ich eine Landefähre.'),
  obj('hose','Landepuffer',[7,109,48,39],60,'look',has('hose')||s.pump?'Die restlichen Leitungen sind verschmort.':'Der blaue Schlauch ist verschmort. Der rote hat zwei intakte Schnellkupplungen.'),
@@ -179,7 +183,8 @@ function nearby(){
  obj('growth','Leuchtpilze',[151,141,49,41],143,'look','Sie blitzen auf, obwohl ich stillstehe. Woher kommt der Takt?'),
  obj('debris','Trümmerteil',[33,137,54,27],92,'look','Eine Abdeckung des Hangars. Vielleicht hat eine der Fähren den Absturz überstanden.'),
  obj('wreck','Wrack der KEPLER',[198,74,164,54],256,'look','Der Rumpf ist in zwei Teile zerbrochen. Der Hangar fehlt.'),
- obj('relay','Funkrelais',[402,8,77,132],413,'use',s.mast?'Das Relais hat wieder Empfang.':'Der Mast ist geknickt. Mit einem langen Stab und zwei Spannleinen könnte ich ihn stützen.')];
+ obj('relay','Funkrelais',[402,8,77,132],413,'use',s.mast?'Das Relais hat wieder Empfang.':'Der Mast ist geknickt. Mit einem langen Stab und zwei Spannleinen könnte ich ihn stützen.'),
+ ...(s.done?[obj('down','Silberschlucht',[435,141,45,31],427,'go','Das Sicherungsseil führt hinunter zu Kapsel 07. Der Abstieg kostet 12 % Sauerstoff.','exit')]:[])];
  }
 }
 function walk(x,y,action){
@@ -206,7 +211,7 @@ function visit(o){
   face();person.act=now;
   const repair=(item==='hose'&&o.id==='pump')||(item==='boom'&&o.id==='relay');
   person.pose=repair?'repair':item==='scanner'?'inspect':
-   ['cord','hose','box','rotor','growth','debris'].includes(o.id)?'low':'use';
+   ['cord','hose','box','rotor','growth','debris','beacon','plate'].includes(o.id)?'low':'use';
   if(repair)person.repairAt=now;
   handle(o.id,v,item);ui()
  })
@@ -236,6 +241,8 @@ function enter(room,x,face){
  world.animate([{opacity:.25},{opacity:1}],{duration:380})
 }
 function handle(id,v,item){
+ if(secondSites[s.room])return secondAction(id,v,item);
+ if(id==='down'&&!item)return descend();
  if(item){
   if(item==='scanner'&&['rotor','growth','plant','plants','window'].includes(id))return survey();
   if(id==='hose'&&item==='tool')return getHose();
@@ -313,7 +320,7 @@ function radio(){
  }]))
 }
 function ending(){
- popup('Kapsel 07 / 43,6 MHz','„Drei? Hier ist Sieben. Wir haben deine Kapsel fallen sehen. Ich dachte … Ach, ist das gut, dich zu hören.“|„Der Hangar liegt hinter der Schlucht. Eine Landefähre steht noch. Bring Werkzeug mit. Und beeil dich. Wir haben gerade ein zweites Signal empfangen.“|Kapitel I abgeschlossen · Fremder Boden',[],'Weiter erkunden')
+ popup('Kapsel 07 / 43,6 MHz','„Drei? Hier ist Sieben. Wir haben deine Kapsel fallen sehen. Ich dachte … Ach, ist das gut, dich zu hören.“|„Der Hangar liegt hinter der Schlucht. Eine Landefähre steht noch. Bring Werkzeug mit. Und beeil dich. Wir haben gerade ein zweites Signal empfangen.“|Kapitel I abgeschlossen · Fremder Boden',s.room==='ridge'&&!s.chapter2?[['In die Silberschlucht absteigen',()=>visit(nearby().find(o=>o.id==='down'))]]:[],'Weiter erkunden')
 }
 function advance(dt){
  const before=person.phase;
