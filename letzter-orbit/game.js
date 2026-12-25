@@ -12,7 +12,7 @@ const items={
 const storage='letzter-orbit.1',fresh=()=>({room:'land',air:38,bag:['tool','scanner'],pump:false,cuff:false,caseOpen:false,mast:false,tuned:false,done:false,x:182,y:174,face:1});
 let s=fresh(),persistent=true;
 try{let saved=JSON.parse(localStorage.getItem(storage));if(saved&&rooms[saved.room]&&saved.bag.every(k=>items[k]))s=saved}catch{persistent=false}
-const person={x:s.x,y:s.y,face:s.face,dest:null,phase:0,act:-1000};
+const person={x:s.x,y:s.y,face:s.face,dest:null,phase:0,stride:0,act:-1000};
 let verb='go',held='',hover='',speechUntil=0,now=0,previous=0,show=false;
 const has=id=>s.bag.includes(id),remove=id=>s.bag=s.bag.filter(k=>k!==id);
 const world=$('world'),dialog=$('dialog');
@@ -206,7 +206,7 @@ function center(){
  world.scrollLeft=person.x/480*world.scrollWidth-world.clientWidth*.5
 }
 function enter(room,x,face){
- s.room=room;Object.assign(person,{x,y:174,face,act:-1000,dest:null});reset();ui();center();adjustWind();tone(212,.18);
+ s.room=room;Object.assign(person,{x,y:174,face,stride:0,act:-1000,dest:null});reset();ui();center();adjustWind();tone(212,.18);
  world.animate([{opacity:.25},{opacity:1}],{duration:380})
 }
 function handle(id,v,item){
@@ -290,18 +290,19 @@ function frame(t){
  now=t;const dt=Math.min(50,t-previous);previous=t;
  const d=person.dest;
  if(d&&!dialog.open){
-  const dx=d.x-person.x,dy=d.y-person.y,dist=Math.hypot(dx,dy),step=.119*dt;
+  const dx=d.x-person.x,dy=d.y-person.y,dist=Math.hypot(dx,dy),step=(s.room==='pod'?.119:.093)*dt;
   if(dist<=step){
    person.x=d.x;person.y=d.y;person.dest=null;
    if(d.action)d.action();else save()
   }else{
    if(Math.abs(dx)>.5)person.face=Math.sign(dx);
    person.x+=dx*step/dist;person.y+=dy*step/dist;
-   let before=person.phase;person.phase+=step*(s.room==='pod'?.078:.105);
+   let before=person.phase;person.phase+=step*Math.PI*suitUnits/(stepLength*suitHeight(person.y,s.room==='pod'));
    if(Math.floor(before/Math.PI)!==Math.floor(person.phase/Math.PI))tone(92,.11,.056);
    if(world.scrollWidth>world.clientWidth)center()
   }
  }
+ if(!dialog.open)person.stride=Math.min(1,Math.max(0,person.stride+(person.dest?dt/130:-dt/120)));
  if(now>speechUntil)$('speech').hidden=true;
  const el=$('speech');
  if(!el.hidden){

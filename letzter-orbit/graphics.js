@@ -54,54 +54,93 @@ function itemArt(id){
  }
  return el
 }
-// Helmet to soles spans 62 sprite pixels. The canvas uses two pixels per
-// scene unit. The open doorway inside the pod is about 128 units tall.
+// Height and position are defined in the 480 × 200 walkable scene.
 function suitHeight(y,inside){
  return inside ? 118+(y-172)*.72 : 55+(y-172)*.46
 }
-// Articulated sprite. All joints use the same local pixel grid.
-const sprite=document.createElement('canvas');sprite.width=52;sprite.height=68;
-function astronaut(ctx,person,t,inside){
- const c=sprite.getContext('2d'),r=painter(c),l=(...a)=>line(c,...a);
- c.clearRect(0,0,52,68);
- const walking=!!person.dest,phase=person.phase,swing=walking?Math.sin(phase):0;
- const work=Math.max(0,1-Math.abs(t-person.act-230)/230);
- const bob=walking?Math.round(Math.cos(phase*2)):Math.round(Math.sin(t*.003)*.7);
- function leg(f){
-  const x=f>0?25:17,foot=x+Math.round(swing*f*9),up=walking?Math.max(0,Math.round(f*5*Math.cos(phase))):0,knee=x+Math.round(swing*f*5)+up,y=50-up;
-  const col=f>0?white:silver,shade=f>0?silver:gray;
-  l(x,38,knee,y-2,10,ink);l(knee,y-2,foot,55-up,10,ink);
-  l(x+1,39,knee+1,y-3,8,shade);l(x+4,39,knee+4,y-4,5,col);
-  r(knee+1,y-1,8,4,deep);r(knee+4,y-1,6,3,red);r(knee+5,y-1,5,2,orange);
-  l(knee+1,y+3,foot+1,55-up,8,shade);l(knee+4,y+3,foot+4,55-up,5,col);
-  r(foot,59-up,11,6,ink);r(foot+8,61-up,6,4,ink);r(foot+1,60-up,9,3,gray);r(foot+3,60-up,7,2,col);r(foot+8,62-up,5,1,orange)
+const suit=new Image();
+// Shade the far limbs once, not on every draw call during a step.
+let farSuit;
+suit.onload=()=>{
+ const sheet=document.createElement('canvas');
+ sheet.width=suit.naturalWidth;sheet.height=suit.naturalHeight;
+ const paint=sheet.getContext('2d');
+ paint.drawImage(suit,0,0);
+ paint.globalCompositeOperation='source-atop';
+ paint.fillStyle='rgba(20,14,48,.35)';
+ paint.fillRect(0,0,sheet.width,sheet.height);
+ farSuit=sheet
+};
+suit.src='/letzter-orbit/art/suit.webp';
+// Source rectangles and pivots (x, y, width, height, pivotX, pivotY).
+const parts={
+ torso:[48,0,610,1024,405,900],
+ sleeve:[780,0,256,462,908,130],
+ glove:[1190,0,230,460,1282,66],
+ thigh:[745,482,283,507,887,565],
+ shin:[1165,472,240,378,1264,534],
+ boot:[1160,788,330,186,1260,834]
+};
+const suitUnits=1787,stepLength=640;
+function astronaut(g,p,t,inside,repaired){
+ if(!suit.naturalWidth)return;
+ const scale=2*suitHeight(p.y,inside)/suitUnits;
+ const stride=p.stride,cycle=p.phase,breath=Math.sin(t*.0028);
+ const reach=Math.max(0,Math.sin(Math.PI*Math.min(1,Math.max(0,(t-p.act)/620))));
+ const hipY=-887+stride*(47+41*Math.cos(2*cycle))+reach*25;
+ const lean=.012+stride*.072+reach*.16;
+ let sheet=farSuit||suit;
+ const draw=(name,x,y,angle=0,sx=1,sy=sx)=>{
+  const [u,v,w,h,ox,oy]=parts[name];
+  g.save();g.translate(x,y);g.rotate(angle);g.scale(sx,sy);
+  g.drawImage(sheet,u,v,w,h,u-ox,v-oy,w,h);
+  g.restore()
+ };
+ function led(x,y,r,color){
+  g.save();g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();
+  g.globalAlpha=.22;g.beginPath();g.arc(x,y,r*2,0,2*Math.PI);g.fill();g.restore()
  }
- leg(-1);leg(1);
- c.save();c.translate(Math.round(work*2),bob+Math.round(work*2));
- // Back unit, tanks and telemetry
- r(9,11,2,16,ink);r(9,11,1,14,silver);r(9,10,2,2,orange);
- r(8,21,13,21,ink);r(7,24,12,15,deep);r(9,22,9,16,gray);r(10,22,7,16,silver);r(9,22,9,3,white);r(9,26,8,4,red);r(11,26,6,3,orange);r(9,32,5,5,deep);r(10,33,3,1,aqua);
- // Suit with orange webbing, control unit, belt
- r(15,21,21,22,ink);r(17,22,18,17,silver);r(21,23,14,14,white);r(25,24,10,5,orange);r(26,25,9,2,gold);
- r(28,28,9,8,deep);r(29,29,7,5,gray);r(30,30,5,2,aqua);r(30,33,2,1,red);
- r(16,38,19,4,deep);r(29,38,5,3,silver);r(29,38,4,1,white);r(17,42,16,2,gray);
- // Helmet shell and amber mirrored visor
- r(16,5,18,17,ink);r(14,8,23,12,ink);r(19,3,13,20,ink);r(17,5,16,15,silver);r(15,9,21,9,gray);r(18,6,17,10,white);r(20,4,11,3,light);r(16,9,4,6,white);
- r(22,8,14,12,ink);r(25,7,9,14,ink);r(35,10,3,8,ink);
- r(24,9,11,9,red);r(27,8,7,11,orange);r(25,10,11,7,gold);r(27,9,7,4,'#ffe693');r(25,10,3,3,light);r(28,9,2,1,light);
- r(25,14,11,3,'#9b462e');r(30,13,3,2,'#9b462e');r(27,16,8,2,'#55263a');r(34,15,2,1,gold);
- r(16,12,7,7,deep);r(17,13,5,5,silver);r(18,14,3,3,orange);r(21,20,5,2,white);r(32,20,3,2,silver);r(19,22,13,2,deep);
- // Shoulder, elbow, glove
- const elbow=17-Math.round(swing*5)+Math.round(work*6),hand=19-Math.round(swing*9)+Math.round(work*15),hy=39-Math.round(work*11+Math.abs(swing)*3);
- l(17,25,elbow,32,10,ink);l(elbow,32,hand,hy,9,ink);
- l(18,26,elbow+1,32,8,silver);l(20,25,elbow+3,31,5,white);
- r(18,25,7,4,orange);r(19,25,6,1,gold);r(18,30,4,3,blue);r(18,30,4,1,aqua);
- l(elbow+1,34,hand+1,hy,7,silver);l(elbow+3,34,hand+3,hy,4,white);
- r(hand,hy+1,8,6,deep);r(hand+1,hy,7,2,orange);r(hand+2,hy+3,5,2,gray);c.restore();
- const scale=suitHeight(person.y,inside)*2/62;
- ctx.save();ctx.translate(person.x*2,person.y*2);ctx.scale(scale*person.face,scale);
- ctx.fillStyle='#1a0e2e75';ctx.beginPath();ctx.ellipse(-3,-.6,22,3.8,0,0,Math.PI*2);ctx.fill();
- ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,-25,-65);ctx.restore()
+ // For half of a cycle the grounded boot travels backwards at walking speed.
+ // During recovery, lift it through a smooth arc. Solve for a forward knee.
+ function leg(side){
+  const u=(cycle/Math.PI+(side<0?1:0))%2;
+  const swing=Math.max(0,u-1);
+  const x=side*-42;
+  const footX=(1-stride)*(-125*side)+stride*stepLength*(u<1?.5-u:-.5+3*swing*swing-2*swing*swing*swing);
+  const footY=-121-stride*115*Math.sin(swing*Math.PI);
+  const dx=footX-x,dy=footY-hipY;
+  const a=385,b=391,d=Math.min(a+b,Math.hypot(dx,dy));
+  const thigh=Math.atan2(dx,dy)+Math.acos(Math.min(1,(a*a+d*d-b*b)/(2*a*d)));
+  const kx=x+a*Math.sin(thigh),ky=hipY+a*Math.cos(thigh);
+  const shin=Math.atan2(footX-kx,footY-ky);
+  draw('shin',kx,ky,-shin-.014,1.05,Math.hypot(footX-kx,footY-ky)/300);
+  draw('boot',footX,footY,Math.sin(2*Math.PI*swing)*stride*.20,1.13,1.02);
+  draw('thigh',x,hipY,-thigh,1.03,a/321)
+ }
+ function arm(side){
+  const wave=Math.cos(cycle)*stride*side;
+  const upper=.06+.48*wave+breath*.017-(side>0?reach*1.1:0);
+  const lower=-.32+.41*wave-(side>0?reach*1.28:0);
+  const x=side>0?-68:73,y=-426;
+  const ex=x-39*Math.cos(upper)-225*Math.sin(upper);
+  const ey=y-39*Math.sin(upper)+225*Math.cos(upper);
+  g.save();g.translate(ex,ey);g.rotate(lower);
+  draw('glove',0,0);
+  if(side>0)led(2,118,10,repaired?'#72ffec':'#ffb04e');
+  g.restore();
+  draw('sleeve',x,y,upper)
+ }
+ g.save();g.translate(p.x*2,p.y*2);g.scale(scale*p.face,scale);
+ g.fillStyle='#160f2b74';g.beginPath();g.ellipse(-28,-7,417,53,0,0,Math.PI*2);g.fill();
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='medium';
+ leg(-1);
+ g.save();g.translate(0,hipY);g.rotate(lean);arm(-1);g.restore();
+ sheet=suit;
+ leg(1);
+ g.translate(0,hipY+breath*5);g.rotate(lean);draw('torso',0,0);
+ led(-221,-861,8+2*Math.sin(t*.005),aqua);
+ arm(1);
+ g.restore()
 }
 const ctx=$('canvas').getContext('2d'),backgrounds={};
 for(const name of ['land','pod','ridge']){
@@ -155,5 +194,5 @@ function render(s,p,t){
    for(let i=0;i<20;i++){g.fillStyle=gold;g.globalAlpha=(1-(a*.4+i*.13)%1);g.fillRect(310+i%9+Math.sin(i+a)*3,90-((a*.4+i*.13)%1)*22,.8,1)}
   }
  }
- g.restore();astronaut(g,p,t,room==='pod')
+ g.restore();astronaut(g,p,t,room==='pod',s.cuff)
 }
