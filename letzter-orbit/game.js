@@ -238,7 +238,8 @@ for(const [id,sign] of [['west',-1],['east',1]]){
 function enter(room,x,face){
  s.room=room;if(room==='pod')s.energy=100;
  Object.assign(person,{...onGround(room,x,174),scanAt:null,repairAt:-2000,face,stride:0,act:-1000,dest:null});reset();ui();center();adjustWind();tone(212,.18);
- world.animate([{opacity:.25},{opacity:1}],{duration:380})
+ // Keep the scroll container and all hit targets stable during transitions.
+ $('canvas').animate([{opacity:.25},{opacity:1}],{duration:380})
 }
 function handle(id,v,item){
  if(secondSites[s.room])return secondAction(id,v,item);
