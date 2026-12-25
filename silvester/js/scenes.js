@@ -19,8 +19,8 @@ export function createScenes(pultWidgets) {
       ],
       exits: [{ go: 'lager', label: 'Nach draußen', dir: '◀' }],
       sprites: () => [
-        !S.f.lampe && { hs: 'lampe_hs', img: 'item_taschenlampe', x: 1335, y: 546, w: 125, emoji: '🔦' },
-        !S.f.fernglas && { hs: 'fernglas_hs', img: 'item_fernglas', x: 1445, y: 556, w: 112, emoji: '🔭' },
+        !S.f.lampe && { hs: 'lampe_hs', img: 'item_taschenlampe', x: 1341, y: 585, w: 124, emoji: '🔦' },
+        !S.f.fernglas && { hs: 'fernglas_hs', img: 'fernglas_fensterbank', x: 1519, y: 617, w: 154, emoji: '🔭' },
         !S.f.zettel && {
           hs: 'zettel_hs',
           img: 'zettel',

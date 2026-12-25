@@ -146,6 +146,30 @@
     0 -10px 0 #994d24,
     0 -13px 0 #d99556;
 }
+/* Auflageflächen auf der schräg ins Bild laufenden Fensterbank. */
+.sprite:is([data-hs='lampe_hs'], [data-hs='fernglas_hs']) {
+  filter: drop-shadow(1px 2px 2px #220e1a80);
+}
+.sprite[data-hs='lampe_hs'] img {
+  transform: rotate(-17deg) scaleX(-1);
+}
+.sprite[data-hs='fernglas_hs'] img {
+  transform: rotate(5deg);
+}
+.sprite:is([data-hs='lampe_hs'], [data-hs='fernglas_hs'])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 52% 8px at 50% calc(50% + 20px), #22091aee, #270a2099 54%, transparent);
+  transform: skewY(15deg);
+  z-index: -1;
+}
+.sprite[data-hs='fernglas_hs']::before {
+  background:
+    radial-gradient(ellipse 17% 5px at 19% calc(50% + 32px), #200715ed, transparent),
+    radial-gradient(ellipse 18% 5px at 55% calc(50% + 32px), #200715ed, transparent),
+    radial-gradient(ellipse 46% 18px at 46% calc(50% + 18px), #22091aee, #270a2099 54%, transparent);
+}
 .sprite.cork {
   rotate: -15deg;
   transform-origin: center top;
@@ -569,7 +593,7 @@
   pointer-events: none;
 }
 #scene.discover .tucktop::after { top: 20%; }
-#scene.discover .hs[data-hs=fensterbank]::after { left: 84%; }
+#scene.discover .hs[data-hs=fensterbank]::after { left: 91%; top: 60%; }
 #scene.discover .hs[data-hs=kiste]::after { top: 67%; }
 #scene.discover .hs[data-hs=stumpf]::after { top: 67%; }
 @keyframes findObject {
