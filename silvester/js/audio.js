@@ -2,7 +2,7 @@
 // Melodie: „Auld Lang Syne“ (traditionell, schottisch, gemeinfrei).
 
 let ctx = null, master, sfxBus, musicBus, voiceBus, musicMute, sfxMute, verb, noise;
-let musicOn = false, musicTimer = null, grandTimer = null;
+let musicOn = false, musicTimer = null;
 let sfxOn = true, musicEnabled = true, voiceOn = true;
 
 const NOTE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
@@ -104,6 +104,7 @@ function playMelody(mel, t0, unit, fn) {
 export function startMusic() {
   if (!ctx || musicOn) return;
   musicOn = true;
+  musicBus.gain.setTargetAtTime(0.18, ctx.currentTime, 0.1);
   const loop = () => {
     if (!musicOn) return;
     if (ctx.state !== 'running') { musicTimer = setTimeout(loop, 1000); return; } // pausiert: nichts aufstauen
@@ -119,25 +120,11 @@ export function startMusic() {
   };
   loop();
 }
+// Bereits eingeplante Töne laufen weiter, deshalb bleibt der Musikkanal stumm, bis die Musik wieder startet
 export function stopMusic() {
   musicOn = false; clearTimeout(musicTimer);
-  if (ctx) { musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4); setTimeout(() => musicBus.gain.setTargetAtTime(0.18, ctx.currentTime, 0.1), 3000); }
+  if (ctx) musicBus.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.4);
 }
-// Feierliche Fassung fürs Finale: schneller, voller, mit Bass. Gibt die Dauer in Sekunden zurück.
-export function grandAuld() {
-  if (!ctx) return 0;
-  clearTimeout(grandTimer);
-  const unit = 0.23, t0 = now() + 0.1;
-  const end = playMelody(AULD, t0, unit, (f, t, d) => { horn(f, t, Math.max(0.25, d * 0.95), 0.28, musicBus); tine(f * 2, t, 0.12, musicBus); });
-  const bar0 = t0 + 2 * unit;
-  AULD_BASS.forEach((b, i) => {
-    const t = bar0 + i * 8 * unit;
-    horn(hz(b), t, 8 * unit * 0.95, 0.22, musicBus);
-  });
-  musicBus.gain.setTargetAtTime(0.3, ctx.currentTime, 0.2);
-  return end - t0;
-}
-
 export function duckMusic(on) {
   if (ctx && musicOn) musicBus.gain.setTargetAtTime(on ? 0.06 : 0.18, ctx.currentTime, 0.3);
 }

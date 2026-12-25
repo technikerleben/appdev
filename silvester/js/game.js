@@ -8,7 +8,6 @@ import {
   setVoice,
   startMusic,
   stopMusic,
-  grandAuld,
   sfx,
   duckMusic,
   loadVoice,
@@ -1845,9 +1844,8 @@ async function finale() {
   sceneEl.querySelector('.cue')?.remove();
   uhr('0:00');
   document.body.classList.add('hide-ui');
-  stopMusic();
+  stopMusic();   // im Finale nur der Ton des Feuerwerksvideos
   await wait(400);
-  grandAuld();
   const friends = options.ending ? loadImg('bg_freunde') : null;
   // Blick aufs Abschussfeld (Startbild des Feuerwerksvideos), dann Video oder gezeichnetes Feuerwerk
   const feld = await loadFirst(['bg_feld', 'bg_lager']);
