@@ -193,7 +193,7 @@ function terminal(){
 }
 function secondAction(id,v,item){
  const o=nearby().find(o=>o.id===id);
- if(o.default==='go'&&(item||v!=='go'))return say(o.look);
+ if(o.default==='go'&&(item||v!=='go'))return say(item?o.look:verbReply(o,v));
  if(item==='scanner')return survey();
  if(id==='plate'&&item==='tool'){
   if(has('cable')||s.grounded)return say('Das Kupferband ist schon ausgebaut.');
@@ -212,7 +212,7 @@ function secondAction(id,v,item){
   s.installed=true;remove('core');record('installed');tone(1020);return say('Der Chip funktioniert. Am grünen Bildschirm kann ich jetzt den Kurs berechnen.',true)
  }
  if(item&&!(id==='beacon'&&item==='tool'))return say('Das passt hier nicht.');
- if(v==='talk'&&id!=='seven'&&id!=='terminal')return say('Ich versuche es besser über Funk.');
+ if(v==='talk'&&id!=='seven'&&id!=='terminal')return say(verbReply(o,v));
  if(id==='climb'){
   if(s.air<20)return say('Für den Weg zurück zu Kapsel 03 brauchst du 20 %. Fülle den Tank an Kapsel 07.',true);
   person.face=1;
@@ -231,5 +231,5 @@ function secondAction(id,v,item){
  if(id==='power')return switchboard();
  if(id==='terminal')return terminal();
  if(id==='cockpit'||id==='shuttle')return say(s.installed?'Am grünen Bildschirm kann ich unsere Startzeit berechnen.':s.online?'Ein leerer Schacht für den Speicherchip.':'Das Cockpit ist dunkel. Ich prüfe den grünen Bildschirm.');
- return say(o.look)
+ return say(verbReply(o,v))
 }

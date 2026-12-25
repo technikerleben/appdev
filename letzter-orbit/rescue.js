@@ -284,8 +284,47 @@ function finishBed(mode){
  if(mode){complete('a4');enter('hangar',205,1);say('Enna ist auf der Plattform. Jona steht am Hebel.');return}
  s.bedOut=true;enter('lock',94,1);say('Enna sieht mich an. Ich frage sie lieber, bevor wir weiterfahren.')
 }
+// Inventory combinations are checked separately. Looking is always possible.
+function rule(kind,verbs,replies={}){
+ return {kind,allowed:['look',...verbs],replies}
+}
+const passage=rule('container',['go','open','use'],{take:'Eine Tür zum Mitnehmen. Jetzt fehlt nur noch die passende Wand.'});
+const rescueRules={
+ wheel:rule('device',['open','use'],{talk:'Jona? Ach, richtig. Erst das Rad, dann der Funk.'}),
+ patient:rule('person',['talk'],{take:'Tragen darf ich sie nicht. Das hat sie sehr deutlich gesagt.',close:'Wenn Enna das letzte Wort hat, ist das Gespräch von allein zu Ende.'}),
+ jona:rule('person',['talk'],{take:'Jona kommt mit. Er hat sogar eigene Beine.',pull:'Er hilft mir freiwillig. Das möchte ich gern so lassen.'}),
+ cot:rule('device',['use','push'],{take:'Die hat extra Rollen, damit ich das nicht muss.'}),
+ list:rule('view',[],{pull:'Dann hätten wir keine Packliste mehr, nur noch Papier.',talk:'Ich bin auch auf einer Liste. Das verbindet.',use:'Ich könnte abhaken, was fehlt. Das dauert.'}),
+ belt:rule('container',['open'],{push:'Wenn jetzt mein Koffer kommt, traue ich dem Frieden nicht.'}),
+ fuse:rule('device',['push','use'],{talk:'Er hat eine Sicherung verloren. Ich lasse ihm etwas Zeit.',take:'Dann hätten wir im Flur noch weniger Licht.'}),
+ locker:rule('container',['open'],{take:'Den Schrank kriege ich durch die Tür. Die Tür kriege ich dann nicht mehr zu.'}),
+ bed:rule('device',['push','use'],{take:'Die Liege hat vier Rollen. Ich habe einen Rücken.'}),
+ cart:rule('device',[],{
+  take:'Mit dem Wagen und der Liege bräuchte ich einen zweiten Jona.',
+  get use(){return seen('b1')?'Den Verteiler habe ich schon abgenommen.':'Den Verteiler brauche ich. Wo ist mein Multitool?'}
+ }),
+ monitor:rule('device',[],{open:'Wenn ich den aufmache, steigt hier genau ein Puls. Meiner.',talk:'Piep. Piep. Ja, ich höre zu.'}),
+ pipes:rule('device',['use'],{talk:'Drei Leitungen und ich kriege trotzdem niemanden dran.'}),
+ lever:rule('device',['use','pull'],{push:'Der Hebel ist schon ganz hinten. Weiter geht es nur durch die Wand.',take:'Ich traue mir zu, ihn abzubrechen. Beim Anbauen wird es eng.'}),
+ tank:rule('container',[],{open:'Der Treibstoff ist genau da, wo ich ihn haben möchte. Außerhalb meines Anzugs.',take:'Voll zu schwer. Leer zu schade.',use:'Der Tank lagert. Die Arbeit macht der Tankstand.'}),
+ hold:rule('container',['open','use'],{pull:'Wenn ich den Griff abreiße, habe ich zwar einen Griff. Aber den falschen.'}),
+ stern:rule('container',['open'],{talk:'Ich habe hinten an der Fähre nachgefragt. Sie hält dicht.'}),
+ port:rule('device',['push','use'],{talk:'Das ist die Leitung für Luft. Die für Gespräche ist im Helm.'}),
+ lift:rule('device',['use','pull'],{push:'Die Plattform soll hoch. Tiefer wäre schon Keller.'}),
+ cockpit:rule('device',['use'],{take:'Ohne den Rest der Fähre fliegt es sich schlecht.'}),
+ spare:rule('container',['open','take','use'],{talk:'„Im Notfall öffnen.“ Von einem Kennwort steht hier nichts.'}),
+ seats:rule('device',['use'],{take:'Ich kenne alle drei Namen auswendig.'}),
+ skyline:rule('view',[],{pull:'Als ich das letzte Mal dem Horizont näher kam, sind wir hier gelandet.'})
+};
+const fullLever=rule('device',['use','push'],{...rescueRules.lever.replies,pull:'Weiter zu mir geht nur, wenn ich ihn mitnehme.'});
+const foldedSeat=rule('container',['open','use','take','pull'],{talk:'Auf Platz drei meldet sich gerade niemand.'});
 function rescueObjects(){
- const spot=(id,name,box,x,verb,look,action,extra)=>({...obj(id,name,box,x,verb,look,extra),action});
+ function spot(id,name,box,x,verb,look,action,extra){
+  const commands=verb==='go'?passage:
+   id==='lever'&&s.pumping?fullLever:
+   id==='hold'&&s.folded?foldedSeat:rescueRules[id];
+  return {...obj(id,name,box,x,verb,look,extra),...commands,action}
+ }
  const door=(to,box,x,at,face,first,extra='')=>spot('to'+to,rooms[to],box,x,'go','Hier geht es zum Bereich „'+rooms[to]+'“.',()=>{
   if(to==='hall'&&!seen('s2'))return say(rescueHint('s2'));
   if((to==='engine'||to==='med')&&!seen('s4'))return say('Die Tür rührt sich nicht. Am Sicherungskasten blinkt etwas.');
@@ -297,7 +336,7 @@ function rescueObjects(){
   door('hangar',[37,45,80,101],84,424,-1,'','exit left'),
   ...(!seen('a4')?[enna([209,103,64,52],196),jona([277,86,39,68],321)]:[]),
   ...(s.bedOut&&!seen('a4')?[spot('cot','Liege',[108,117,86,44],99,'use','Sie ist bereit. Jetzt fehlt nur noch Ennas Zustimmung.',()=>crewTalk('enna'))]:[]),
-  spot('list','Packliste',[324,76,34,41],316,'look',records.hatchScan[1],()=>say(records.hatchScan[1])),
+  spot('list','Packliste',[324,76,34,41],316,'look',records.hatchScan[1]),
   door('hall',[383,46,74,98],404,232,1,'Kein Licht. Wenigstens blinkt der Sicherungskasten.','exit')
  ];
  if(s.room==='hall')return [
@@ -317,23 +356,22 @@ function rescueObjects(){
    ])
   }),
   ...(!s.bedOut?[spot('bed','Rettungsliege',[164,103,102,55],279,seen('a3')?'push':'use',seen('a3')?'Ich kann sie schieben.':'Auf der Zeichnung sind eine Beinschiene und ein Griff mit zwei Krallen.',stretcher)]:[]),
-  spot('cart','Sauerstoffwagen',[347,98,50,54],339,'use',seen('b1')?'Der Wagen hat eine eigene Leitung.':'Der Verteiler mit dem Dreieck ist angeschraubt.',item=>{
+  spot('cart','Sauerstoffwagen',[347,98,50,54],339,'use',seen('b1')?'Der Wagen hat eine eigene Leitung.':'Der Verteiler mit dem Dreieck ist angeschraubt.',()=>{
    if(seen('b1'))return say('Den Verteiler habe ich schon abgenommen.');
-   if(item!=='tool')return say('Den Verteiler brauche ich. Wo ist mein Multitool?');
    complete('b1');say('Ein dreieckiger Anschluss. Wo habe ich das schon mal gesehen?')
   }),
-  spot('monitor','Herzmonitor',[346,47,56,48],332,'look','Das ist die Testkurve. So entspannt ist hier gerade niemand.',()=>say('Er läuft im Testbetrieb.'))
+  spot('monitor','Herzmonitor',[346,47,56,48],332,'look','Das ist die Testkurve. So entspannt ist hier gerade niemand.')
  ];
  if(s.room==='engine')return [
   door('hall',[5,55,77,91],66,397,-1,'','exit left'),
   spot('pipes','Tankstand',[153,44,162,94],211,'use','Drei Leitungen. Die mittlere ist gesperrt.',()=>pumpStation()),
   spot('lever','Gelber Hebel',[316,68,42,71],307,s.pumping?'push':'pull',s.pumping?'Die Tanks sind voll. Die Schläuche hängen noch.':'Die Sperre löst sich nach dem Leitungstest.',()=>lever()),
-  spot('tank','Vorratstank',[380,20,90,121],358,'look','Genug Treibstoff für die MÖWE. Jetzt muss er nur noch in die richtigen Rohre.',()=>pumpStation())
+  spot('tank','Vorratstank',[380,20,90,121],358,'look','Genug Treibstoff für die MÖWE. Jetzt muss er nur noch in die richtigen Rohre.')
  ];
  if(s.room==='pit')return [
   door('hangar',[0,140,51,60],29,251,1,'','exit left'),
   spot('seats','Sitzplan',[135,115,209,71],240,'use','Der Bordcomputer zählt die Besatzung.',()=>seatPlan()),
-  spot('skyline','Horizont',[116,23,240,78],240,'look','Von hier sieht der Planet fast friedlich aus.',()=>say('Wir sehen uns. Hoffentlich aus einiger Entfernung.'))
+  spot('skyline','Horizont',[116,23,240,78],240,'look','Von hier sieht der Planet fast friedlich aus.')
  ];
  if(s.room==='canyon'&&seen('s4'))return [
   spot('spare','Notfach unter der Rampe',[132,128,45,36],192,'open',seen('b2')?'Das Fach ist leer.':'Das Dreieck von der Packliste.',()=>{
@@ -355,11 +393,14 @@ function rescueObjects(){
  ]
 }
 function rescueAction(o,item,v){
+ if(!item){
+  if(v==='look')return say(o.look);
+  if(!o.allowed.includes(v))return say(verbReply(o,v))
+ }
  if(item==='scanner'&&o.id!=='stern')return survey();
  if(item&&!({belt:['tool'],cart:['tool'],bed:['rail','splint'],fuse:['link'],port:['pack'],stern:['scanner']}[o.id]||[]).includes(item)){
   if(['reg','bottle','pack'].includes(item))return say(has('pack')?'Das Set gehört an die Plattform unter dem Cockpit.':'Ich brauche die kleine Flasche und den Verteiler zusammen.');
   return say('Das hilft mir hier nicht weiter.')
  }
- if(!item&&o.default==='go'&&v!=='go'&&v!=='open'&&v!=='use')return say(o.look);
  o.action(item,v)
 }

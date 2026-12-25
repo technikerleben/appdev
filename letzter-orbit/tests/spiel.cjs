@@ -2,7 +2,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
 let ticks=24,state='';
-function run(){
+function run(checkScene){
  let doc={},raf,ts=0;
  const brush=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(t,k)=>t[k]||(()=>{})});
  class Element{
@@ -14,6 +14,7 @@ function run(){
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
  const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:()=>state,setItem:(k,v)=>state=v},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
  for(const script of ['terrain.js','graphics.js','equipment.js','voice.js','systems.js','chapter.js','kapitel-3/plan.js','rescue.js','deck.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ if(checkScene)return checkScene(context,doc);
  return (...keys)=>{
  for(const id of keys){
  function find(n){return n.tagName==='button'&&n.textContent===id?n:n.children.map(find).find(Boolean)} let b=doc.dialog.open?find(doc.content):doc.points.children.find(x=>x.id==='obj-'+id)||doc.items.children.find(x=>x.dataset.item===id.replace('@',''))||doc[id];
@@ -135,3 +136,5 @@ click('bed','patient');ticks=1;click('Gemeinsam zur MÖWE');ticks=24;
 click=run();assert.equal(click().room,'lock');assert(click().bedOut);
 click('patient','Gemeinsam zur MÖWE');check('a4');assert.equal(click().energy,0);
 console.log('Chapter III: old save, Enna first, no battery, hints, interrupted stretcher trips OK');
+state=atStart;
+run(require('./verben.cjs'));

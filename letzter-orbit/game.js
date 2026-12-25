@@ -181,8 +181,54 @@ function inventory(id){
  }
  verb='use';held=id;command()
 }
+// A failed attempt is a line of dialogue, never a puzzle action.
+const verbReplies={
+ person:{
+  take:'Menschen kommen bei mir auf die Liege. Im Rucksack ist es zu eng.',
+  open:'Ich bin Sanitäter. Für so was hatten wir eine eigene Abteilung.',
+  close:'Für den eigenen Anzug ist jeder selbst zuständig.',
+  use:'Ich könnte auch einfach fragen.',
+  push:'Erst fragen. Das kam im Grundkurs sogar zweimal vor.',
+  pull:'Ich habe gerade alle Hände voll damit zu tun, die Leute heil zu lassen.'
+ },
+ device:{
+  take:'Fest eingebaut. Ausnahmsweise hält hier mal was.',
+  open:'Von außen verstehe ich schon wenig genug.',
+  close:'Ich finde keine Klappe. Auch mal schön.',
+  use:'Wenn ich jetzt irgendwas mache, muss ich es hinterher auch erklären.',
+  talk:'Ich warte noch auf das erste Gerät, das sich bei mir bedankt.',
+  push:'Da gibt nichts nach. Mein Daumen schon.',
+  pull:'Das sitzt fest. Mein Rücken hat die zweite Meinung dazu.'
+ },
+ container:{
+  take:'Ich hätte gern den Inhalt. Die Verpackung bleibt hier.',
+  open:'Da komme ich so nicht rein.',
+  close:'Wenn ich das zumache, brauche ich gleich wieder etwas daraus.',
+  use:'Da steht bestimmt innen, wie es aufgeht.',
+  talk:'Klopf, klopf. Den Rest des Witzes muss ich wohl auch übernehmen.',
+  push:'Ein sehr kurzer Weg bis zur nächsten Delle.',
+  pull:'Die Scharniere würden mitkommen.'
+ },
+ view:{
+  take:'Ich mache mir ein Bild davon. Das wiegt weniger.',
+  open:'Der Blick ist schon frei.',
+  close:'Ich könnte die Augen zumachen. Dann fehlt mir aber der Überblick.',
+  use:'Für eine Postkarte würde es reichen.',
+  talk:'Das Echo hat heute frei.',
+  push:'Dazu müsste ich erst mal rankommen.',
+  pull:'So lang sind meine Arme selbst bei geringer Schwerkraft nicht.'
+ }
+};
+function verbReply(o,v){
+ return o.replies?.[v]??verbReplies[o.kind]?.[v]??o.look
+}
+const scenery=new Set(['planet','smoke','plants','plant','growth','window','ridge','back','wreck','down','bank','falls','river','cross','leave','climb']);
+const containers=new Set(['shell','pod','box','out','seven','beacon','plate','gate','hull','shuttle']);
 // Hit boxes and walk-to points in logical 480 by 200 scene coordinates.
-function obj(id,name,box,x,def,look,extra){return {id,name,box,x,default:def,look,extra}}
+function obj(id,name,box,x,def,look,extra){
+ const kind=scenery.has(id)?'view':containers.has(id)?'container':'device';
+ return {id,name,box,x,default:def,look,extra,kind}
+}
 function nearby(){
  if(decks[s.room])return rescueObjects();
  if(s.plotted&&(s.room==='hangar'||s.room==='canyon')){
@@ -241,6 +287,10 @@ function visit(o){
  if(v==='look'&&!item){
   person.dest=null;face();person.act=now;person.pose='inspect';say(o.look);return
  }
+ // Refuse here too: even walking to the target would overwrite the saved position.
+ if(!item&&o.allowed&&!o.allowed.includes(v)){
+  person.dest=null;return rescueAction(o,item,v)
+ }
  if(s.room==='pit'){quiet();handle(o.id,v,item);ui();return}
  const heights={relay:149,cord:159,pump:165,hose:162,pod:164,box:163,radar:162,ridge:155,cross:166,rotor:173,growth:178,gate:101,down:145,climb:163};
  walk(o.x,heights[o.id]||171,()=>{
@@ -297,10 +347,10 @@ function figureHeight(p){
 function handle(id,v,item){
  if(s.plotted){
   const o=nearby().find(o=>o.id===id);
-  if(o?.action)return rescueAction(o,item,v)
+  if(o?.allowed)return rescueAction(o,item,v)
  }
  if(secondSites[s.room])return secondAction(id,v,item);
- if(id==='down'&&!item)return descend();
+ if(id==='down'&&!item&&['go','use'].includes(v))return descend();
  if(item){
   if(item==='scanner'&&['rotor','growth','plant','plants','window'].includes(id))return survey();
   if(id==='hose'&&item==='tool')return getHose();
@@ -325,7 +375,7 @@ function handle(id,v,item){
  if(['rotor','growth'].includes(id)&&v==='use')return survey();
  if(v==='talk'){
   if(id==='relay')return radio();
-  return say(['plant','plants'].includes(id)?'Hallo? … Wenn das gerade ein Gruß war, habe ich ihn verpasst.':'Keine Antwort. Immerhin unterbricht mich hier keiner.')
+  if(['plant','plants'].includes(id))return say('Hallo? … Wenn das gerade ein Gruß war, habe ich ihn verpasst.')
  }
  if(v==='go'){
   if(id==='pod'){
@@ -359,7 +409,7 @@ function handle(id,v,item){
  if(id==='shell'&&v==='open')return say('Die Luke steht schon offen.');
  if(id==='shell'&&v==='use')return handle('pod','go');
  if(id==='out'||id==='pod')return say('Die Luke klemmt in der offenen Position. Glück im Unglück.');
- say(v==='take'?'Das lasse ich lieber hier.':'Das bringt mich dem Orbit keinen Schritt näher.')
+ say(verbReply(nearby().find(o=>o.id===id),v))
 }
 function getHose(){
  if(has('hose')||s.pump)return say('Ein Schlauch reicht.');
