@@ -54,6 +54,11 @@ function itemArt(id){
  }
  return el
 }
+// Helmet to soles spans 62 sprite pixels. The canvas uses two pixels per
+// scene unit. The open doorway inside the pod is about 128 units tall.
+function suitHeight(y,inside){
+ return inside ? 118+(y-172)*.72 : 55+(y-172)*.46
+}
 // Articulated sprite. All joints use the same local pixel grid.
 const sprite=document.createElement('canvas');sprite.width=52;sprite.height=68;
 function astronaut(ctx,person,t,inside){
@@ -93,7 +98,7 @@ function astronaut(ctx,person,t,inside){
  r(18,25,7,4,orange);r(19,25,6,1,gold);r(18,30,4,3,blue);r(18,30,4,1,aqua);
  l(elbow+1,34,hand+1,hy,7,silver);l(elbow+3,34,hand+3,hy,4,white);
  r(hand,hy+1,8,6,deep);r(hand+1,hy,7,2,orange);r(hand+2,hy+3,5,2,gray);c.restore();
- const scale=(inside?2.36:1.55)*(1+(person.y-172)/98);
+ const scale=suitHeight(person.y,inside)*2/62;
  ctx.save();ctx.translate(person.x*2,person.y*2);ctx.scale(scale*person.face,scale);
  ctx.fillStyle='#1a0e2e75';ctx.beginPath();ctx.ellipse(-3,-.6,22,3.8,0,0,Math.PI*2);ctx.fill();
  ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,-25,-65);ctx.restore()

@@ -9,11 +9,13 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 - Auf den Boden klicken oder tippen, um zu laufen. Objekte haben eine Standardaktion. Ein Verb oder einen Gegenstand auswählen, um eine andere Aktion zu versuchen.
 - Zum Kombinieren beide Gegenstände nacheinander im Inventar wählen. „Schau an“ funktioniert auch im Inventar.
 - Das Auge zeigt interaktive Stellen. ARI bietet Ziel, Anzugdiagnose und Hinweise. Im Hochformat lässt sich die Landschaft seitlich verschieben.
+- Die Sprechblase oben aktiviert die deutsche Sprachausgabe des Browsers. Der Lautsprecher schaltet Umgebungsgeräusche und Effekte getrennt davon. Die Texte bleiben lesbar.
 - Im Bordmenü stehen Steuerung und Neustart. Der aktuelle Stand wird im lokalen Browserspeicher unter `letzter-orbit.1` gesichert.
 
 ## Aufbau
 
 - `game.js` verwaltet Fortschritt, Szenen, Laufziele, Interaktionen, Geräusche und Speicherung.
+- `voice.js` nutzt die Web Speech API und bevorzugt Geräte-Stimmen. Stimmenangebot und Netzwerkbedarf hängen vom Browser und vom Betriebssystem ab.
 - `graphics.js` zeichnet die Figur, die Inventarobjekte und die Umgebungsanimationen. Die logischen Szenenkoordinaten reichen von (0, 0) bis (480, 200).
 - `art/` enthält drei eigens generierte Panoramen und eine eigens gestaltete Pixelschrift.
 - `game.css` enthält die responsive Bedienoberfläche.

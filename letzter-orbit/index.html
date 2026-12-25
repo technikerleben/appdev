@@ -7,6 +7,7 @@
 <link rel="preload" href="/letzter-orbit/art/orbit.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/letzter-orbit/game.css">
 <script defer src="/letzter-orbit/graphics.js"></script>
+<script defer src="/letzter-orbit/voice.js"></script>
 <script defer src="/letzter-orbit/game.js"></script>
 </head>
 <body>
@@ -16,7 +17,8 @@
 <div id="location"><i data-icon="pin"></i><span id="place"></span></div>
 <div id="stats" title="Sauerstoff im Raumanzug"><span>O₂</span><div id="gauge"></div><span id="air"></span></div>
 <nav>
-<button id="sound" aria-label="Ton einschalten" title="Ton"></button>
+<button id="voice" aria-label="Sprachausgabe einschalten" aria-pressed="false" title="Sprachausgabe"><i data-icon="talk"></i></button>
+<button id="sound" aria-label="Ton einschalten" title="Geräusche"></button>
 <button id="full" aria-label="Vollbild" title="Vollbild"><i data-icon="full"></i></button>
 <button id="menu" aria-label="Bordmenü" title="Bordmenü"><i data-icon="menu"></i></button>
 </nav>

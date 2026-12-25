@@ -33,7 +33,7 @@ function sound(){
 }
 function adjustWind(){if(wind)wind.gain.setTargetAtTime(s.room==='pod'?.045:.14,ac.currentTime,.25)}
 function soundUI(){
- $('sound').innerHTML=icon(enabled?'sound':'mute');$('sound').setAttribute('aria-label',enabled?'Ton ausschalten':'Ton einschalten');
+ $('sound').innerHTML=icon(enabled?'sound':'mute');$('sound').setAttribute('aria-label',enabled?'Geräusche ausschalten':'Geräusche einschalten');
 }
 function tone(hz=430,d=.08,v=.03){
  if(!enabled)return;
@@ -44,14 +44,19 @@ $('sound').onclick=sound;soundUI();
 function say(msg,ai=false){
  const el=$('speech');el.classList.toggle('ai',ai);el.textContent=(ai?'ARI · ':'')+msg;el.hidden=false;
  speechUntil=now+Math.max(3900,msg.length*69);
+ speech.speak(msg,ai?'ari':'suit');
 }
-function quiet(){$('speech').hidden=true}
+function quiet(){$('speech').hidden=true;speech.stop()}
+dialog.oncancel=speech.stop;
 function popup(title,body,options=[],back='Zurück'){
+ quiet();
  const c=$('content');c.replaceChildren();
  function add(tag,txt){let e=document.createElement(tag);e.textContent=txt;c.append(e);return e}
  add('h2',title);for(let line of body.split('|'))add('p',line);
- for(let [name,fn] of [...options,[back,null]])add('button',name).onclick=()=>{dialog.close();if(fn)fn()};
+ for(let [name,fn] of [...options,[back,null]])add('button',name).onclick=()=>{speech.stop();dialog.close();if(fn)fn()};
  if(!dialog.open)dialog.showModal();
+ if(title.startsWith('ARI /')||title==='Anzugdiagnose')speech.speak(body,'ari');
+ if(title.startsWith('Kapsel 07 /'))speech.speak(body.split('|').slice(0,2).join(' '),'radio');
 }
 function objective(){
  if(s.done)return 'Kapsel 07 hat geantwortet. Ihr Treffpunkt liegt jenseits der Schlucht.';
@@ -82,7 +87,7 @@ function ari(){
 function menu(){
  popup('Letzter Orbit / I · Fremder Boden',rooms[s.room]+' · Kharon IV|'+objective()+'|'+(persistent?'Der Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.'),[
  ...(s.done?[['Funkspruch abspielen',ending]]:[]),
- ['Steuerung',()=>popup('Steuerung','Klicke oder tippe auf den Boden zum Laufen. Bei „Gehe zu“ wählst du an Objekten direkt die naheliegende Aktion. Du kannst vorher auch ein Verb wählen.|Wähle im Inventar einen Gegenstand und danach sein Ziel. Erneutes Antippen oder Esc hebt die Auswahl auf.|Das Auge oder die Leertaste zeigt interaktive Stellen. Im Hochformat kannst du die Landschaft seitlich verschieben. ARI kennt dein Ziel.')],
+ ['Steuerung',()=>popup('Steuerung','Klicke oder tippe auf den Boden zum Laufen. Bei „Gehe zu“ wählst du an Objekten direkt die naheliegende Aktion. Du kannst vorher auch ein Verb wählen.|Wähle im Inventar einen Gegenstand und danach sein Ziel. Erneutes Antippen oder Esc hebt die Auswahl auf.|Das Auge oder die Leertaste zeigt interaktive Stellen. Im Hochformat kannst du die Landschaft seitlich verschieben. ARI kennt dein Ziel.|Die Sprechblase oben schaltet Stimmen ein und aus. Der Lautsprecher regelt die Geräusche.')],
  ['Kapitel neu starten',()=>popup('Neustart','Deinen bisherigen Fortschritt in diesem Kapitel löschen?',[['Neu starten',()=>{s=fresh();person.dest=null;enter('land',182,1);quiet()}]],'Abbrechen')]
  ],'Weiterspielen')
 }
@@ -161,10 +166,10 @@ function nearby(){
  obj('cord','Fallschirm',[353,54,125,101],375,'take','Die Seide ist zerrissen. Ein paar der Leinen sehen noch gut aus.'),
  obj('ridge','Hochebene',[449,152,31,42],449,'go','Hinter den Felsen führt ein Pfad nach oben.','exit')];
  case 'pod':return [
- obj('pump','Sauerstoffgenerator',[5,33,99,120],112,'use',s.pump?'Die neue Leitung ist dicht.':'Der rote Druckschlauch ist hin. Außen am Landepuffer ist der gleiche Typ verbaut.'),
- obj('radar','Radar',[162,84,96,66],236,'use','Das Radar hat die letzten Funksignale gespeichert. Ich kann sie auf den Scanner übertragen.'),
+ obj('pump','Sauerstoffgenerator',[5,33,99,120],128,'use',s.pump?'Die neue Leitung ist dicht.':'Der rote Druckschlauch ist hin. Außen am Landepuffer ist der gleiche Typ verbaut.'),
+ obj('radar','Radar',[162,84,96,66],258,'use','Das Radar hat die letzten Funksignale gespeichert. Ich kann sie auf den Scanner übertragen.'),
  obj('window','Sichtfenster',[149,43,127,38],224,'look','Die Scheibe ist heil. Ungewöhnlich für ein Bauteil dieses Schiffes.'),
- obj('box','Werkzeugkoffer',[298,99,51,37],294,'open',s.caseOpen?'Ich habe alles Brauchbare mitgenommen.':'Mein Werkzeugkoffer! Da müsste noch das Dichtset für die Manschette drin sein.'),
+ obj('box','Werkzeugkoffer',[298,99,51,37],279,'open',s.caseOpen?'Ich habe alles Brauchbare mitgenommen.':'Mein Werkzeugkoffer! Da müsste noch das Dichtset für die Manschette drin sein.'),
  obj('out','Absturzstelle',[382,24,90,138],408,'go','Draußen ist es kalt und die Luft ist giftig. Dafür stimmt die Aussicht.')];
  case 'ridge':return [
  obj('back','Absturzstelle',[0,153,33,42],29,'go','Der Weg zurück zu Kapsel 03.','exit left'),
@@ -174,8 +179,12 @@ function nearby(){
  obj('relay','Funkrelais',[402,8,77,132],407,'use',s.mast?'Das Relais hat wieder Empfang.':'Der Mast ist geknickt. Mit einem langen Stab und zwei Spannleinen könnte ich ihn stützen.')];
  }
 }
+function safeX(x){
+ const margin=s.room==='pod'?42:22;
+ return Math.min(480-margin,Math.max(margin,x))
+}
 function walk(x,y,action){
- quiet();person.dest={x:Math.min(458,Math.max(22,x)),y:Math.max(s.room==='ridge'?170:165,Math.min(186,y)),action};
+ quiet();person.dest={x:safeX(x),y:Math.max(s.room==='ridge'?170:165,Math.min(186,y)),action};
 }
 $('canvas').onclick=e=>{
  const b=e.currentTarget.getBoundingClientRect();
@@ -288,20 +297,22 @@ function frame(t){
   }else{
    if(Math.abs(dx)>.5)person.face=Math.sign(dx);
    person.x+=dx*step/dist;person.y+=dy*step/dist;
-   let before=person.phase;person.phase+=step*.105;
+   let before=person.phase;person.phase+=step*(s.room==='pod'?.078:.105);
    if(Math.floor(before/Math.PI)!==Math.floor(person.phase/Math.PI))tone(92,.11,.056);
    if(world.scrollWidth>world.clientWidth)center()
   }
  }
- if(now>speechUntil)quiet();
+ if(now>speechUntil)$('speech').hidden=true;
  const el=$('speech');
  if(!el.hidden){
   const margin=el.offsetWidth/2+8;
   const x=person.x/480*world.scrollWidth-world.scrollLeft;
   el.style.left=world.scrollLeft+Math.min(world.clientWidth-margin,Math.max(margin,x))+'px';
-  el.style.top=(person.y/2-(s.room==='pod'?43:30))+'%';
+  const aboveHelmet=person.y-suitHeight(person.y,s.room==='pod')-6;
+  el.style.top=Math.max(el.offsetHeight+4,aboveHelmet*world.clientHeight/200)+'px';
  }
  render(s,person,t);requestAnimationFrame(frame)
 }
 window.addEventListener('resize',center);
+person.x=safeX(person.x);
 ui();center();requestAnimationFrame(frame)
