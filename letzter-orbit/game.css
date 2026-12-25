@@ -179,3 +179,8 @@ dialog button:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
 .ascent{stroke-dasharray:400;animation:plot 2s ease-out}
 @keyframes plot{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.ascent,.pulses i{animation:none}.pulses i:not(:last-child){background:var(--orange)}}
+.checkbar,.pipes{display:flex;gap:.45em;padding:.6em;margin-top:.7em;background:#0b1528;border:1px solid #325369;color:var(--cyan);justify-content:center}
+.checkbar i{flex:1;background:#693c46;height:.55em}
+.checkbar .lit{background:var(--cyan);box-shadow:0 0 7px #62f5e278}
+#world[data-room=pit] #scene{width:100%;top:0}
+#world[data-room=pit]{height:41.6667cqw}

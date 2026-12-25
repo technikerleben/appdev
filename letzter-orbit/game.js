@@ -1,6 +1,6 @@
 'use strict';
 const verbs={go:'Gehe zu',look:'Schau an',take:'Nimm',open:'Öffne',close:'Schließe',use:'Benutze',talk:'Rede mit',push:'Drücke',pull:'Ziehe'};
-const rooms={land:'Absturzstelle',pod:'Kapsel 03',ridge:'Hochebene',canyon:'Silberschlucht',bridge:'Wracksteg',hangar:'Hangar'};
+const rooms={...decks,land:'Absturzstelle',pod:'Kapsel 03',ridge:'Hochebene',canyon:'Silberschlucht',bridge:'Wracksteg',hangar:'Hangar'};
 const items={
  cable:['Kupferband','Ein flaches Band aus Kupfer. Damit kann ich das Triebwerk wieder mit der Hülle verbinden.'],
  core:['Speicherchip','Der Chip zeigt, wo unser Schiff entlangfliegt. Er passt ins Cockpit der MÖWE.'],
@@ -11,6 +11,7 @@ const items={
  hose:['Druckschlauch','Der rote Schlauch von der Außenwand passt an den Sauerstoffgenerator.'],
  boom:['Antennenstütze','Teleskopstab mit zwei Spannleinen. Damit lässt sich der Mast aufrichten.']
 };
+for(const [id,description] of Object.entries(rescueItems))items[id]=[plan.objects[id],description];
 const storage='letzter-orbit.1',fresh=()=>({room:'land',air:38,energy:65,log:[],bag:['tool','scanner'],pump:false,cuff:false,caseOpen:false,mast:false,tuned:false,done:false,x:182,y:174,face:1});
 let s=fresh(),persistent=true;
 try{let saved=JSON.parse(localStorage.getItem(storage));if(saved&&rooms[saved.room]&&saved.bag.every(k=>items[k]))s=saved}catch{persistent=false}
@@ -102,12 +103,12 @@ function hint(){
  return s.done?secondGoal(true):'Am Funkmast kannst du den Kanal wählen, den dein Scanner gespeichert hat.'
 }
 function menu(){
- popup('Letzter Orbit / '+(s.chapter2?chapterTitle:'I · Fremder Boden'),rooms[s.room]+' · Kharon IV|'+objective()+'|'+(persistent?'Der Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.'),[
+ popup('Letzter Orbit / '+(s.rescueSave?rescueTitle:s.chapter2?chapterTitle:'I · Fremder Boden'),rooms[s.room]+' · Kharon IV|'+objective()+'|'+(persistent?'Der Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.'),[
  ['Anzugdisplay',()=>panel()],
  ...(s.done?[['Funkspruch abspielen',ending]]:[]),
  ['Steuerung',()=>popup('Steuerung','Klicke oder tippe auf den Boden zum Laufen. Bei „Gehe zu“ wählst du an Objekten direkt die naheliegende Aktion. Du kannst vorher auch ein Verb wählen.|Wähle im Inventar einen Gegenstand und danach sein Ziel. Erneutes Antippen oder Esc hebt die Auswahl auf.|Das Auge oder die Leertaste zeigt interaktive Stellen. Verschiebe die Landschaft mit den seitlichen Pfeilen oder per Wischgeste. ARI kennt dein Ziel.|Über die Sauerstoffanzeige oder A öffnest du das Anzugdisplay. Dort findest du Scanner, Karte und Logbuch.|Die Sprechblase oben schaltet Stimmen ein und aus. Der Lautsprecher regelt die Geräusche.')],
- ...(s.checkpoint?[['Kapitel neu starten',()=>popup('Neustart','Zum ersten Abstieg zurückkehren? Dein Fortschritt in Kapitel II geht verloren.',[['Neu starten',()=>{s=s.checkpoint;person.dest=null;descend()}]],'Abbrechen')]]:[]),
- [s.checkpoint?'Ganzes Spiel neu starten':'Kapitel neu starten',()=>popup('Neustart','Den gesamten Spielstand löschen?',[['Neu starten',()=>{s=fresh();person.dest=null;enter('land',182,1);quiet()}]],'Abbrechen')]
+ ...(s.rescueSave?[[ 'Kapitel neu starten',()=>popup('Neustart','Zum Handrad im Hangar zurückkehren? Nur der Fortschritt in Kapitel III geht verloren.',[['Neu starten',restartRescue]],'Abbrechen')]]:s.checkpoint?[['Kapitel neu starten',()=>popup('Neustart','Zum ersten Abstieg zurückkehren? Dein Fortschritt in Kapitel II geht verloren.',[['Neu starten',()=>{s=s.checkpoint;person.dest=null;descend()}]],'Abbrechen')]]:[]),
+ [s.checkpoint||s.rescueSave?'Ganzes Spiel neu starten':'Kapitel neu starten',()=>popup('Neustart','Den gesamten Spielstand löschen?',[['Neu starten',()=>{s=fresh();person.dest=null;enter('land',182,1);quiet()}]],'Abbrechen')]
  ],'Weiterspielen')
 }
 $('stats').onclick=()=>panel();$('menu').onclick=menu;$('ari').onclick=ari;
@@ -117,7 +118,7 @@ function toggleShow(){
 }
 $('detect').onclick=toggleShow;
 document.addEventListener('keydown',e=>{
- if(dialog.open||person.ride)return;
+ if(dialog.open||person.ride||person.transport)return;
  if(e.key.toLowerCase()==='a'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){panel();return}
  if(e.key==='Escape'){reset();quiet();person.dest=null}
  if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();toggleShow()}
@@ -170,7 +171,9 @@ function inventory(id){
  if(verb==='look'){say(id==='scanner'&&s.tuned?'Kapsel 07 · Notkanal 43,6 MHz. Im Rauschen höre ich eine Stimme.':items[id][1]);reset();return}
  if(held===id)return reset();
  if(held){
-  if([held,id].sort().join()==='cord,rod'){
+  if([held,id].sort().join()==='bottle,reg'&&complete('b3')){
+   say('Flasche voll. Jetzt kann ich das Set an der Plattform unter dem Cockpit prüfen.')
+  }else if([held,id].sort().join()==='cord,rod'){
    remove('rod');remove('cord');s.bag.push('boom');say('Den Stab ausgezogen, die Leine halbiert. Fertig ist die Antennenstütze.');tone(870)
   }else say('Die beiden passen nicht zusammen.');
   reset();ui();return
@@ -180,6 +183,15 @@ function inventory(id){
 // Hit boxes and walk-to points in logical 480 by 200 scene coordinates.
 function obj(id,name,box,x,def,look,extra){return {id,name,box,x,default:def,look,extra}}
 function nearby(){
+ if(decks[s.room])return rescueObjects();
+ if(s.plotted&&(s.room==='hangar'||s.room==='canyon')){
+  const old=chapterObjects().filter(o=>!['cockpit','shuttle'].includes(o.id));
+  if(s.room==='hangar'){
+   old.find(o=>o.id==='power').box=[391,57,50,89];
+   if(seen('s4'))old.find(o=>o.id==='engine').box=[94,69,19,45]
+  }else if(seen('s4'))old.find(o=>o.id==='seven').box=[81,44,96,97];
+  return [...old,...rescueObjects()]
+ }
  switch(s.room){
  case 'canyon':case 'bridge':case 'hangar':return chapterObjects();
  case 'land':return [
@@ -214,6 +226,7 @@ function walk(x,y,action){
  person.dest={...path.shift(),path,action}
 }
 $('canvas').onclick=e=>{
+ if(s.room==='pit')return say('Der Sitzplan ist auf dem Bildschirm in der Mitte.');
  const b=e.currentTarget.getBoundingClientRect();
  const x=(e.clientX-b.left)*480/b.width,y=(e.clientY-b.top)*200/b.height;
  if(held||verb!=='go'){
@@ -227,6 +240,7 @@ function visit(o){
  if(v==='look'&&!item){
   person.dest=null;face();person.act=now;person.pose='inspect';say(o.look);return
  }
+ if(s.room==='pit'){quiet();handle(o.id,v,item);ui();return}
  const heights={relay:149,cord:159,pump:165,hose:162,pod:164,box:163,radar:162,ridge:155,cross:166,rotor:173,growth:178,gate:101,down:145,climb:163};
  walk(o.x,heights[o.id]||171,()=>{
   face();person.act=now;
@@ -280,6 +294,10 @@ function figureHeight(p){
  return s.room==='bridge'?bridgeHeight(p.x):suitHeight(p.y,s.room==='pod')
 }
 function handle(id,v,item){
+ if(s.plotted){
+  const o=nearby().find(o=>o.id===id);
+  if(o?.action)return rescueAction(o,item,v)
+ }
  if(secondSites[s.room])return secondAction(id,v,item);
  if(id==='down'&&!item)return descend();
  if(item){
@@ -397,6 +415,7 @@ function frame(t){
  if(dialog.open||document.hidden){requestAnimationFrame(frame);return}
  now+=dt;
  if(person.dest)advance(dt);
+ if(person.transport&&now-person.transport.start>=transportDuration(person.transport.mode))finishBed(person.transport.mode);
  if(person.ride&&now-person.ride.start>=1900){
   const {arrive}=person.ride;
   person.ride=null;$('game').inert=false;arrive()

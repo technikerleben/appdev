@@ -110,6 +110,7 @@ function panel(tab='status'){
    note((s.room==='bridge'?'Hier · ':'')+'Wracksteg','Von Kapsel 07 nach Osten, dann über dem Fluss bergauf. 6 % je Überquerung.');
    note((s.room==='hangar'?'Hier · ':'')+'Hangar','Durch das offene Tor am oberen Ende des Stegs.')
   }
+  if(s.plotted)note('Weg ins Wrack','Hangar rechts → Außenschleuse → Versorgungsflur. Links zur Krankenstation, rechts zum Maschinenraum. Aus dem Flur geht es unten zurück.');
   if(s.log.includes('trace'))note('Signalquelle',s.unlocked?'Flugschreiber der KEPLER.':'In der Silberschlucht.')
  }else if(tab==='scan'){
   const found=scans(),known=s.log.includes(activeSite());
@@ -129,6 +130,7 @@ function panel(tab='status'){
   else if(found.length)note('Offene Messorte',Object.keys(sites).filter(id=>!found.includes(sites[id])).map(id=>s.log.includes(id)?rooms[id]:'Unbesuchter Ort').join(' · '))
  }else{
   for(const id of [...s.log].reverse())note(String(s.log.indexOf(id)+1).padStart(2,'0')+'  /  '+records[id][0],records[id][1]);
+  if(seen('e2'))btn(body,'Drei Stimmen abspielen',()=>{dialog.close();finale()});
   if(s.plotted)btn(body,'Startfenster abspielen',()=>{dialog.close();flightPlan()});
   if(s.done)btn(body,'Funkspruch abspielen',()=>{dialog.close();ending()})
  }
@@ -145,8 +147,13 @@ function drawMap(el){
   }
   g.stroke()
  }
- const pts=s.done?{pod:[66,157],land:[157,93],ridge:[264,32],canyon:[360,176],bridge:[478,109],hangar:[602,54]}:{pod:[96,127],land:[320,155],ridge:[557,67]};
- g.setLineDash([6,6]);g.lineWidth=2;g.strokeStyle='#c9f4e3';g.beginPath();for(const point of Object.values(pts))g.lineTo(...point);g.stroke();g.setLineDash([]);
+ const inside=!!decks[s.room]||s.room==='hangar'&&seen('s1');
+ const pts=inside?{hangar:[76,84],lock:[210,84],hall:[378,84],med:[554,35],engine:[554,157]}:s.done?{pod:[66,157],land:[157,93],ridge:[264,32],canyon:[360,176],bridge:[478,109],hangar:[602,54]}:{pod:[96,127],land:[320,155],ridge:[557,67]};
+ g.setLineDash([6,6]);g.lineWidth=2;g.strokeStyle='#c9f4e3';g.beginPath();for(const [key,point]of Object.entries(pts)){
+  if(key==='engine')g.moveTo(...pts.hall);
+  g.lineTo(...point)
+ }
+ if(inside&&seen('e1')){pts.pit=[76,170];g.moveTo(...pts.hangar);g.lineTo(...pts.pit)}g.stroke();g.setLineDash([]);
  for(const [id,[x,y]]of Object.entries(pts)){
   const active=s.room===id,known=s.log.includes(id);
   g.fillStyle=g.strokeStyle=active?gold:known?aqua:silver;
@@ -161,6 +168,7 @@ function drawMap(el){
 }
 function ari(){
  const choices=[
+  ...(s.plotted?[['Aufgaben der Crew',jobHelp]]:[]),
   ['Was ist passiert?',flightTalk],
   ['Wie steht es um meinen Anzug?',()=>popup('Anzugdiagnose','Sauerstoff '+s.air+' %. Energie '+s.energy+' %. '+(s.cuff?'Am Handschuh entweicht keine Luft mehr.':'Am Handschuh ist ein Riss. Damit kommst du nur kurze Strecken weit.'),[
    ['Zeig mir die Systeme.',()=>panel()],['Zurück zum Funk',ari]])],
@@ -172,10 +180,10 @@ function ari(){
 }
 function flightTalk(){
  popup('ARI / Flugprotokoll','Die KEPLER ist beim Bremsmanöver auseinandergebrochen. Kapsel 03 hat uns auf Kharon IV abgesetzt. Ich habe den Aufprall als Landung verbucht.',[
-  ['Wie kommen wir hier weg?',()=>popup('ARI / Rückflug','Im Orbit wartet ein Rückkehrschiff. Uns fehlt eine Landefähre. '+(s.done?'Sieben hat eine im Hangar entdeckt.':'Ich würde zuerst die anderen Kapseln anfunken.'),[
+  ['Wie kommen wir hier weg?',()=>popup('ARI / Rückflug',s.plotted?rescueGoal():'Im Orbit wartet ein Rückkehrschiff. Uns fehlt eine Landefähre. '+(s.done?'Sieben hat eine im Hangar entdeckt.':'Ich würde zuerst die anderen Kapseln anfunken.'),[
     ['Kann unsere Kapsel starten?',()=>popup('ARI / Kapsel 03','Das Triebwerk liegt draußen. Selbst mit einer sehr langen Verlängerung wird das schwierig.',[['Und das Signal?',signalTalk],['Zurück zum Funk',ari]])],
     ['Zurück zum Funk',ari]])],
-  ['Wer hat es noch geschafft?',()=>popup('ARI / Besatzung',s.done?(s.seven?'Jona und Enna warten an der äußeren Schleuse.':'Sieben hat geantwortet. Halte den Funkkanal offen.'):s.tuned?'Kapsel 07 hat ein Signal gesendet. Ob dort noch jemand ist? Das müssen wir herausfinden.':'Ich habe beim Absturz weitere Kapseln gesehen. Schau dir den Funkspeicher am Radar an.',[
+  ['Wer hat es noch geschafft?',()=>popup('ARI / Besatzung',s.plotted?crewLocation():s.done?(s.seven?'Jona und Enna warten an der äußeren Schleuse.':'Sieben hat geantwortet. Halte den Funkkanal offen.'):s.tuned?'Kapsel 07 hat ein Signal gesendet. Ob dort noch jemand ist? Das müssen wir herausfinden.':'Ich habe beim Absturz weitere Kapseln gesehen. Schau dir den Funkspeicher am Radar an.',[
     ['Zeig mir die Karte.',()=>panel('map')],['Zurück zum Funk',ari]])],
   ['Zurück zum Funk',ari]
  ],'Funk beenden')

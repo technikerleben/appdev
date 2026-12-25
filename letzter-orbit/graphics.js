@@ -39,7 +39,8 @@ function line(ctx,x,y,u,v,size,c){
 function itemArt(id){
  const el=document.createElement('canvas');el.width=el.height=32;
  const c=el.getContext('2d'),r=painter(c),l=(...a)=>line(c,...a);
- if(id==='core'){
+ if(Object.hasOwn(rescueItems,id))drawSupply(c,id);
+ else if(id==='core'){
   r(6,5,20,20,gray);r(7,4,18,19,silver);r(8,5,16,17,deep);r(10,6,12,10,ink);
   for(let i=0;i<5;i++){r(9+i*3,23,2,4,gold);r(11+i*2,8,1,i%2?5:3,aqua)}
   r(10,17,12,3,orange);r(11,17,8,1,gold);r(19,5,4,2,white)
@@ -110,8 +111,8 @@ function astronaut(g,p,t,inside,repaired,height=suitHeight(p.y,inside)){
  const inspect=pose==='inspect'?pulse:0;
  const crouch=(pose==='low'||pose==='repair')?pulse:0;
  const reach=pose==='inspect'?.68*inspect:pulse;
- const hipY=-887+stride*(47+41*Math.cos(2*cycle))+reach*25+crouch*300+(p.ride?105:0);
- const lean=p.ride?-.11:.012+stride*.072+reach*.16+crouch*.46+inspect*.05;
+ const hipY=(p.seated?-211:-887)+stride*(47+41*Math.cos(2*cycle))+reach*25+crouch*300+(p.ride?105:0);
+ const lean=p.seated?-.28:p.ride?-.11:.012+stride*.072+reach*.16+crouch*.46+inspect*.05;
  let sheet=farSuit||suit;
  const draw=(name,x,y,angle=0,sx=1,sy=sx)=>{
   const [u,v,w,h,ox,oy]=parts[name];
@@ -127,6 +128,13 @@ function astronaut(g,p,t,inside,repaired,height=suitHeight(p.y,inside)){
  // For half of a cycle the grounded boot travels backwards at walking speed.
  // During recovery, lift it through a smooth arc. Solve for a forward knee.
  function leg(side){
+  if(p.seated){
+   const x=side*33;
+   draw('thigh',x,hipY,-1.47,1.05,1.22);
+   draw('shin',x+379,hipY+39,-1.39,1.05,1.17);
+   draw('boot',x+713,hipY+100,-1.36,1.05,1);
+   return
+  }
   const u=(cycle/Math.PI+(side<0?1:0))%2;
   const swing=Math.max(0,u-1);
   const x=side*-42;
@@ -286,7 +294,7 @@ function hullNumber(g,room){
  }
  g.restore()
 }
-for(const name of ['land','pod','ridge','canyon','bridge','hangar']){
+for(const name of ['land','pod','ridge','canyon','bridge','hangar','lock','hall','med','engine','pit']){
  const img=new Image();
  img.onload=()=>{
   const plate=document.createElement('canvas');plate.width=960;plate.height=400;
@@ -309,7 +317,8 @@ function render(s,p,t){
   let col=on?aqua:'#ff3315';g.fillStyle=col;g.fillRect(x-3,y-3,6,6);
   glow(x,y,12,col,.56+.42*Math.cos(4*a));g.fillStyle=light;g.fillRect(x-1,y-1,2,2)
  }
- if(room==='bridge'){
+ if(decks[room])drawDeck(g,s,p,t,glow,lamp);
+ else if(room==='bridge'){
   for(const [x,y] of [[134,157],[184,149],[231,142],[274,136],[314,131],[354,125],[390,119]]){
    glow(x,y,7,'#ff9126',.4+.22*Math.sin(3*a-x*.03))
   }
@@ -441,6 +450,8 @@ function render(s,p,t){
    for(let i=0;i<20;i++){g.fillStyle=gold;g.globalAlpha=(1-(a*.4+i*.13)%1);g.fillRect(310+i%9+Math.sin(i+a)*3,90-((a*.4+i*.13)%1)*22,.8,1)}
   }
  }
+ if(s.plotted&&['hangar','canyon'].includes(room))drawDeck(g,s,p,t,glow,lamp);
+ if(room==='pit'){g.restore();return}
  if(room==='land'||room==='ridge')foreground(g,room,p,a,false,glow);
  let actor=p,height=room==='bridge'?bridgeHeight(p.x):suitHeight(p.y,room==='pod');
  if(p.ride){
@@ -450,7 +461,7 @@ function render(s,p,t){
   line(g,26,0,actor.x-6,actor.y-32,2,red);
   line(g,26,0,actor.x-6,actor.y-32,1,gold)
  }
- g.restore();astronaut(g,actor,t,room==='pod',s.cuff,height);
+ g.restore();if(!p.transport)astronaut(g,actor,t,room==='pod',s.cuff,height);
  g.save();g.scale(2,2);
  if(room==='land'||room==='ridge'){
   foreground(g,room,p,a,true,glow);

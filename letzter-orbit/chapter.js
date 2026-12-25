@@ -22,7 +22,7 @@ Object.assign(records,{
 });
 function secondGoal(tip=false){
  const step=(goal,help)=>tip?help:goal;
- if(s.plotted)return 'Kapitel II abgeschlossen. Der Flugplan ist im Hangarcomputer gespeichert. Für den Start fehlt ein dritter Sauerstoffanschluss.';
+ if(s.plotted)return rescueGoal(tip);
  if(!s.chapter2)return step('Steige rechts vom Funkmast in die Silberschlucht hinab.',s.air<32?'Tanke in Kapsel 03 auf. Für den Abstieg brauchst du 32 % einschließlich Rückweg.':'Folge dem Pfeil rechts unterhalb des Funkmasts. Sieben hat dort ein Seil befestigt.');
  if(!s.seven)return step('Finde heraus, wo die Besatzung von Kapsel 07 ist.','Benutze die offene Luke von Kapsel 07 oder funke Sieben über den Hangarcomputer an.');
  if(!s.unlocked)return step('Untersuche den orangefarbenen Sender in der Schlucht.',s.log.includes('warn')?'Jona hat den Sender bereits entriegelt. Öffne das Gehäuse.':'Öffne den Flugschreiber und sende den Befehl im vierten Takt. Da ist die Leitung frei.');
@@ -82,6 +82,7 @@ function finishBridge(to){
  enter('hangar',39,1,'Die MÖWE! Ich erkenne den kleinen Vogel, den Enna auf die Tragfläche gemalt hat.')
 }
 function sevenRadio(){
+ if(seen('s1'))return popup('Kapsel 07 / Funk',crewLocation(),[['ARI fragen',jobHelp]],'Funk beenden');
  s.seven=true;record('seven');save();
  const message=s.plotted?'„Enna sagt, wir sollen ihren Platz freihalten. Sie hat noch nie einen Start der MÖWE verpasst.“':
   s.installed?'„Am Hangarcomputer kannst du jetzt die Startzeit berechnen.“':
@@ -165,7 +166,7 @@ function switchboard(){
 }
 function flightPlan(){
  s.plotted=true;record('plotted');ui();
- popup('Kapsel 07 / Startfenster','„Drei, wir sehen deine Flugbahn. In 47 Minuten kommt das Rückkehrschiff über den Horizont. Dann haben wir genau einen Versuch.“|„Eine Sache noch. Ennas Sauerstoffanschluss ist abgerissen. Wir sind drei. Die Fähre kann nur zwei versorgen.“|Kapitel II abgeschlossen · Der vierte Takt',[],'Weiter erkunden')
+ popup('Kapsel 07 / Startfenster','„Drei, wir sehen deine Flugbahn. In 47 Minuten kommt das Rückkehrschiff über den Horizont. Dann haben wir genau einen Versuch.“|„Eine Sache noch. Ennas Sauerstoffanschluss ist abgerissen. Wir sind drei. Die Fähre kann nur zwei versorgen.“|Kapitel II abgeschlossen · Der vierte Takt',s.room==='hangar'&&!seen('s1')?[[ 'Dem Klopfen rechts folgen',()=>visit(nearby().find(o=>o.id==='wheel')) ]]:[],'Weiter erkunden')
  const plot=document.createElement('div');
  plot.innerHTML=`<svg viewBox="0 0 440 118" role="img" aria-label="Aufstieg der MÖWE zum Rückkehrschiff in 47 Minuten" class="trajectory">
  <defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#1b374a"/></pattern></defs>
@@ -179,7 +180,10 @@ function flightPlan(){
  $('content').children[0].append(plot)
 }
 function terminal(){
- if(s.plotted)return flightPlan();
+ if(s.plotted)return popup('Hangar / MÖWE',rescueGoal(),[
+  ...(!seen('s1')?[['Dem Klopfen rechts folgen',()=>visit(nearby().find(o=>o.id==='wheel'))]]:[]),
+  ['Startfenster abspielen',flightPlan],['ARI fragen',jobHelp]
+ ],'Terminal verlassen');
  const diag=!s.grounded?'Am Triebwerk fehlt ein Kupferband.':!s.online?'Lass die Kühlung an. Sobald der Druck stabil ist, kannst du die Pumpe ausschalten. Dann reicht der Strom für die Navigation.':!s.installed?'Der Computer läuft. Setze den Chip am Cockpit ein.':'Wir wissen, wo das Schiff ist. Jetzt können wir die Startzeit berechnen.';
  popup('Hangar / MÖWE',diag,[
   ...(s.installed?[['Startzeit berechnen',flightPlan]]:[]),
