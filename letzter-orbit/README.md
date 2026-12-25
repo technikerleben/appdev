@@ -31,7 +31,8 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 - `systems.js` enthält Anzugdisplay, Umgebungsmessungen, Logbuch, Kartenansicht und Dialoge mit ARI.
 - `terrain.js` bestimmt die begehbaren Flächen, die Hindernisse und die kürzeste Verbindung über die sichtbaren Eckpunkte.
 - `voice.js` nutzt die Web Speech API und bevorzugt Geräte-Stimmen. Stimmenangebot und Netzwerkbedarf hängen vom Browser und vom Betriebssystem ab.
-- `graphics.js` zeichnet die Figur, die Inventarobjekte und die Umgebungsanimationen. Die logischen Szenenkoordinaten reichen von (0, 0) bis (480, 200).
+- `graphics.js` zeichnet die Figur und die Umgebungsanimationen. Die logischen Szenenkoordinaten reichen von (0, 0) bis (480, 200).
+- `equipment.js` verwaltet die transparenten Grafiken in `art/ausruestung.webp`. Gegenstände, Inventar und beide Darstellungen von Ennas Liege in Kapitel III und IV verwenden dieselbe Grafikdatei.
 - `art/` enthält elf Panoramen, den Vordergrund, den mehrteiligen Raumanzug und eine eigens gestaltete Pixelschrift.
 - `game.css` enthält die responsive Bedienoberfläche.
 

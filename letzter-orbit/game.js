@@ -413,7 +413,11 @@ function advance(dt){
 document.addEventListener('visibilitychange',()=>{previous=0});
 function frame(t){
  const dt=previous?Math.min(800,t-previous):0;previous=t;
- if(dialog.open||document.hidden){requestAnimationFrame(frame);return}
+ if(dialog.open||document.hidden){
+  // Let the handle finish moving under the pump dialog without advancing game time.
+  if(!document.hidden&&s.room==='engine'&&leverPose&&leverPose.value!==Number(!!s.pumping))render(s,person,now);
+  requestAnimationFrame(frame);return
+ }
  now+=dt;
  if(person.dest)advance(dt);
  if(person.transport&&now-person.transport.start>=transportDuration(person.transport.mode))finishBed(person.transport.mode);

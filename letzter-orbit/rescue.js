@@ -281,8 +281,8 @@ function rollBed(mode){
 function finishBed(mode){
  person.transport=null;$('game').inert=false;
  if(mode==='lift'){complete('e1');say('Beide an Bord. Ich steige vorn ins Cockpit.');return}
- if(mode){complete('a4');enter('hangar',258,1);say('Enna ist auf der Plattform. Jona steht am Hebel.');return}
- s.bedOut=true;enter('lock',171,1);say('Enna sieht mich an. Ich frage sie lieber, bevor wir weiterfahren.')
+ if(mode){complete('a4');enter('hangar',205,1);say('Enna ist auf der Plattform. Jona steht am Hebel.');return}
+ s.bedOut=true;enter('lock',94,1);say('Enna sieht mich an. Ich frage sie lieber, bevor wir weiterfahren.')
 }
 function rescueObjects(){
  const spot=(id,name,box,x,verb,look,action,extra)=>({...obj(id,name,box,x,verb,look,extra),action});
@@ -296,7 +296,7 @@ function rescueObjects(){
  if(s.room==='lock')return [
   door('hangar',[37,45,80,101],84,424,-1,'','exit left'),
   ...(!seen('a4')?[enna([209,103,64,52],196),jona([277,86,39,68],321)]:[]),
-  ...(s.bedOut&&!seen('a4')?[spot('cot','Liege',[118,117,86,44],180,'use','Sie ist bereit. Jetzt fehlt nur noch Ennas Zustimmung.',()=>crewTalk('enna'))]:[]),
+  ...(s.bedOut&&!seen('a4')?[spot('cot','Liege',[108,117,86,44],99,'use','Sie ist bereit. Jetzt fehlt nur noch Ennas Zustimmung.',()=>crewTalk('enna'))]:[]),
   spot('list','Packliste',[324,76,34,41],316,'look',records.hatchScan[1],()=>say(records.hatchScan[1])),
   door('hall',[383,46,74,98],404,232,1,'Kein Licht. Wenigstens blinkt der Sicherungskasten.','exit')
  ];
@@ -316,7 +316,7 @@ function rescueObjects(){
     ['Lange Schiene nehmen',()=>say('Die gehört an die Decke. So lang sind Ennas Beine nun auch wieder nicht.')]
    ])
   }),
-  ...(!s.bedOut?[spot('bed','Rettungsliege',[164,103,102,52],279,seen('a3')?'push':'use',seen('a3')?'Ich kann sie schieben.':'Auf der Zeichnung sind eine Beinschiene und ein Griff mit zwei Krallen.',stretcher)]:[]),
+  ...(!s.bedOut?[spot('bed','Rettungsliege',[164,103,102,55],279,seen('a3')?'push':'use',seen('a3')?'Ich kann sie schieben.':'Auf der Zeichnung sind eine Beinschiene und ein Griff mit zwei Krallen.',stretcher)]:[]),
   spot('cart','Sauerstoffwagen',[347,98,50,54],339,'use',seen('b1')?'Der Wagen hat eine eigene Leitung.':'Der Verteiler mit dem Dreieck ist angeschraubt.',item=>{
    if(seen('b1'))return say('Den Verteiler habe ich schon abgenommen.');
    if(item!=='tool')return say('Den Verteiler brauche ich. Wo ist mein Multitool?');
@@ -336,7 +336,7 @@ function rescueObjects(){
   spot('skyline','Horizont',[116,23,240,78],240,'look','Von hier sieht der Planet fast friedlich aus.',()=>say('Wir sehen uns. Hoffentlich aus einiger Entfernung.'))
  ];
  if(s.room==='canyon'&&seen('s4'))return [
-  spot('spare','Notfach unter der Rampe',[134,141,49,26],192,'open',seen('b2')?'Das Fach ist leer.':'Das Dreieck von der Packliste.',()=>{
+  spot('spare','Notfach unter der Rampe',[132,128,45,36],192,'open',seen('b2')?'Das Fach ist leer.':'Das Dreieck von der Packliste.',()=>{
    if(seen('b2'))return say('Das Fach ist leer. Die großen Flaschen links bleiben hier.');
    popup('Kapsel 07 / Notfach','Eine kleine versiegelte Flasche. Die Anzeige steht auf voll.',[['Ersatzflasche nehmen',()=>{complete('b2');say('Eine für Enna. Mein eigener Vorrat bleibt, wo er ist.')} ]])
   })
@@ -347,10 +347,10 @@ function rescueObjects(){
   spot('cockpit','Cockpit',[248,64,82,34],256,'use','Das Cockpit liegt direkt über der Ladeplattform.',boarding),
   spot('hold','Serviceklappe',[209,91,38,34],214,'open','Zwei Kufen auf dem kleinen Schild. Dahinter liegt der dritte Sitz.',thirdSeat),
   ...(seen('s4')?[
-   spot('stern','Tankklappe',[113,68,55,46],150,'open','Zwei Pfeile. Einer führt zur Fähre, der andere von ihr weg.',stern),
-   spot('port','Sauerstoffanschluss',[307,97,36,37],295,'use','Eine dreieckige Buchse für die Luft am dritten Platz.',oxygen),
-   spot('lift','Ladehebel',[350,111,34,45],344,'use','Drei Lampen. Liege, Luft und Treibstoff.',boarding),
-   ...(seen('a4')&&!seen('e1')?[enna([233,125,70,34],224),jona([314,133,34,33],304)]:[])
+   spot('stern','Tankklappe',[113,68,55,52],150,'open','Zwei Pfeile. Einer führt zur Fähre, der andere von ihr weg.',stern),
+   spot('port','Sauerstoffanschluss',[304,97,26,34],289,'use','Eine dreieckige Buchse für die Luft am dritten Platz.',oxygen),
+   spot('lift','Ladehebel',[350,111,34,45],389,'use','Drei Lampen. Liege, Luft und Treibstoff.',boarding),
+   ...(seen('a4')&&!seen('e1')?[enna([229,112,72,48],224),jona([330,98,20,59],306)]:[])
   ]:[])
  ]
 }

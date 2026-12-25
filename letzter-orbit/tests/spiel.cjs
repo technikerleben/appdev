@@ -13,7 +13,7 @@ function run(){
  }
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
  const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:()=>state,setItem:(k,v)=>state=v},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
- for(const script of ['terrain.js','graphics.js','voice.js','systems.js','chapter.js','kapitel-3/plan.js','rescue.js','deck.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ for(const script of ['terrain.js','graphics.js','equipment.js','voice.js','systems.js','chapter.js','kapitel-3/plan.js','rescue.js','deck.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  return (...keys)=>{
  for(const id of keys){
  function find(n){return n.tagName==='button'&&n.textContent===id?n:n.children.map(find).find(Boolean)} let b=doc.dialog.open?find(doc.content):doc.points.children.find(x=>x.id==='obj-'+id)||doc.items.children.find(x=>x.dataset.item===id.replace('@',''))||doc[id];

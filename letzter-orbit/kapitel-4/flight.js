@@ -355,7 +355,8 @@ function refreshFlight(){
     walkTo=null;quietFlight();
     if(id==='pair'&&(!known('tools')||known('fitted')))return say(known('fitted')?(known('secured')?'Beide Riegel sitzen.':'Ein Riegel klemmt noch.'):'Im Schrank links finde ich bestimmt welche.');
     selected=selected===id?'':id;refreshFlight()
-   });b.setAttribute('aria-pressed',selected===id)
+   });b.setAttribute('aria-pressed',selected===id);
+   if(id==='tool'||known('tools'))b.append(itemArt(id==='tool'?'tool':'rails'))
   }
  }
 }

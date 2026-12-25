@@ -36,37 +36,6 @@ function line(ctx,x,y,u,v,size,c){
  for(let i=0;i<190;i++){const a=i*.017,u=Math.cos(a)*20;r(20+u,13-u*.43+Math.sin(a)*3.2,2,2,ink);r(20+u,12-u*.43+Math.sin(a)*3.2,2,1,white)}
  r(36,16,1,5,aqua);r(34,18,5,1,aqua);r(4,5,2,2,white)
 }
-function itemArt(id){
- const el=document.createElement('canvas');el.width=el.height=32;
- const c=el.getContext('2d'),r=painter(c),l=(...a)=>line(c,...a);
- if(Object.hasOwn(rescueItems,id))drawSupply(c,id);
- else if(id==='core'){
-  r(6,5,20,20,gray);r(7,4,18,19,silver);r(8,5,16,17,deep);r(10,6,12,10,ink);
-  for(let i=0;i<5;i++){r(9+i*3,23,2,4,gold);r(11+i*2,8,1,i%2?5:3,aqua)}
-  r(10,17,12,3,orange);r(11,17,8,1,gold);r(19,5,4,2,white)
- }else if(id==='cable'){
-  for(const [w,col] of [[7,red],[5,orange],[2,gold]])l(7,23,22,8,w,col);
-  for(let i=0;i<4;i++)l(8+i*3,19-i*3,12+i*3,23-i*3,1,red);
-  for(const [x,y] of [[7,23],[23,7]]){
-   r(x-4,y-4,9,10,gray);r(x-4,y-4,9,8,silver);r(x-3,y-5,7,2,white);r(x-2,y-2,5,5,ink)
-  }
- }else if(id==='tool'){
-  l(6,23,21,8,5,gray);l(5,23,21,7,3,silver);l(4,22,12,14,6,red);l(4,21,12,13,5,orange);l(4,21,12,13,2,gold);
-  for(let i=0;i<3;i++)l(6+i*2,21-i*2,8+i*2,23-i*2,1,red);
-  r(17,7,10,7,gray);r(18,5,8,8,white);r(21,3,7,8,ink);l(17,7,21,3,2,white);l(22,12,27,7,2,silver);r(14,14,3,3,ink);r(14,14,2,2,aqua);
- }else if(id==='scanner'){
-  r(9,3,2,9,silver);r(9,3,2,2,orange);r(8,10,17,18,gray);r(7,9,17,17,silver);r(7,9,17,2,white);r(9,11,13,10,ink);r(10,12,11,8,'#105878');
-  l(11,17,14,17,1,aqua);l(14,17,16,13,1,aqua);l(16,13,17,16,1,aqua);r(18,16,3,1,aqua);r(10,23,6,2,deep);r(18,22,3,3,orange);r(17,7,5,2,orange);
- }else if(id==='hose'||id==='cord'){
-  for(let j=0;j<2;j++)for(let k=0;k<100;k++){let a=k*.057;r(14+9*Math.sin(a),12+8*Math.cos(a)+j*4,3,3,id==='hose'?(a<3?red:orange):(j?gold:white))}
-  r(14,19,4,7,silver);r(14,19,4,2,white);r(6,17,5,5,gray);r(6,17,4,3,white)
- }else if(id==='rod'){
-  l(4,24,24,4,4,gray);l(4,24,24,4,2,white);r(3,24,6,4,orange);r(23,4,5,5,gold)
- }else if(id==='boom'){
-  l(5,25,24,6,3,silver);l(5,25,24,6,1,white);l(12,2,29,19,2,gold);l(7,7,24,24,2,orange);r(13,14,5,5,gray);r(13,14,4,3,aqua)
- }
- return el
-}
 // Height and position are defined in the 480 × 200 walkable scene.
 function suitHeight(y,inside){
  return inside ? 118+(y-172)*.72 : 55+(y-172)*.46
@@ -351,14 +320,12 @@ function render(s,p,t){
   }
   glow(132,111,12,'#ff9b4c',.48+.18*Math.sin(a*3));
   if(!s.grounded&&!s.bag.includes('cable')){
-   line(g,421,140,441,148,3,red);line(g,421,139,441,147,1,gold)
+   gear(g,'cable',418,130,21,21)
   }
   if(s.unlocked){
-   g.fillStyle=ink;g.fillRect(368,130,21,11);
-   g.fillStyle=gray;g.fillRect(368,130,21,1);
    if(!s.installed&&!s.bag.includes('core')){
-    g.fillStyle=aqua;g.fillRect(372,133,12,4);glow(378,135,9,aqua,.55)
-   }
+    gear(g,'memory',364,127,28,17);glow(378,135,9,aqua,.38)
+   }else gear(g,'flap',364,125,28,19)
   }
  }else if(room==='hangar'){
   for(let i=0;i<3;i++){
@@ -377,8 +344,7 @@ function render(s,p,t){
   }
   g.globalAlpha=1;
   if(s.grounded){
-   line(g,115,106,108,121,3,red);line(g,108,121,140,108,3,red);
-   line(g,115,105,108,120,1,gold);line(g,108,120,140,107,1,gold);
+   g.save();g.translate(125,110);g.rotate(.66);gear(g,'cable',-7,-15,14,30);g.restore();
    sparks(g,119,108,t-p.repairAt)
   }else sparks(g,119,108,t%2300);
   glow(63,102,13,aqua,.2+.1*Math.sin(a*3));
@@ -392,11 +358,9 @@ function render(s,p,t){
   if(s.caseOpen)prop(g,'box',303,94,38,33);
   if(s.tuned)glow(216,99,9,aqua,.38+.2*Math.cos(a*4));
   glow(205,102,7,aqua,echo(a,.3));
-  if(s.pump)sparks(g,94,132,t-p.repairAt);
   if(s.pump){
-   for(const [w,col] of [[6,ink],[4,blue],[1,aqua]]){
-    g.beginPath();g.moveTo(93,134);g.bezierCurveTo(111,157,127,116,94,105);g.lineWidth=w;g.strokeStyle=col;g.stroke()
-   }
+   gear(g,'pump',65.5,96.5,45,55);
+   sparks(g,91,107,t-p.repairAt)
   }
   g.save();g.beginPath();g.rect(195,89,34,19);g.clip();g.translate(213,105);g.rotate(a*1.6);g.fillStyle='#54fffbc9';g.fillRect(0,0,20,.75);g.restore();
   glow(213,102,31,aqua,.1+.08*Math.sin(2*a))
@@ -416,8 +380,8 @@ function render(s,p,t){
   if(room==='land'){
    silk(g,a);
    if(s.pump||s.bag?.includes('hose')){
-    line(g,38,124,32,132,3,deep);line(g,32,132,32,140,3,deep);
-    line(g,39,124,33,132,1,gray)
+    // The removed hose leaves a pair of empty sockets on the hull.
+    gear(g,'ports',27,119,15,12)
    }
    glow(65,36,6,'#ff4532',.5+.45*Math.sin(a*4));
    glow(84,118,16,'#ff8500',.38+.2*Math.sin(a*5));
@@ -428,17 +392,13 @@ function render(s,p,t){
   }else{
    glow(317,107,21,'#ffaf53',.51+.16*Math.sin(15*a));
    if(s.mast){
-    line(g,445,43,421,131,1,white);line(g,445,43,457,123,1,white);
-    line(g,445,49,445,6,3,deep);line(g,446,49,446,6,1,white);
-    line(g,428,12,463,12,2,silver);glow(446,6,8,aqua,.8)
+    repairedMast(g);glow(446,5,8,aqua,.8)
    }
    lamp(454,68,s.mast);
    if(s.done){
-    const r=painter(g);
-    r(449,134,19,10,ink);r(450,135,17,7,gray);r(453,134,10,8,red);
-    for(let i=0;i<5;i++)r(453+i*2,135,1,6,gold);
-    line(g,463,137,478,147,3,ink);line(g,464,137,479,147,1,gold);
-    glow(451,137,4,aqua,.85)
+    shadowUnder(g,452,147,20);
+    for(let i=0;i<5;i++)line(g,456+i*.35,135,479+i*.35,146,1,i===2?gold:i===1?orange:ink);
+    gear(g,'winch',434,121,35,27);glow(466,136,4,aqua,.75)
    }
    if(s.mast)sparks(g,424,113,t-p.repairAt);
    if(s.done)for(let k=0;k<3;k++){

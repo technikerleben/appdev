@@ -44,3 +44,5 @@ button:disabled{opacity:.55}
  #game.film #choices{display:none}
  #game.film #task{min-height:31cqw}
 }
+
+#choices button canvas{width:1.45em;height:1.45em;order:-1;image-rendering:auto}

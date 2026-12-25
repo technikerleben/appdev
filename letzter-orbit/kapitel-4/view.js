@@ -126,23 +126,15 @@ function cockpit4(g,t){
 function corridor4(g,t,x){
  const r=painter(g);
  if(known('fitted')){
-  for(const y of [131,136]){
-   r(323,y,70,2,ink);r(324,y,68,1,white);r(323,y,6,2,gold)
-  }
-  r(384,143,6,2,known('secured')?aqua:orange)
+  g.save();g.translate(394,130);g.scale(-1,1);
+  gear(g,'rails',0,0,73,9);g.restore();
+  const secured=known('secured');
+  gear(g,'link',381,secured?136:132,9,7);
+  haze(g,385,141,6,secured?aqua:orange,.91)
  }
  haze(g,245,112,23,'#27d3ff',.24+.12*Math.sin(t*3));
  if(x===null)return;
- g.save();g.translate(x,149);
- for(const dx of [-28,28]){
-  line(g,dx,-3,-dx*.7,-15,3,ink);line(g,dx,-4,-dx*.7,-15,1,silver);
-  r(dx-3,-6,7,6,ink);r(dx-2,-5,4,3,silver)
- }
- r(-34,-8,68,3,gray);r(-39,-21,78,6,deep);r(-38,-21,76,3,silver);r(-35,-24,70,4,'#47bda9');
- g.save();g.scale(.5,.5);g.filter='hue-rotate(260deg)';
- astronaut(g,{x:-16,y:-23,face:1,act:-1200,phase:0,stride:0,seated:true},t*1000,false,true,54);
- g.restore();r(-4,-26,28,4,white);r(1,-27,3,9,orange);r(19,-27,3,9,orange);
- r(-29,-21,10,3,red);r(-26,-24,4,9,red);g.restore()
+ rescueCot(g,x,149,t*1000,true)
 }
 function paintFlight(time){
  const g=ctx,t=time/1000;
@@ -184,8 +176,8 @@ function paintFlight(time){
   const bg=flightImages[f.room];if(bg?.naturalWidth)g.drawImage(bg,0,0,480,200);
   if(f.room==='bay'){
    if(k==='transfer'){
-    g.fillStyle='#0a1634';g.fillRect(13,64,43,81);
-    g.fillStyle='#7ededa';g.fillRect(13,65,1,79);
+    gear(g,'ramp',4,48,61,102);
+    haze(g,35,143,18,'#8affff',.42);
     corridor4(g,t,29+490*ease(u))
    }else corridor4(g,t,null)
   }else{
