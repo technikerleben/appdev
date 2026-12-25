@@ -13,6 +13,11 @@ const rescueItems={
 const seen=id=>s.log.includes(id);
 const ready=id=>plan.available(plan.byId[id],new Set(s.log));
 Object.assign(records,{
+ examStart:['Ennas Anzug','ARI meldet normale Werte. Enna sagt „Gut“.'],
+ toeColor:['Beide Füße','Die Zehen am verletzten Bein waren blasser als am anderen Fuß.'],
+ toeTest:['Farbprobe','Nach leichtem Druck kam die Farbe nur langsam zurück.'],
+ toeFeeling:['Ennas Antwort','Erst auf Nachfrage hat Enna gesagt, dass sie die Berührung kaum spürt.'],
+ wrapping:['Jonas Notverband','Jona hat den Verband mit zwei Kabelbindern gesichert. Sehr gründlich.'],
  lock:['Außenschleuse','Hier haben sich Jona und Enna in Sicherheit gebracht. Die Tür rechts führt in den Versorgungsflur.'],
  hall:['Versorgungsflur','Links geht es in die Krankenstation, rechts in den Maschinenraum. In der Mitte steht das Gepäckband.'],
  med:['Krankenstation','Meine letzte Schicht ist kaum einen Tag her. Es kommt mir vor wie ein Jahr.'],
@@ -30,6 +35,7 @@ const journal3={
  s2:'Wir brauchen die Liege aus der Krankenstation, Luft für Enna und Treibstoff für die MÖWE.',
  s3:'Das Gepäckband hat eine Sicherung weniger. Ich habe dafür das passende Kupferstück.',
  s4:'Der Flur hat wieder Strom. Links liegt die Krankenstation, rechts der Maschinenraum. Die Ladeplattform ist auch wieder da.',
+ a0:'Der Verband saß zu fest. Enna spürt ihre Zehen wieder. Beim Transport bleibe ich an ihrem Bein.',
  a1:'Sitz drei ist umgeklappt. Der Griff darunter passt an die Liege.',a2:'Ich habe die kurze Schiene für Ennas Bein.',
  a3:'Griff und Schiene sitzen. Die Rollen sind frei.',a4:'Enna liegt auf der Plattform. Jona wartet bei ihr am Ladehebel.',
  b1:'Der Verteiler vom Wagen hat einen dreieckigen Anschluss.',b2:'Die kleine Flasche unter der Rampe ist voll.',
@@ -67,10 +73,11 @@ function rescueHint(id){
  if(id==='s2')return 'Rede in der Schleuse noch mit '+(s.metEnna?'Jona.':s.metJona?'Enna.':'Enna und Jona.');
  if(id==='s3')return s.cover?'Benutze das Multitool mit dem Halter am Gepäckband.':'Öffne die Wartungsklappe am Gepäckband im Flur.';
  if(id==='s4')return s.linked?'Wähle „Drücke“ am Sicherungskasten im Flur.':'Benutze das Kupferstück mit dem Sicherungskasten im Flur.';
+ if(id==='a0')return (examining?'':'Wähle im Gespräch mit Enna in der Schleuse „Zeig mir das Bein“. ')+'Benutze das Multitool mit dem Verband. Die Kabelbinder sitzen zu eng.';
  if(id==='a1')return s.folded?'Nimm den Haltegriff an der offenen Serviceklappe der MÖWE.':'Öffne die Serviceklappe an der Seite der MÖWE.';
  if(id==='a2')return 'Öffne den Schrank links in der Krankenstation und nimm die kurze Beinschiene.';
  if(id==='a3')return s.fitFirst==='rail'?'Benutze die Beinschiene mit der Rettungsliege.':s.fitFirst==='splint'?'Benutze den Haltegriff mit der Rettungsliege.':'Benutze den Haltegriff und die Beinschiene nacheinander mit der Rettungsliege.';
- if(id==='a4')return s.bedOut?'Rede mit Enna in der Schleuse. Frag sie, ob sie bereit ist.':'Wähle „Drücke“ an der Rettungsliege in der Krankenstation.';
+ if(id==='a4')return s.bedOut?'Rede mit Enna in der Schleuse. Frag sie, ob sie bereit ist.':(examining?'Geh zurück in die Schleuse. ':'')+'Wähle „Drücke“ an der Rettungsliege in der Krankenstation.';
  if(id==='b1')return 'Benutze das Multitool mit dem Sauerstoffwagen rechts in der Krankenstation.';
  if(id==='b2')return s.spareOpen?'Nimm die Ersatzflasche aus dem offenen Notfach an Kapsel 07.':'Öffne das Notfach unter der Rampe von Kapsel 07. Vom Hangar geht es links über den Steg dorthin.';
  if(id==='b3')return 'Benutze die Ersatzflasche mit dem Verteiler im Inventar.';
@@ -84,7 +91,10 @@ function rescueHint(id){
  return plan.byId[id].hint
 }
 function rescueGoal(tip=false){
+ if(examining&&!seen('a0'))return tip?rescueHint('a0'):'Finde heraus, wie es Enna geht.';
+ if(examining)return 'Ennas Bein ist versorgt. Geh zurück in die Schleuse.';
  if(seen('e2'))return 'Kapitel III abgeschlossen. Alle drei sind an Bord. Der Start folgt in Kapitel IV.';
+ if(s.room==='lock'&&ready('a0'))return tip?rescueHint('a0'):'Untersuche Ennas Bein, bevor ihr sie auf die Liege hebt.';
  const job=plan.nodes.find(n=>ready(n.id));
  if(tip)return rescueHint(job.id);
  if(!seen('s1'))return s.room==='hangar'?'Jona klopft von innen. Suche das Handrad ganz rechts im Hangar.':'Jona und Enna warten hinter der Seitentür im Hangar. Geh über den Wracksteg zurück zur MÖWE.';
@@ -110,6 +120,7 @@ function clue3(id){
   s2:'Die beiden kennen unterschiedliche Teile des Schiffs.',
   s3:'Zwei gelbe Blitze. Welches Gerät darf heute ausfallen?',
   s4:s.linked?'Gelb heißt hier, dass der Test noch aussteht.':'Die Sicherung hat zwei versetzte Löcher. Danach fehlt noch der Test.',
+  a0:seen('examStart')?'Ich messe, was im Anzug passiert. Was spürt Enna an den Zehen?':'Frag Enna, ob du dir ihr Bein ansehen darfst.',
   a1:s.folded?'Die Stange unter dem Sitz hat zwei Krallen. Die kenne ich von der Liege.':'Enna hat den dritten Sitz selbst umgebaut. Schau an der Seite der MÖWE nach dem Kufenzeichen.',
   a2:'Du kennst die Krankenstation besser als ich. Was passt zu Ennas Bein?',
   a3:'Vergleiche die Zeichnung auf der Liege mit deinem Inventar.',
@@ -135,6 +146,10 @@ function sideDoor(){
  }]],'Noch warten')
 }
 function crewTalk(who){
+ if(s.bedOut&&!seen('a0'))return popup('Außenschleuse',[
+  ['suit','Die Liege ist da. Bevor wir dich bewegen, sehe ich mir dein Bein an.'],
+  ['enna','Solange du mir vorher sagst, was du machst.']
+ ],[['Zeig mir das Bein',askExam]],'Warte noch');
  if(s.bedOut&&!seen('a4'))return popup('Außenschleuse',[
   ['suit','Die Schiene ist gepolstert. Ich bleibe bei deinem Bein. Enna, bist du so weit?'],['enna','Ja. Jona, du nimmst das Fußende. Und ihr sagt mir vorher, wenn ihr mich anhebt.'],
   ['radio','Versprochen. Bis zur MÖWE ist alles frei.']
@@ -143,11 +158,11 @@ function crewTalk(who){
  if(seen('s2'))return popup('Außenschleuse',who==='enna'?
   [['enna',seen('a1')?'Du hast den Griff. Die Liege steht in der Krankenstation.':'Mein Sitz lässt sich umklappen. Dahinter steckt der Griff für die Liege.']]:
   [['radio',seen('s4')?'Die Tür zur Krankenstation ist links. Rechts geht es zum Tankstand.':'Auf dem Gepäckband ist derselbe Blitz wie am Sicherungskasten.']],
-  [['ARI fragen',jobHelp]],'Weiter');
+  [...(who==='enna'&&ready('a0')?[['Zeig mir das Bein',askExam]]:[]),['ARI fragen',jobHelp]],'Weiter');
  if(who==='enna')remember('metEnna');else remember('metJona');
  if(s.metEnna&&s.metJona)complete('s2');
  const lines=who==='enna'?[
-  ['enna',seen('enna')?'Du hast versprochen, mich abzuholen.':'Wenn du fragst, wie es mir geht, sage ich „gut“.'],
+  ['enna',seen('enna')?'Du hast versprochen, mich abzuholen.':'Da bist du ja. Jona wollte mich schon tragen.'],
   ['suit','Ich sehe mir erst dein Bein an. Wie kriegen wir dich in die MÖWE, ohne dass du aufstehen musst?'],
   ['enna','Klapp den dritten Sitz um. Da passen die Kufen von deiner Liege rein. Den Griff findest du unterm Sitz.'],
   ['suit','Jona wollte da doch Gepäck unterbringen.'],['enna','Gut, dass ich nicht auf ihn gehört habe.']
@@ -156,7 +171,7 @@ function crewTalk(who){
   ['suit','Und wie kriegen wir Luft für drei?'],
   ['radio','Unter der Rampe von Sieben liegt eine kleine Flasche. Schau auf die Packliste. Ich bleibe bei Enna.']
  ];
- popup(who==='enna'?'Enna / Der dritte Sitz':'Jona / Der dunkle Flur',lines,[],'Weiter')
+ popup(who==='enna'?'Enna / Der dritte Sitz':'Jona / Der dunkle Flur',lines,who==='enna'&&ready('a0')?[['Zeig mir das Bein',askExam]]:[],'Weiter')
 }
 function conveyor(item){
  if(seen('s3'))return say('Nur noch der leere Halter. Die Koffer müssen heute laufen.');
@@ -294,14 +309,15 @@ function finale(){
 }
 // Only persist the departure and the arrival. Reloading mid-journey keeps the stretcher in reach.
 function rollBed(mode){
+ if(mode===true&&!ready('a4'))return say('Erst sehe ich mir Ennas Bein an.');
  person.transport={mode,start:now};person.stride=0;person.dest=null;
  $('game').inert=true;tone(250,.3)
 }
 function finishBed(mode){
  person.transport=null;$('game').inert=false;
  if(mode==='lift'){complete('e1');say('Beide an Bord. Ich steige vorn ins Cockpit.');return}
- if(mode){complete('a4');enter('hangar',205,1);say('Enna ist auf der Plattform. Jona steht am Hebel.');return}
- s.bedOut=true;enter('lock',94,1);say('Enna sieht mich an. Ich frage sie lieber, bevor wir weiterfahren.')
+ if(mode){if(!complete('a4'))return;enter('hangar',205,1);say('Enna ist auf der Plattform. Jona steht am Hebel.');return}
+ s.bedOut=true;enter('lock',94,1);say(seen('a0')?'Enna sieht mich an. Ich frage sie lieber, bevor wir weiterfahren.':'Die Liege ist da. Jetzt sehe ich mir Ennas Bein an.')
 }
 // Inventory combinations are checked separately. Looking is always possible.
 function rule(kind,verbs,replies={}){
@@ -344,19 +360,21 @@ function rescueObjects(){
    id==='lever'&&s.pumping?fullLever:
    id==='spare'&&s.spareOpen?openSpare:
    id==='hold'&&s.folded?foldedSeat:rescueRules[id];
-  return {...obj(id,name,box,x,verb,look,extra),...commands,action}
+  const o={...obj(id,name,box,x,verb,look,extra),...commands,action};
+  if(id==='patient'&&ready('a0'))o.allowed=[...o.allowed,'use'];
+  return o
  }
  const door=(to,box,x,at,face,first,extra='')=>spot('to'+to,rooms[to],box,x,'go','Hier geht es zum Bereich „'+rooms[to]+'“.',()=>{
   if(to==='hall'&&!seen('s2'))return say(rescueHint('s2'));
   if((to==='engine'||to==='med')&&!seen('s4'))return say('Die Tür rührt sich nicht. Am Sicherungskasten blinkt etwas.');
   enter(to,at,face,first)
  },extra);
- const enna=(box,x)=>spot('patient','Enna',box,x,'talk','Enna hält das Bein ganz still. Sie hat mich längst gesehen.',()=>crewTalk('enna'));
+ const enna=(box,x)=>spot('patient','Enna',box,x,'talk',seen('a0')?'Enna hält das Bein ruhig. Sie hat mich längst gesehen.':'Enna hält ihr Bein ganz still. Jona hat es verbunden.',(_,v)=>v==='use'?askExam():crewTalk('enna'));
  const jona=(box,x)=>spot('jona','Jona',box,x,'talk','Anzug heil, Visier klar. Jona geht es gut.',()=>crewTalk('jona'));
  if(s.room==='lock')return [
   door('hangar',[37,45,80,101],84,424,-1,'','exit left'),
   ...(!seen('a4')?[enna([209,103,64,52],196),jona([277,86,39,68],321)]:[]),
-  ...(s.bedOut&&!seen('a4')?[spot('cot','Liege',[108,117,86,44],99,'use','Sie ist bereit. Jetzt fehlt nur noch Ennas Zustimmung.',()=>crewTalk('enna'))]:[]),
+  ...(s.bedOut&&!seen('a4')?[spot('cot','Liege',[108,117,86,44],99,'use',seen('a0')?'Sie ist bereit. Jetzt fehlt nur noch Ennas Zustimmung.':'Die Liege ist bereit. Ennas Bein muss ich mir noch ansehen.',()=>crewTalk('enna'))]:[]),
   spot('list','Packliste',[324,76,34,41],316,'look',records.hatchScan[1]),
   door('hall',[383,46,74,98],404,232,1,'Kein Licht. Wenigstens blinkt der Sicherungskasten.','exit')
  ];

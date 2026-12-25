@@ -40,6 +40,13 @@ function visit(done){
  return paths
 }
 const paths=visit(new Set());
+assert(!available(byId.a0,new Set(['s1'])));
+assert(available(byId.a0,new Set(['s1','s2'])));
+const beforeTransport=new Set(['s1','s2','s3','s4','a1','a2','a3']);
+assert(!available(byId.a4,beforeTransport));
+beforeTransport.add('a0');
+assert(available(byId.a4,beforeTransport));
+assert(!available(byId.a4,new Set(['s1','s2','a0'])));
 for(const order of ['abc','acb','bac','bca','cab','cba']){
  const done=new Set();
  for(const group of ['start',...order,'end']){

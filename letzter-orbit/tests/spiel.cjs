@@ -7,17 +7,17 @@ function run(checkScene){
  const brush=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(t,k)=>t[k]||(()=>{})});
  class Element{
  constructor(tag){this.tagName=tag;this.children=[];this.style={};this.dataset={};this.scrollLeft=0;this.scrollWidth=this.clientWidth=960;this.classList={toggle(){}}}
- setAttribute(k,v){this[k]=v} append(child){this.children.push(child)} replaceChildren(){this.children=[]}
+ setAttribute(k,v){this[k]=v} append(...children){this.children.push(...children)} replaceChildren(){this.children=[]}
  querySelectorAll(){return this.children.filter(i=>i.tagName==='button')}getContext(){return brush}
  animate(){}showModal(){this.open=true}close(){this.open=false}
  }
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
  const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:()=>state,setItem:(k,v)=>state=v},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
- for(const script of ['terrain.js','graphics.js','equipment.js','voice.js','systems.js','chapter.js','kapitel-3/plan.js','rescue.js','deck.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ for(const script of ['terrain.js','graphics.js','equipment.js','voice.js','systems.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','deck.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  if(checkScene)return checkScene(context,doc);
  return (...keys)=>{
  for(const id of keys){
- function find(n){return n.tagName==='button'&&n.textContent===id?n:n.children.map(find).find(Boolean)} let b=doc.dialog.open?find(doc.content):doc.points.children.find(x=>x.id==='obj-'+id)||doc.items.children.find(x=>x.dataset.item===id.replace('@',''))||doc.verbs.children.find(x=>x.id===id)||doc[id];
+ function find(n){return n.tagName==='button'&&n.textContent===id?n:(n.children||[]).map(find).find(Boolean)} let b=doc.dialog.open?find(doc.content):doc.points.children.find(x=>x.id==='obj-'+id)||doc.items.children.find(x=>x.dataset.item===id.replace('@',''))||doc.verbs.children.find(x=>x.id===id)||doc[id];
  assert(b?.onclick,'Missing '+id+' '+state);b.onclick();for(let j=0;j<ticks;j++)raf(ts+=400)
  }
  return JSON.parse(state)
@@ -131,7 +131,17 @@ assert.equal(click().fitFirst,'rail');assert(!click().bag.includes('rail'));
 click=run();click('splint','bed','bed');assert.equal(click().room,'med');
 click('push','bed');
 check('a3');check('c4');assert.equal(click().room,'lock');assert(click().bedOut);
-click=run();click('patient','Warte noch','jona','Gemeinsam zur MÖWE','patient','Plattform hochfahren','cockpit');
+const waitingForExam=state;
+click=run();click('patient','Warte noch','jona','Warte noch','cot','Zeig mir das Bein','Noch warten');
+assert(!click().log.includes('a0')&&!click().log.includes('a4'));
+click('use','patient','Bein ansehen','look','toes','push','toes','talk','askEnna','look','bandage');
+for(const id of ['toeColor','toeTest','toeFeeling','wrapping'])check(id);
+assert(!click().log.includes('a0'));
+click=run();click('patient','Zeig mir das Bein','Bein ansehen','tool','bandage','examExit');
+check('a0');assert(!click().log.includes('a4'));
+click('patient','Warte noch','jona','Gemeinsam zur MÖWE');
+const afterTransport=state;
+click('patient','Plattform hochfahren','cockpit');
 check('e1');assert.equal(click().room,'pit');
 click('seats','Besatzungstest','03 · Fracht','Besatzungstest','Hier. Alle an Bord.','Weiter erkunden');check('e2');
 assert.equal(click().bag.length,2);
@@ -140,7 +150,9 @@ assert(!click().log.includes('s1')&&click().plotted&&click().room==='hangar'&&cl
 console.log('Chapter III: six items, restart, return, transport, interrupted repairs, pumping, seating and end OK');
 // Full run without either directional verb, including the fuse and the lever.
 state=atStart;click=run();
-click('wheel','Handrad drehen','patient','Weiter','jona','Weiter','tohall','belt','tool','belt','link','fuse','use','fuse');check('s4');
+click('wheel','Handrad drehen','patient','Weiter','jona','Weiter','patient','Zeig mir das Bein','Bein ansehen','use','toes','talk','toes','tool','bandage','examExit');
+check('toeTest');check('toeFeeling');check('a0');
+click('tohall','belt','tool','belt','link','fuse','use','fuse');check('s4');
 click('toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','Tankstand verlassen');
 assert(!click().log.includes('c3'));
 click('tohall','tolock','tohangar','scanner','stern','hold','use','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','splint','bed','rail','bed','use','bed','patient','Gemeinsam zur MÖWE');
@@ -153,7 +165,7 @@ assert.equal(click().fitFirst,'splint');assert(!click().bag.includes('splint'));
 click=run();click('tohall','tolock','tohangar','hold','take','hold','wheel','tohall','tomed','rail','bed');check('a3');
 ticks=1;click('use','bed');ticks=24;click=run();
 assert.equal(click().room,'med');assert(!click().bedOut);
-click('use','bed','patient');ticks=1;click('Gemeinsam zur MÖWE');ticks=24;
+click('use','bed','use','patient','Bein ansehen','tool','bandage','examExit','patient');ticks=1;click('Gemeinsam zur MÖWE');ticks=24;
 click=run();assert.equal(click().room,'lock');assert(click().bedOut);
 click('patient','Gemeinsam zur MÖWE');check('a4');assert.equal(click().energy,0);
 console.log('Chapter III: old save, Enna first, no battery, hints, interrupted stretcher trips OK');
@@ -167,5 +179,52 @@ const oldPort={...JSON.parse(lit),room:'hangar',connected:true,bag:['tool','scan
 oldPort.log.push('b1','b2','b3');state=JSON.stringify(oldPort);click=run();
 assert(!click().bag.includes('pack'));click('use','port');check('b4');
 console.log('Legacy saves with attached parts OK');
+// The visible clues must work with speech switched off, in any order.
+state=waitingForExam;
+run((context,doc)=>{
+ const ev=code=>vm.runInContext(code,context);
+ const lines=()=>doc.examLines.children.map(row=>row.children[1]).join(' ');
+ const act=(v,id)=>{
+  const button=doc.verbs.children.find(b=>b.id===v)||doc.items.children.find(b=>b.dataset.item===v);
+  button.onclick();doc.points.children.find(b=>b.id==='obj-'+id).onclick();
+  return lines()
+ };
+ const before=JSON.parse(state);
+ ev('askExam()');assert(doc.exam.hidden);
+ doc.content.children.find(b=>b.textContent==='Bein ansehen').onclick();
+ assert(!doc.exam.hidden&&doc.canvas.hidden);
+ assert.equal(lines(),'Alle Werte normal. Gut.');
+ assert.doesNotMatch(ev("clue3('a0')"),/Multitool|Kabelbinder/);
+ assert.match(ev('rescueGoal(true)'),/Multitool/);
+ assert.match(act('look','readout'),/Puls und Atmung normal/);
+ assert.match(act('look','toes'),/blasser/);
+ for(const v of ['push','use'])assert.match(act(v,'toes'),/langsam/);
+ assert.match(act('talk','askEnna'),/Wie deutlich.*Kaum/);
+ for(const v of ['pull','open'])assert.match(act(v,'bandage'),/Kabelbinder/);
+ assert.match(act('scanner','bandage'),/normal/);
+ assert.match(act('tool','knee'),/Enna nicht/);
+ assert.match(act('use','knee'),/in Ruhe/);
+ const after=JSON.parse(state);
+ assert(!after.log.includes('a0'));
+ assert.deepEqual({...after,log:before.log},before);
+ assert.match(act('tool','bandage'),/Farbe kommt zurück.*Oh. Das war wohl nicht gut.*Frag noch mal/);
+ assert.equal(doc.exam.dataset.done,'true');
+ assert.match(act('talk','askEnna'),/wieder/);
+ act('tool','bandage');
+ assert.equal(JSON.parse(state).log.filter(id=>id==='a0').length,1);
+ act('go','examExit');assert(doc.exam.hidden&&!doc.canvas.hidden)
+});
+// Saves from either side of the transfer have no examination fields.
+state=waitingForExam;click=run();
+assert(!click().log.includes('a0'));
+click('patient','Zeig mir das Bein','Bein ansehen','tool','bandage','examExit');
+check('a0');assert(!click().log.includes('a4'));
+const previousTransport=JSON.parse(afterTransport);
+previousTransport.log=previousTransport.log.filter(id=>!['a0','examStart','toeColor','toeTest','toeFeeling','wrapping'].includes(id));
+state=JSON.stringify(previousTransport);click=run();check('a0');check('a4');
+click=run();assert.equal(click().log.filter(id=>id==='a0').length,1);
+click('lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
+check('e2');
+console.log('Chapter III: examination, consent and migration before and after transfer OK');
 state=atStart;
 run(require('./verben.cjs'));

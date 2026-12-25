@@ -8,7 +8,7 @@ const plan = (() => {
  const objects = {tool:'Multitool',scanner:'Scanner',link:'Kupferstück',rail:'Haltegriff',splint:'Beinschiene',reg:'O₂-Verteiler',bottle:'Ersatzflasche',pack:'Sauerstoff-Set'};
  const groups = [
   ['start','Der Weg ins Wrack','Die Crew finden und das Licht einschalten.'],
-  ['a','Enna bergen','Die Liege zur MÖWE bringen.'],
+  ['a','Enna bergen','Enna untersuchen und die Liege vorbereiten.'],
   ['b','Luft für drei','Den defekten Anschluss umgehen.'],
   ['c','Treibstoff','Den richtigen Tankweg finden.'],
   ['end','Drei an Bord','Die Systeme gemeinsam prüfen.']
@@ -43,6 +43,12 @@ const plan = (() => {
   'Ohne Ersatzteil leuchtet nur die unterbrochene Leitung. Der Taster verbraucht nichts.',
   'Die beiden Zapfen passen in den Halter unter dem Prüftaster.',[],['link']);
 
+ step('a0','Ennas „Gut“','lock',['s2'],
+  'ARI meldet normale Werte. Enna sagt „Gut“. Ihre Zehen sind blasser als am anderen Fuß.',
+  'Enna um Erlaubnis bitten. Zehen ansehen, vorsichtig prüfen und nachfragen. Den Verband ansehen und die Kabelbinder mit dem Multitool lösen. Wer es gleich erkennt, kann direkt handeln.',
+  'Die Farbe kehrt zurück. Enna spürt die Berührung wieder. Jetzt kann sie dem Transport zustimmen.',
+  'Die Anzeige kennt nur den Anzug. Knie und falsche Werkzeuge ändern nichts. Die leere Liege darf schon in die Schleuse.',
+  'Vergleiche, was Enna spürt, mit dem, was dir der Anzug anzeigt.');
  step('a1','Der fehlende Griff','hangar',['s4'],
   'Am Laderaum der MÖWE zeigt ein Schild zwei Kufen mit einem waagerechten Strich dazwischen. Die Griffstange steckt unter der Sitzfläche. Enna kennt den Umbau.',
   'Die Serviceklappe öffnen. Sitz drei klappt um. Am freigelegten Griff „Ziehe“, „Nimm“ oder „Benutze“ wählen.',
@@ -61,7 +67,7 @@ const plan = (() => {
   'Beide Teile sitzen. Die Rollen sind frei.',
   'Mit nur einem Teil zeigt die Zeichnung das fehlende Gegenstück. Nichts geht verloren.',
   'Die kurze Schiene passt in die Liege. Mit dem Griff kannst du sie vom Boden lösen.',[],['rail','splint']);
- step('a4','Zusammen schieben','lock',['a3'],
+ step('a4','Zusammen schieben','lock',['a3','a0'],
   'Die freien Rollen zeigen zum Flur. Auf dem Boden läuft eine breite Spur zurück zur Schleuse.',
   'In der Krankenstation „Drücke“ oder „Benutze“ an der Liege wählen. Kurze Fahrt durch den geöffneten Flur. In der Schleuse Enna fragen, ob sie bereit ist. Jona hilft Enna auf die Liege. Gemeinsam zur Plattform im Hangar rollen.',
   'Enna wartet gesichert auf der Plattform, sie atmet weiter aus ihrem eigenen Tank. Jona steht am Ladehebel. Der Weg durch die Schleuse bleibt frei. Die beiden sprechen ab jetzt von hier aus.',

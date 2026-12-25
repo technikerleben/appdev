@@ -16,6 +16,7 @@
 <script defer src="/letzter-orbit/chapter.js"></script>
 <script defer src="/letzter-orbit/kapitel-3/plan.js"></script>
 <script defer src="/letzter-orbit/rescue.js"></script>
+<script defer src="/letzter-orbit/examination.js"></script>
 <script defer src="/letzter-orbit/deck.js"></script>
 <script defer src="/letzter-orbit/game.js"></script>
 <script defer src="/letzter-orbit/intro.js"></script>
@@ -35,6 +36,47 @@
 </header>
 <section id="viewport"><section id="world" aria-label="Spielwelt">
 <div id="scene"><canvas id="canvas" width="960" height="400"></canvas>
+<!-- Temporary suit schematic. Keep the 480 × 200 hit areas when the final close-up arrives. -->
+<section id="exam" aria-label="Ennas Bein untersuchen" hidden>
+ <svg viewBox="0 0 480 142" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+   <pattern id="eqGrid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#264253" stroke-width=".6"/></pattern>
+   <pattern id="wrap" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+    <rect width="16" height="16" fill="#d2c8ae"/><path d="M0 0V16M14 0V16" stroke="#948975" stroke-width="2"/><path d="M2 0V16" stroke="#fff1d2" stroke-width="2"/>
+   </pattern>
+  </defs>
+  <rect width="480" height="142" fill="url(#eqGrid)"/>
+  <path d="M0 39H480M0 140H480" stroke="#4b6674"/>
+  <path d="M116 20H181L186 14L190 26L197 7L201 31L206 20H216M264 20H326" fill="none" stroke="#62f5e2"/>
+  <text x="240" y="24" font-size="12" text-anchor="middle" fill="#c6f4f1">07</text>
+  <g stroke="#0a1120" stroke-width="3" stroke-linejoin="round">
+   <path d="M0 49H100L115 54H164L207 59L344 70L359 98L279 107H99L89 111H0" fill="#687689"/>
+   <path d="M0 49H87L99 56V95L85 101H0M173 58H210V94H173" fill="#bdc8c9"/>
+   <path d="M78 50V103M185 59V99" stroke="#e28147" stroke-width="9"/>
+   <path d="M91 53V104M101 57V101M176 59V102" stroke="#354254" stroke-width="6"/>
+   <path d="M118 51H156L170 65V91L156 106H118L106 93V65Z" fill="#3c465e"/>
+   <path d="M121 55H152L163 66V87L152 98H121L112 88V66Z" fill="#adb9c4"/>
+   <path d="M120 59H151L158 66" stroke="#f4ead8" fill="none"/>
+   <path d="M118 78H156M118 84H156M122 90H152" stroke="#6b788d"/>
+   <path d="M16 58H61L68 65V91L62 97H16L10 91V64Z" fill="#213047"/>
+   <path d="M16 77H26L31 71L36 85L41 64L46 90L51 77H62" stroke="#62f5e2" stroke-width="2" fill="none"/>
+   <path d="M203 53L313 60L319 68V99L311 106L202 111L195 103V62Z" fill="url(#wrap)"/>
+   <g class="ties" stroke-width="2">
+    <path d="M217 54L222 110M291 59L287 107" stroke="#202538" stroke-width="7"/>
+    <path d="M219 54L224 109M293 59L289 106" stroke="#616479"/>
+    <path d="M211 58H224V67H211ZM285 66H298V75H285Z" fill="#e58b48"/>
+    <path d="M217 60L206 45M293 68L305 48" stroke="#303b52" stroke-width="4"/>
+   </g>
+   <path d="M320 66H352L373 56H400V103L370 107L348 99H320" fill="#b3baca"/>
+   <path d="M327 65V101M336 65V101" stroke="#535d77" stroke-width="5"/>
+   <g class="digits" stroke-width="1.8">
+    <path d="M353 66Q368 63 384 52Q395 47 408 52L402 103Q385 111 370 104L353 96"/>
+    <path d="M400 52Q425 45 429 54Q433 65 422 68L404 68M407 68L423 67Q436 72 424 80L408 80M407 80L420 80Q429 86 417 91L405 90M402 90L413 91Q422 99 410 100L399 99M394 99L404 100Q411 106 401 108L388 106"/>
+   </g>
+  </g>
+ </svg>
+ <div id="examLines" role="status" aria-live="polite" aria-atomic="true"></div>
+</section>
 <div id="points"></div></div>
 <div id="speech" role="status" hidden></div>
 </section>

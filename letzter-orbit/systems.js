@@ -33,6 +33,8 @@ function syncRecords(){
 function migrate(){
  if(!Array.isArray(s.log))s.log=[];
  s.log=s.log.filter(id=>Object.hasOwn(records,id));
+ // A transported patient is no longer available for an examination.
+ if(s.log.includes('a4')&&!s.log.includes('a0'))s.log.splice(s.log.indexOf('a4'),0,'a0');
  if(!Number.isFinite(s.energy))s.energy=65;
  // Older dialogs left parts in the bag until the final check.
  s.bag=s.bag.filter(id=>!fitted(id));

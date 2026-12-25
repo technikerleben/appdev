@@ -16,8 +16,10 @@ for(const [id,title,sub] of groups){
  make(header,'p','',sub);
  const pair=!['start','end'].includes(id);
  const items=nodes.filter(n=>n.group===id);
- for(const [i,n] of items.entries()){
-  if(i&&!(pair&&i===1))make(root,'div','arrow','↓');
+ for(const [index,n] of items.entries()){
+  // A0 can be done from S2 onward, independently of A1–A3.
+  const i=id==='a'?index-1:index;
+  if(i>0&&!(pair&&i===1))make(root,'div','arrow',n.id==='a4'?'A0 + A3 ↓':'↓');
   if(i===1&&pair)make(root,'div','both','in beliebiger Reihenfolge');
   const btn=make(root,'button','node');
   const label=make(btn,'span','node-label');
@@ -27,6 +29,7 @@ for(const [id,title,sub] of groups){
   make(btn,'span','where',places[n.where]);
   buttons[n.id]={btn,status,number};
   btn.onclick=()=>inspect(n.id)
+  if(n.id==='a0')make(root,'div','both','ab S2 · unabhängig von A1–A3')
  }
 }
 function inspect(id){

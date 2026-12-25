@@ -45,6 +45,9 @@ h2{font-size:1.18em;line-height:1.26;margin:.3em 0}
 .lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .lanes>div{display:grid;grid-template-rows:125px 120px 46px 120px 30px 120px 30px 120px;align-items:center}
 .lanes .node{height:100%}
+.lanes #a{grid-template-rows:125px 120px 46px 120px 46px 120px 30px 120px 38px 120px}
+.lanes #a .arrow{font-size:.82rem}
+.lanes>div:not(#a){align-content:space-between}
 .join{height:44px;background:linear-gradient(var(--line),var(--line)) center / 1px 100% no-repeat;position:relative}
 .join:before{content:'';position:absolute;inset:50% calc(16.6667% - 5.33px) 0;border:1px solid var(--line);border-bottom:0}
 .reverse{transform:rotate(180deg)}
@@ -108,6 +111,7 @@ footer.wrap{padding:36px 0;color:var(--muted)}
  .common{width:84%}
  .lanes{gap:7px}
  .lanes>div{grid-template-rows:92px 130px 49px 130px 28px 130px 28px 130px}
+ .lanes #a{grid-template-rows:92px 130px 64px 130px 49px 130px 28px 130px 38px 130px}
  .join:before{inset-inline:calc(16.6667% - 2.33px)}
  .lanes .node{padding:8px 5px;overflow-wrap:anywhere;hyphens:auto}
  .lanes .node strong{font-size:.84rem}

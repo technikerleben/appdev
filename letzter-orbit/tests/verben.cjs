@@ -33,7 +33,7 @@ module.exports=function checkVerbs(context,doc){
  };
  const lit=['s1','s2','s3','s4'],parts=[...lit,'a1','a2'],bed=[...parts,'a3'];
  const fuel=[...lit,'c1','c2','c3'],air=[...lit,'b1','b2','b3'];
- const aboard=[...bed,'a4','b1','b2','b3','b4','c1','c2','c3','c4','e1'];
+ const aboard=[...bed,'a0','a4','b1','b2','b3','b4','c1','c2','c3','c4','e1'];
  const tested=new Set(),customReplies=new Set();
  let pairs=0,denied=0;
  function scene(room,log,flags={},overrides={}){
@@ -93,7 +93,11 @@ module.exports=function checkVerbs(context,doc){
      assert.equal(vm.runInContext('person.transport?.mode',context),false,label)
     }else{
      assert(doc.dialog.open,label);
-     assert.equal(doc.content.children[0].textContent,effect,label);
+     assert.equal(doc.content.children[0].textContent,id==='patient'&&v==='use'?'Enna / Untersuchung':effect,label);
+     if(flags.bedOut&&room==='lock'){
+      const options=doc.content.children.map(x=>x.textContent);
+      assert.equal(options.includes('Gemeinsam zur MÖWE'),log.includes('a0'),label)
+     }
      if(id==='pipes')assert(game.current().log.includes('c1'),label)
     }
    }
@@ -108,13 +112,16 @@ module.exports=function checkVerbs(context,doc){
  scene('med',parts,{},{locker:['open','open','blocked']});
  scene('med',bed,{}, {locker:['open','open','blocked'],bed:['look','push use','roll']});
  const consent=['talk','talk','Außenschleuse'];
- scene('lock',bed,{bedOut:true},{patient:consent,jona:consent});
+ const unexamined=['talk','talk use','Außenschleuse'];
+ scene('lock',['s1','s2'],{},{patient:unexamined,jona:consent});
+ scene('lock',bed,{bedOut:true},{patient:unexamined,jona:consent});
+ scene('lock',[...bed,'a0'],{bedOut:true},{patient:consent,jona:consent});
  scene('engine',lit,{}, {lever:['look','pull use','blocked']});
  scene('engine',fuel,{}, {pipes:['use','use','blocked']});
  scene('engine',fuel,{pumping:true},{pipes:['use','use','blocked'],lever:['look','push use','c4']});
  scene('hangar',air,{connected:true},{wheel:exit('lock')});
  const waiting=['talk','talk','Ladeplattform / Noch offen'];
- scene('hangar',[...bed,'a4'],{folded:true,bedOut:true},{wheel:exit('lock'),hold:['open','open use take pull','blocked'],port:['look','use push','blocked'],patient:waiting,jona:waiting});
+ scene('hangar',[...bed,'a0','a4'],{folded:true,bedOut:true},{wheel:exit('lock'),hold:['open','open use take pull','blocked'],port:['look','use push','blocked'],patient:waiting,jona:waiting});
  scene('hangar',air,{folded:true,connected:true},{wheel:exit('lock'),hold:['open','open use take pull','a1']});
  scene('canyon',lit);
  scene('canyon',lit,{spareOpen:true},{spare:['open','open take use','b2']});
