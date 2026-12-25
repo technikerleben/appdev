@@ -152,6 +152,36 @@ module.exports=function checkVerbs(context,doc){
   else assert(after.log.includes(id),id)
  }
  console.log('Chapter III: ARI hints lead to working actions OK');
+ // The controls show the player's settings, never the answer from the stern.
+ const pumpText=()=>doc.content.children.filter(n=>n.tagName==='p').map(n=>n.textContent).join(' ');
+ const solution=/\b(?:III|drei Striche)\s+(?:zur|ins)|(?:einer|ein Strich|\bI) zurück/i;
+ for(const inspected of [false,true]){
+  const steps=inspected?[...lit,'c2']:lit;
+  for(const [send,backflow,feedback] of [
+   [0,0,/beide Richtungen/],[2,1,/Riss/],[1,1,/verschiedene Rohre/],
+   [1,3,inspected?/rückwärts/:/Heck/],[3,1,inspected?null:/Heck/]
+  ]){
+   game.prepare('engine',steps,{send,backflow});
+   doc.points.children.find(n=>n.id==='obj-pipes').onclick();game.finish();
+   assert.doesNotMatch(pumpText(),solution);
+   if(!inspected)assert.match(pumpText(),/Heck/);
+   doc.content.children.find(n=>n.textContent==='Test').onclick();
+   assert.equal(game.current().log.includes('c3'),!feedback);
+   if(feedback){
+    assert.match(pumpText(),feedback);
+    assert.doesNotMatch(pumpText(),solution)
+   }
+  }
+ }
+ game.prepare('engine',[...lit,'c1','c2'],{});
+ vm.runInContext("panel('log')",context);
+ assert(doc.content.children.some(n=>n.children.some(row=>row.children.some(t=>solution.test(t.textContent)))));
+ vm.runInContext('jobHelp()',context);
+ doc.content.children.find(n=>n.textContent==='Treibstoff').onclick();
+ assert.doesNotMatch(pumpText(),solution);
+ doc.content.children.find(n=>n.textContent==='Was genau soll ich tun?').onclick();
+ assert.match(pumpText(),solution);
+ console.log('Tankstand: no spoilers, stern log and explicit ARI hint OK');
  // The shared fallback must not override earlier one-off jokes or start a journey.
  for(const [room,id,v,reply] of [
   ['land','planet','take',/Rucksack/],['ridge','plant','talk',/Gruß/],

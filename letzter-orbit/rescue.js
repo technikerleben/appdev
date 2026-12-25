@@ -236,7 +236,9 @@ function pumpStation(msg=''){
   if(s.send!==3)return pumpStation('Die Spur läuft rückwärts. Ich habe die Leitungen vertauscht.');
   complete('c3');say(leverStatus())
  }
- popup('Tankstand / Leitungstest',(msg||'Die Lampen blinken einmal, zweimal und dreimal. Das mittlere Rohr ist gerissen.')+'|'+(seen('c2')?'Logbuch · III zur Fähre, I zurück.':'Die Pfeile am Heck der MÖWE zeigen die Richtung.'),[
+ const status='Die Lampen blinken einmal, zweimal und dreimal. Das mittlere Rohr ist gerissen.';
+ const direction=seen('c2')?'':'|Die Pfeile am Heck der MÖWE zeigen die Richtung.';
+ popup('Tankstand / Leitungstest',msg||status+direction,[
   ['Zum Schiff · '+marks(s.send),()=>turn('send')],['Zurück · '+marks(s.backflow),()=>turn('backflow')],['Test',test]
  ],'Tankstand verlassen')
 }
