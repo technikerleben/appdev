@@ -9,9 +9,10 @@ const items={
  hose:['Druckschlauch','Der Schlauch vom Landepuffer passt an den Sauerstoffgenerator.'],
  boom:['Antennenstütze','Teleskopstab mit zwei Spannleinen. Damit lässt sich der Mast aufrichten.']
 };
-const storage='letzter-orbit.1',fresh=()=>({room:'land',air:38,bag:['tool','scanner'],pump:false,cuff:false,caseOpen:false,mast:false,tuned:false,done:false,x:182,y:174,face:1});
+const storage='letzter-orbit.1',fresh=()=>({room:'land',air:38,energy:65,log:[],bag:['tool','scanner'],pump:false,cuff:false,caseOpen:false,mast:false,tuned:false,done:false,x:182,y:174,face:1});
 let s=fresh(),persistent=true;
 try{let saved=JSON.parse(localStorage.getItem(storage));if(saved&&rooms[saved.room]&&saved.bag.every(k=>items[k]))s=saved}catch{persistent=false}
+migrate();
 const person={x:s.x,y:s.y,face:s.face,dest:null,phase:0,stride:0,act:-1000};
 let verb='go',held='',hover='',speechUntil=0,now=0,previous=0,show=false;
 const has=id=>s.bag.includes(id),remove=id=>s.bag=s.bag.filter(k=>k!==id);
@@ -50,7 +51,7 @@ function quiet(){$('speech').hidden=true;speech.stop()}
 dialog.oncancel=speech.stop;
 function popup(title,body,options=[],back='Zurück'){
  quiet();
- const c=$('content');c.replaceChildren();
+ dialog.className='';const c=$('content');c.replaceChildren();
  function add(tag,txt){let e=document.createElement(tag);e.textContent=txt;c.append(e);return e}
  add('h2',title);for(let line of body.split('|'))add('p',line);
  for(let [name,fn] of [...options,[back,null]])add('button',name).onclick=()=>{speech.stop();dialog.close();if(fn)fn()};
@@ -77,21 +78,15 @@ function hint(){
  }
  return s.done?'Das erste Kapitel ist abgeschlossen. Den Funkspruch findest du im Bordmenü.':'Benutze das Relais auf der Hochebene und wähle den Kanal, den dein Scanner gespeichert hat.'
 }
-function ari(){
- popup('ARI / Anzugfunk',objective(),[
- ['Was ist passiert?',()=>popup('ARI / Flugprotokoll','Die KEPLER ist beim Bremsmanöver auseinandergebrochen. Wir sind in Kapsel 03 auf Kharon IV gelandet.|Ein Rückkehrschiff kreist noch im Orbit. Für den Aufstieg brauchen wir eine Landefähre. Vielleicht wissen die anderen, wo der Hangar liegt.',[],'Verstanden')],
- ['Wie steht es um meinen Anzug?',()=>popup('Anzugdiagnose','Sauerstoff '+s.air+' %. '+(s.cuff?'Manschette dicht.':'Die Manschette ist eingerissen. Die Notdichtung hält nur für kurze Wege.')+'|'+(s.pump?'Der Generator füllt deinen Tank beim Betreten der Kapsel wieder auf.':'Der Sauerstoffgenerator hat ein Leck. Deine Reserve reicht bis zur Kapsel.')+'|Hin- und Rückweg zur Hochebene kosten je 8 %. Hier vor Ort kannst du dir Zeit lassen.')],
- ['Gib mir einen Tipp.',()=>popup('ARI / Hinweis',hint())]
- ],'Funk beenden')
-}
 function menu(){
  popup('Letzter Orbit / I · Fremder Boden',rooms[s.room]+' · Kharon IV|'+objective()+'|'+(persistent?'Der Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.'),[
+ ['Anzugdisplay',()=>panel()],
  ...(s.done?[['Funkspruch abspielen',ending]]:[]),
- ['Steuerung',()=>popup('Steuerung','Klicke oder tippe auf den Boden zum Laufen. Bei „Gehe zu“ wählst du an Objekten direkt die naheliegende Aktion. Du kannst vorher auch ein Verb wählen.|Wähle im Inventar einen Gegenstand und danach sein Ziel. Erneutes Antippen oder Esc hebt die Auswahl auf.|Das Auge oder die Leertaste zeigt interaktive Stellen. Im Hochformat kannst du die Landschaft seitlich verschieben. ARI kennt dein Ziel.|Die Sprechblase oben schaltet Stimmen ein und aus. Der Lautsprecher regelt die Geräusche.')],
+ ['Steuerung',()=>popup('Steuerung','Klicke oder tippe auf den Boden zum Laufen. Bei „Gehe zu“ wählst du an Objekten direkt die naheliegende Aktion. Du kannst vorher auch ein Verb wählen.|Wähle im Inventar einen Gegenstand und danach sein Ziel. Erneutes Antippen oder Esc hebt die Auswahl auf.|Das Auge oder die Leertaste zeigt interaktive Stellen. Verschiebe die Landschaft mit den seitlichen Pfeilen oder per Wischgeste. ARI kennt dein Ziel.|Über die Sauerstoffanzeige oder A öffnest du das Anzugdisplay. Dort findest du Scanner, Karte und Logbuch.|Die Sprechblase oben schaltet Stimmen ein und aus. Der Lautsprecher regelt die Geräusche.')],
  ['Kapitel neu starten',()=>popup('Neustart','Deinen bisherigen Fortschritt in diesem Kapitel löschen?',[['Neu starten',()=>{s=fresh();person.dest=null;enter('land',182,1);quiet()}]],'Abbrechen')]
  ],'Weiterspielen')
 }
-$('menu').onclick=menu;$('ari').onclick=ari;
+$('stats').onclick=()=>panel();$('menu').onclick=menu;$('ari').onclick=ari;
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('Vollbild ist in diesem Browser nicht verfügbar.',true)}};
 function toggleShow(){
  show=!show;$('points').classList.toggle('show',show);$('detect').setAttribute('aria-pressed',show)
@@ -99,6 +94,7 @@ function toggleShow(){
 $('detect').onclick=toggleShow;
 document.addEventListener('keydown',e=>{
  if(dialog.open)return;
+ if(e.key.toLowerCase()==='a'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){panel();return}
  if(e.key==='Escape'){reset();quiet();person.dest=null}
  if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();toggleShow()}
 });
@@ -122,6 +118,9 @@ for(const [id,name]of Object.entries(verbs)){
  b.onclick=()=>{person.dest=null;held='';verb=id;quiet();command();tone()};$('verbs').append(b)
 }
 function ui(){
+ syncRecords();
+ world.dataset.room=s.room;
+ $('energy').textContent=s.energy+'%';
  $('place').textContent=rooms[s.room];
  $('air').textContent=s.air+'%';$('stats').style.color=s.air<25?'#ff8b67':'';
  $('gauge').innerHTML=Array.from({length:16},(_,i)=>'<b class="'+(i<Math.round(s.air*.16)?'on':'')+'"></b>').join('');
@@ -138,7 +137,7 @@ function ui(){
   const [x,y,w,h]=obj.box;Object.assign(b.style,{left:x/4.8+'%',top:y/2+'%',width:w/4.8+'%',height:h/2+'%'});
   target(b,obj.id,()=>visit(obj));$('points').append(b)
  }
- command();save()
+ command();save();panButtons()
 }
 function inventory(id){
  person.dest=null;quiet();tone();
@@ -163,6 +162,7 @@ function nearby(){
  obj('planet','Ringplanet',[289,0,143,80],218,'look','Da oben wartet unser Rückkehrschiff. Von hier aus sehe ich nur Eis und Staub.'),
  obj('smoke','Rauchsäule',[238,84,54,49],246,'look','Das könnte der Antrieb der KEPLER sein. Von der Hochebene sehe ich mehr.'),
  obj('plants','Leuchtpflanzen',[135,120,31,34],162,'look','Das Licht pulsiert im Takt meiner Schritte. Wenn ich stehen bleibe, leuchtet es noch kurz nach.'),
+ obj('rotor','Schubdüse',[239,151,64,28],230,'look','Eine abgerissene Schubdüse. Die kleine Diode am Empfänger blinkt noch. Vielleicht erkennt der Scanner etwas.'),
  obj('cord','Fallschirm',[353,54,125,101],375,'take','Die Seide ist zerrissen. Ein paar der Leinen sehen noch gut aus.'),
  obj('ridge','Hochebene',[449,152,31,42],449,'go','Hinter den Felsen führt ein Pfad nach oben.','exit')];
  case 'pod':return [
@@ -174,17 +174,16 @@ function nearby(){
  case 'ridge':return [
  obj('back','Absturzstelle',[0,153,33,42],29,'go','Der Weg zurück zu Kapsel 03.','exit left'),
  obj('plant','Schirmpilze',[0,41,69,94],77,'look','Sie wenden sich dem Licht an meinem Helm zu. Zum ersten Mal fühle ich mich hier beobachtet.'),
+ obj('growth','Leuchtpilze',[151,141,49,41],143,'look','Sie blitzen auf, obwohl ich stillstehe. Woher kommt der Takt?'),
  obj('debris','Trümmerteil',[33,137,54,27],92,'look','Eine Abdeckung des Hangars. Vielleicht hat eine der Fähren den Absturz überstanden.'),
  obj('wreck','Wrack der KEPLER',[198,74,164,54],256,'look','Der Rumpf ist in zwei Teile zerbrochen. Der Hangar fehlt.'),
- obj('relay','Funkrelais',[402,8,77,132],407,'use',s.mast?'Das Relais hat wieder Empfang.':'Der Mast ist geknickt. Mit einem langen Stab und zwei Spannleinen könnte ich ihn stützen.')];
+ obj('relay','Funkrelais',[402,8,77,132],413,'use',s.mast?'Das Relais hat wieder Empfang.':'Der Mast ist geknickt. Mit einem langen Stab und zwei Spannleinen könnte ich ihn stützen.')];
  }
 }
-function safeX(x){
- const margin=s.room==='pod'?42:22;
- return Math.min(480-margin,Math.max(margin,x))
-}
 function walk(x,y,action){
- quiet();person.dest={x:safeX(x),y:Math.max(s.room==='ridge'?170:165,Math.min(186,y)),action};
+ quiet();person.act=-2000;
+ const path=route(s.room,person,x,y);
+ person.dest={...path.shift(),path,action}
 }
 $('canvas').onclick=e=>{
  const b=e.currentTarget.getBoundingClientRect();
@@ -196,21 +195,47 @@ $('canvas').onclick=e=>{
 };
 function visit(o){
  const v=verb==='go'?o.default:verb,item=held;reset();
- if(v==='look'&&!item){person.dest=null;person.face=o.box[0]+o.box[2]/2>person.x?1:-1;say(o.look);return}
- walk(o.x,171,()=>{
-  person.face=o.x<o.box[0]+o.box[2]/2?1:-1;person.act=now;
+ const face=()=>{person.face=o.box[0]+o.box[2]/2>person.x?1:-1};
+ if(v==='look'&&!item){
+  person.dest=null;face();person.act=now;person.pose='inspect';say(o.look);return
+ }
+ const heights={relay:149,cord:159,pump:165,hose:162,pod:164,box:163,radar:162,ridge:155,rotor:173,growth:178};
+ walk(o.x,heights[o.id]||171,()=>{
+  face();person.act=now;
+  const repair=(item==='hose'&&o.id==='pump')||(item==='boom'&&o.id==='relay');
+  person.pose=repair?'repair':item==='scanner'?'inspect':
+   ['cord','hose','box','rotor','growth','debris'].includes(o.id)?'low':'use';
+  if(repair)person.repairAt=now;
   handle(o.id,v,item);ui()
  })
 }
+function panButtons(){
+ $('west').hidden=world.scrollLeft<=2;
+ $('east').hidden=world.scrollLeft>=world.scrollWidth-world.clientWidth-2
+}
 function center(){
- world.scrollLeft=person.x/480*world.scrollWidth-world.clientWidth*.5
+ world.scrollLeft=person.x/480*world.scrollWidth-world.clientWidth*.5;
+ panButtons()
+}
+function follow(){
+ const pos=person.x/480*world.scrollWidth-world.scrollLeft;
+ const margin=world.clientWidth*.37;
+ if(pos<margin)world.scrollLeft+=pos-margin;
+ if(pos>world.clientWidth-margin)world.scrollLeft+=pos-world.clientWidth+margin;
+ panButtons()
+}
+world.onscroll=panButtons;
+for(const [id,sign] of [['west',-1],['east',1]]){
+ $(id).onclick=()=>world.scrollBy({left:sign*world.clientWidth*.66,behavior:'smooth'})
 }
 function enter(room,x,face){
- s.room=room;Object.assign(person,{x,y:174,face,stride:0,act:-1000,dest:null});reset();ui();center();adjustWind();tone(212,.18);
+ s.room=room;if(room==='pod')s.energy=100;
+ Object.assign(person,{...onGround(room,x,174),scanAt:null,repairAt:-2000,face,stride:0,act:-1000,dest:null});reset();ui();center();adjustWind();tone(212,.18);
  world.animate([{opacity:.25},{opacity:1}],{duration:380})
 }
 function handle(id,v,item){
  if(item){
+  if(item==='scanner'&&['rotor','growth','plant','plants','window'].includes(id))return survey();
   if(id==='hose'&&item==='tool')return getHose();
   if(id==='pump'&&item==='hose'){
    remove('hose');s.pump=true;s.air=100;tone(880);
@@ -223,18 +248,20 @@ function handle(id,v,item){
    remove('boom');s.mast=true;tone(900);return say('Der Mast hält. Ich kann das Relais wieder benutzen.')
   }
   if(id==='relay'&&item==='scanner')return radio();
+  if(id==='rotor'&&item==='tool')return say('Ich würde den Empfänger lieber erst scannen.');
   if(id==='box'&&item==='tool')return openCase();
   if(id==='cord'&&item==='tool')return takeCord();
   if(id==='relay'&&['rod','cord'].includes(item))return say('Erst muss ich den Stab und die Leine im Inventar verbinden.');
   if(item==='scanner')return say(nearby().find(o=>o.id===id).look,true);
   return say('Das passt hier nicht. Vielleicht sieht ARI einen anderen Weg.')
  }
+ if(['rotor','growth'].includes(id)&&v==='use')return survey();
  if(v==='talk'){
   if(id==='relay')return radio();
   return say(['plant','plants'].includes(id)?'Hallo? … Wenn das gerade ein Gruß war, habe ich ihn verpasst.':'Keine Antwort. Immerhin unterbricht mich hier keiner.')
  }
  if(v==='go'){
-  if(id==='pod'){enter('pod',377,-1);if(s.pump){s.air=100;say('Tank aufgefüllt.',true)}else say('Die Manschette leckt. Und links am Generator ist die Druckleitung gerissen.',true);return}
+  if(id==='pod'){if(s.pump)s.air=100;enter('pod',377,-1);if(s.pump){say('Tank aufgefüllt.',true)}else say(s.cuff?'Die Manschette hält. Am Generator fehlt noch die Druckleitung.':'Die Manschette leckt. Und links am Generator ist die Druckleitung gerissen.',true);return}
   if(id==='out'||id==='back'){
    if(id==='back')s.air-=8;
    enter('land',id==='back'?427:153,id==='back'?-1:1);return
@@ -279,7 +306,7 @@ function radio(){
  if(!s.mast)return say('Der Mast ist geknickt. Ein Teleskopstab und etwas zum Abspannen müssten reichen.');
  if(!s.tuned)return say('Ohne Notkanal sende ich ins Leere. Das Radar in der Kapsel hat einen Funkspeicher.');
  popup('Funkrelais / Notruf','Auf welchem Kanal soll ich senden?', ['41,3','43,6','46,3'].map(freq=>[freq+' MHz',()=>{
-  if(freq==='43,6'){s.done=true;save();tone(1050,.2);ending()}
+  if(freq==='43,6'){s.done=true;record('done');save();tone(1050,.2);ending()}
   else say('Nur Rauschen. Ich sollte mir den Scanner noch einmal anschauen.')
  }]))
 }
@@ -292,28 +319,32 @@ function frame(t){
  if(d&&!dialog.open){
   const dx=d.x-person.x,dy=d.y-person.y,dist=Math.hypot(dx,dy),step=(s.room==='pod'?.119:.093)*dt;
   if(dist<=step){
-   person.x=d.x;person.y=d.y;person.dest=null;
+   person.x=d.x;person.y=d.y;
+   if(d.path.length){Object.assign(d,d.path.shift())}
+   else{
+   person.dest=null;
    if(d.action)d.action();else save()
+   }
   }else{
    if(Math.abs(dx)>.5)person.face=Math.sign(dx);
    person.x+=dx*step/dist;person.y+=dy*step/dist;
    let before=person.phase;person.phase+=step*Math.PI*suitUnits/(stepLength*suitHeight(person.y,s.room==='pod'));
    if(Math.floor(before/Math.PI)!==Math.floor(person.phase/Math.PI))tone(92,.11,.056);
-   if(world.scrollWidth>world.clientWidth)center()
+   if(world.scrollWidth>world.clientWidth)follow()
   }
  }
  if(!dialog.open)person.stride=Math.min(1,Math.max(0,person.stride+(person.dest?dt/130:-dt/120)));
- if(now>speechUntil)$('speech').hidden=true;
+ if(now>speechUntil&&!$('speech').hidden)$('speech').hidden=true;
  const el=$('speech');
  if(!el.hidden){
   const margin=el.offsetWidth/2+8;
   const x=person.x/480*world.scrollWidth-world.scrollLeft;
   el.style.left=world.scrollLeft+Math.min(world.clientWidth-margin,Math.max(margin,x))+'px';
   const aboveHelmet=person.y-suitHeight(person.y,s.room==='pod')-6;
-  el.style.top=Math.max(el.offsetHeight+4,aboveHelmet*world.clientHeight/200)+'px';
+  el.style.top=Math.max(el.offsetHeight+4,$('scene').offsetTop+aboveHelmet*$('scene').offsetHeight/200)+'px';
  }
  render(s,person,t);requestAnimationFrame(frame)
 }
 window.addEventListener('resize',center);
-person.x=safeX(person.x);
+Object.assign(person,onGround(s.room,person.x,person.y));
 ui();center();requestAnimationFrame(frame)

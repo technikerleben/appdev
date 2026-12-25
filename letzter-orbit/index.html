@@ -7,8 +7,10 @@
 <link rel="preload" href="/letzter-orbit/art/orbit.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="/letzter-orbit/art/suit.webp" as="image">
 <link rel="stylesheet" href="/letzter-orbit/game.css">
+<script defer src="/letzter-orbit/terrain.js"></script>
 <script defer src="/letzter-orbit/graphics.js"></script>
 <script defer src="/letzter-orbit/voice.js"></script>
+<script defer src="/letzter-orbit/systems.js"></script>
 <script defer src="/letzter-orbit/game.js"></script>
 </head>
 <body>
@@ -16,7 +18,7 @@
 <header>
 <h1><canvas width="42" height="28" id="logo"></canvas>LETZTER <em>ORBIT</em></h1>
 <div id="location"><i data-icon="pin"></i><span id="place"></span></div>
-<div id="stats" title="Sauerstoff im Raumanzug"><span>O₂</span><div id="gauge"></div><span id="air"></span></div>
+<button id="stats" title="Anzugdisplay öffnen (A)" aria-label="Anzugdisplay öffnen"><i data-icon="helmet"></i><span id="suitName">Anzug</span><span>O₂</span><span id="gauge"></span><span id="air"></span><i data-icon="cell"></i><span id="energy"></span></button>
 <nav>
 <button id="voice" aria-label="Sprachausgabe einschalten" aria-pressed="false" title="Sprachausgabe"><i data-icon="talk"></i></button>
 <button id="sound" aria-label="Ton einschalten" title="Geräusche"></button>
@@ -24,11 +26,12 @@
 <button id="menu" aria-label="Bordmenü" title="Bordmenü"><i data-icon="menu"></i></button>
 </nav>
 </header>
-<section id="world" aria-label="Spielwelt">
-<canvas id="canvas" width="960" height="400"></canvas>
-<div id="points"></div>
+<section id="viewport"><section id="world" aria-label="Spielwelt">
+<div id="scene"><canvas id="canvas" width="960" height="400"></canvas>
+<div id="points"></div></div>
 <div id="speech" role="status" hidden></div>
 </section>
+<button class="pan" id="west" aria-label="Nach links schauen" hidden>‹</button><button class="pan" id="east" aria-label="Nach rechts schauen" hidden>›</button></section>
 <section id="deck">
 <div id="line">
 <div id="action" aria-live="polite"></div>

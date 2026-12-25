@@ -1,0 +1,190 @@
+'use strict';
+// Permanent IDs keep saves independent of the text in the journal.
+const records={
+ land:['Absturzstelle','Ich bin auf Kharon IV gestrandet. Mein Tank steht bei 38 %. Ohne Landefähre komme ich nicht zum Rückkehrschiff.'],
+ pod:['Kapsel 03','Die Kapsel hat den Aufprall überstanden. Über den Bordanschluss kann ich den Anzugakku aufladen.'],
+ ridge:['Hochebene','Von hier sehe ich die KEPLER. Der Hangar fehlt zwischen den beiden Wrackteilen.'],
+ hose:['Ersatzteil','Ein Druckschlauch vom Landepuffer ist noch intakt.'],
+ pump:['Sauerstoff','Der Generator läuft. Wenn ich in die Kapsel gehe, füllt sich mein Tank.'],
+ cuff:['Manschette','Das Leck ist abgedichtet. Die Handschuhanzeige leuchtet wieder türkis.'],
+ tuned:['Radar','Notfrequenz von Kapsel 07 · 43,6 MHz.'],
+ cord:['Fallschirm','Eine der Fallschirmleinen ist noch tragfähig.'],
+ boom:['Antennenstütze','Der Teleskopstab lässt sich mit der Leine abspannen.'],
+ mast:['Funkrelais','Der Mast auf der Hochebene steht wieder.'],
+ done:['Antwort von Sieben','Die Crew meldet eine Landefähre hinter der Schlucht und ein zweites Signal.'],
+ rotor:['Schubdüse','Die Notbatterie versorgt einen Empfänger. Alle elf Sekunden blitzt seine Diode auf. Der Impuls kommt von außen.'],
+ growth:['Schirmpilze','Die Pilze leuchten alle elf Sekunden auf, selbst wenn ich stillstehe. Der Boden vibriert kurz zuvor.'],
+ radar:['Ereignisspeicher','Das Bordradar hat nach der Landung ein regelmäßiges Echo aus dem Boden registriert. Die Auswertung des Funkkanals läuft separat.'],
+ trace:['Unter der Schlucht','ARI hat die drei Messungen verglichen. Ein Ortungssender unter der Schlucht löst die Lichtimpulse aus.'],
+ warn:['Nachricht an Sieben','Ich habe die Position durchgegeben. Sieben wartet am Rand der Schlucht auf mich.'],
+ wait:['Beobachtung','Ich habe ARI gebeten, die Impulse weiter aufzuzeichnen. Das Signal setzt jeden vierten Takt aus.']
+};
+function record(id){
+ if(!s.log.includes(id))s.log.push(id)
+}
+function syncRecords(){
+ record('land');
+ if(s.pump||s.cuff||s.tuned)record('pod');
+ record(s.room);
+ for(const id of ['hose','pump','cuff','cord','boom','tuned','ridge','mast','done']){
+  if(s[id]||s.bag.includes(id)||(id==='ridge'&&(s.mast||s.done)))record(id)
+ }
+}
+function migrate(){
+ if(!Array.isArray(s.log))s.log=[];
+ s.log=s.log.filter(id=>Object.hasOwn(records,id));
+ if(!Number.isFinite(s.energy))s.energy=65;
+ syncRecords()
+}
+const sites={land:'rotor',pod:'radar',ridge:'growth'};
+const scans=()=>Object.values(sites).filter(id=>s.log.includes(id));
+const scanName=()=>records[sites[s.room]][0];
+function survey(){
+ const id=sites[s.room];
+ const fresh=!s.log.includes(id);
+ if(fresh&&s.energy<15){
+  say('Der Scanner braucht 15 % Energie. In der Kapsel lädt der Bordanschluss den Akku auf.',true);
+  return false
+ }
+ if(fresh){s.energy-=15;record(id)}
+ person.scanAt=now;person.pose='inspect';person.act=now;center();
+ tone(1130,.28);ui();
+ say(records[id][1]+(fresh?' Messung gespeichert.':''),true);
+ return true
+}
+function panel(tab='status'){
+ quiet();person.dest=null;reset();
+ const c=$('content');c.replaceChildren();dialog.className='display';
+ function element(tag,parent,cls,txt){
+  const node=document.createElement(tag);node.className=cls;
+  if(txt!==undefined)node.textContent=txt;
+  parent.append(node);return node
+ }
+ function btn(el,label,fn,cls=''){
+  const button=element('button',el,cls,label);button.onclick=fn;return button
+ }
+ const head=element('div',c,'hudHead');
+ element('h2',head,'','Anzugdisplay');
+ element('span',head,'','03 / '+rooms[s.room]);
+ btn(head,'×',()=>dialog.close(),'dismiss').setAttribute('aria-label','Anzugdisplay schließen');
+ const tabs=element('div',c,'tabs');
+ for(const [id,title] of Object.entries({status:'Systeme',scan:'Scanner',map:'Karte',log:'Logbuch'})){
+  const button=btn(tabs,title,()=>panel(id));
+  button.setAttribute('aria-pressed',id===tab)
+ }
+ const body=element('div',c,'hudBody');
+ function note(name,desc){
+  const row=element('div',body,'note');element('b',row,'',name);element('p',row,'',desc)
+ }
+ if(tab==='status'){
+  const status=element('div',body,'diagnosis');
+  const suitView=element('canvas',status,'model');
+  suitView.width=196;suitView.height=254;
+  astronaut(suitView.getContext('2d'),{x:48,y:123,face:1,phase:0,stride:0,act:-10000},0,true,s.cuff);
+  const gauges=element('div',status,'readings');
+  for(const [name,value,key]of [['Sauerstoff',s.air,'oxygen'],['Energie',s.energy,'power']]){
+   const label=element('div',gauges,'meterLabel',name);
+   element('span',label,'',value+' %');
+   const track=element('div',gauges,'track');
+   element('div',track,key).style.width=value+'%'
+  }
+  for(const [name,ok,a,b]of [['Manschette',s.cuff,'Dicht','Leck'],['Generator',s.pump,'Aktiv','Defekt'],['Funkrelais',s.mast,'Bereit','Kein Netz']]){
+   const row=element('div',gauges,'report',name);element('span',row,ok?'ok':'fault',ok?a:b)
+  }
+  note('Auftrag',objective());
+  note('Versorgung','Der Weg zur Hochebene kostet je Richtung 8 % Sauerstoff. In Kapsel 03 lädt der Akku automatisch.'+(s.pump?' Dort füllt sich auch der Tank.':''))
+ }else if(tab==='map'){
+  const chart=element('canvas',body,'chart');chart.width=680;chart.height=235;
+  drawMap(chart);
+  for(const id of ['pod','land','ridge']){
+   const known=s.log.includes(id);
+   note((s.room===id?'Hier · ':'')+(known?rooms[id]:'Unbekannt'),known?
+    ({pod:'Bordstrom'+(s.pump?' und Sauerstoff verfügbar.':' verfügbar.'),land:'Zwischen Kapsel und Aufstieg.',ridge:s.mast?'Relais bereit.':'Der Mast ist beschädigt.'})[id]:
+    (id==='pod'?'Durch die offene Luke im Westen.':'Aufstieg im Osten. Plane 16 % Sauerstoff für Hin- und Rückweg ein.'))
+  }
+  if(s.log.includes('trace'))note('Signalquelle','Unter der Schlucht · Der Abstieg folgt in Kapitel II.')
+ }else if(tab==='scan'){
+  const found=scans(),known=found.includes(sites[s.room]);
+  const scope=element('div',body,'scope');
+  const radar=element('div',scope,'radar');
+  element('i',radar,'beam');
+  const readout=element('div',scope,'readout');
+  element('b',readout,'',rooms[s.room]);element('p',readout,'','Akku '+s.energy+' % · Messorte '+found.length+' / 3');
+  element('p',readout,'',s.tuned?'Kapsel 07 · 43,6 MHz':'Kein Funkkanal gespeichert');
+  if(known)note(scanName(),records[sites[s.room]][1]);
+  else note('Umgebung','Eine neue Messung benötigt 15 % Energie. Gespeicherte Messungen kannst du kostenlos wiederholen.');
+  if(!known&&s.energy<15){
+   if(s.room==='pod')btn(body,'Akku am Bordnetz laden',()=>{s.energy=100;ui();panel('scan')});
+   else note('Akku leer','Gehe zum Aufladen in die Kapsel.')
+  }else btn(body,known?'Messung wiederholen':'Umgebung scannen  ·  15 %',()=>{dialog.close();survey()},'primary');
+  if(found.length===3)btn(body,'Messungen mit ARI vergleichen',()=>{dialog.close();signalTalk()});
+  else if(found.length)note('Offene Messorte',Object.keys(sites).filter(id=>!found.includes(sites[id])).map(id=>s.log.includes(id)?rooms[id]:'Unbesuchter Ort').join(' · '))
+ }else{
+  for(const id of [...s.log].reverse())note(String(s.log.indexOf(id)+1).padStart(2,'0')+'  /  '+records[id][0],records[id][1]);
+  if(s.done)btn(body,'Funkspruch abspielen',()=>{dialog.close();ending()})
+ }
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0
+}
+function drawMap(el){
+ const g=el.getContext('2d');g.fillStyle='#0a1726';g.fillRect(0,0,680,235);
+ for(let i=0;i<38;i++){
+  g.beginPath();g.strokeStyle=i%4?'#153444':'#215060';
+  for(let x=0;x<=680;x+=4){
+   const y=i*9-47+Math.sin(x*.019+i*.11)*28+Math.sin(x*.046+i*.25)*9+Math.cos(x*.007)*22;
+   g.lineTo(x,y)
+  }
+  g.stroke()
+ }
+ const pts={pod:[96,127],land:[320,155],ridge:[557,67]};
+ g.setLineDash([6,6]);g.lineWidth=2;g.strokeStyle='#c9f4e3';g.beginPath();g.moveTo(96,127);g.lineTo(320,155);g.lineTo(557,67);g.stroke();g.setLineDash([]);
+ for(const [id,[x,y]]of Object.entries(pts)){
+  const active=s.room===id,known=s.log.includes(id);
+  g.fillStyle=g.strokeStyle=active?gold:known?aqua:silver;
+  if(active){g.beginPath();g.arc(x,y,15,0,Math.PI*2);g.stroke()}
+  g.fillRect(x-6,y-6,12,12);
+  g.font='20px Orbit,monospace';g.textAlign='center';
+  g.fillText(known?rooms[id]:'?',x,y+40)
+ }
+ if(s.log.includes('trace')){
+  g.fillStyle=gold;g.fillText('Signal',591,191);g.fillRect(586,150,9,9)
+ }
+}
+function ari(){
+ const choices=[
+  ['Was ist passiert?',flightTalk],
+  ['Wie steht es um meinen Anzug?',()=>popup('Anzugdiagnose','Sauerstoff '+s.air+' %. Energie '+s.energy+' %. '+(s.cuff?'Die Manschette ist dicht.':'Die Manschette ist eingerissen. Die Notdichtung hält nur für kurze Wege.'),[
+   ['Zeig mir die Systeme.',()=>panel()],['Zurück zum Funk',ari]])],
+  [scans().length?'Was sagen die Messungen?':'Empfängst du noch etwas?',signalTalk],
+  ['Gib mir einen Tipp.',()=>popup('ARI / Hinweis',hint(),[['Noch eine Frage.',ari]],'Funk beenden')]
+ ];
+ popup('ARI / Anzugfunk',objective(),choices,'Funk beenden')
+}
+function flightTalk(){
+ popup('ARI / Flugprotokoll','Die KEPLER ist beim Bremsmanöver auseinandergebrochen. Kapsel 03 hat uns auf Kharon IV abgesetzt. Ich habe den Aufprall als Landung verbucht.',[
+  ['Wie kommen wir hier weg?',()=>popup('ARI / Rückflug','Im Orbit wartet ein Rückkehrschiff. Uns fehlt eine Landefähre. '+(s.done?'Sieben hat eine im Hangar entdeckt.':'Ich würde zuerst die anderen Kapseln anfunken.'),[
+    ['Kann unsere Kapsel starten?',()=>popup('ARI / Kapsel 03','Das Triebwerk liegt draußen. Selbst mit einer sehr langen Verlängerung wird das schwierig.',[['Und das Signal?',signalTalk],['Zurück zum Funk',ari]])],
+    ['Zurück zum Funk',ari]])],
+  ['Wer hat es noch geschafft?',()=>popup('ARI / Besatzung',s.done?'Sieben lebt. Wie viele von uns noch unterwegs sind, weiß ich nicht.':s.tuned?'Kapsel 07 hat ein Signal gesendet. Ob dort noch jemand ist? Das müssen wir herausfinden.':'Ich habe beim Absturz weitere Kapseln gesehen. Schau dir den Funkspeicher am Radar an.',[
+    ['Zeig mir die Karte.',()=>panel('map')],['Zurück zum Funk',ari]])],
+  ['Zurück zum Funk',ari]
+ ],'Funk beenden')
+}
+function signalTalk(){
+ const found=scans();
+ if(found.length<3){
+  const clue=found.length?'Die Messungen ergeben einen Takt von elf Sekunden. Ich brauche Vergleichswerte aus allen drei Gebieten.':'Alle elf Sekunden knackst es im Empfänger. Der Scanner könnte herausfinden, woher das kommt.';
+  return popup('ARI / Nebensignal',clue,[['Scanner aufrufen',()=>panel('scan')],['Zurück zum Funk',ari]],'Funk beenden')
+ }
+ record('trace');save();
+ if(s.log.includes('warn')||s.log.includes('wait')){
+  const entry=s.log.includes('warn')?'warn':'wait';
+  return popup('ARI / Nebensignal',entry==='warn'?'Sieben hat unsere Warnung bestätigt und wartet am Rand der Schlucht.':'Jeder vierte Impuls fehlt. Das Muster wiederholt sich. Ich habe die Aufnahme gesichert.',[['Position anzeigen',()=>panel('map')],['Zurück zum Funk',ari]],'Funk beenden')
+ }
+ const result='Die Schirmpilze blitzen auf, bevor der Empfänger reagiert. Das Bodenradar bestätigt die Richtung. Unter der Schlucht sendet ein Ortungsgerät.';
+ const choices=s.done?[
+  ['Warne Sieben vor dem Abstieg.',()=>{record('warn');save();signalTalk()}],
+  ['Zeichne erst das Muster auf.',()=>{record('wait');save();signalTalk()}]
+ ]:[['Wo liegt die Quelle?',()=>panel('map')],['Zurück zum Funk',ari]];
+ popup('ARI / Ortung',result+(s.done?' Was soll ich tun?':' Sobald wir Sieben erreichen, können wir die Position weitergeben.'),choices,'Funk beenden')
+}
