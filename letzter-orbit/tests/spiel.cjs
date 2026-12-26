@@ -1,7 +1,8 @@
 // Run from letzter-orbit with node tests/spiel.cjs. Simulates input and elapsed time, without a graphics backend.
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
-let ticks=24,state='';
+let ticks=24,state='',navigation='';
+const flightPath='/letzter-orbit/kapitel-4/#abflug';
 function run(checkScene){
  let doc={},raf,ts=0;
  const brush=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(t,k)=>t[k]||(()=>{})});
@@ -13,6 +14,7 @@ function run(checkScene){
  }
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
  const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:()=>state,setItem:(k,v)=>state=v},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
+ context.location={assign(path){assert(JSON.parse(state).log.includes('e2'));navigation=path}};
  for(const script of ['terrain.js','graphics.js','equipment.js','voice.js','systems.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','deck.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  if(checkScene)return checkScene(context,doc);
  return (...keys)=>{
@@ -143,8 +145,24 @@ click('patient','Warte noch','jona','Gemeinsam zur MÖWE');
 const afterTransport=state;
 click('patient','Plattform hochfahren','cockpit');
 check('e1');assert.equal(click().room,'pit');
+run((context,doc)=>{
+ doc.menu.onclick();
+ assert(!doc.content.children.some(b=>b.textContent==='Weiter zu Kapitel IV'))
+});
 click('seats','Besatzungstest','03 · Fracht','Besatzungstest','Hier. Alle an Bord.','Weiter erkunden');check('e2');
 assert.equal(click().bag.length,2);
+assert.equal(navigation,'');
+for(const route of [['seats'],['menu'],['ari','Aufgaben der Crew'],['stats','Logbuch','Drei Stimmen abspielen']]){
+ navigation='';click=run();click(...route,'Weiter zu Kapitel IV');
+ assert.equal(navigation,flightPath);check('e2')
+}
+navigation='';
+run((context,doc)=>{
+ context.localStorage.setItem=()=>{throw new Error('Storage unavailable')};
+ const choose=name=>doc.content.children.find(b=>b.textContent===name).onclick();
+ doc.menu.onclick();choose('Weiter zu Kapitel IV');choose('Hierbleiben');assert.equal(navigation,'');
+ doc.menu.onclick();choose('Weiter zu Kapitel IV');choose('Trotzdem weiter');assert.equal(navigation,flightPath)
+});
 click=run();click('stats','Karte','Scanner','Umgebung scannen  ·  15 %','stats','Logbuch','Drei Stimmen abspielen','Weiter erkunden','menu','Kapitel neu starten','Neu starten');
 assert(!click().log.includes('s1')&&click().plotted&&click().room==='hangar'&&click().bag.length===2);
 console.log('Chapter III: six items, restart, return, transport, interrupted repairs, pumping, seating and end OK');
@@ -158,6 +176,8 @@ assert(!click().log.includes('c3'));
 click('tohall','tolock','tohangar','scanner','stern','hold','use','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','splint','bed','rail','bed','use','bed','patient','Gemeinsam zur MÖWE');
 check('a4');click('lift','Weiter','leave','bank','spare','use','spare','tanks','cross','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','use','lever','use','lever','tohall','tolock','tohangar','pack','port','use','port','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
 check('e2');console.log('Full Chapter III with alternative order and without Drücke or Ziehe OK');
+navigation='';click('Weiter zu Kapitel IV');assert.equal(navigation,flightPath);
+console.log('III → IV: immediate departure, free exploration, menu, cockpit, radio and logbook OK');
 state=JSON.stringify({...JSON.parse(atStart),energy:0,log:JSON.parse(atStart).log.filter(id=>id!=='enna')});
 click=run();click('terminal','Dem Klopfen rechts folgen','Handrad drehen','patient','Weiter','jona','Weiter','tohall','belt','tool','belt','link','fuse','push','fuse');
 click('ari','Aufgaben der Crew','Luft für drei','Was genau soll ich tun?','Funk beenden','tomed','locker','Kurze Beinschiene nehmen','splint','bed');

@@ -6,7 +6,8 @@ Beim ersten Start kann das 68 Sekunden lange Intro abgespielt oder übersprungen
 
 - Kapitel I „Fremder Boden“ beginnt nach der Notlandung und endet mit dem ersten Funkkontakt.
 - Kapitel II „Der vierte Takt“ beginnt rechts am Funkrelais auf der Hochebene. Seile dich zur Kapsel 07 ab, birg die Daten des Flugschreibers und folge dem ansteigenden Wracksteg zum offenen Hangartor. Bringe dort die Landefähre wieder ans Netz. Das Kapitel endet mit der Berechnung des Startfensters.
-- Kapitel III „Drei Plätze, zwei Anschlüsse“ beginnt am Handrad ganz rechts im Hangar, sobald die Startzeit berechnet ist. Finde Jona und Enna und bereite die MÖWE auf den Abflug vor. ARI kennt die offenen Aufgaben. Das Kapitel endet im Cockpit mit der Startfreigabe. Der Flug ist für Kapitel IV vorgesehen.
+- Kapitel III „Drei Plätze, zwei Anschlüsse“ beginnt am Handrad ganz rechts im Hangar, sobald die Startzeit berechnet ist. Finde Jona und Enna und bereite die MÖWE auf den Abflug vor. ARI kennt die offenen Aufgaben. Nach der Startfreigabe führt „Weiter zu Kapitel IV“ direkt ins Cockpit. Wenn du noch weiter erkunden möchtest, findest du die Schaltfläche später am Sitzplan und im Bordmenü.
+- Kapitel IV „Kurs nach Hause“ speichert den Flug getrennt. Falls schon ein Flug läuft, kannst du ihn fortsetzen oder nach Bestätigung neu beginnen. Über „Zu Kapitel I bis III“ im Bordmenü kehrst du zum letzten Spielstand am Boden zurück.
 - Beim Öffnen der Seitentür entsteht ein Kontrollpunkt für Kapitel III. Mit „Kapitel neu starten“ kommst du zum Handrad zurück. Unterbrochene Fahrten der Liege beginnen am letzten sicheren Ort.
 - Ein alter Spielstand bleibt gültig. Beim ersten Abstieg wird zusätzlich ein Kontrollpunkt für „Kapitel neu starten“ angelegt. „Ganzes Spiel neu starten“ löscht nach Bestätigung auch Kapitel I.
 
@@ -45,3 +46,5 @@ Mit `node kapitel-3/pruefen.cjs` lassen sich alle erreichbaren Kombinationen abg
 `node tests/intro.cjs` prüft die Startauswahl, Wiedergabe, Dialogzeitpunkte und den Ausstieg bei einem Ladefehler mit simulierten Medienereignissen.
 
 `node tests/spiel.cjs` spielt die drei Kapitel mit simulierten Klicks und vereinfachter Browserumgebung durch. Es prüft auch alternative Reihenfolgen, Neustarts und das Laden unterbrochener Fahrten. Die Darstellung und die Gerätestimmen müssen separat im Browser geprüft werden.
+
+`node kapitel-4/pruefen.cjs` prüft den Wechsel aus Kapitel III, getrennte Spielstände, die Vorschau, die Heimreise und den Neustart.

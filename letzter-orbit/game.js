@@ -105,6 +105,7 @@ function hint(){
 }
 function menu(){
  popup('Kepler 03 / '+(s.rescueSave?rescueTitle:s.chapter2?chapterTitle:'I · Fremder Boden'),rooms[s.room]+' · Kharon IV|'+objective()+'|'+(persistent?'Der Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.'),[
+ ...flightOptions(),
  ['Anzugdisplay',()=>panel()],
  ...(globalThis.openIntro?[['Intro ansehen',()=>openIntro(true)]]:[]),
  ...(s.done?[['Funkspruch abspielen',ending]]:[]),

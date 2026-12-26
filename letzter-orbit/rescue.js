@@ -93,7 +93,7 @@ function rescueHint(id){
 function rescueGoal(tip=false){
  if(examining&&!seen('a0'))return tip?rescueHint('a0'):'Finde heraus, wie es Enna geht.';
  if(examining)return 'Ennas Bein ist versorgt. Geh zurück in die Schleuse.';
- if(seen('e2'))return 'Kapitel III abgeschlossen. Alle drei sind an Bord. Der Start folgt in Kapitel IV.';
+ if(seen('e2'))return 'Alle drei sind an Bord. Wähle im Bordmenü oder am Sitzplan „Weiter zu Kapitel IV“.';
  if(s.room==='lock'&&ready('a0'))return tip?rescueHint('a0'):'Untersuche Ennas Bein, bevor ihr sie auf die Liege hebt.';
  const job=plan.nodes.find(n=>ready(n.id));
  if(tip)return rescueHint(job.id);
@@ -104,7 +104,7 @@ function rescueGoal(tip=false){
  return seen('e1')?'Steige ins Cockpit und zähle die Besatzung durch.':'Enna wartet auf der Ladeplattform. Frag sie, ob es losgehen kann.'
 }
 function jobHelp(){
- const choices=[];
+ const choices=flightOptions();
  for(const [id,title] of plan.groups){
   const n=nextJob(id);
   if(n)choices.push([title,()=>popup('ARI / '+title,clue3(n.id),[
@@ -297,6 +297,17 @@ function seatPlan(note){
  ],'Sitzplan schließen');
  gauge3(s.medSeat?3:2,3)
 }
+function flightOptions(){
+ if(!seen('e2'))return [];
+ const depart=()=>location.assign('/letzter-orbit/kapitel-4/#abflug');
+ return [['Weiter zu Kapitel IV',()=>{
+  save();
+  if(persistent)return depart();
+  popup('Spielstand nicht gespeichert','Beim Wechsel zu Kapitel IV kann dein Fortschritt in Kapitel III verloren gehen.',[
+   ['Trotzdem weiter',depart]
+  ],'Hierbleiben')
+ }]]
+}
 function finale(){
  popup('Kapitel III abgeschlossen',[
   ['ari','Drei von drei. Startfreigabe erteilt.'],
@@ -305,7 +316,7 @@ function finale(){
   ['radio','Und wer fliegt?'],
   ['suit','ARI? Sag mir bitte, dass du den Kurs auch hattest.'],
   ['ari','Ich habe ihn gegeben.']
- ],[],'Weiter erkunden')
+ ],flightOptions(),'Weiter erkunden')
 }
 // Only persist the departure and the arrival. Reloading mid-journey keeps the stretcher in reach.
 function rollBed(mode){

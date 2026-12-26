@@ -5,8 +5,11 @@ process.chdir(__dirname);
 const html=fs.readFileSync('index.html','utf8');
 const files=[...html.matchAll(/script defer src="([^"]+)"/g)].map(m=>fs.readFileSync(m[1],'utf8'));
 const store={},checkpoint=JSON.stringify({room:'pit',air:61,log:['enna','e2']});
-let active,run,now,tick,play;
-function load(){
+let active,run,now,tick,play,destination;
+function load(hash=''){
+ destination='';
+ const location={hash,pathname:'/letzter-orbit/kapitel-4/',search:'',assign(url){destination=url}};
+ const history={replaceState(_,title,path){assert.equal(path,location.pathname);location.hash=''}};
  const brush=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),createImageData:()=>({data:new Uint8ClampedArray(640*640*4)})},{get:(target,k)=>target[k]||(()=>{})});
  class Node{
   constructor(tag){this.tagName=tag;this.textContent='';this.children=[];this.dataset={};this.style={};this.classList={toggle(){},add(){},remove(){}}}
@@ -15,7 +18,7 @@ function load(){
  }
  const doc=Object.fromEntries([...html.matchAll(/id="(\w+)"/g)].map(m=>[m[1],new Node('div')]));
  doc.skip.hidden=true;
- const context=vm.createContext({window:{},Image:class {naturalWidth=1920},console,
+ const context=vm.createContext({window:{},location,history,Image:class {naturalWidth=1920},console,
  document:{addEventListener(){},createElement:k=>new Node(k),getElementById:k=>doc[k],querySelectorAll:()=>[]},
  localStorage:{getItem:k=>store[k],setItem:(k,v)=>{assert.notEqual(k,'letzter-orbit.1');store[k]=v}},
  matchMedia:()=>({matches:false}),requestAnimationFrame:fn=>active=fn});
@@ -56,3 +59,19 @@ assert.equal(run('f.room'),'home');play('Ende');load();play('Schlussdialog','End
 assert.equal(run('f.room'),'pit');assert.equal(run('f.log.length'),0);
 assert.equal(store['letzter-orbit.1'],checkpoint);
 console.log('Chapter IV · preview, main save isolation, flight, docking, tools, rescue, crew, end and restart OK');
+// Enter directly from the crew check, then come back after a partial flight.
+delete store['letzter-orbit.4'];
+load('#abflug');
+assert(run('f.started && !dialog.open && !film'));
+assert.equal(run('location.hash'),'');assert.equal(run('f.room'),'pit');
+play('Bordfunk','Gurte prüfen','menu','Zu Kapitel I bis III');
+assert.equal(destination,'../');
+const partial=store['letzter-orbit.4'];
+load('#abflug');play('Flug fortsetzen · MÖWE');
+assert(!run('dialog.open'));assert(run('known("seat")'));
+load('#abflug');play('Kapitel IV neu starten','Abbrechen');
+assert.equal(store['letzter-orbit.4'],partial);
+load('#abflug');play('Kapitel IV neu starten','Neu starten');
+assert(run('f.started && !known("seat") && f.room==="pit"'));
+assert.equal(store['letzter-orbit.1'],checkpoint);
+console.log('III → IV: direct cockpit entry, return, resume and confirmed restart OK');

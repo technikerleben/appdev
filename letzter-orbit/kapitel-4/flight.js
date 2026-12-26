@@ -87,10 +87,30 @@ function box(title,lines,options=[],back='Zurück'){
  if(talk)speech.speak(lines);
  else if(title.startsWith('ARI'))speech.speak(lines,'ari')
 }
+function beginFlight(){
+ f.started=true;storeFlight();
+ say('Jona sitzt neben mir. Hinter uns ist es verdächtig still.')
+}
+function confirmRestart(){
+ box('Neustart','Deinen gespeicherten Flug durch einen neuen ersetzen? Dein Spielstand der ersten drei Kapitel bleibt erhalten.',[
+  ['Neu starten',()=>{f=freshFlight();f.started=true;arrive('pit',60)}]
+ ],'Abbrechen')
+}
+function fromCockpit(){
+ // The link marks a one-time handoff. Reloading should simply resume the flight.
+ history.replaceState(null,'',location.pathname+location.search);
+ if(!f.started)return beginFlight();
+ if(f.room==='pit'&&!f.log.length)return;
+ box('IV · Kurs nach Hause','Du hast schon einen Flug gespeichert. Wo möchtest du weiterspielen?',[
+  ['Flug fortsetzen · '+locations[f.room],null],
+  ['Kapitel IV neu starten',confirmRestart],
+  ['Zu Kapitel I bis III',()=>location.assign('../')]
+ ],null)
+}
 function intro(){
  const linked=previousCrew.includes('e2');
  box('IV · Kurs nach Hause',linked?'Die drei Plätze sind belegt. Enna hat ihren eigenen Sauerstoff. Die ALBATROS kommt in Reichweite.':'Vorschau mit eigenem Spielstand. Du bist mit Enna und Jona in der MÖWE. Ennas Bein ist gebrochen. Im Orbit wartet euer Rückkehrschiff, die ALBATROS.|Dein bisheriges Abenteuer bleibt unverändert.',[
-  [linked?'Flug fortsetzen':'Vorschau starten',()=>{f.started=true;storeFlight();say('Jona sitzt neben mir. Hinter uns ist es verdächtig still.')}],
+  [linked?'Flug fortsetzen':'Vorschau starten',beginFlight],
   ['Zu Kapitel I bis III',()=>location.assign('../')]
  ],null)
 }
@@ -104,9 +124,7 @@ function help(){
 function menuFlight(){
  box('Kepler 03 / Kapitel IV',(saved?'Eigener Spielstand auf diesem Gerät.':'Speichern ist auf diesem Gerät nicht möglich.')+'|Tippe direkt auf die Szene oder wähle unten eine Aktion. Das Auge zeigt alle Ziele. Du kannst dir Zeit lassen.',[
   ['Flugbuch',flightBook],['Zu Kapitel I bis III',()=>location.assign('../')],
-  ['Kapitel IV neu starten',()=>box('Neustart','Nur den Flug ab der MÖWE neu beginnen? Dein Spielstand der ersten drei Kapitel bleibt erhalten.',[
-   ['Neu starten',()=>{f=freshFlight();f.started=true;arrive('pit',60)}]
-  ],'Abbrechen')]
+  ['Kapitel IV neu starten',confirmRestart]
  ],'Weiterspielen')
 }
 function arrive(room,x=60,face=1){
@@ -405,4 +423,5 @@ document.addEventListener('keydown',e=>{
  if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('detect').onclick()}
 });
 refreshFlight();requestAnimationFrame(frameFlight);
-if(!f.started)intro()
+if(location.hash==='#abflug')fromCockpit();
+else if(!f.started)intro()
