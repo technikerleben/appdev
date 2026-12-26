@@ -9,7 +9,7 @@ const previousCrew=readSlot(mainKey)?.log||[];
 const prior=readSlot(saveKey);
 let f=prior&&Object.hasOwn(locations,prior.room)&&Array.isArray(prior.log)?prior:freshFlight();
 let saved=true,show=false,selected='',walkTo=null,sceneTime=0,previousFrame,film=null,until=0;
-let soundOn=false,audioBus;
+
 const actor={player:true,x:f.x,y:174,face:f.face,phase:0,act:-1200,stride:0};
 function storeFlight(){
  try{localStorage.setItem(saveKey,JSON.stringify(f))}catch{saved=false}
@@ -56,10 +56,7 @@ function task(){
  return ['Lege auf der Brücke den Heimkurs fest.','Am rechten Pult der Brücke liegt der Kurs zur Erde bereit.']
 }
 function ping(freq=490,duration=.11){
- if(!audioBus||!soundOn)return;
- const t=audioBus.currentTime,o=audioBus.createOscillator(),gain=audioBus.createGain();
- o.type='sine';o.frequency.value=freq;gain.gain.setValueAtTime(.035,t);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
- o.connect(gain).connect(audioBus.destination);o.start();o.stop(t+duration)
+ effects.tone(freq,duration,.035)
 }
 function button(parent,label,fn,cls=''){
  const el=document.createElement('button');el.className=cls;el.textContent=label;el.onclick=fn;parent.append(el);return el
@@ -116,16 +113,19 @@ function intro(){
 }
 function flightBook(){
  const list=f.log.map(id=>notes[id]).filter(Boolean);
- box('Flugbuch / MÖWE',[task()[0],...list.reverse()].join('|'),[], 'Schließen')
+ box('Flugbuch / MÖWE',[...(prefs.hints?[task()[0]]:[]),...list.reverse()].join('|')||'Noch keine Einträge.',[], 'Schließen')
 }
 function help(){
+ if(!prefs.hints)return;
  box('ARI / Bordfunk',task()[0],[['Auf Mensch, bitte.',()=>box('ARI / Hinweis',task()[1],[],'Danke')]],'Funk beenden')
 }
 function menuFlight(){
- box('Kepler 03 / Kapitel IV',(saved?'Eigener Spielstand auf diesem Gerät.':'Speichern ist auf diesem Gerät nicht möglich.')+'|Tippe direkt auf die Szene. Mit „Ansehen“ untersuchst du Dinge. „Ziele“ zeigt alle erreichbaren Stellen als Tasten. ARI kennt deinen nächsten Schritt.',[
+ walkTo=null;quietFlight();
+ openBoard('IV · '+locations[f.room],saved?'Dein Flug wird auf diesem Gerät separat gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.',[
+  ['Steuerung',()=>box('Steuerung','Tippe auf ein Objekt oder auf ein Instrument. „Ansehen“ zeigt Details. Wähle für eine Reparatur erst einen Gegenstand und dann sein Ziel.'+(prefs.hints?'|„Ziele“ zeigt anklickbare Stellen. ARI gibt Hinweise.':''))],
   ['Flugbuch',flightBook],['Zu Kapitel I bis III',()=>location.assign('../')],
   ['Kapitel IV neu starten',confirmRestart]
- ],'Weiterspielen')
+ ],()=>{show=false;refreshFlight()})
 }
 function arrive(room,x=60,face=1){
  show=false;f.room=room;f.x=x;f.face=face;walkTo=null;selected='';
@@ -146,10 +146,10 @@ function plot(note=''){
  box('Radar / Gespeicherte Flugbahn',note||'Trümmer der KEPLER kreuzen unseren Kurs. Auf welchem Weg kommen wir durch die Lücke? Die orangefarbenen Teile treiben auf die Flugbahnen zu.',[
   ['1 · Oberer Bogen',()=>plot('Da treibt ein Stück der Tragfläche. Ich hätte die KEPLER lieber in guter Erinnerung.')],
   ['2 · Mittlerer Bogen',()=>{mark('course');ping();refreshFlight();say('Kurs steht. Den Rest übernehme ich.',true)}],
-  ['3 · Unterer Bogen',()=>plot('Auf dieser Strecke liegt ein Triebwerk. Versuch es etwas höher.')],
-  ['ARI, beschreib mir das Bild.',()=>plot('Oben treibt die Tragfläche. Weiter unten liegt ein Triebwerk. Dazwischen ist alles frei.')]
+  ['3 · Unterer Bogen',()=>plot('Auf dieser Strecke liegt ein Triebwerk.')],
+  ...(prefs.hints?[['ARI, beschreib mir das Bild.',()=>plot('Oben treibt die Tragfläche. Weiter unten liegt ein Triebwerk. Dazwischen ist alles frei.')]]:[])
  ]);
- const route=document.createElement('div');route.innerHTML=`<svg class="trajectory" viewBox="0 0 400 121" role="img" aria-label="Tragfläche auf der oberen Flugbahn, Triebwerk auf der unteren. Der mittlere Weg ist frei.">
+ const route=document.createElement('div');route.innerHTML=`<svg class="trajectory" viewBox="0 0 400 121" role="img" aria-label="Tragfläche auf der oberen Flugbahn, Triebwerk auf der unteren.">
  <path d="M0 121V73Q45 61 108 121" fill="#234365"/>
  <g stroke="#68e4d9" stroke-width="2" fill="none">
  <path d="M32 74C89 0 250 0 356 44"/><path d="M32 74Q193 49 356 44"/><path d="M32 74Q210 131 356 44"/></g>
@@ -162,7 +162,7 @@ function plot(note=''){
  <text x="101" y="19">1</text><text x="101" y="57">2</text><text x="101" y="108">3</text></g></svg>`;$('content').children[0].append(route)
 }
 function launch(){
- if(!known('seat')||!known('course'))return say(task()[0],true);
+ if(!known('seat')||!known('course'))return say(prefs.hints?task()[0]:'Der Start ist noch gesperrt.',prefs.hints);
  box('MÖWE / Startfreigabe',[['radio','Da! Direkt über dem Horizont.'],['ari','Wir können starten. Soll ich den kürzesten Weg nehmen?'],['suit','Was spürt man auf dem kürzesten Weg?'],['ari','Seine sämtlichen Knochen.']],[
   ['Sanft abheben',()=>startFilm('launch')],
   ['Den kürzesten Weg nehmen',()=>say('Als Sanitäter lege ich hiermit Einspruch ein.')]
@@ -185,9 +185,9 @@ function selectPort(n){
 }
 const direction=['oben','rechts','unten','links'];
 function align(){
- if(f.port!==2||!known('call'))return say(task()[0],true);
+ if(f.port!==2||!known('call'))return say(prefs.hints?task()[0]:'Keine Freigabe für diese Schleuse.',prefs.hints);
  box('Schleuse B / Ausrichten','Beide gelben Dreiecke müssen auf derselben Seite stehen. Drehe dazu die MÖWE.',[
-  ['Andocken',()=>f.turn===3?startFilm('dock'):say('Die Markierungen stehen noch versetzt. Wir bleiben auf Abstand.',true)]
+  ['Andocken',()=>f.turn===3?startFilm('dock'):say(prefs.hints?'Die Markierungen stehen noch versetzt. Wir bleiben auf Abstand.':'Andocken abgebrochen.',prefs.hints)]
  ],'Abstand halten');
  const panel=document.createElement('div');panel.className='dial';
  const screen=document.createElement('div');screen.className='screen';panel.append(screen);
@@ -226,7 +226,7 @@ function platform(item){
 }
 function cargoDesk(){
  if(known('safe'))return say('Jona ist bei Enna. Ich sollte auf die Brücke gehen.');
- if(!known('secured'))return say('Die Plattform ist nicht gesichert. Prüfe beide Rillen unter dem grünen Kreuz.',true);
+ if(!known('secured'))return say(prefs.hints?'Die Plattform ist nicht gesichert. Prüfe beide Rillen unter dem grünen Kreuz.':'Die Plattform ist nicht gesichert.',prefs.hints);
  box('Schleuse B / Transport',[
   ['suit','Enna? Die Schienen liegen. Wenn du so weit bist, hole ich euch rüber.'],
   ['enna','Ja. Und sobald die Tür aufgeht, sagst du den Leuten, dass ich noch selbst reden kann.'],
@@ -239,7 +239,7 @@ function goBridge(){
  if(first)box('ALBATROS / Brücke',[
   ['radio','Enna ist auf der Krankenstation. Die Ärztin fragt, wer ihr das Bein geschient hat.'],
   ['suit','In welchem Tonfall?'],['radio','Sie sagt, du kannst dir morgen freinehmen.'],
-  ['ari','Am Funkgerät liegt noch eine Meldung für dich.']
+  ['ari',prefs.hints?'Am Funkgerät liegt noch eine Meldung für dich.':'Willkommen zurück an Bord.']
  ],[],'Umsehen')
 }
 function rescueRadio(){
@@ -249,15 +249,15 @@ function rescueRadio(){
  box('Brücke / Letzte Suchmeldung',[
   ['ari','Alle Rettungskapseln sind zurück. Bis auf zwei. Die Suche nach null drei und null sieben läuft noch.'],
   ['suit','Die können lange suchen. Die Kapseln haben wir unten gelassen.'],
-  ['ari','Sag der Leitstelle, wie viele Menschen aus jeder Kapsel mit uns angekommen sind.'],
+  ['ari',prefs.hints?'Sag der Leitstelle, wie viele Menschen aus jeder Kapsel mit uns angekommen sind.':'Die Leitstelle wartet auf unsere Meldung.'],
   ['suit','Endlich mal eine Aufgabe aus meiner Ausbildung.']
  ],[['Liste öffnen',()=>tally()]],'Später')
 }
 function tally(note=''){
  function add(key){f[key]=(f[key]+1)%4;storeFlight();tally()}
  function confirm(){
-  if(f.n3+f.n7!==3)return tally('Die Summe stimmt nicht. Wir waren zu dritt in der MÖWE.');
-  if(f.n3!==1)return tally('Das passt nicht zum Funkprotokoll. In Sieben waren Jona und Enna.');
+  if(f.n3+f.n7!==3)return tally(prefs.hints?'Die Summe stimmt nicht. Wir waren zu dritt in der MÖWE.':'Die Summe stimmt nicht.');
+  if(f.n3!==1)return tally(prefs.hints?'Das passt nicht zum Funkprotokoll. In Sieben waren Jona und Enna.':'Das passt nicht zum Funkprotokoll.');
   mark('roster');refreshFlight();ping(940);
   box('Brücke / Empfang bestätigt',[
    ['ari','Alle von der KEPLER sind an Bord. Niemand ist mehr auf Kharon.'],
@@ -358,10 +358,11 @@ function refreshFlight(){
  const roomChanged=$('world').dataset.room!==f.room;
  $('world').dataset.room=f.room;
  $('inspect').hidden=f.room==='home';$('inspect').setAttribute('aria-pressed',selected==='look');
- $('detect').hidden=f.room==='home';
- $('goal').textContent=task()[0];$('crew').textContent=known('roster')?'Alle da':'3 / 3';
+
+ $('goal').textContent=prefs.hints?task()[0]:'';$('crew').textContent=known('roster')?'Alle da':'3 / 3';
  const points=$('points'),keys=$('choices');points.replaceChildren();keys.replaceChildren();
  $('targets').replaceChildren();displayTargets(show);
+ if(f.room==='home')$('detect').hidden=true;
  panButtons();
  if(roomChanged)trackActor(actor.x,true);
  const list=actionSet();
@@ -459,21 +460,15 @@ $('canvas').onclick=e=>{
 };
 $('skip').onclick=endFilm;
 $('ari').onclick=help;$('stats').onclick=flightBook;$('menu').onclick=menuFlight;
-$('detect').onclick=()=>{show=!show;displayTargets(show)};
+$('detect').onclick=()=>{
+ if(!prefs.hints||f.room==='home')return;
+ show=!show;displayTargets(show)
+};
 $('inspect').onclick=()=>{
  if(film||dialog.open)return;
  walkTo=null;quietFlight();selected=selected==='look'?'':'look';refreshFlight()
 };
 window.addEventListener?.('resize',()=>{trackActor(actor.x,true);panButtons()});
-$('sound').innerHTML=icon('mute');
-$('sound').onclick=()=>{
- try{
-  audioBus??=new AudioContext();soundOn=!soundOn;
-  if(soundOn)audioBus.resume();else audioBus.suspend();
-  $('sound').innerHTML=icon(soundOn?'sound':'mute');$('sound').setAttribute('aria-label',soundOn?'Geräusche ausschalten':'Geräusche einschalten');
-  $('sound').setAttribute('aria-pressed',soundOn);ping()
- }catch{say('Die Geräusche sind hier nicht verfügbar.')}
-};
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('Vollbild ist in diesem Browser nicht verfügbar.')}};
 dialog.oncancel=e=>{if(!f.started)e.preventDefault();else speech.stop()};
 document.addEventListener('keydown',e=>{

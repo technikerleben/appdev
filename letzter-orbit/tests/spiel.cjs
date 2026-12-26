@@ -2,6 +2,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
 let ticks=24,state='',navigation='';
+const settingsStore={};
 const flightPath='/letzter-orbit/kapitel-4/#abflug';
 function run(checkScene){
  let doc={},raf,ts=0;
@@ -13,9 +14,9 @@ function run(checkScene){
  animate(){}showModal(){this.open=true}close(){this.open=false}
  }
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
- const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:()=>state,setItem:(k,v)=>state=v},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
+ const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],activeElement:{tagName:"BODY"},addEventListener(k,fn){if(k==="keydown")this.keydown=fn}},localStorage:{getItem:k=>k==='letzter-orbit.1'?state:settingsStore[k],setItem:(k,v)=>{if(k==='letzter-orbit.1')state=v;else settingsStore[k]=v}},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
  context.location={assign(path){assert(JSON.parse(state).log.includes('e2'));navigation=path}};
- for(const script of ['terrain.js','graphics.js','equipment.js','voice.js','systems.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','deck.js','controls.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ for(const script of ['terrain.js','graphics.js','equipment.js','settings.js','voice.js','systems.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','deck.js','controls.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  if(checkScene)return checkScene(context,doc);
  const play=(...keys)=>{
  for(const id of keys){
@@ -169,20 +170,24 @@ click=run();click('stats','Karte','Scanner','Umgebung scannen  ·  15 %','stats'
 assert(!click().log.includes('s1')&&click().plotted&&click().room==='hangar'&&click().bag.length===2);
 console.log('Chapter III: six items, restart, return, transport, interrupted repairs, pumping, seating and end OK');
 // Full run without either directional verb, including the fuse and the lever.
+for(const hints of [true,false]){
 state=atStart;click=run();
+if(!hints)click('menu','Mit Tipps','Weiterspielen');
 click('wheel','Handrad drehen','patient','Weiter','jona','Weiter','patient','Zeig mir das Bein','Bein ansehen','toes','Druck prüfen','toes','Enna fragen','tool','bandage','examExit');
 check('toeTest');check('toeFeeling');check('a0');
 click('tohall','detect');
-assert.equal(click.doc.targets.hidden,false);
-click('Wartungsklappe');assert(click().cover);
+assert.equal(click.doc.targets.hidden,!hints);
+click(hints?'Wartungsklappe':'belt');assert(click().cover);
 assert.equal(click.doc.targets.hidden,true);
 click('inspect','fuse','tool','belt','link','fuse','fuse');check('s4');
 click('toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','Tankstand verlassen');
 assert(!click().log.includes('c3'));
 click('tohall','tolock','tohangar','scanner','stern','hold','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','splint','bed','rail','bed','bed','patient','Gemeinsam zur MÖWE','Verstanden');
 check('a4');click('lift','Weiter','leave','bank','spare','spare','tanks','cross','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','lever','lever','Verstanden','tohall','tolock','tohangar','pack','port','port','Verstanden','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
-check('e2');console.log('Full Chapter III with compact actions, no verb drawer OK');
+check('e2');console.log('Full Chapter III with compact actions, hints =',hints,'OK');
 navigation='';click('Weiter zu Kapitel IV');assert.equal(navigation,flightPath);
+}
+delete settingsStore['letzter-orbit.options.v1'];
 console.log('III → IV: immediate departure, free exploration, menu, cockpit, radio and logbook OK');
 state=JSON.stringify({...JSON.parse(atStart),energy:0,log:JSON.parse(atStart).log.filter(id=>id!=='enna')});
 click=run();click('terminal','Dem Klopfen rechts folgen','Handrad drehen','patient','Weiter','jona','Weiter','tohall','belt','tool','belt','link','fuse','push','fuse');
@@ -305,3 +310,32 @@ run((context,doc)=>{
  }
  console.log('Compact inventory, controls, scene heights and interaction geometry OK')
 });
+
+state='';
+click=run();click('menu','Mit Tipps','Weiterspielen','tool','hose','pod','An die Arbeit','hose','pump','box','scanner','radar','out','cord','rod','@cord','ridge','boom','relay','relay','43,6 MHz','Weiter erkunden','down','Seil aushaken','beacon','Takt 4','tool','beacon','tool','plate','cross','gate','cable','engine','power','AUS · Kühlung  2 kW','AUS · Druckpumpe  3 kW','AN  · Druckpumpe  3 kW','AUS · Navigation  3 kW','core','shuttle','terminal','Startzeit berechnen');
+assert(click().plotted&&click.doc.ari.hidden&&click.doc.detect.hidden);
+console.log('Chapter I and II without hints OK');
+delete settingsStore['letzter-orbit.options.v1'];
+state=atStart;
+click=run();
+click('detect','menu','Mit Tipps','Weiterspielen');
+assert.equal(click.doc.targets.children.length,0);
+assert(click.doc.targets.hidden&&click.doc.ari.hidden&&click.doc.detect.hidden);
+assert.deepEqual(JSON.parse(state).log,JSON.parse(atStart).log);
+run((context,doc)=>{
+ const ev=code=>vm.runInContext(code,context);
+ ev("document.keydown({key:' ',code:'Space',preventDefault(){}});toggleShow();ari();signalTalk();jobHelp();flightTalk()");
+ assert(!doc.dialog.open&&doc.targets.hidden&&doc.detect.hidden&&doc.ari.hidden);
+ assert(!ev('show')&&doc.points.children.length>0&&doc.targets.children.length===0);
+ function texts(node){return [node.textContent,...(node.children||[]).flatMap(texts)].join(' ')}
+ for(const route of ["terminal()","boarding()","s.log.push('s1');sevenRadio()","crewTalk('jona')","panel('scan')","panel('log')"]){
+  ev(route);assert(doc.dialog.open);
+  assert.doesNotMatch(texts(doc.content),/ARI fragen|Messungen mit ARI vergleichen|jeden vierten Takt|ARI hat die drei/);
+  doc.dialog.close()
+ }
+});
+click=run();click('menu','Ohne Tipps','Weiterspielen','detect');
+assert(!click.doc.ari.hidden&&!click.doc.detect.hidden&&!click.doc.targets.hidden);
+assert(click.doc.targets.children.length>0);
+click('ari');assert(click.doc.dialog.open);
+console.log('Board: disable while showing targets, Space, reload, scanner, log, crew and re-enable OK');

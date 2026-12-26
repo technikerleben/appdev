@@ -1,0 +1,51 @@
+'use strict';
+// Test the actual menu against instrumented Web Audio and browser speech.
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const store={'letzter-orbit.speech':'on'},track={},spoken=[],gains=[];
+class Node{
+ constructor(){this.children=[]}
+ setAttribute(k,v){this[k]=v}
+ append(child){this.children.push(child)}
+ replaceChildren(){this.children=[]}
+ showModal(){this.open=true}
+ close(){this.open=false}
+ connect(next){return next}
+}
+class AudioContext{
+ state='running';currentTime=1;
+ createGain(){
+  const gain={setValueAtTime(){},exponentialRampToValueAtTime(){}};
+  gains.push(gain);return Object.assign(new Node(),{gain})
+ }
+ createOscillator(){return Object.assign(new Node(),{frequency:{},start(){},stop(){}})}
+ async suspend(){this.state='suspended'}
+ async resume(){this.state='running'}
+}
+function open(supported=true){
+ const doc={sound:new Node(),voice:new Node(),speech:new Node(),dialog:new Node(),content:new Node()};
+ const context=vm.createContext({
+  localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},
+  document:{querySelectorAll:s=>s==='audio[data-music]'?[track]:[],createElement:()=>new Node(),addEventListener(){}},
+  window:{AudioContext,addEventListener(){},SpeechSynthesisUtterance:class {},speechSynthesis:supported?{getVoices:()=>[],speak:line=>spoken.push(line),cancel(){}}:null},
+  $:k=>doc[k],dialog:doc.dialog,icon:()=>'',say(){}
+ });
+ for(const script of ['settings.js','voice.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ context.openBoard('Test','',[],()=>{});
+ const channels=doc.content.children[1].children.filter(b=>b.className==='channel');
+ return Object.fromEntries(channels.map(({children:[label,button,slider]})=>[label.textContent,{
+  button,slider,toggle:()=>button.onclick(),level(n){slider.value=n;slider.oninput();slider.onchange()}
+ }]))
+}
+let {Geräusche:fx,Musik:music,Sprachausgabe:voice}=open();
+assert.equal(voice.button.textContent,'An');
+fx.toggle();fx.level(27);music.level(64);voice.level(38);
+assert.equal(spoken.at(-1).volume,.38);assert.equal(track.volume,.64);assert.equal(gains[0].value,.27);
+music.toggle();assert(track.muted);assert.equal(gains[0].value,.27);
+fx.toggle();assert.equal(gains[0].value,0);
+voice.toggle();const n=spoken.length;voice.level(77);assert.equal(spoken.length,n);
+const reload=open();assert(track.muted&&track.volume===.64);
+assert.equal(reload.Geräusche.slider.value,27);
+assert.equal(reload.Sprachausgabe.button.textContent,'Aus');
+reload.Sprachausgabe.toggle();assert.equal(spoken.at(-1).volume,.77);
+assert(open(false).Sprachausgabe.slider.disabled);
+console.log('Audio: independent channels, mute, speech preview, browser support, migration and reload OK');

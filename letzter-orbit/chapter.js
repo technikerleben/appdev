@@ -64,7 +64,7 @@ function chapterObjects(){
   obj('power','Stromverteiler',[391,57,44,89],385,'use','Drei Schalter, aber nur Strom für zwei Geräte. Die Kühlung muss anbleiben.')];
 }
 function descend(){
- if(s.air<32)return say('Abstieg 12 %, Rückweg bis Kapsel 03 weitere 20 %. Erst in der Kapsel auftanken.',true);
+ if(s.air<32)return say(prefs.hints?'Abstieg 12 %, Rückweg bis Kapsel 03 weitere 20 %. Erst in der Kapsel auftanken.':'Für Hin- und Rückweg brauche ich 32 % Sauerstoff.',prefs.hints);
  const first=!s.chapter2;
  if(first){
   s.checkpoint=JSON.parse(JSON.stringify({...s,room:'ridge',x:423,y:153,face:1}));
@@ -89,7 +89,7 @@ function finishBridge(to){
  enter('hangar',39,1,'Die MÖWE! Ich erkenne den kleinen Vogel, den Enna auf die Tragfläche gemalt hat.')
 }
 function sevenRadio(){
- if(seen('s1'))return popup('Kapsel 07 / Funk',crewLocation(),[['ARI fragen',jobHelp]],'Funk beenden');
+ if(seen('s1'))return popup('Kapsel 07 / Funk',crewLocation(),crewHelpOptions(),'Funk beenden');
  s.seven=true;record('seven');save();
  const message=s.plotted?'„Enna sagt, wir sollen ihren Platz freihalten. Sie hat noch nie einen Start der MÖWE verpasst.“':
   s.installed?'„Am Hangarcomputer kannst du jetzt die Startzeit berechnen.“':
@@ -121,18 +121,18 @@ function recorder(){
  if(s.installed||has('core'))return say('Der Steckplatz ist leer. Der Notsender läuft unabhängig weiter.');
  if(s.unlocked)return say('Zwei winzige Schrauben halten den Chip fest. Gut, dass ich mein Multitool habe.');
  if(s.log.includes('warn'))return releaseRecorder();
- const known=s.log.includes('wait')||s.log.includes('pulse');
+ const known=prefs.hints&&(s.log.includes('wait')||s.log.includes('pulse'));
  popup('Flugschreiber / Empfang',known?'ARI hat die Sendepause markiert. Bei welchem Takt soll ich das Schloss öffnen?':'Der Sender hört nur in der Pause zu. Bei welchem Takt soll ich das Schloss öffnen?',
   [1,2,3,4].map(n=>['Takt '+n+(known&&n===4?' · Pause':''),()=>{
    if(n===4)return releaseRecorder();
-   tone(114,.2);say('Der Sender übertönt mich. Ich sollte ihn mir genauer anschauen oder den Scanner benutzen.')
+   tone(114,.2);say(prefs.hints?'Der Sender übertönt mich. Ich sollte ihn mir genauer anschauen oder den Scanner benutzen.':'Der Sender übertönt mich.')
   }]));
  const display=document.createElement('div');display.className='pulses';
  for(let i=0;i<4;i++){const led=document.createElement('i');led.style.animationDelay=i*.6+'s';display.append(led)}
  $('content').children[1].append(display)
 }
 function switchboard(){
- if(!s.grounded)return say('Solange am Triebwerk Funken sprühen, bleibt der Strom aus. Dort fehlt ein Kupferband.',true);
+ if(!s.grounded)return say(prefs.hints?'Solange am Triebwerk Funken sprühen, bleibt der Strom aus. Dort fehlt ein Kupferband.':'Der Stromverteiler schaltet sofort wieder ab.',prefs.hints);
  if(s.online)return say('Die Fähre hat wieder Strom.',true);
  const loads=[['Kühlung',2],['Druckpumpe',3],['Navigation',3]];
  const draw=()=>loads.reduce((w,[,kw],i)=>w+((s.circuits>>i&1)*kw),0);
@@ -149,7 +149,8 @@ function switchboard(){
    if(i<load)bar.className=i<2?'cool':'aux';
    rail.append(bar)
   }
-  nodes[1].append(rail,message||(s.pressure?'Schalte die Pumpe aus. Jetzt reicht der Strom für die Navigation.':'Erst die Kühlung einschalten, dann die Pumpe.'));
+  const guidance=s.pressure?'Schalte die Pumpe aus. Jetzt reicht der Strom für die Navigation.':'Erst die Kühlung einschalten, dann die Pumpe.';
+  nodes[1].append(rail,message||(prefs.hints?guidance:''));
   loads.forEach(([name,kw],i)=>{
    const on=!!(s.circuits&1<<i);
    nodes[2+i].textContent=(on?'AN  · ':'AUS · ')+name+'  '+kw+' kW';
@@ -159,13 +160,13 @@ function switchboard(){
  loads.forEach((_,i)=>nodes[2+i].onclick=()=>{
   const next=s.circuits^1<<i;
   if((next&6)&&!(next&1))return update('Die Kühlung muss laufen.');
-  if(next===7)return update('Dafür reicht der Strom nicht. Schalte erst die Pumpe aus.');
-  if((next&4)&&!s.pressure)return update('Für die Lenkung fehlt noch Druck. Schalte zuerst die Pumpe ein.');
+  if(next===7)return update(prefs.hints?'Dafür reicht der Strom nicht. Schalte erst die Pumpe aus.':'Überlastung.');
+  if((next&4)&&!s.pressure)return update(prefs.hints?'Für die Lenkung fehlt noch Druck. Schalte zuerst die Pumpe ein.':'Zu wenig Druck.');
   s.circuits=next;tone(360+i*165);
   if(next===3){s.pressure=true;record('pressure')}
   if(next===5){
    s.online=true;record('online');dialog.close();ui();tone(1010,.3);
-   return say('Die Fähre hat wieder Strom. Jetzt fehlt der Chip mit den Flugdaten.',true)
+   return say(prefs.hints?'Die Fähre hat wieder Strom. Jetzt fehlt der Chip mit den Flugdaten.':'Die Fähre hat wieder Strom.',true)
   }
   update('');save()
  });
@@ -187,12 +188,13 @@ function flightPlan(){
  $('content').children[0].append(plot)
 }
 function terminal(){
- if(s.plotted)return popup('Hangar / MÖWE',rescueGoal(),[
+ if(s.plotted)return popup('Hangar / MÖWE',prefs.hints?rescueGoal():'Flugbahn gespeichert. Das Startfenster steht fest.',[
   ...(!seen('s1')?[['Dem Klopfen rechts folgen',()=>visit(nearby().find(o=>o.id==='wheel'))]]:[]),
-  ['Startfenster abspielen',flightPlan],['ARI fragen',jobHelp]
+  ['Startfenster abspielen',flightPlan],...crewHelpOptions()
  ],'Terminal verlassen');
+ const status=!s.grounded?'Fehler am Triebwerk.':!s.online?'Kein Strom.':!s.installed?'Flugdaten fehlen.':'Flugdaten geladen.';
  const diag=!s.grounded?'Am Triebwerk fehlt ein Kupferband.':!s.online?'Lass die Kühlung an. Sobald der Druck stabil ist, kannst du die Pumpe ausschalten. Dann reicht der Strom für die Navigation.':!s.installed?'Der Computer läuft. Setze den Chip am Cockpit ein.':'Wir wissen, wo das Schiff ist. Jetzt können wir die Startzeit berechnen.';
- popup('Hangar / MÖWE',diag,[
+ popup('Hangar / MÖWE',prefs.hints?diag:status,[
   ...(s.installed?[['Startzeit berechnen',flightPlan]]:[]),
   ['Letzten Werftbericht lesen',()=>popup('Werftbericht / Enna','„Die MÖWE hat jetzt drei Sitze. Jona meint, ich hätte lieber Platz für Gepäck lassen sollen. Ich habe ihn gefragt, wer von uns dann im Frachtraum mitfliegt.“',[],'Schließen')],
   ['Sieben anfunken',sevenRadio]
@@ -217,16 +219,16 @@ function secondAction(id,v,item){
  if(['cockpit','shuttle','terminal'].includes(id)&&item==='core'){
   if(!s.online)return say('Das Cockpit hat keinen Strom. Ich muss erst die Navigation einschalten.');
   if(id==='terminal')return say('Der Chip gehört in den Schlitz unter dem Cockpitfenster.');
-  s.installed=true;remove('core');record('installed');tone(1020);return say('Der Chip funktioniert. Am grünen Bildschirm kann ich jetzt den Kurs berechnen.',true)
+  s.installed=true;remove('core');record('installed');tone(1020);return say(prefs.hints?'Der Chip funktioniert. Am grünen Bildschirm kann ich jetzt den Kurs berechnen.':'Der Chip funktioniert.',true)
  }
  if(item&&!(id==='beacon'&&item==='tool'))return say('Das passt hier nicht.');
  if(v==='talk'&&id!=='seven'&&id!=='terminal')return say(verbReply(o,v));
  if(id==='climb'){
-  if(s.air<20)return say('Für den Weg zurück zu Kapsel 03 brauchst du 20 %. Fülle den Tank an Kapsel 07.',true);
+  if(s.air<20)return say(prefs.hints?'Für den Weg zurück zu Kapsel 03 brauchst du 20 %. Fülle den Tank an Kapsel 07.':'Der Rückweg kostet 20 % Sauerstoff.',prefs.hints);
   person.face=1;
   return rideCable(true,()=>{s.air-=12;enter('ridge',440,-1)})}
  if(id==='cross'){
-  if(s.air<12)return say('Ich brauche 12 % für den Hin- und Rückweg. An Kapsel 07 hängen Reserveflaschen.',true);
+  if(s.air<12)return say(prefs.hints?'Ich brauche 12 % für den Hin- und Rückweg. An Kapsel 07 hängen Reserveflaschen.':'Ich brauche 12 % für den Hin- und Rückweg.',prefs.hints);
   return approach('canyon')
  }
  if(id==='leave')return approach('hangar');

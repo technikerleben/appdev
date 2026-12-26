@@ -121,7 +121,7 @@ function cockpit4(g,t){
   g.fillStyle=white;g.fillText(title,151,152+i*16);
   g.fillStyle=known(id)?aqua:gold;g.fillText(known(id)?'Bereit':i?'Prüfen':'Anfunken',251,152+i*16)
  }
- haze(g,known('seat')?83:412,134,22,'#60fff6',.4+.22*Math.cos(4*t))
+ if(prefs.hints)haze(g,known('seat')?83:412,134,22,'#60fff6',.4+.22*Math.cos(4*t))
 }
 function corridor4(g,t){
  const r=painter(g);

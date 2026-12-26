@@ -114,7 +114,9 @@ function rescueGoal(tip=false){
  if(!ready('e1')&&!seen('e1'))return 'Noch offen · '+plan.groups.slice(1,4).filter(([id])=>nextJob(id)).map(([,name])=>name).join(' · ');
  return seen('e1')?'Steige ins Cockpit und zähle die Besatzung durch.':'Enna wartet auf der Ladeplattform. Frag sie, ob es losgehen kann.'
 }
+function crewHelpOptions(){return prefs.hints?[['ARI fragen',jobHelp]]:[]}
 function jobHelp(){
+ if(!prefs.hints)return;
  const choices=flightOptions();
  for(const [id,title] of plan.groups){
   const n=nextJob(id);
@@ -169,7 +171,7 @@ function crewTalk(who){
  if(seen('s2'))return popup('Außenschleuse',who==='enna'?
   [['enna',seen('a1')?'Du hast den Griff. Die Liege steht in der Krankenstation.':'Mein Sitz lässt sich umklappen. Dahinter steckt der Griff für die Liege.']]:
   [['radio',seen('s4')?'Die Tür zur Krankenstation ist links. Rechts geht es zum Tankstand.':'Auf dem Gepäckband ist derselbe Blitz wie am Sicherungskasten.']],
-  [...(who==='enna'&&ready('a0')?[['Zeig mir das Bein',askExam]]:[]),['ARI fragen',jobHelp]],'Weiter');
+  [...(who==='enna'&&ready('a0')?[['Zeig mir das Bein',askExam]]:[]),...crewHelpOptions()],'Weiter');
  if(who==='enna')remember('metEnna');else remember('metJona');
  if(s.metEnna&&s.metJona)complete('s2');
  const lines=who==='enna'?[
@@ -286,7 +288,7 @@ function boarding(){
  if(seen('e1'))return enter('pit',240,1,'Alle da. Wieso zählt der Computer nur zwei?');
  const missing=[['a4','Enna zur Plattform bringen'],['b4','Ennas Sauerstoff prüfen'],['c4',s.pumping?'Tankschläuche lösen':'MÖWE betanken']].filter(([id])=>!seen(id));
  if(missing.length){
-  popup('Ladeplattform / Noch offen',missing.map(([,text])=>text).join('|'),[['ARI fragen',jobHelp]],'Weiter');
+  popup('Ladeplattform / Noch offen',missing.map(([,text])=>text).join('|'),crewHelpOptions(),'Weiter');
   return gauge3(3-missing.length,3)
  }
  popup('Plattform / Drei grüne Lampen',[
@@ -392,7 +394,7 @@ function rescueObjects(){
   return o
  }
  const door=(to,box,x,at,face,first,extra='')=>spot('to'+to,rooms[to],box,x,'go','Hier geht es zum Bereich „'+rooms[to]+'“.',()=>{
-  if(to==='hall'&&!seen('s2'))return say(rescueHint('s2'));
+  if(to==='hall'&&!seen('s2'))return say(prefs.hints?rescueHint('s2'):'Ich will erst wissen, wie es den beiden geht.');
   if((to==='engine'||to==='med')&&!seen('s4'))return say('Die Tür rührt sich nicht. Am Sicherungskasten blinkt etwas.');
   enter(to,at,face,first)
  },extra);

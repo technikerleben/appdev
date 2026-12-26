@@ -17,7 +17,7 @@ for(const returning of [false,true]){
  const panel=new Element(),dialog=new Element(),document=new EventTarget(),spoken=[];
  document.createElement=k=>new Element(k);
  const speech={supported:true,enabled:false,set(v){this.enabled=v},speak(...cue){if(this.enabled)spoken.push(cue)},stop(){}};
- const context=vm.createContext({document,dialog,$:()=>panel,returning,wind:null,quiet(){},center(){},speech});
+ const context=vm.createContext({document,dialog,$:()=>panel,returning,effects:{setWind(){}},prefs:{effectsLevel:80,effects:false},adjustWind(){},quiet(){},center(){},speech});
  vm.runInContext(script,context);
  const click=name=>panel.children[2].children.find(b=>b.textContent===name).onclick();
  if(!returning){
@@ -28,7 +28,8 @@ for(const returning of [false,true]){
  context.openIntro(true);
  const film=panel.children[0];
  assert.equal(film.src,'/letzter-orbit/art/intro.mp4');
- assert(!film.paused);
+ assert(!film.paused);assert(film.muted);assert.equal(film.volume,.8);
+ click('Filmton aus');assert(!film.muted);click('Filmton an');assert(film.muted);
  click('Pause');assert(film.paused);
  click('Weiter');click('Stimmen aus');
  for(const time of [59,60.1,60.3,61,62.2,64.1,65,66.1]){

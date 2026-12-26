@@ -7,7 +7,8 @@ function openIntro(replay=false){
  dialog.className='cinema';
  dialog.setAttribute('aria-label','Kepler 03 – Intro');
  const video=document.createElement('video');
- video.playsInline=true;
+ video.playsInline=true;video.muted=!prefs.effects||!prefs.effectsLevel;
+ video.volume=(prefs.effectsLevel||60)/100;
  video.preload='none';
  video.poster='/letzter-orbit/art/titel.webp';
  video.setAttribute('aria-label','Kepler 03 – Die Notlandung');
@@ -25,7 +26,7 @@ function openIntro(replay=false){
  const cues=[['Guten Morgen.','ari'],['Ist es das?','suit'],['Nein.','ari']];
  function sync(){
   const index=Math.floor((video.currentTime-60)/2);
-  if(index<0||index>=cues.length||video.seeking||video.paused||video.muted||index===lastCue)return;
+  if(index<0||index>=cues.length||video.seeking||video.paused||index===lastCue)return;
   lastCue=index;
   speech.speak(...cues[index])
  }
@@ -42,7 +43,7 @@ function openIntro(replay=false){
   if(dialog.open)dialog.close();
   dialog.className='';
   panel.replaceChildren();
-  if(wind)adjustWind();
+  adjustWind();
   center()
  }
  function fail(){
@@ -65,12 +66,12 @@ function openIntro(replay=false){
  }
  function background(){if(document.hidden)video.pause()}
  const play=button('Intro ansehen',playFilm);
- const mute=button('Ton an',()=>{
-  video.muted=!video.muted;
-  mute.textContent=video.muted?'Ton aus':'Ton an';
-  if(video.muted)speech.stop();
-  else sync()
- });
+ const mute=button('',()=>{video.muted=!video.muted;paintMute()});
+ function paintMute(){
+  mute.textContent=video.muted?'Filmton aus':'Filmton an';
+  mute.setAttribute('aria-pressed',!video.muted)
+ }
+ paintMute();
  if(speech.supported){
   const voice=button('',()=>{
    speech.stop();speech.set(!speech.enabled);paint();
@@ -79,6 +80,10 @@ function openIntro(replay=false){
   function paint(){voice.textContent=speech.enabled?'Stimmen an':'Stimmen aus';voice.setAttribute('aria-pressed',speech.enabled)}
   paint()
  }
+ if(!replay)button('Ton & Tipps',()=>{
+  finish();
+  openBoard('Kepler 03','',[],()=>{show=false;refreshPoints()},'Zum Intro',()=>openIntro())
+ });
  const skip=button(replay?'Zurück':'Direkt spielen',finish);
  video.onplaying=()=>{play.textContent='Pause';sync()};
  video.onpause=()=>{if(started)play.textContent='Weiter';speech.stop()};
@@ -87,7 +92,7 @@ function openIntro(replay=false){
  video.onended=finish;
  dialog.addEventListener('cancel',finish);
  document.addEventListener('visibilitychange',background);
- if(wind)wind.gain.setTargetAtTime(0,ac.currentTime,.05);
+ effects.setWind(0);
  if(!dialog.open)dialog.showModal();
  if(replay)playFilm()
 }

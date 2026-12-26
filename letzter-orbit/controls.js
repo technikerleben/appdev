@@ -1,11 +1,16 @@
 'use strict';
 // A single target list for mouse, touch and keyboard. It uses exactly the same actions as the scene.
 function displayTargets(visible){
+ visible=visible&&prefs.hints;
+ $('ari').hidden=!prefs.hints;
+ $('detect').hidden=!prefs.hints;
  $('targets').hidden=!visible;
  $('points').classList.toggle('show',visible);
+ $('points').classList.toggle('unaided',!prefs.hints);
  $('detect').setAttribute('aria-expanded',visible)
 }
 function targetButton(name,run){
+ if(!prefs.hints)return;
  const b=document.createElement('button');
  b.textContent=name;b.onclick=run;
  $('targets').append(b)

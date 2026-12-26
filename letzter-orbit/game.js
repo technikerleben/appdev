@@ -24,27 +24,9 @@ function save(){
  Object.assign(s,{x:person.x,y:person.y,face:person.face});
  try{localStorage.setItem(storage,JSON.stringify(s))}catch{persistent=false}
 }
-// Sound effects only. A filtered noise bed changes with the airlock.
-let ac,wind,enabled=false;
-function sound(){
- if(!ac){
-  ac=new AudioContext();let n=ac.createBufferSource(),b=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);
-  const a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
-  const filter=ac.createBiquadFilter();filter.frequency.value=300;n.buffer=b;n.loop=true;wind=ac.createGain();
-  n.connect(filter).connect(wind).connect(ac.destination);n.start();
- }
- enabled=!enabled;if(enabled)ac.resume();else ac.suspend();adjustWind();tone(660);soundUI()
-}
-function adjustWind(){if(wind)wind.gain.setTargetAtTime(s.room==='pod'?.045:.14,ac.currentTime,.25)}
-function soundUI(){
- $('sound').innerHTML=icon(enabled?'sound':'mute');$('sound').setAttribute('aria-label',enabled?'Geräusche ausschalten':'Geräusche einschalten');
-}
-function tone(hz=430,d=.08,v=.03){
- if(!enabled)return;
- const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz;o.type='sine';o.connect(g).connect(ac.destination);
- g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)
-}
-$('sound').onclick=sound;soundUI();
+const tone=effects.tone;
+function adjustWind(){effects.setWind(s.room==='pod' ? .045 : .14)}
+adjustWind();
 function say(msg,ai=false){
  if(examining)return examLines([[ai?'ari':'suit',msg]]);
  const el=$('speech');el.classList.toggle('ai',ai);el.textContent=(ai?'ARI · ':'')+msg;el.hidden=false;
@@ -80,8 +62,8 @@ function basicTraining(){
   ['suit','ARI, ich bin Sanitäter. Mein Grundkurs in Raumschifftechnik hat sechs Stunden gedauert.'],
   ['ari','Acht.'],
   ['suit','Zwei Stunden gingen für den Beamer drauf. Übersetz mir den Technikkram ab jetzt in menschliche Sprache. Das ist ein Befehl.'],
-  ['ari','Links am Generator ist ein Schlauch gerissen. Und dein Handschuh hat ein Loch.'],
-  ['suit','Danke. Wo ist der Werkzeugkoffer?']
+  ['ari',prefs.hints?'Links am Generator ist ein Schlauch gerissen. Und dein Handschuh hat ein Loch.':'Du verlierst Luft. Ich dachte, das hättest du gern gewusst.'],
+  ['suit',prefs.hints?'Danke. Wo ist der Werkzeugkoffer?':'Danke. Die ersten drei Wörter hätten gereicht.']
  ],[],'An die Arbeit')
 }
 function objective(){
@@ -104,19 +86,21 @@ function hint(){
  return s.done?secondGoal(true):'Am Funkmast kannst du den Kanal wählen, den dein Scanner gespeichert hat.'
 }
 function menu(){
- popup('Kepler 03 / '+(s.rescueSave?rescueTitle:s.chapter2?chapterTitle:'I · Fremder Boden'),rooms[s.room]+' · Kharon IV|'+objective()+'|'+(persistent?'Der Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.'),[
+ quiet();
+ openBoard((s.rescueSave?'III':s.chapter2?'II':'I')+' · '+rooms[s.room],persistent?'Dein Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.',[
  ...flightOptions(),
- ['Anzugdisplay',()=>panel()],
+ ['Anzugdisplay',()=>panel()],['Karte',()=>panel('map')],['Logbuch',()=>panel('log')],
  ...(globalThis.openIntro?[['Intro ansehen',()=>openIntro(true)]]:[]),
  ...(s.done?[['Funkspruch abspielen',ending]]:[]),
- ['Steuerung',()=>popup('Steuerung','Tippe auf den Boden zum Laufen. Tippe auf die Dinge, um sie zu benutzen. „Ansehen“ und danach ein Ziel zeigt dir Details. Weitere Aktionen findest du unter „Mehr“.|Wähle einen Gegenstand und danach sein Ziel oder einen zweiten Gegenstand. Erneutes Antippen oder Esc hebt die Auswahl auf.|„Ziele“ oder die Leertaste zeigt alle erreichbaren Dinge als Tasten. Verschiebe die Landschaft mit den Pfeilen oder per Wischgeste. ARI kennt dein Ziel.|Über die Sauerstoffanzeige oder A öffnest du das Anzugdisplay. Dort findest du Scanner, Karte und Logbuch.|Die Sprechblase oben schaltet Stimmen ein und aus. Der Lautsprecher regelt die Geräusche.')],
+ ['Steuerung',()=>popup('Steuerung','Tippe auf den Boden zum Laufen. Tippe auf die Dinge, um sie zu benutzen. „Ansehen“ und danach ein Ziel zeigt dir Details. Weitere Aktionen findest du unter „Mehr“.|Wähle einen Gegenstand und danach sein Ziel oder einen zweiten Gegenstand. Erneutes Antippen oder Esc hebt die Auswahl auf.|'+(prefs.hints?'„Ziele“ oder die Leertaste zeigt alle erreichbaren Dinge als Tasten. ARI kennt dein Ziel. ':'')+'Verschiebe die Landschaft mit den Pfeilen oder per Wischgeste.|Über die Sauerstoffanzeige oder A öffnest du das Anzugdisplay. Dort findest du Scanner, Karte und Logbuch.|Die Sprechblase oben schaltet Stimmen ein und aus. Der Lautsprecher regelt die Geräusche.')],
  ...(s.rescueSave?[[ 'Kapitel neu starten',()=>popup('Neustart','Zum Handrad im Hangar zurückkehren? Nur der Fortschritt in Kapitel III geht verloren.',[['Neu starten',restartRescue]],'Abbrechen')]]:s.checkpoint?[['Kapitel neu starten',()=>popup('Neustart','Zum ersten Abstieg zurückkehren? Dein Fortschritt in Kapitel II geht verloren.',[['Neu starten',()=>{s=s.checkpoint;person.dest=null;descend()}]],'Abbrechen')]]:[]),
  [s.checkpoint||s.rescueSave?'Ganzes Spiel neu starten':'Kapitel neu starten',()=>popup('Neustart','Den gesamten Spielstand löschen?',[['Neu starten',()=>{s=fresh();person.dest=null;enter('land',182,1);quiet();globalThis.openIntro?.()}]],'Abbrechen')]
- ],'Weiterspielen')
+ ],()=>{show=false;refreshPoints()})
 }
 $('stats').onclick=()=>panel();$('menu').onclick=menu;$('ari').onclick=ari;
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('Vollbild ist in diesem Browser nicht verfügbar.',true)}};
 function toggleShow(){
+ if(!prefs.hints)return;
  show=!show;displayTargets(show);if(show)moreActions(false)
 }
 $('detect').onclick=toggleShow;
@@ -179,6 +163,9 @@ function ui(){
   const b=itemButton(id,items[id][0],()=>inventory(id));
   target(b,'@'+id,b.onclick);$('items').append(b)
  }
+ refreshPoints();command();save();panButtons()
+}
+function refreshPoints(){
  $('points').replaceChildren();$('targets').replaceChildren();displayTargets(show);
  for(const obj of nearby()){
   const b=document.createElement('button');b.className='spot '+(obj.extra||'');b.setAttribute('aria-label',obj.name);b.id='obj-'+obj.id;
@@ -193,7 +180,6 @@ function ui(){
   target(b,obj.id,choose);$('points').append(b);
   targetButton(obj.name,choose)
  }
- command();save();panButtons()
 }
 function inventory(id){
  moreActions(false);person.dest=null;quiet();tone();
@@ -389,8 +375,8 @@ function handle(id,v,item){
   if(id==='box'&&item==='tool')return openCase();
   if(id==='cord'&&item==='tool')return takeCord();
   if(id==='relay'&&['rod','cord'].includes(item))return say('Erst muss ich den Stab und die Leine im Inventar verbinden.');
-  if(item==='scanner')return say(nearby().find(o=>o.id===id).look,true);
-  return say('Das passt hier nicht. Vielleicht sieht ARI einen anderen Weg.')
+  if(item==='scanner')return prefs.hints?say(nearby().find(o=>o.id===id).look,true):say('Keine neuen Messwerte.');
+  return say(prefs.hints?'Das passt hier nicht. Vielleicht sieht ARI einen anderen Weg.':'Das passt hier nicht.')
  }
  if(['rotor','growth'].includes(id)&&v==='use')return survey();
  if(v==='talk'){
@@ -410,9 +396,9 @@ function handle(id,v,item){
    enter('land',id==='back'?427:153,id==='back'?-1:1);return
   }
   if(id==='ridge'){
-   if(!s.pump)return say('Vor dem Aufstieg brauche ich eine sichere Sauerstoffquelle. Der Generator in der Kapsel ist defekt.',true);
-   if(!s.cuff)return say('Am Handschuh geht zu viel Luft verloren. Im Werkzeugkoffer liegt ein Flickset.',true);
-   if(s.air<16)return say('Zu wenig Luft für Hin- und Rückweg. Geh zum Auftanken in die Kapsel.',true);
+   if(!s.pump)return say(prefs.hints?'Vor dem Aufstieg brauche ich eine sichere Sauerstoffquelle. Der Generator in der Kapsel ist defekt.':'So weit reicht mein Sauerstoff noch nicht.',prefs.hints);
+   if(!s.cuff)return say(prefs.hints?'Am Handschuh geht zu viel Luft verloren. Im Werkzeugkoffer liegt ein Flickset.':'Mein Anzug ist noch undicht.',prefs.hints);
+   if(s.air<16)return say(prefs.hints?'Zu wenig Luft für Hin- und Rückweg. Geh zum Auftanken in die Kapsel.':'Zu wenig Luft für Hin- und Rückweg.',prefs.hints);
    s.air-=8;return enter('ridge',46,1,'Die KEPLER. Oder was davon übrig ist.')
   }
  }
@@ -423,7 +409,7 @@ function handle(id,v,item){
   if(s.pump){s.air=100;return say('Der Tank ist voll.',true)}
   return say(has('hose')?'Der Ersatzschlauch muss noch an den Generator.':'Der Schlauch ist gerissen. Draußen links an der Kapsel hängt ein passender Ersatz.')
  }
- if(id==='radar'&&['use','push'].includes(v))return say(s.tuned?'Kapsel 07 · 43,6 MHz.':'Das Radar hat einen Funkspruch gespeichert. Halte den Scanner ans Radar.',true);
+ if(id==='radar'&&['use','push'].includes(v))return say(s.tuned?'Kapsel 07 · 43,6 MHz.':prefs.hints?'Das Radar hat einen Funkspruch gespeichert. Halte den Scanner ans Radar.':'Ein Funkspruch ist gespeichert.',prefs.hints);
  if(id==='relay'&&['use','push','pull'].includes(v))return radio();
  if(id==='planet'&&v==='take')return say('Mein Rucksack ist etwas zu klein.');
  if(id==='shell'&&v==='open')return say('Die Luke steht schon offen.');
@@ -449,7 +435,7 @@ function radio(){
  if(!s.mast)return say('Ich könnte den Mast schienen. Mit dem Teleskopstab und einer Leine.');
  if(!s.tuned)return say('Auf welchem Kanal funken die anderen? Das Radar in der Kapsel könnte es wissen.');
  popup('Funkmast / Notruf','Auf welchem Kanal soll ich senden?', ['41,3','43,6','46,3'].map(freq=>[freq+' MHz',()=>{
-  if(freq==='43,6'){s.done=true;record('done');save();tone(1050,.2);ending()}
+  if(freq==='43,6'){s.done=true;record('done');ui();tone(1050,.2);ending()}
   else say('Nur Rauschen. Ich sollte mir den Scanner noch einmal anschauen.')
  }]))
 }

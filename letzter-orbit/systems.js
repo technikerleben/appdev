@@ -47,17 +47,28 @@ const sites={land:'rotor',pod:'radar',ridge:'growth'};
 const scans=()=>Object.values(sites).filter(id=>s.log.includes(id));
 const activeSite=()=>secondSites[s.room]||sites[s.room];
 const scanName=()=>records[activeSite()][0];
+function observation(id){
+ if(prefs.hints)return records[id][1];
+ return ({
+  pulse:'Der Sender blinkt in einem regelmäßigen Muster.',
+  bus:'Drei Verbraucher hängen am selben Verteiler.',
+  pressure:'Der Druck ist stabil.',
+  trace:'Ein unbekanntes Signal wurde aufgezeichnet.',
+  wait:'Die Aufzeichnung des Signals läuft.',
+  radar:'Das Radar hat ein Echo vom Boden aufgezeichnet.'
+ })[id]||records[id][1]
+}
 function survey(){
  const id=activeSite();
  const fresh=!s.log.includes(id);
  if(fresh&&s.energy<15){
-  say('Der Scanner braucht 15 % Energie. Nutze Kapsel 03 oder die Reserveflaschen an Kapsel 07.',true);
+  say(prefs.hints?'Der Scanner braucht 15 % Energie. Nutze Kapsel 03 oder die Reserveflaschen an Kapsel 07.':'Der Scanner braucht 15 % Energie.',prefs.hints);
   return false
  }
  if(fresh){s.energy-=15;record(id)}
  person.scanAt=now;person.pose='inspect';person.act=now;center();
  tone(1130,.28);ui();
- say(records[id][1]+(fresh?' Messung gespeichert.':''),true);
+ say(observation(id)+(fresh?' Messung gespeichert.':''),prefs.hints);
  return true
 }
 function panel(tab='status'){
@@ -101,7 +112,7 @@ function panel(tab='status'){
   for(const [name,ok,a,b]of [['Dichtung',s.cuff,'Dicht','Leck'],['Generator',s.pump,'Aktiv','Defekt'],['Funkmast',s.mast,'Bereit','Kein Netz']]){
    const row=element('div',gauges,'report',name);element('span',row,ok?'ok':'fault',ok?a:b)
   }
-  note('Auftrag',objective());
+  if(prefs.hints)note('Auftrag',objective());
   note('Versorgung',s.chapter2?'Aufstieg zur Hochebene 12 %, weiter zur Absturzstelle 8 %. Der Steg zum Hangar kostet 6 % je Richtung. Vorräte an Kapsel 07 und in Kapsel 03.':'Der Weg zur Hochebene kostet je Richtung 8 % Sauerstoff. In Kapsel 03 lädt der Akku automatisch.'+(s.pump?' Dort füllt sich auch der Tank.':''))
  }else if(tab==='map'){
   const chart=element('canvas',body,'chart');chart.width=680;chart.height=235;
@@ -118,7 +129,7 @@ function panel(tab='status'){
    note((s.room==='hangar'?'Hier · ':'')+'Hangar','Durch das offene Tor am oberen Ende des Stegs.')
   }
   if(s.plotted)note('Weg ins Wrack','Hangar rechts → Außenschleuse → Versorgungsflur. Links zur Krankenstation, rechts zum Maschinenraum. Aus dem Flur geht es unten zurück.');
-  if(s.log.includes('trace'))note('Signalquelle',s.unlocked?'Flugschreiber der KEPLER.':'In der Silberschlucht.')
+  if(prefs.hints&&s.log.includes('trace'))note('Signalquelle',s.unlocked?'Flugschreiber der KEPLER.':'In der Silberschlucht.')
  }else if(tab==='scan'){
   const found=scans(),known=s.log.includes(activeSite());
   const scope=element('div',body,'scope');
@@ -127,16 +138,16 @@ function panel(tab='status'){
   const readout=element('div',scope,'readout');
   element('b',readout,'',rooms[s.room]);element('p',readout,'','Akku '+s.energy+' % · Messreihe I '+found.length+' / 3');
   element('p',readout,'',s.tuned?'Kapsel 07 · 43,6 MHz':'Kein Funkkanal gespeichert');
-  if(known)note(scanName(),records[activeSite()][1]);
+  if(known)note(scanName(),observation(activeSite()));
   else note('Umgebung','Eine neue Messung benötigt 15 % Energie. Gespeicherte Messungen kannst du kostenlos wiederholen.');
   if(!known&&s.energy<15){
    if(s.room==='pod')btn(body,'Akku am Bordnetz laden',()=>{s.energy=100;ui();panel('scan')});
    else note('Akku leer','Lade in Kapsel 03 oder an den Reserveflaschen bei Kapsel 07.')
   }else btn(body,known?'Messung wiederholen':'Umgebung scannen  ·  15 %',()=>{dialog.close();survey()},'primary');
-  if(found.length===3)btn(body,'Messungen mit ARI vergleichen',()=>{dialog.close();signalTalk()});
-  else if(found.length)note('Offene Messorte',Object.keys(sites).filter(id=>!found.includes(sites[id])).map(id=>s.log.includes(id)?rooms[id]:'Unbesuchter Ort').join(' · '))
+  if(prefs.hints&&found.length===3)btn(body,'Messungen mit ARI vergleichen',()=>{dialog.close();signalTalk()});
+  else if(prefs.hints&&found.length)note('Offene Messorte',Object.keys(sites).filter(id=>!found.includes(sites[id])).map(id=>s.log.includes(id)?rooms[id]:'Unbesuchter Ort').join(' · '))
  }else{
-  for(const id of [...s.log].reverse())note(String(s.log.indexOf(id)+1).padStart(2,'0')+'  /  '+records[id][0],records[id][1]);
+  for(const id of [...s.log].reverse())note(String(s.log.indexOf(id)+1).padStart(2,'0')+'  /  '+records[id][0],observation(id));
   if(seen('e2'))btn(body,'Drei Stimmen abspielen',()=>{dialog.close();finale()});
   if(s.plotted)btn(body,'Startfenster abspielen',()=>{dialog.close();flightPlan()});
   if(s.done)btn(body,'Funkspruch abspielen',()=>{dialog.close();ending()})
@@ -169,11 +180,12 @@ function drawMap(el){
   g.font=(s.done?16:20)+'px Orbit,monospace';g.textAlign='center';
   g.fillText(known?rooms[id]:'?',x,y+40)
  }
- if(!s.done&&s.log.includes('trace')){
+ if(prefs.hints&&!s.done&&s.log.includes('trace')){
   g.fillStyle=gold;g.fillText('Signal',591,191);g.fillRect(586,150,9,9)
  }
 }
 function ari(){
+ if(!prefs.hints)return;
  const choices=[
   ...(s.plotted?[['Aufgaben der Crew',jobHelp]]:[]),
   ['Was ist passiert?',flightTalk],
@@ -186,6 +198,7 @@ function ari(){
  popup('ARI / Anzugfunk',objective(),choices,'Funk beenden')
 }
 function flightTalk(){
+ if(!prefs.hints)return;
  popup('ARI / Flugprotokoll','Die KEPLER ist beim Bremsmanöver auseinandergebrochen. Kapsel 03 hat uns auf Kharon IV abgesetzt. Ich habe den Aufprall als Landung verbucht.',[
   ['Wie kommen wir hier weg?',()=>popup('ARI / Rückflug',s.plotted?rescueGoal():'Im Orbit wartet ein Rückkehrschiff. Uns fehlt eine Landefähre. '+(s.done?'Sieben hat eine im Hangar entdeckt.':'Ich würde zuerst die anderen Kapseln anfunken.'),[
     ['Kann unsere Kapsel starten?',()=>popup('ARI / Kapsel 03','Das Triebwerk liegt draußen. Selbst mit einer sehr langen Verlängerung wird das schwierig.',[['Und das Signal?',signalTalk],['Zurück zum Funk',ari]])],
@@ -196,6 +209,7 @@ function flightTalk(){
  ],'Funk beenden')
 }
 function signalTalk(){
+ if(!prefs.hints)return;
  if(s.unlocked)return popup('ARI / Flugschreiber','Der zweite Sender gehört zur KEPLER. Beim vierten Takt hört er zu. Und ich hatte mich schon auf außerirdisches Radio gefreut.',[['Zurück zum Funk',ari]],'Funk beenden');
  const found=scans();
  if(found.length<3){

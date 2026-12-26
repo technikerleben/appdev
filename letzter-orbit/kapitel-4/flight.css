@@ -9,6 +9,7 @@
 #points .target:after{width:1em;height:1em;border:2px solid #5affec;box-shadow:0 0 .45em #62f5e278;transform:rotate(45deg);background:#07102166}
 #points .active:after{border-color:var(--orange);background:#ff985949}
 #points .target:hover:after{border-color:white}
+#points.unaided .target:not(.active):not(:focus-visible):after{display:none}
 #points .target{font-size:1.22cqw}
 #points .target:before{content:attr(data-mark);position:absolute;top:-.65em;font-size:1.2em;color:var(--cyan);background:#080b1dcc;padding:.15em .4em}
 #dialog .north{color:var(--cyan)}

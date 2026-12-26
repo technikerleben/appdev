@@ -18,7 +18,9 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 
 - Tippe auf den Boden zum Laufen oder direkt auf ein Objekt. Die Aktion passt sich dem Zustand an. Über „Ansehen“ untersuchst du Gegenstände. Unter „Mehr“ kannst du in I–III auch ungewöhnliche Aktionen ausprobieren.
 - Tippe zum Kombinieren zuerst auf ein Inventarteil und danach auf das zweite Teil oder ein Ziel. Ein erneuter Tipp auf denselben Gegenstand oder Escape hebt die Auswahl auf.
-- „Ziele“ oder die Leertaste zeigt erreichbare Objekte zusätzlich als große Tasten. ARI bietet gestufte Hinweise. Seitliche Pfeile und Wischgesten verschieben die Landschaft.
+- Im Bordmenü oben rechts kannst du jederzeit zwischen „Mit Tipps“ (Standard) und „Ohne Tipps“ wechseln. Beim ersten Start findest du diese Auswahl unter „Ton & Tipps“.
+- Mit Tipps zeigen „Ziele“ oder die Leertaste erreichbare Objekte. ARI bietet gestufte Hinweise. Ohne Tipps entfallen die Markierungen, die Zielliste und ARIs Rätselhilfe auch im Scanner und in Untermenüs. Storydialoge, eigene Untersuchungen und Gespräche mit der Crew bleiben erhalten. Seitliche Pfeile und Wischgesten verschieben die Landschaft.
+- Geräusche, Musik und Sprachausgabe haben eigene Schalter und Lautstärkeregler. Musik ist für später vorgesehen. Die Einstellungen gelten für alle vier Kapitel und bleiben im Browser unabhängig vom Spielstand gespeichert.
 - Im Cockpit und Orbit nehmen die Instrumente den Platz des Inventars ein. In Schleuse B und auf der Brücke funktionieren Ansehen, Ziele und Inventar wieder wie am Boden. Das Flugbuch öffnet sich über die Besatzungsanzeige.
 - Über die Sauerstoffanzeige oder die Taste A öffnet sich das Anzugdisplay. Die Karte wächst beim Erkunden. Das Logbuch merkt sich Entdeckungen, Reparaturen und Entscheidungen.
 - Eine neue Umgebungsmessung kostet 15 % Akku. Wiederholungen sind kostenlos. Kapsel 03 lädt den Akku beim Betreten. Die drei Messungen aus Kapitel I sind optional. Eine Warnung an Sieben oder die Aufzeichnung des Signals hilft beim Flugschreiber. In der Schlucht und im Hangar gibt es je eine weitere lokale Messung.
@@ -29,7 +31,8 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 ## Aufbau
 
 - `controls.js` enthält die gemeinsamen Ziel- und Inventartasten sowie die Kameraführung aller Kapitel.
-- `game.js` verwaltet Fortschritt, Szenen, Laufziele, Interaktionen, Geräusche und Speicherung.
+- `game.js` verwaltet Fortschritt, Szenen, Laufziele, Interaktionen und Speicherung.
+- `settings.js` enthält das gemeinsame Bordmenü, die Einstellungen und die Geräuschsteuerung. Musiktitel können später als `<audio data-music>` eingebunden werden.
 - `chapter.js` ergänzt die Schauplätze, den Funkverkehr und die Reparaturrätsel des zweiten Kapitels.
 - `rescue.js` steuert die Rettung, die Gespräche und den Sitzplan. `deck.js` zeichnet die Crew, die Liege und die beweglichen Teile im Schiff.
 - `systems.js` enthält Anzugdisplay, Umgebungsmessungen, Logbuch, Kartenansicht und Dialoge mit ARI.
@@ -49,5 +52,7 @@ Mit `node kapitel-3/pruefen.cjs` lassen sich alle erreichbaren Kombinationen abg
 `node tests/intro.cjs` prüft die Startauswahl, Wiedergabe, Dialogzeitpunkte und den Ausstieg bei einem Ladefehler mit simulierten Medienereignissen.
 
 `node tests/spiel.cjs` spielt die drei Kapitel mit simulierten Klicks und vereinfachter Browserumgebung durch. Es prüft auch alternative Reihenfolgen, Neustarts und das Laden unterbrochener Fahrten. Die Darstellung und die Gerätestimmen müssen separat im Browser geprüft werden.
+
+`node tests/ton.cjs` prüft die drei unabhängigen Tonregler, die Vorschau und gespeicherte Einstellungen mit simulierten Audiogeräten.
 
 `node kapitel-4/pruefen.cjs` prüft den Wechsel aus Kapitel III, getrennte Spielstände, die Vorschau, die Heimreise und den Neustart.
