@@ -77,7 +77,15 @@ module.exports=function checkVerbs(context,doc){
     }else if(effect.startsWith('room:')){
      assert.equal(game.current().room,effect.slice(5),label)
     }else if(['cover','folded','spareOpen','pumping','s4','a1','b2','b4','c2','c4'].includes(effect)){
-     assert(!doc.dialog.open&&!doc.speech.hidden&&doc.speech.textContent,label);
+     if(effect==='b4'||effect==='c4'){
+      assert(doc.dialog.open&&doc.speech.hidden,label);
+      const [title,status,call,ack]=doc.content.children;
+      assert.equal(title.textContent,'Bordfunk / Startfenster',label);
+      assert.match(status.children[1],effect==='b4'?/eigene Luft/:/Schläuche ab/,label);
+      assert.equal(call.children[0].className,'radio',label);
+      assert.match(call.children[1],/^Noch 31 Minuten/,label);
+      assert.equal(ack.textContent,'Verstanden',label)
+     }else assert(!doc.dialog.open&&!doc.speech.hidden&&doc.speech.textContent,label);
      const after=game.current();
      if(['cover','folded','spareOpen','pumping'].includes(effect))assert.equal(after[effect],true,label);
      else{

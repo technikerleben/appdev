@@ -57,6 +57,17 @@ function complete(id){
  node.use.forEach(remove);s.bag.push(...node.add);record(id);
  tone(796,.12);ui();return true
 }
+// Only a newly completed boarding requirement triggers a call. The saved log
+// already tells us which call comes next, even in saves from older versions.
+function jonaUpdate(status){
+ const done=plan.byId.e1.need.filter(seen).length;
+ const lines=[
+  'Noch 31 Minuten. Enna sagt, das ist reichlich. Sie hat mich jetzt dreimal gefragt, wie spät es ist.',
+  'Noch 18 Minuten. Ich versuche, nicht auf die Uhr zu schauen. Sie hängt direkt vor meiner Nase.',
+  'Noch 6 Minuten. Drei? Ich würde jetzt wirklich gern nach Hause.'
+ ];
+ popup('Bordfunk / Startfenster',[['suit',status],['radio',lines[done-1]]],[],'Verstanden')
+}
 function remember(key,value=true){s[key]=value;ui()}
 function restartRescue(){
  s=s.rescueSave;
@@ -219,7 +230,7 @@ function oxygen(item){
   remove(item);remember('connected');return say('Das Set sitzt. Die Prüftaste leuchtet gelb.')
  }
  if(!s.connected)return say('Der Zeiger rührt sich nicht. Am Anschluss fehlt die Luft für Enna.');
- if(complete('b4'))say('Der Zeiger bleibt im grünen Feld. Enna hat ihre eigene Luft.')
+ if(complete('b4'))jonaUpdate('Der Zeiger bleibt im grünen Feld. Enna hat ihre eigene Luft.')
 }
 function spareBottle(item,v){
  if(seen('b2'))return say('Das Fach ist leer. Die großen Flaschen links bleiben hier.');
@@ -268,7 +279,8 @@ function lever(){
  if(!s.pumping){
   remember('pumping');tone(160,.35);return say(leverStatus())
  }
- s.pumping=false;complete('c4');say(leverStatus())
+ s.pumping=false;
+ if(complete('c4'))jonaUpdate(leverStatus())
 }
 function boarding(){
  if(seen('e1'))return enter('pit',240,1,'Alle da. Wieso zählt der Computer nur zwei?');
@@ -327,7 +339,11 @@ function rollBed(mode){
 function finishBed(mode){
  person.transport=null;$('game').inert=false;
  if(mode==='lift'){complete('e1');say('Beide an Bord. Ich steige vorn ins Cockpit.');return}
- if(mode){if(!complete('a4'))return;enter('hangar',205,1);say('Enna ist auf der Plattform. Jona steht am Hebel.');return}
+ if(mode){
+  if(!complete('a4'))return;
+  enter('hangar',205,1);
+  return jonaUpdate('Enna ist auf der Plattform. Jona steht am Hebel.')
+ }
  s.bedOut=true;enter('lock',94,1);say(seen('a0')?'Enna sieht mich an. Ich frage sie lieber, bevor wir weiterfahren.':'Die Liege ist da. Jetzt sehe ich mir Ennas Bein an.')
 }
 // Inventory combinations are checked separately. Looking is always possible.

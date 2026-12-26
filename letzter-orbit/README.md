@@ -9,6 +9,7 @@ Beim ersten Start kann das 68 Sekunden lange Intro abgespielt oder übersprungen
 - Kapitel III „Drei Plätze, zwei Anschlüsse“ beginnt am Handrad ganz rechts im Hangar, sobald die Startzeit berechnet ist. Finde Jona und Enna und bereite die MÖWE auf den Abflug vor. ARI kennt die offenen Aufgaben. Nach der Startfreigabe führt „Weiter zu Kapitel IV“ direkt ins Cockpit. Wenn du noch weiter erkunden möchtest, findest du die Schaltfläche später am Sitzplan und im Bordmenü.
 - Kapitel IV „Kurs nach Hause“ speichert den Flug getrennt. Falls schon ein Flug läuft, kannst du ihn fortsetzen oder nach Bestätigung neu beginnen. Über „Zu Kapitel I bis III“ im Bordmenü kehrst du zum letzten Spielstand am Boden zurück.
 - Beim Öffnen der Seitentür entsteht ein Kontrollpunkt für Kapitel III. Mit „Kapitel neu starten“ kommst du zum Handrad zurück. Unterbrochene Fahrten der Liege beginnen am letzten sicheren Ort.
+- Die drei Zeitansagen von Jona folgen den erledigten Aufgaben für die Ladeplattform. Die Reihenfolge ist frei. Es gibt keinen Countdown und du kannst dir beim Spielen beliebig viel Zeit lassen.
 - Ein alter Spielstand bleibt gültig. Beim ersten Abstieg wird zusätzlich ein Kontrollpunkt für „Kapitel neu starten“ angelegt. „Ganzes Spiel neu starten“ löscht nach Bestätigung auch Kapitel I.
 
 Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, beispielsweise mit `python3 -m http.server 8000`. Dann [das Spiel](http://localhost:8000/letzter-orbit/) öffnen. Kein Build, keine externen Ressourcen.

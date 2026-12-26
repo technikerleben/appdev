@@ -17,13 +17,14 @@ function run(checkScene){
  context.location={assign(path){assert(JSON.parse(state).log.includes('e2'));navigation=path}};
  for(const script of ['terrain.js','graphics.js','equipment.js','voice.js','systems.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','deck.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  if(checkScene)return checkScene(context,doc);
- return (...keys)=>{
+ const play=(...keys)=>{
  for(const id of keys){
  function find(n){return n.tagName==='button'&&n.textContent===id?n:(n.children||[]).map(find).find(Boolean)} let b=doc.dialog.open?find(doc.content):doc.points.children.find(x=>x.id==='obj-'+id)||doc.items.children.find(x=>x.dataset.item===id.replace('@',''))||doc.verbs.children.find(x=>x.id===id)||doc[id];
  assert(b?.onclick,'Missing '+id+' '+state);b.onclick();for(let j=0;j<ticks;j++)raf(ts+=400)
  }
  return JSON.parse(state)
  }
+ return Object.assign(play,{doc})
 }
 let click=run();assert.equal(click('ridge').room,'land');
 assert(click('tool','hose','pod','An die Arbeit','hose','pump').pump);
@@ -119,7 +120,8 @@ click('leave','bank','spare');assert(click().spareOpen&&!click().bag.includes('b
 click=run();click('take','spare','tanks');
 assert.equal(click().bag.length,6);
 click=run();click('bottle','reg','cross','gate','pack','port');assert(click().connected&&!click().bag.includes('pack'));
-click=run();click('port','push','port','wheel','tohall','toengine','lever','pipes','Zum Schiff · –','Zurück · –','Test','Zum Schiff · I','Test','Zum Schiff · II','Test');
+const beforeBranches=state;
+click=run();click('port','push','port','Verstanden','wheel','tohall','toengine','lever','pipes','Zum Schiff · –','Zurück · –','Test','Zum Schiff · I','Test','Zum Schiff · II','Test');
 const free=state;
 click('push','lever');assert.equal(state,free);
 click('pull','lever');
@@ -128,7 +130,7 @@ check('b4');check('c3');assert(click().pumping);
 const pumping=JSON.parse(state);delete pumping.spareOpen;
 state=JSON.stringify(pumping);click=run();
 assert(click().pumping);click('lever');assert(click().pumping);
-click('push','lever','tohall','tomed','rail','bed');
+click('push','lever','Verstanden','tohall','tomed','rail','bed');
 assert.equal(click().fitFirst,'rail');assert(!click().bag.includes('rail'));
 click=run();click('splint','bed','bed');assert.equal(click().room,'med');
 click('push','bed');
@@ -141,7 +143,7 @@ for(const id of ['toeColor','toeTest','toeFeeling','wrapping'])check(id);
 assert(!click().log.includes('a0'));
 click=run();click('patient','Zeig mir das Bein','Bein ansehen','tool','bandage','examExit');
 check('a0');assert(!click().log.includes('a4'));
-click('patient','Warte noch','jona','Gemeinsam zur MÖWE');
+click('patient','Warte noch','jona','Gemeinsam zur MÖWE','Verstanden');
 const afterTransport=state;
 click('patient','Plattform hochfahren','cockpit');
 check('e1');assert.equal(click().room,'pit');
@@ -173,8 +175,8 @@ check('toeTest');check('toeFeeling');check('a0');
 click('tohall','belt','tool','belt','link','fuse','use','fuse');check('s4');
 click('toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','Tankstand verlassen');
 assert(!click().log.includes('c3'));
-click('tohall','tolock','tohangar','scanner','stern','hold','use','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','splint','bed','rail','bed','use','bed','patient','Gemeinsam zur MÖWE');
-check('a4');click('lift','Weiter','leave','bank','spare','use','spare','tanks','cross','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','use','lever','use','lever','tohall','tolock','tohangar','pack','port','use','port','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
+click('tohall','tolock','tohangar','scanner','stern','hold','use','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','splint','bed','rail','bed','use','bed','patient','Gemeinsam zur MÖWE','Verstanden');
+check('a4');click('lift','Weiter','leave','bank','spare','use','spare','tanks','cross','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','use','lever','use','lever','Verstanden','tohall','tolock','tohangar','pack','port','use','port','Verstanden','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
 check('e2');console.log('Full Chapter III with alternative order and without Drücke or Ziehe OK');
 navigation='';click('Weiter zu Kapitel IV');assert.equal(navigation,flightPath);
 console.log('III → IV: immediate departure, free exploration, menu, cockpit, radio and logbook OK');
@@ -187,7 +189,7 @@ ticks=1;click('use','bed');ticks=24;click=run();
 assert.equal(click().room,'med');assert(!click().bedOut);
 click('use','bed','use','patient','Bein ansehen','tool','bandage','examExit','patient');ticks=1;click('Gemeinsam zur MÖWE');ticks=24;
 click=run();assert.equal(click().room,'lock');assert(click().bedOut);
-click('patient','Gemeinsam zur MÖWE');check('a4');assert.equal(click().energy,0);
+click('patient','Gemeinsam zur MÖWE','Verstanden');check('a4');assert.equal(click().energy,0);
 console.log('Chapter III: old save, Enna first, no battery, hints, interrupted stretcher trips OK');
 // Old saves kept mounted items in the bag until confirmation.
 const oldFuse=JSON.parse(linked);oldFuse.bag.push('link');state=JSON.stringify(oldFuse);
@@ -197,7 +199,7 @@ oldBed.log.push('a1','a2');state=JSON.stringify(oldBed);click=run();
 assert(!click().bag.includes('rail'));click('splint','bed');check('a3');
 const oldPort={...JSON.parse(lit),room:'hangar',connected:true,bag:['tool','scanner','pack']};
 oldPort.log.push('b1','b2','b3');state=JSON.stringify(oldPort);click=run();
-assert(!click().bag.includes('pack'));click('use','port');check('b4');
+assert(!click().bag.includes('pack'));click('use','port','Verstanden');check('b4');
 console.log('Legacy saves with attached parts OK');
 // The visible clues must work with speech switched off, in any order.
 state=waitingForExam;
@@ -246,5 +248,33 @@ click=run();assert.equal(click().log.filter(id=>id==='a0').length,1);
 click('lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
 check('e2');
 console.log('Chapter III: examination, consent and migration before and after transfer OK');
+// All three tasks can start in the hangar with the oxygen set already attached.
+const branches={
+ a:['wheel','use','patient','Bein ansehen','tool','bandage','examExit','tohall','tomed','rail','bed','splint','bed','push','bed','patient','Gemeinsam zur MÖWE'],
+ b:['push','port'],
+ c:['wheel','tohall','toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','pull','lever','push','lever']
+};
+for(const order of ['abc','acb','bac','bca','cab','cba']){
+ state=beforeBranches;click=run();
+ for(const [i,branch] of [...order].entries()){
+  click(...branches[branch]);check(branch+'4');
+  const {content,dialog}=click.doc;
+  assert(dialog.open);assert.equal(content.children[0].textContent,'Bordfunk / Startfenster');
+  const [status,call]=content.children.filter(n=>n.tagName==='p');
+  assert.match(status.children[1],{a:/Plattform/,b:/eigene Luft/,c:/Schläuche ab/}[branch]);
+  assert.equal(call.children[0].className,'radio');
+  assert.equal(call.children[0].textContent,'Jona');
+  assert(call.children[1].startsWith('Noch '+[31,18,6][i]+' Minuten.'),order);
+  // Reload either with the call still on screen or after acknowledging it.
+  if(order[0]<order[1])click('Verstanden');
+  click=run();assert(!click.doc.dialog.open);check(branch+'4');
+  if(branch==='c')click('use','lever','tohall','tolock','tohangar');
+  if(branch==='b')click('use','port');
+  if(branch==='a')assert.equal(click().room,'hangar');
+  assert(!click.doc.dialog.open);assert.equal(click().room,'hangar')
+ }
+ click('lift','Plattform hochfahren','cockpit');check('e1')
+}
+console.log('Chapter III: Jona calls at 31, 18 and 6 minutes in all six orders, no replay after reload OK');
 state=atStart;
 run(require('./verben.cjs'));
