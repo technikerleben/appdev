@@ -6,8 +6,9 @@ Beim ersten Start kann das 68 Sekunden lange Intro abgespielt oder übersprungen
 
 - Kapitel I „Fremder Boden“ beginnt nach der Notlandung und endet mit dem ersten Funkkontakt.
 - Kapitel II „Der vierte Takt“ beginnt rechts am Funkrelais auf der Hochebene. Seile dich zur Kapsel 07 ab, birg die Daten des Flugschreibers und folge dem ansteigenden Wracksteg zum offenen Hangartor. Bringe dort die Landefähre wieder ans Netz. Das Kapitel endet mit der Berechnung des Startfensters.
-- Kapitel III „Drei Plätze, zwei Anschlüsse“ beginnt am Handrad ganz rechts im Hangar, sobald die Startzeit berechnet ist. Finde Jona und Enna und bereite die MÖWE auf den Abflug vor. ARI kennt die offenen Aufgaben. Nach der Startfreigabe führt „Weiter zu Kapitel IV“ direkt ins Cockpit. Wenn du noch weiter erkunden möchtest, findest du die Schaltfläche später am Sitzplan und im Bordmenü.
-- Kapitel IV „Kurs nach Hause“ speichert den Flug getrennt. Falls schon ein Flug läuft, kannst du ihn fortsetzen oder nach Bestätigung neu beginnen. Über „Zu Kapitel I bis III“ im Bordmenü kehrst du zum letzten Spielstand am Boden zurück.
+- Kapitel III „Drei Plätze, zwei Anschlüsse“ beginnt am Handrad ganz rechts im Hangar, sobald die Startzeit berechnet ist. Finde Jona und Enna und bereite die MÖWE auf den Abflug vor. ARI kennt die offenen Aufgaben. Nach der Startfreigabe führt „Ans Steuer“ direkt ins Cockpit. Wenn du noch weiter erkunden möchtest, findest du die Schaltfläche später am Sitzplan und im Bordmenü.
+- Kapitel IV „Kurs nach Hause“ beginnt direkt in der MÖWE. Prüfe Ennas Gurte über den Bordfunk und wähle am Radar eine sichere Flugbahn. „Flug starten“ löst den Aufstieg aus der Cockpitperspektive aus. Das Cockpit vibriert, unterstützte Geräte geben zusätzlich kurze Impulse. „Überspringen“ führt direkt in den Orbit. Die Systemeinstellung für reduzierte Bewegung lässt die Sequenz aus.
+- Alle vier Kapitel verwenden dieselbe Seite und einen gemeinsamen Spielstand. Ein früherer Flug wird beim ersten Laden übernommen, wenn die Startfreigabe bereits vorliegt oder kein Spielstand am Boden vorhanden ist. Eine getrennte Vorschau überspringt keinen laufenden Spielstand am Boden. Das alte Lesezeichen führt ins Hauptspiel.
 - Beim Öffnen der Seitentür entsteht ein Kontrollpunkt für Kapitel III. Mit „Kapitel neu starten“ kommst du zum Handrad zurück. Unterbrochene Fahrten der Liege beginnen am letzten sicheren Ort.
 - Die drei Zeitansagen von Jona folgen den erledigten Aufgaben für die Ladeplattform. Die Reihenfolge ist frei. Es gibt keinen Countdown und du kannst dir beim Spielen beliebig viel Zeit lassen.
 - Ein alter Spielstand bleibt gültig. Beim ersten Abstieg wird zusätzlich ein Kontrollpunkt für „Kapitel neu starten“ angelegt. „Ganzes Spiel neu starten“ löscht nach Bestätigung auch Kapitel I.
@@ -55,4 +56,4 @@ Mit `node kapitel-3/pruefen.cjs` lassen sich alle erreichbaren Kombinationen abg
 
 `node tests/ton.cjs` prüft die drei unabhängigen Tonregler, die Vorschau und gespeicherte Einstellungen mit simulierten Audiogeräten.
 
-`node kapitel-4/pruefen.cjs` prüft den Wechsel aus Kapitel III, getrennte Spielstände, die Vorschau, die Heimreise und den Neustart.
+`node kapitel-4/pruefen.cjs` prüft den Wechsel aus Kapitel III, die Übernahme älterer Spielstände, den Start, die Heimreise und beide Neustartoptionen.

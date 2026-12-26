@@ -1,8 +1,9 @@
 'use strict';
 // All drawing coordinates use the same 480 × 200 stage as the ground chapters.
+function createFlightView(known){
 const flightImages={};
 for(const name of ['bay','helm','carrier','sky','shuttle']){
- const img=new Image();img.src=name+'.webp';flightImages[name]=img
+ const img=new Image();img.src='/letzter-orbit/kapitel-4/'+name+'.webp';flightImages[name]=img
 }
 const pi=Math.PI;
 const frac=x=>x-Math.floor(x);
@@ -93,35 +94,199 @@ function ship4(g,x,y,k,pitch,t,thrust){
  if(thrust)haze(g,-42,1,7,'#a2edff',.85)
  g.restore()
 }
-function ascent(g,t,u){
- if(u<.61){
-  const v=u/.61;
-  if(flightImages.sky.naturalWidth)g.drawImage(flightImages.sky,0,0,480,200);
-  else space(g,t);
-  for(let i=0;i<34;i++){
-   const height=rand(i)*32;
-   const x=520*frac(rand(i+97)-v*v*(1+rand(253+i)));
-   const y=159+height+75*v*v;
-   haze(g,x,y,10+height,'#ffc6d9',.23)
-  }
-  ship4(g,98+329*v*v,133-97*v*v,1.63-v*.92,-.06-.42*ease(v),t,1);
-  if(v>.83){g.fillStyle='rgba(6,7,26,'+ease((v-.83)/.17)+')';g.fillRect(0,0,480,200)}
- }else{
-  const v=(u-.61)/.39;space(g,t,v*45);disk(g,106,409,321,false);
-  drawCarrier(g,322,27,126,t);ship4(g,28+255*v,184-115*ease(v),.85-.62*v,-.65+.54*v,t,.67)
+// The three panes follow the inner seals of art/pit.webp. Everything outside
+// them (stick, radar, trim and controls) stays in the pilot's reference frame.
+const panes=[
+ [[23,71],[32,50],[51,23],[79,34],[87,41],[114,101],[110,105],[78,107],[37,98]],
+ [[104,43],[115,30],[139,20],[168,16],[204,13],[219,13],[222,19],[269,19],[276,12],[319,15],[352,20],[369,26],[376,38],[376,45],[349,101],[343,104],[307,105],[305,107],[278,107],[273,104],[205,104],[201,107],[176,107],[170,105],[135,104],[131,101]],
+ [[368,101],[395,43],[401,36],[430,24],[444,41],[458,70],[448,98],[403,107],[372,105]]
+];
+function glazing(g){
+ g.beginPath();
+ for(const path of panes){
+  g.moveTo(...path[0]);
+  for(let i=1;i<path.length;i++)g.lineTo(...path[i]);
+  g.closePath()
  }
+ g.clip()
+}
+function phaseLabel(u){
+ return u<.12?'Triebwerke zünden':u<.30?'Die MÖWE hebt ab':u<.54?'Über den Wolken von Kharon IV':u<.77?'Die Atmosphäre wird dünner':u<.9?'Umlaufbahn erreicht':'ALBATROS in Sicht'
+}
+function textAt(g,x,y,size,color,text,align='left'){
+ g.font=size+'px Orbit,monospace';g.fillStyle=color;g.textAlign=align;g.fillText(text,x,y)
+}
+function consolePanel(g,t,u){
+ const r=painter(g);
+ g.save();
+ const active=u!==undefined;
+ // Scanner sweep and radio levels stay on the physical instruments.
+ const angle=(active?5:1.75)*t;
+ g.strokeStyle='#8cffeea0';g.lineWidth=.85;g.beginPath();g.moveTo(76,142);
+ g.lineTo(76+13*Math.cos(angle),142+10*Math.sin(angle));g.stroke();
+ for(let i=0;i<6;i++){
+  const h=2+Math.floor((active?10:4)*(.5+.5*Math.sin(t*9+2*i)));
+  r(365+3.1*i,157-h,2,h,'#7bf8e1')
+ }
+ const cleared=known('seat')&&known('course');
+ const c=active||cleared?aqua:gold;
+ r(145,124,186,1,'#214465');r(145,180,186,1,'#214465');
+ textAt(g,146,134,8,aqua,'MÖWE  /  '+(active?'FLUGDATEN':'STARTKONTROLLE'));
+ textAt(g,330,134,8,white,'03 / 03','right');
+ r(145,137,186,1,'#244061');
+ if(!active){
+  for(const [x,label,key] of [[146,'Bordfunk','seat'],[248,'Radar','course']]){
+   const ok=known(key);
+   r(x,143,5,5,ok?aqua:gold);
+   textAt(g,x+9,149,9,white,label);
+   if(ok)textAt(g,x+62,149,8,aqua,'OK')
+  }
+  r(145,154,186,23,cleared?aqua:'#716083');
+  r(146,155,184,21,cleared?'#12594f':'#241f3b');
+  if(cleared)haze(g,237,165,44,aqua,.12+.07*Math.sin(5*t));
+  textAt(g,238,170,12,cleared?'#e1fff2':'#bcb2cd','FLUG STARTEN','center');
+  for(const x of [151,319]){
+   r(x,163,6,5,c);if(!cleared){r(x+1,160,4,4,c);r(x+2,161,2,2,ink)}
+  }
+  if(prefs.hints&&!cleared)haze(g,known('seat')?76:406,139,22,aqua,.27+.16*Math.cos(4*t))
+ }else{
+  const climb=sat((u-.12)/.77),alt=182*climb*climb*(2-climb);
+  const speed=7.6*ease((u-.12)/.76);
+  textAt(g,146,149,8,silver,'HÖHE');textAt(g,330,149,8,silver,'GESCHWINDIGKEIT','right');
+  textAt(g,146,163,12,white,alt<1?Math.floor(alt*1000)+' m':Math.floor(alt)+' km');
+  textAt(g,330,163,12,white,speed<1?Math.round(speed*1000)+' m/s':speed.toFixed(1).replace('.',',')+' km/s','right');
+  const thrust=Math.min(1,.03+u*7,sat((.9-u)*4));
+  for(let i=0;i<37;i++)r(146+i*5,170,4,6,i<37*thrust?(i>30?gold:aqua):'#253856');
+  if(u>.9)textAt(g,237,175,8,aqua,'ORBIT','center')
+ }
+ g.restore()
 }
 function cockpit4(g,t){
  const bg=backgrounds.pit;
  if(bg.width)g.drawImage(bg,0,0,480,200);
- const r=painter(g);
- g.font='10px Orbit,monospace';g.fillStyle=aqua;g.fillText('Crew 3/3 · Liege gesichert',151,133);
- r(151,138,171,1,'#355d74');
- for(const [i,id,title]of [[0,'seat','Enna'],[1,'course','Flugbahn']]){
-  g.fillStyle=white;g.fillText(title,151,152+i*16);
-  g.fillStyle=known(id)?aqua:gold;g.fillText(known(id)?'Bereit':i?'Prüfen':'Anfunken',251,152+i*16)
+ consolePanel(g,t)
+}
+// A cached soft particle used for many independent volumes in camera space.
+let vapor;
+function throughClouds(g,u){
+ if(u<.24||u>.60)return;
+ if(!vapor){
+  vapor=sheet(128,128);const b=vapor.getContext('2d');
+  for(let i=0;i<18;i++)haze(b,44+40*rand(27*i),45+38*rand(7*i),24+17*rand(i+9),i%3?'#ffe9d4':'#e0c3ff',.23)
  }
- if(prefs.hints)haze(g,known('seat')?83:412,134,22,'#60fff6',.4+.22*Math.cos(4*t))
+ g.save();
+ const opacity=ease((u-.24)/.11)*(1-ease((u-.41)/.19));
+ for(let i=0;i<65;i++){
+  const z=1.5+rand(i+51)*3.2-(u-.19)*9.8;
+  if(z<.13||z>2)continue;
+  const x=238+(rand(i+211)-.5)*532/z,y=52+(rand(i+381)-.42)*141/z;
+  const w=Math.min(300,(52+rand(77+i)*75)/z);
+  if(x+w<0||x-w>480||y+w<0||y-w>110)continue;
+  g.globalAlpha=opacity*sat((2-z)*1.8)*sat((z-.13)*4)*.40;
+  g.drawImage(vapor,x-w,y-w*.62,w*2,w*1.24)
+ }
+ g.restore()
+}
+function limb(g,u){
+ // The apparent radius shrinks with altitude and the horizon curves into view.
+ const a=ease((u-.5)/.43),r=1850-1300*a,y=117-39*a;
+ g.save();g.translate(248,y);g.rotate(-.07*a);
+ g.beginPath();g.arc(0,r,r,0,2*pi);
+ const atm=g.createLinearGradient(0,-16,0,65);
+ atm.addColorStop(0,'#ffb1b8');atm.addColorStop(.21,'#ffe2e2');atm.addColorStop(.29,'#c38ce8');
+ atm.addColorStop(.52,'#543f8c');atm.addColorStop(1,'#111936');
+ g.fillStyle=atm;g.fill();
+ g.strokeStyle='#ffaff8';g.lineWidth=1.4;g.shadowColor='#bc62ff';g.shadowBlur=19;g.stroke();
+ g.shadowBlur=0;g.clip();
+ for(let i=0;i<260;i++){
+  const x=560*frac(rand(i)+u*.06)-280,b=rand(i+281);
+  const y=r-Math.sqrt(r*r-x*x)+2+30*b;
+  g.save();g.translate(x,y);g.rotate(Math.asin(x/r));g.scale(1,.04+.15*b);
+  haze(g,0,0,8+32*rand(i+537),i%4?'#f6d5f7':'#333461',.23);g.restore()
+ }
+ g.restore()
+}
+function ascent(g,t,u){
+ const bg=backgrounds.pit,sky=flightImages.sky;
+ const power=ease(u/.09)*(1-ease((u-.37)/.4));
+ const kick=Math.exp(-Math.abs(u-.119)*56);
+ const shake=(power+kick*1.6)*(.62+.38*Math.cos(25*u)**2);
+ const dx=shake*(.58*Math.sin(75*t)+.47*Math.sin(143*t));
+ const dy=shake*(1.15*Math.sin(103*t)+.44*Math.sin(57*t));
+ g.save();
+ // Extra bleed on all edges keeps the canvas covered during vibration.
+ g.translate(240+dx,100+dy);g.rotate(dx*.002);
+ const zoom=1+.036*power+.10*ease((u-.19)/.55);
+ g.scale(zoom,zoom);g.translate(-240,-100);
+ if(bg.width)g.drawImage(bg,0,0,480,200);
+ if(u>.105){
+  g.save();glazing(g);
+  const lift=ease((u-.105)/.19),pitch=ease((u-.21)/.25);
+  const night=ease((u-.415)/.28);
+  const roll=.036*Math.sin(lift*pi)-.08*Math.sin(pitch*pi);
+  g.translate(240,57);g.rotate(roll);g.translate(-240,-57);
+  space(g,t,0);
+  if(sky.naturalWidth&&night<1){
+   g.save();g.globalAlpha=1-night;
+   g.drawImage(sky,-22,-73+66*pitch,528,220);g.restore()
+  }
+  if(lift<1&&bg.width){
+   // The distant mesa drops below the sill later than the near roof.
+   const rise=ease((u-.129)/.14);
+   g.save();
+   g.globalAlpha=1-ease((u-.112)/.062);
+   g.drawImage(bg,0,0,480,200);
+   g.restore();
+   g.save();
+   g.translate(0,rise*83);g.globalAlpha=ease((u-.11)/.055)*(1-rise);
+   g.beginPath();
+   for(const [x,y] of [[129,83],[154,79],[158,84],[164,66],[170,65],[174,76],[183,75],[191,81],[198,76],[202,70],[207,70],[208,61],[214,60],[217,68],[220,66],[222,74],[232,78],[240,72],[243,77],[257,81],[259,86],[301,86],[304,75],[310,76],[311,84],[331,74],[343,72],[348,56],[351,52],[356,55],[359,69],[344,103],[136,103]])g.lineTo(x,y);
+   g.closePath();g.clip();g.drawImage(bg,0,0,480,200);
+   g.restore();
+   // Track near beams separately from the valley. Project points towards
+   // the outside of the windshield as their distance from the pilot falls.
+   g.save();
+   const depth=1-.78*ease(lift*1.6);
+   g.globalAlpha=1-ease((u-.137)/.042);
+   g.translate(240,76);g.scale(1/depth,1/depth);g.translate(-240,-76);
+   g.beginPath();
+   for(const path of [
+    [[22,72],[33,47],[51,23],[79,34],[87,41],[98,67],[92,73],[91,89],[85,99],[84,107],[37,98]],
+    [[108,42],[117,31],[139,21],[168,18],[204,14],[217,14],[217,21],[206,26],[184,33],[183,44],[166,41],[156,54],[141,58],[127,74],[121,75]]
+   ]){
+    g.moveTo(...path[0]);for(const pt of path.slice(1))g.lineTo(...pt);g.closePath()
+   }
+   g.clip();g.drawImage(bg,0,0,480,200);g.restore()
+  }
+  if(u<.36){
+   haze(g,248,81,200,'#ffc075',.61*Math.sin(pi*lift));
+   for(let i=0;i<62;i++){
+    const z=1.12+rand(i)*.97-ease((u-.105)/.215)*2.15;
+    if(z<.08)continue;
+    const x=(rand(212+i)-.5)*365,y=(rand(8+i)-.46)*122;
+    g.strokeStyle='rgba(255,230,191,'+(.78*ease((u-.105)/.07))+')';g.lineWidth=.8;
+    g.beginPath();g.moveTo(240+x/z,61+y/z);g.lineTo(240+x/(z+.05),61+y/(z+.05));g.stroke()
+   }
+  }
+  throughClouds(g,u);
+  if(u>.49){
+   limb(g,u);
+   const v=ease((u-.735)/.265);
+   if(v>0){
+    const w=4+137*v*v;
+    drawCarrier(g,278-38*v-w/2,36+14*v-w/6,w,t);
+    haze(g,278-38*v,36+14*v,9,'#ffe4b2',.7*(1-v))
+   }
+  }
+  g.restore()
+ }
+ // Reflected engine light on the two struts and changing instrument lamps.
+ for(const x of [104,376]){
+  haze(g,x,103,31,'#ff7b32',power*(.35+.09*Math.sin(t*56)));
+  haze(g,x,103,24,'#45baff',.21*ease((u-.5)/.32))
+ }
+ consolePanel(g,t,u);
+ g.restore()
 }
 function corridor4(g,t){
  const r=painter(g);
@@ -166,12 +331,12 @@ function transferCrew(g,t,u){
  astronaut(g,{x:-49,y:4,face:1,phase:t*12,stride:1,act:-1000},t*1000,false,true,55);
  g.restore()
 }
-function paintFlight(time){
+function paintFlight(time,f,actor,film){
  const g=ctx,t=time/1000;
  g.save();g.scale(2,2);
  const k=film?.kind,u=film?sat((time-film.start)/film.len):0;
  if(film){
-  const text={launch:u<.61?'Die MÖWE hebt ab.':'Über den Wolken von Kharon IV',dock:'Die MÖWE gleitet in Schleuse B.',transfer:'Auf dem Weg zur Krankenstation',home:u<.5?'Die ALBATROS verlässt den Orbit.':'Einige Wochen später …'}[k];
+  const text={launch:phaseLabel(u),dock:'Die MÖWE gleitet in Schleuse B.',transfer:'Auf dem Weg zur Krankenstation',home:u<.5?'Die ALBATROS verlässt den Orbit.':'Einige Wochen später …'}[k];
   if($('goal').textContent!==text)$('goal').textContent=text
  }
  if(k==='launch')ascent(g,t,u);
@@ -220,4 +385,6 @@ function paintFlight(time){
   g.restore()
  }
  g.restore()
+}
+return {paintFlight,transferX}
 }

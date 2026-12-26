@@ -1,21 +1,17 @@
 'use strict';
-// Separate checkpoint. The main adventure is only ever read here.
-const dialog=$('dialog'),saveKey='letzter-orbit.4',mainKey='letzter-orbit.1';
-const locations={pit:'MÖWE',orbit:'Kharon IV',bay:'Schleuse B',helm:'Brücke',home:'Heimkehr'};
-const speaker={ari:'ARI',suit:'Ich',radio:'Jona',enna:'Enna'};
 const freshFlight=()=>({room:'pit',x:60,face:1,port:0,turn:0,log:[],n3:0,n7:0});
-function readSlot(id){try{return JSON.parse(localStorage.getItem(id))}catch{return null}}
-const previousCrew=readSlot(mainKey)?.log||[];
-const prior=readSlot(saveKey);
-let f=prior&&Object.hasOwn(locations,prior.room)&&Array.isArray(prior.log)?prior:freshFlight();
-let saved=true,show=false,selected='',walkTo=null,sceneTime=0,previousFrame,film=null,until=0;
-
-const actor={player:true,x:f.x,y:174,face:f.face,phase:0,act:-1200,stride:0};
-function storeFlight(){
- try{localStorage.setItem(saveKey,JSON.stringify(f))}catch{saved=false}
+const flightRooms={pit:'MÖWE · Cockpit',orbit:'Kharon IV',bay:'Schleuse B',helm:'Brücke',home:'Heimkehr'};
+function validFlight(f){
+ return !!f&&Object.hasOwn(flightRooms,f.room)&&Array.isArray(f.log)
 }
+function createFlight(f,initial){
+const speaker={ari:'ARI',suit:'Ich',radio:'Jona',enna:'Enna'};
+let show=false,selected='',walkTo=null,sceneTime=0,previousFrame,film=null,until=0;
+const actor={player:true,x:f.x,y:174,face:f.face,phase:0,act:-1200,stride:0};
 const known=id=>f.log.includes(id);
-function mark(id){if(!known(id))f.log.push(id);storeFlight()}
+const {paintFlight,transferX}=createFlightView(known);
+const canLaunch=()=>known('seat')&&known('course');
+function mark(id){if(!known(id))f.log.push(id);save()}
 const notes={
  seat:'Alle drei sitzen fest. Die Liege verträgt einen sanften Start.',
  course:'Die ALBATROS kommt im Osten über den Horizont. Der Kurs ist im Rechner.',
@@ -37,7 +33,7 @@ function task(){
  if(f.room==='pit'){
   if(!known('seat'))return ['Frag Enna, ob sie bereit ist.','Benutze den Sprechknopf rechts im Cockpit.'];
   if(!known('course'))return ['Prüfe den gespeicherten Kurs am Radar.','Öffne links das Radar. Der mittlere Bogen führt durch die Lücke im Trümmerfeld.'];
-  return ['Gib das Zeichen zum Start.','Wähle die Anzeige in der Mitte. Enna braucht den sanften Start.']
+  return ['Gib das Zeichen zum Start.','Drücke auf „Flug starten“ in der Mitte des Cockpits.']
  }
  if(f.room==='orbit'){
   if(!known('call'))return ['Ruf die ALBATROS an.','Frag über Funk nach einem Weg für die Liege.'];
@@ -84,32 +80,10 @@ function box(title,lines,options=[],back='Zurück'){
  if(talk)speech.speak(lines);
  else if(title.startsWith('ARI'))speech.speak(lines,'ari')
 }
-function beginFlight(){
- f.started=true;storeFlight();
- say('Jona sitzt neben mir. Hinter uns ist es verdächtig still.')
-}
 function confirmRestart(){
- box('Neustart','Deinen gespeicherten Flug durch einen neuen ersetzen? Dein Spielstand der ersten drei Kapitel bleibt erhalten.',[
-  ['Neu starten',()=>{f=freshFlight();f.started=true;arrive('pit',60)}]
+ box('Neustart','Zum Cockpit vor dem Abflug zurückkehren? Dein Fortschritt bis zur Startfreigabe bleibt erhalten.',[
+  ['Neu starten',()=>{Object.assign(f,freshFlight());arrive('pit')}]
  ],'Abbrechen')
-}
-function fromCockpit(){
- // The link marks a one-time handoff. Reloading should simply resume the flight.
- history.replaceState(null,'',location.pathname+location.search);
- if(!f.started)return beginFlight();
- if(f.room==='pit'&&!f.log.length)return;
- box('IV · Kurs nach Hause','Du hast schon einen Flug gespeichert. Wo möchtest du weiterspielen?',[
-  ['Flug fortsetzen · '+locations[f.room],null],
-  ['Kapitel IV neu starten',confirmRestart],
-  ['Zu Kapitel I bis III',()=>location.assign('../')]
- ],null)
-}
-function intro(){
- const linked=previousCrew.includes('e2');
- box('IV · Kurs nach Hause',linked?'Die drei Plätze sind belegt. Enna hat ihren eigenen Sauerstoff. Die ALBATROS kommt in Reichweite.':'Vorschau mit eigenem Spielstand. Du bist mit Enna und Jona in der MÖWE. Ennas Bein ist gebrochen. Im Orbit wartet euer Rückkehrschiff, die ALBATROS.|Dein bisheriges Abenteuer bleibt unverändert.',[
-  [linked?'Flug fortsetzen':'Vorschau starten',beginFlight],
-  ['Zu Kapitel I bis III',()=>location.assign('../')]
- ],null)
 }
 function flightBook(){
  const list=f.log.map(id=>notes[id]).filter(Boolean);
@@ -121,16 +95,17 @@ function help(){
 }
 function menuFlight(){
  walkTo=null;quietFlight();
- openBoard('IV · '+locations[f.room],saved?'Dein Flug wird auf diesem Gerät separat gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.',[
+ openBoard('IV · '+flightRooms[f.room],persistent?'Dein Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.',[
   ['Steuerung',()=>box('Steuerung','Tippe auf ein Objekt oder auf ein Instrument. „Ansehen“ zeigt Details. Wähle für eine Reparatur erst einen Gegenstand und dann sein Ziel.'+(prefs.hints?'|„Ziele“ zeigt anklickbare Stellen. ARI gibt Hinweise.':''))],
-  ['Flugbuch',flightBook],['Zu Kapitel I bis III',()=>location.assign('../')],
-  ['Kapitel IV neu starten',confirmRestart]
+  ['Flugbuch',flightBook],
+  ['Kapitel IV neu starten',confirmRestart],
+  ['Ganzes Spiel neu starten',()=>box('Neustart','Zurück zur Notlandung? Der gesamte Spielfortschritt geht verloren.',[['Neu starten',restartCampaign]],'Abbrechen')]
  ],()=>{show=false;refreshFlight()})
 }
 function arrive(room,x=60,face=1){
  show=false;f.room=room;f.x=x;f.face=face;walkTo=null;selected='';
  Object.assign(actor,{x,face,stride:0,act:-2000});
- storeFlight();refreshFlight();trackActor(actor.x,true);quietFlight()
+ save();refreshFlight();trackActor(actor.x,true);quietFlight()
 }
 function ennaCheck(){
  if(known('seat'))return say('Enna ist bereit. Ich bin noch unentschlossen.');
@@ -145,7 +120,7 @@ function plot(note=''){
  if(known('course'))return say('Der Kurs zur ALBATROS ist gespeichert.',true);
  box('Radar / Gespeicherte Flugbahn',note||'Trümmer der KEPLER kreuzen unseren Kurs. Auf welchem Weg kommen wir durch die Lücke? Die orangefarbenen Teile treiben auf die Flugbahnen zu.',[
   ['1 · Oberer Bogen',()=>plot('Da treibt ein Stück der Tragfläche. Ich hätte die KEPLER lieber in guter Erinnerung.')],
-  ['2 · Mittlerer Bogen',()=>{mark('course');ping();refreshFlight();say('Kurs steht. Den Rest übernehme ich.',true)}],
+  ['2 · Mittlerer Bogen',()=>{mark('course');ping();refreshFlight();say('Kurs gespeichert. Du hast das Steuer.',true)}],
   ['3 · Unterer Bogen',()=>plot('Auf dieser Strecke liegt ein Triebwerk.')],
   ...(prefs.hints?[['ARI, beschreib mir das Bild.',()=>plot('Oben treibt die Tragfläche. Weiter unten liegt ein Triebwerk. Dazwischen ist alles frei.')]]:[])
  ]);
@@ -162,11 +137,8 @@ function plot(note=''){
  <text x="101" y="19">1</text><text x="101" y="57">2</text><text x="101" y="108">3</text></g></svg>`;$('content').children[0].append(route)
 }
 function launch(){
- if(!known('seat')||!known('course'))return say(prefs.hints?task()[0]:'Der Start ist noch gesperrt.',prefs.hints);
- box('MÖWE / Startfreigabe',[['radio','Da! Direkt über dem Horizont.'],['ari','Wir können starten. Soll ich den kürzesten Weg nehmen?'],['suit','Was spürt man auf dem kürzesten Weg?'],['ari','Seine sämtlichen Knochen.']],[
-  ['Sanft abheben',()=>startFilm('launch')],
-  ['Den kürzesten Weg nehmen',()=>say('Als Sanitäter lege ich hiermit Einspruch ein.')]
- ],'Noch warten')
+ if(!canLaunch())return say(prefs.hints?task()[0]:'Der Start ist noch gesperrt.',prefs.hints);
+ startFilm('launch')
 }
 function radioCall(){
  mark('call');
@@ -179,7 +151,7 @@ function radioCall(){
 }
 function selectPort(n){
  if(!known('call'))return say('Erst funken. Ich will wissen, was uns hinter dem Tor erwartet.');
- f.port=n;storeFlight();refreshFlight();
+ f.port=n;save();refreshFlight();
  if(n===2)return align();
  say(n===1?'Hinter A kommt eine Leiter. Die Liege nehmen wir mit.':'Die letzte Kapsel steht noch in C. Wir brauchen eine freie Schleuse.')
 }
@@ -195,7 +167,7 @@ function align(){
   return '<svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33" fill="#112639" stroke="#72eadb" stroke-width="3"/><g transform="rotate('+angle*90+' 40 40)"><path d="M31 12H49L40 26Z" fill="#ffc16b"/><path d="M39 2H41V10H39Z" fill="white"/></g><circle cx="40" cy="40" r="9" stroke="#619abc" fill="none"/></svg>'
  }
  function update(turn){
-  f.turn=(f.turn+turn+4)%4;storeFlight();
+  f.turn=(f.turn+turn+4)%4;save();
   screen.innerHTML='Tor<br>links'+ring(3)+ring(f.turn)+'MÖWE<br>'+direction[f.turn];
   screen.setAttribute('aria-label','Tor links, MÖWE '+direction[f.turn]);if(turn)ping(f.turn===3?900:380)
  }
@@ -254,7 +226,7 @@ function rescueRadio(){
  ],[['Liste öffnen',()=>tally()]],'Später')
 }
 function tally(note=''){
- function add(key){f[key]=(f[key]+1)%4;storeFlight();tally()}
+ function add(key){f[key]=(f[key]+1)%4;save();tally()}
  function confirm(){
   if(f.n3+f.n7!==3)return tally(prefs.hints?'Die Summe stimmt nicht. Wir waren zu dritt in der MÖWE.':'Die Summe stimmt nicht.');
   if(f.n3!==1)return tally(prefs.hints?'Das passt nicht zum Funkprotokoll. In Sieben waren Jona und Enna.':'Das passt nicht zum Funkprotokoll.');
@@ -294,13 +266,22 @@ function epilogue(){
 }
 function startFilm(kind){
  quietFlight();walkTo=null;selected='';show=false;displayTargets(false);
- const len={launch:8600,dock:3700,transfer:4300,home:9800}[kind];
- film={kind,start:sceneTime,len:matchMedia('(prefers-reduced-motion: reduce)').matches?120:len};
+ const len={launch:15800,dock:3700,transfer:4300,home:9800}[kind];
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ film={kind,start:sceneTime,len};
+ if(reduced)return endFilm();
+ if(kind==='launch'){
+  film.engine=effects.ignition();
+  // One short pulse on ignition, followed by two on lift-off where supported.
+  try{film.haptic=window.navigator?.vibrate?.([90,1260,100,60,180])}catch{}
+ }
  $('game').classList.add('film');$('skip').hidden=false;$('skip').focus();$('points').replaceChildren();ping(kind==='launch'?90:170,.72)
 }
 function endFilm(){
  if(!film)return;
- const kind=film.kind;film=null;$('game').classList.remove('film');$('skip').hidden=true;
+ const kind=film.kind;film.engine?.stop();
+ if(film.haptic)try{window.navigator.vibrate(0)}catch{}
+ film=null;$('game').classList.remove('film');$('skip').hidden=true;
  if(kind==='launch'){
   mark('launch');arrive('orbit');say('Da ist sie. Die ALBATROS. Sie hat auf uns gewartet.')
  }else if(kind==='dock'){
@@ -308,12 +289,12 @@ function endFilm(){
  }else if(kind==='transfer'){
   mark('safe');arrive('bay',311);say('Die beiden sind auf dem Weg zur Krankenstation. Rechts geht es zur Brücke.')
  }else{
-  mark('home');arrive('home');paintFlight(sceneTime);epilogue()
+  mark('home');arrive('home');paintFlight(sceneTime,f,actor,film);epilogue()
  }
 }
 const actionSet=()=>({
  pit:[
-  ['Bordfunk',[370,111,85,80],ennaCheck,'talk'],['Radar',[20,110,91,80],plot,'pin'],['Start',[133,111,214,78],launch,'go']
+  ['Bordfunk',[370,111,85,80],ennaCheck,'talk'],['Radar',[20,110,91,80],plot,'pin'],['Flug starten',[139,154,202,29],launch,'go']
  ],
  orbit:[
   ['Landefunk',null,radioCall,'talk'],['Ausrichten',null,align,'use'],['Schleuse B',[211,77,58,50],()=>selectPort(2),'go','B'],
@@ -339,7 +320,7 @@ const actionSet=()=>({
 const observations={
  'Bordfunk':'Ennas Sprechknopf blinkt. Sie wartet auf meinen Anruf.',
  'Radar':'Auf dem Schirm ziehen Trümmer an der MÖWE vorbei.',
- 'Start':'Zwei Startprogramme. Bei einem davon würde ich vorher die Zähne zusammenbeißen.',
+ 'Flug starten':'Ein großer Knopf. So sah der im Grundkurs auch aus.',
  'Schleuse A':'Hinter dem Tor führt eine Leiter nach oben.',
  'Schleuse B':'Ein ebener Zugang. Der Boden hat zwei Rillen.',
  'Schleuse C':'In der dritten Schleuse steht noch eine Kapsel.',
@@ -354,7 +335,7 @@ const observations={
 };
 function focusText(){return selected==='look'?'Ansehen …':selected?(selected==='pair'?'Schienen':'Multitool')+' mit …':({pit:'Cockpit der MÖWE',orbit:'Anflug auf die ALBATROS',bay:'An Bord der ALBATROS',helm:'Brücke der ALBATROS',home:'Ende · Kepler 03'})[f.room]}
 function refreshFlight(){
- $('place').textContent=locations[f.room];$('action').textContent=focusText();
+ $('place').textContent=flightRooms[f.room];$('action').textContent=focusText();
  const roomChanged=$('world').dataset.room!==f.room;
  $('world').dataset.room=f.room;
  $('inspect').hidden=f.room==='home';$('inspect').setAttribute('aria-pressed',selected==='look');
@@ -410,6 +391,7 @@ function refreshFlight(){
    const [name,rect,,ic]=entry;
    if(f.room==='orbit'&&(rect||ic==='look'))continue;
    const b=button(keys,name,()=>use(entry),ic==='go'?'main':'');
+   if(name==='Flug starten'&&canLaunch())b.classList.add('cleared');
    b.innerHTML='<i>'+icon(ic)+'</i>'+name
   }
   if(f.room==='orbit')targetButton('Rückkehrschiff',()=>use(list[list.length-1]))
@@ -431,9 +413,10 @@ function refreshFlight(){
  }
 }
 function frameFlight(time){
- const dt=Math.min(120,time-(previousFrame??time));previousFrame=time;
+ const dt=previousFrame===undefined?0:Math.min(120,time-previousFrame);previousFrame=time;
  if(!document.hidden&&!dialog.open){
   sceneTime+=dt;
+  if(film?.engine)film.engine.update((sceneTime-film.start)/film.len);
   if(film?.kind==='transfer')trackActor(transferX((sceneTime-film.start)/film.len));
   if(film&&sceneTime-film.start>=film.len)endFilm();
   if(walkTo){
@@ -443,13 +426,13 @@ function frameFlight(time){
    trackActor(actor.x);
    if(Math.abs(dx)<=step){
     const dest=walkTo;walkTo=null;actor.face=actor.x<dest.mid?1:-1;actor.pose='use';actor.act=sceneTime;
-    f.x=actor.x;f.face=actor.face;storeFlight();refreshFlight();dest.run()
+    f.x=actor.x;f.face=actor.face;save();refreshFlight();dest.run()
    }
   }else actor.stride=Math.max(0,actor.stride-dt/115);
   if(until<sceneTime)$('speech').hidden=true
  }
- if(!document.hidden)paintFlight(sceneTime);
- requestAnimationFrame(frameFlight)
+ if(!document.hidden)paintFlight(sceneTime,f,actor,film);
+
 }
 $('canvas').onclick=e=>{
  if(film||!['bay','helm'].includes(f.room))return;
@@ -459,7 +442,7 @@ $('canvas').onclick=e=>{
  walkTo={x,mid:x+actor.face,run(){}}
 };
 $('skip').onclick=endFilm;
-$('ari').onclick=help;$('stats').onclick=flightBook;$('menu').onclick=menuFlight;
+$('ari').onclick=help;$('flightStats').onclick=flightBook;$('menu').onclick=menuFlight;
 $('detect').onclick=()=>{
  if(!prefs.hints||f.room==='home')return;
  show=!show;displayTargets(show)
@@ -468,14 +451,16 @@ $('inspect').onclick=()=>{
  if(film||dialog.open)return;
  walkTo=null;quietFlight();selected=selected==='look'?'':'look';refreshFlight()
 };
-window.addEventListener?.('resize',()=>{trackActor(actor.x,true);panButtons()});
-$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('Vollbild ist in diesem Browser nicht verfügbar.')}};
-dialog.oncancel=e=>{if(!f.started)e.preventDefault();else speech.stop()};
-document.addEventListener('keydown',e=>{
+function keydown(e){
  if(dialog.open||film)return;
  if(e.key==='Escape'){show=false;walkTo=null;selected='';quietFlight();refreshFlight()}
  if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('detect').onclick()}
-});
-refreshFlight();requestAnimationFrame(frameFlight);
-if(location.hash==='#abflug')fromCockpit();
-else if(!f.started)intro()
+}
+refreshFlight();
+if(initial)say('Jona sitzt neben mir. Gut, dass wenigstens einer von uns den Grundkurs ernst genommen hat.');
+return {frame:frameFlight,keydown,center(){trackActor(actor.x,true);panButtons()},
+ visibility(){
+  previousFrame=undefined;
+  if(document.hidden)film?.engine?.update(0)
+ }}
+}

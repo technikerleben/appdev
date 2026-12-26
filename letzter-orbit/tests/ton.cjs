@@ -1,7 +1,7 @@
 'use strict';
 // Test the actual menu against instrumented Web Audio and browser speech.
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const store={'letzter-orbit.speech':'on'},track={},spoken=[],gains=[];
+const store={'letzter-orbit.speech':'on'},track={},spoken=[],gains=[],stops=[];
 class Node{
  constructor(){this.children=[]}
  setAttribute(k,v){this[k]=v}
@@ -12,12 +12,15 @@ class Node{
  connect(next){return next}
 }
 class AudioContext{
- state='running';currentTime=1;
+ state='running';currentTime=1;sampleRate=48000;
+ createBuffer(_,n){return {getChannelData:()=>new Float32Array(n)}}
+ createBufferSource(){return Object.assign(new Node(),{start(){},stop(t){stops.push(t)}})}
+ createBiquadFilter(){return Object.assign(new Node(),{frequency:{setTargetAtTime(){}}})}
  createGain(){
-  const gain={setValueAtTime(){},exponentialRampToValueAtTime(){}};
+  const gain={setTargetAtTime(v){this.level=v},setValueAtTime(){},exponentialRampToValueAtTime(){}};
   gains.push(gain);return Object.assign(new Node(),{gain})
  }
- createOscillator(){return Object.assign(new Node(),{frequency:{},start(){},stop(){}})}
+ createOscillator(){return Object.assign(new Node(),{frequency:{setTargetAtTime(){}},start(){},stop(t){stops.push(t)}})}
  async suspend(){this.state='suspended'}
  async resume(){this.state='running'}
 }
@@ -30,10 +33,11 @@ function open(supported=true){
   $:k=>doc[k],dialog:doc.dialog,icon:()=>'',say(){}
  });
  for(const script of ['settings.js','voice.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ doc.engine=()=>vm.runInContext('effects.ignition()',context);
  context.openBoard('Test','',[],()=>{});
  const channels=doc.content.children[1].children.filter(b=>b.className==='channel');
  return Object.fromEntries(channels.map(({children:[label,button,slider]})=>[label.textContent,{
-  button,slider,toggle:()=>button.onclick(),level(n){slider.value=n;slider.oninput();slider.onchange()}
+  button,slider,engine:doc.engine,toggle:()=>button.onclick(),level(n){slider.value=n;slider.oninput();slider.onchange()}
  }]))
 }
 let {Geräusche:fx,Musik:music,Sprachausgabe:voice}=open();
@@ -41,7 +45,11 @@ assert.equal(voice.button.textContent,'An');
 fx.toggle();fx.level(27);music.level(64);voice.level(38);
 assert.equal(spoken.at(-1).volume,.38);assert.equal(track.volume,.64);assert.equal(gains[0].value,.27);
 music.toggle();assert(track.muted);assert.equal(gains[0].value,.27);
-fx.toggle();assert.equal(gains[0].value,0);
+const first=gains.length,engine=fx.engine();
+engine.update(.3);assert(gains[first].level>0);
+engine.update(.9);assert.equal(gains[first].level,0);
+const previous=stops.length;engine.stop();assert.equal(stops.length,previous+2);
+fx.toggle();assert.equal(gains[0].value,0);assert(!fx.engine());
 voice.toggle();const n=spoken.length;voice.level(77);assert.equal(spoken.length,n);
 const reload=open();assert(track.muted&&track.volume===.64);
 assert.equal(reload.Geräusche.slider.value,27);

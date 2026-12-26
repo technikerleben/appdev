@@ -1,22 +1,21 @@
 // Run from letzter-orbit with node tests/spiel.cjs. Simulates input and elapsed time, without a graphics backend.
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
-let ticks=24,state='',navigation='';
+let ticks=24,state='';
 const settingsStore={};
-const flightPath='/letzter-orbit/kapitel-4/#abflug';
 function run(checkScene){
  let doc={},raf,ts=0;
  const brush=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(t,k)=>t[k]||(()=>{})});
  class Element{
- constructor(tag){this.tagName=tag;this.children=[];this.style={};this.dataset={};this.scrollLeft=0;this.scrollWidth=this.clientWidth=960;this.classList={toggle(){}}}
+ constructor(tag){this.tagName=tag;this.children=[];this.style={};this.dataset={};this.scrollLeft=0;this.scrollWidth=this.clientWidth=960;this.classList={toggle(){},add(){},remove(){}}}
  setAttribute(k,v){this[k]=v} append(...children){this.children.push(...children)} replaceChildren(){this.children=[]}
  querySelectorAll(){return this.children.filter(i=>i.tagName==='button')}getContext(){return brush}
  animate(){}showModal(){this.open=true}close(){this.open=false}
  }
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
  const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],activeElement:{tagName:"BODY"},addEventListener(k,fn){if(k==="keydown")this.keydown=fn}},localStorage:{getItem:k=>k==='letzter-orbit.1'?state:settingsStore[k],setItem:(k,v)=>{if(k==='letzter-orbit.1')state=v;else settingsStore[k]=v}},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
- context.location={assign(path){assert(JSON.parse(state).log.includes('e2'));navigation=path}};
- for(const script of ['terrain.js','graphics.js','equipment.js','settings.js','voice.js','systems.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','deck.js','controls.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ context.location={assign(){assert.fail('Unexpected navigation')}};
+ for(const script of ['terrain.js','graphics.js','equipment.js','settings.js','voice.js','systems.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  if(checkScene)return checkScene(context,doc);
  const play=(...keys)=>{
  for(const id of keys){
@@ -150,23 +149,23 @@ click('patient','Plattform hochfahren','cockpit');
 check('e1');assert.equal(click().room,'pit');
 run((context,doc)=>{
  doc.menu.onclick();
- assert(!doc.content.children.some(b=>b.textContent==='Weiter zu Kapitel IV'))
+ assert(!doc.content.children.some(b=>b.textContent==='Ans Steuer'))
 });
-click('seats','Besatzungstest','03 · Fracht','Besatzungstest','Hier. Alle an Bord.','Weiter erkunden');check('e2');
+click('seats','Besatzungstest','03 · Fracht','Besatzungstest','Hier. Alle an Bord.','Noch warten');check('e2');
 assert.equal(click().bag.length,2);
-assert.equal(navigation,'');
+const clearance=state;
 for(const route of [['seats'],['menu'],['ari','Aufgaben der Crew'],['stats','Logbuch','Drei Stimmen abspielen']]){
- navigation='';click=run();click(...route,'Weiter zu Kapitel IV');
- assert.equal(navigation,flightPath);check('e2')
+ state=clearance;click=run();click(...route,'Ans Steuer');
+ assert.equal(click().flight.room,'pit');check('e2');
+ assert(click.doc.items.hidden&&click.doc.stats.hidden&&!click.doc.choices.hidden&&!click.doc.flightStats.hidden)
 }
-navigation='';
+state=clearance;
 run((context,doc)=>{
  context.localStorage.setItem=()=>{throw new Error('Storage unavailable')};
- const choose=name=>doc.content.children.find(b=>b.textContent===name).onclick();
- doc.menu.onclick();choose('Weiter zu Kapitel IV');choose('Hierbleiben');assert.equal(navigation,'');
- doc.menu.onclick();choose('Weiter zu Kapitel IV');choose('Trotzdem weiter');assert.equal(navigation,flightPath)
+ doc.menu.onclick();doc.content.children.find(b=>b.textContent==='Ans Steuer').onclick();
+ assert(vm.runInContext('flight && s.flight.room==="pit"',context))
 });
-click=run();click('stats','Karte','Scanner','Umgebung scannen  ·  15 %','stats','Logbuch','Drei Stimmen abspielen','Weiter erkunden','menu','Kapitel neu starten','Neu starten');
+click=run();click('stats','Karte','Scanner','Umgebung scannen  ·  15 %','stats','Logbuch','Drei Stimmen abspielen','Noch warten','menu','Kapitel neu starten','Neu starten');
 assert(!click().log.includes('s1')&&click().plotted&&click().room==='hangar'&&click().bag.length===2);
 console.log('Chapter III: six items, restart, return, transport, interrupted repairs, pumping, seating and end OK');
 // Full run without either directional verb, including the fuse and the lever.
@@ -185,7 +184,7 @@ assert(!click().log.includes('c3'));
 click('tohall','tolock','tohangar','scanner','stern','hold','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','splint','bed','rail','bed','bed','patient','Gemeinsam zur MÖWE','Verstanden');
 check('a4');click('lift','Weiter','leave','bank','spare','spare','tanks','cross','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','lever','lever','Verstanden','tohall','tolock','tohangar','pack','port','port','Verstanden','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
 check('e2');console.log('Full Chapter III with compact actions, hints =',hints,'OK');
-navigation='';click('Weiter zu Kapitel IV');assert.equal(navigation,flightPath);
+click('Ans Steuer');assert.equal(click().flight.room,'pit');
 }
 delete settingsStore['letzter-orbit.options.v1'];
 console.log('III → IV: immediate departure, free exploration, menu, cockpit, radio and logbook OK');

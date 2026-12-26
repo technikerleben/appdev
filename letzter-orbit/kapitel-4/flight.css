@@ -1,11 +1,11 @@
-#speech{left:50%;top:5%;transform:translateX(-50%);max-width:76%}
+.flight #speech{left:50%;top:5%;transform:translateX(-50%);max-width:76%}
 #skip{position:absolute;bottom:.6em;right:.7em;background:#0c0e1ee0;border:1px solid #fff9;padding:.6em;font-size:max(15px,1.7cqw);z-index:4}
 #goal{display:none}
 #game.film #goal{display:block;text-align:center;padding:1em;font-size:max(15px,1.7cqw);color:var(--cyan)}
 #game.film :is(.tools,#line,.pan,#targets){display:none}
-#game.film :is(nav,#stats){visibility:hidden}
-#world:is([data-room=orbit],[data-room=home]){height:41.6667cqw;overflow:hidden}
-#world:is([data-room=orbit],[data-room=home]) #scene{width:100%;top:0}
+#game.film :is(nav,#stats,#flightStats){visibility:hidden}
+#world:is([data-room=orbit],[data-room=home],[data-room=pit]){height:41.6667cqw;overflow:hidden}
+#world:is([data-room=orbit],[data-room=home],[data-room=pit]) #scene{width:100%;top:0}
 #points .target:after{width:1em;height:1em;border:2px solid #5affec;box-shadow:0 0 .45em #62f5e278;transform:rotate(45deg);background:#07102166}
 #points .active:after{border-color:var(--orange);background:#ff985949}
 #points .target:hover:after{border-color:white}
@@ -24,7 +24,7 @@
 button:disabled{opacity:.55}
 @media(orientation:portrait){
  #booklabel{display:none}
- #speech,#skip{font-size:3.45cqw}
+ .flight #speech,#skip{font-size:3.45cqw}
  #speech{max-width:94%;padding:.48em}
  #points .target{font-size:2cqw}
  .tools:has(#choices button:not([data-item])) #choices{flex-basis:100%}
@@ -35,4 +35,18 @@ button:disabled{opacity:.55}
  .trajectory .debris{animation:drift .85s ease-out backwards}
  .trajectory .motor{animation-delay:.45s;--drift:21px}
  @keyframes drift{from{transform:translateY(var(--drift,-18px));opacity:.6}}
+}
+
+#flightStats{gap:.5em;white-space:nowrap;margin-left:auto;color:var(--cyan);font-size:clamp(13px,1.52cqw,22px);border:1px solid #335259;background:#102234;padding:.35em .6em}
+.flight #choices{flex:1}
+.flight #choices .main{background:#242540;border-color:#514862;color:#c4becc}
+.flight #choices .cleared{background:#125046;border-color:var(--cyan);color:#cafff2;box-shadow:inset 0 0 12px #28f6d329}
+.flight #choices .cleared:hover{background:#197066}
+.flight #goal{letter-spacing:.04em}
+.flight #skip{font-size:clamp(13px,1.45cqw,19px);top:.6em;bottom:auto}
+@media(orientation:portrait){
+ #flightStats{font-size:3cqw}
+ .flight #world[data-room=pit] #scene{width:100%;top:0}
+ .flight #choices button{white-space:nowrap}
+ .flight #skip{top:.2em;right:.2em;padding:.35em}
 }

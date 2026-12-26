@@ -8,6 +8,7 @@
 <link rel="preload" href="/letzter-orbit/art/ausruestung.webp" as="image">
 <link rel="preload" href="/letzter-orbit/art/suit.webp" as="image">
 <link rel="stylesheet" href="/letzter-orbit/game.css">
+<link rel="stylesheet" href="/letzter-orbit/kapitel-4/flight.css">
 <script defer src="/letzter-orbit/terrain.js"></script>
 <script defer src="/letzter-orbit/graphics.js"></script>
 <script defer src="/letzter-orbit/equipment.js"></script>
@@ -20,6 +21,8 @@
 <script defer src="/letzter-orbit/examination.js"></script>
 <script defer src="/letzter-orbit/deck.js"></script>
 <script defer src="/letzter-orbit/controls.js"></script>
+<script defer src="/letzter-orbit/kapitel-4/view.js"></script>
+<script defer src="/letzter-orbit/kapitel-4/flight.js"></script>
 <script defer src="/letzter-orbit/game.js"></script>
 <script defer src="/letzter-orbit/intro.js"></script>
 </head>
@@ -29,6 +32,7 @@
 <h1><canvas width="42" height="28" id="logo"></canvas>KEPLER <em>03</em></h1>
 <div id="location"><i data-icon="pin"></i><span id="place"></span></div>
 <button id="stats" title="Anzugdisplay öffnen (A)" aria-label="Anzugdisplay öffnen"><i data-icon="helmet"></i><span id="suitName">Anzug</span><span>O₂</span><span id="gauge"></span><span id="air"></span><i data-icon="cell"></i><span id="energy"></span></button>
+<button id="flightStats" aria-label="Flugbuch" hidden><i data-icon="helmet"></i><span id="crew">3 / 3</span><span id="booklabel">Flugbuch</span></button>
 <nav>
 <button id="voice" aria-label="Sprachausgabe einschalten" aria-pressed="false" title="Sprachausgabe"><i data-icon="talk"></i></button>
 <button id="sound" aria-label="Ton einschalten" title="Geräusche"></button>
@@ -94,7 +98,8 @@
 <div id="points"></div></div>
 <div id="speech" role="status" hidden></div>
 </section>
-<button class="pan" id="west" aria-label="Nach links schauen" hidden>‹</button><button class="pan" id="east" aria-label="Nach rechts schauen" hidden>›</button></section>
+<button class="pan" id="west" aria-label="Nach links schauen" hidden>‹</button><button class="pan" id="east" aria-label="Nach rechts schauen" hidden>›</button>
+<button id="skip" hidden>Überspringen ›</button></section>
 <section id="deck">
 <div id="line">
 <div id="action" aria-live="polite"></div>
@@ -104,9 +109,11 @@
 <div class="tools">
 <button id="inspect" aria-pressed="false"><i data-icon="look"></i>Ansehen</button>
 <div id="items" class="pocket" role="group" aria-label="Inventar"></div>
+<div id="choices" class="pocket" role="group" aria-label="Ausrüstung und Instrumente" hidden></div>
 <button id="more" aria-controls="verbs" aria-expanded="false">Mehr</button>
 </div>
 <div id="verbs" role="group" aria-label="Weitere Aktionen" hidden></div>
+<div id="goal" role="status" hidden></div>
 <div id="targets" role="group" aria-label="Interaktive Stellen" hidden></div>
 </section>
 </main>

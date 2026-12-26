@@ -72,6 +72,32 @@ const effects=(()=>{
   gain.gain.setValueAtTime(volume,start);gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
   o.start();o.stop(start+duration)
  }
+ // A single, non-musical engine roar. Its envelope follows the same clock
+ // as the cockpit, so skipping or pausing the flight cuts the thrust too.
+ function ignition(){
+  if(!prefs.effects||!ac||!master||!prefs.effectsLevel)return;
+  const noise=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();
+  const buffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);
+  const channel=buffer.getChannelData(0);
+  for(let i=0;i<channel.length;i++)channel[i]=2*Math.random()-1;
+  noise.buffer=buffer;noise.loop=true;filter.type='lowpass';filter.frequency.value=94;
+  const motor=ac.createOscillator(),rumble=ac.createGain();
+  motor.type='triangle';motor.frequency.value=36;rumble.gain.value=.14;gain.gain.value=0;
+  motor.connect(rumble).connect(gain);noise.connect(filter).connect(gain).connect(master);
+  noise.start();motor.start();
+  return {
+   update(u){
+    const burn=Math.min(1,u*7,Math.max(0,(.88-u)*4)),time=ac.currentTime;
+    gain.gain.setTargetAtTime(burn*(.49+.04*Math.sin(174*u)),time,.05);
+    filter.frequency.setTargetAtTime(90+burn*(155+470*u),time,.08);
+    motor.frequency.setTargetAtTime(36+46*burn+u*30,time,.08)
+   },
+   stop(){
+    gain.gain.setTargetAtTime(0,ac.currentTime,.018);
+    noise.stop(ac.currentTime+.12);motor.stop(ac.currentTime+.12)
+   }
+  }
+ }
  function set(on){
   if(on&&!prefs.effectsLevel)preferences.set('effectsLevel',60);
   preferences.set('effects',on);update();
@@ -80,7 +106,7 @@ const effects=(()=>{
  for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,activate,true);
  $('sound').onclick=()=>{set(!prefs.effects);if(!ac)say('Geräusche sind hier nicht verfügbar.')};
  paint();
- return {set,setWind,tone,update}
+ return {set,setWind,tone,update,ignition}
 })();
 
 function openBoard(title,info,actions,refresh,back='Weiterspielen',onBack=null){

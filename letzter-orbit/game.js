@@ -13,15 +13,26 @@ const items={
 };
 for(const [id,description] of Object.entries(rescueItems))items[id]=[plan.objects[id],description];
 const storage='letzter-orbit.1',fresh=()=>({room:'land',air:38,energy:65,log:[],bag:['tool','scanner'],pump:false,cuff:false,caseOpen:false,spareOpen:false,mast:false,tuned:false,done:false,x:182,y:174,face:1});
-let s=fresh(),persistent=true,returning=false;
+let s=fresh(),persistent=true,returning=false,flight=null;
 try{let saved=JSON.parse(localStorage.getItem(storage));if(saved&&rooms[saved.room]&&saved.bag.every(k=>items[k])){s=saved;returning=true}}catch{persistent=false}
 migrate();
+// Only the first load after the update may import the old stand-alone flight.
+// A preview must never skip an unfinished ground campaign.
+if(!s.unified){
+ try{
+  const old=JSON.parse(localStorage.getItem('letzter-orbit.4'));
+  if(old?.started&&validFlight(old)&&(!returning||seen('e2'))){
+   s.flight=old;returning=true
+  }
+ }catch{}
+}
+if(!validFlight(s.flight))delete s.flight;
 const person={player:true,x:s.x,y:s.y,face:s.face,dest:null,phase:0,stride:0,act:-1000};
 let verb='go',held='',hover='',speechUntil=0,now=0,previous=0,show=false;
 const has=id=>s.bag.includes(id),remove=id=>s.bag=s.bag.filter(k=>k!==id);
 const world=$('world'),dialog=$('dialog');
 function save(){
- Object.assign(s,{x:person.x,y:person.y,face:person.face});
+ Object.assign(s,{unified:true,x:person.x,y:person.y,face:person.face});
  try{localStorage.setItem(storage,JSON.stringify(s))}catch{persistent=false}
 }
 const tone=effects.tone;
@@ -94,7 +105,7 @@ function menu(){
  ...(s.done?[['Funkspruch abspielen',ending]]:[]),
  ['Steuerung',()=>popup('Steuerung','Tippe auf den Boden zum Laufen. Tippe auf die Dinge, um sie zu benutzen. „Ansehen“ und danach ein Ziel zeigt dir Details. Weitere Aktionen findest du unter „Mehr“.|Wähle einen Gegenstand und danach sein Ziel oder einen zweiten Gegenstand. Erneutes Antippen oder Esc hebt die Auswahl auf.|'+(prefs.hints?'„Ziele“ oder die Leertaste zeigt alle erreichbaren Dinge als Tasten. ARI kennt dein Ziel. ':'')+'Verschiebe die Landschaft mit den Pfeilen oder per Wischgeste.|Über die Sauerstoffanzeige oder A öffnest du das Anzugdisplay. Dort findest du Scanner, Karte und Logbuch.|Die Sprechblase oben schaltet Stimmen ein und aus. Der Lautsprecher regelt die Geräusche.')],
  ...(s.rescueSave?[[ 'Kapitel neu starten',()=>popup('Neustart','Zum Handrad im Hangar zurückkehren? Nur der Fortschritt in Kapitel III geht verloren.',[['Neu starten',restartRescue]],'Abbrechen')]]:s.checkpoint?[['Kapitel neu starten',()=>popup('Neustart','Zum ersten Abstieg zurückkehren? Dein Fortschritt in Kapitel II geht verloren.',[['Neu starten',()=>{s=s.checkpoint;person.dest=null;descend()}]],'Abbrechen')]]:[]),
- [s.checkpoint||s.rescueSave?'Ganzes Spiel neu starten':'Kapitel neu starten',()=>popup('Neustart','Den gesamten Spielstand löschen?',[['Neu starten',()=>{s=fresh();person.dest=null;enter('land',182,1);quiet();globalThis.openIntro?.()}]],'Abbrechen')]
+ [s.checkpoint||s.rescueSave?'Ganzes Spiel neu starten':'Kapitel neu starten',()=>popup('Neustart','Den gesamten Spielstand löschen?',[['Neu starten',restartCampaign]],'Abbrechen')]
  ],()=>{show=false;refreshPoints()})
 }
 $('stats').onclick=()=>panel();$('menu').onclick=menu;$('ari').onclick=ari;
@@ -111,6 +122,7 @@ function moreActions(open){
 $('more').onclick=()=>moreActions($('verbs').hidden);
 $('inspect').onclick=()=>selectVerb(verb==='look'?'go':'look');
 document.addEventListener('keydown',e=>{
+ if(flight)return flight.keydown(e);
  if(dialog.open||person.ride||person.transport)return;
  if(e.key.toLowerCase()==='a'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){panel();return}
  if(e.key==='Escape'){
@@ -466,8 +478,11 @@ function advance(dt){
  if(Math.floor(before/Math.PI)!==Math.floor(person.phase/Math.PI))tone(92,.11,.056);
  if(world.scrollWidth>world.clientWidth)follow()
 }
-document.addEventListener('visibilitychange',()=>{previous=0});
+document.addEventListener('visibilitychange',()=>{previous=0;flight?.visibility()});
 function frame(t){
+ if(flight){
+  flight.frame(t);requestAnimationFrame(frame);return
+ }
  const dt=previous?Math.min(800,t-previous):0;previous=t;
  if(dialog.open||document.hidden||examining){
   // Finish the lever movement even if the player immediately opens a menu.
@@ -498,6 +513,34 @@ function frame(t){
  }
  render(s,person,now);requestAnimationFrame(frame)
 }
-window.addEventListener('resize',center);
+// One page, one event loop, one campaign. Only scene-specific inputs change.
+const sharedInputs=['canvas','menu','ari','detect','inspect'];
+const groundInputs=sharedInputs.map(id=>$(id).onclick);
+function switchDeck(flying){
+ $('game').classList.toggle('flight',flying);
+ for(const id of ['items','more','stats'])$(id).hidden=flying;
+ for(const id of ['choices','flightStats','goal'])$(id).hidden=!flying;
+ for(const id of ['left','top'])$('speech').style[id]='';
+ (flying?$('viewport'):world).append($('speech'));
+ $('inspect').hidden=false;
+ quiet();show=false;moreActions(false);
+ world.scrollLeft=0
+}
+function takeControls(){
+ if(flight||(!s.flight&&!seen('e2')))return;
+ const initial=!s.flight;
+ person.dest=null;reset();switchDeck(true);
+ effects.setWind(0);
+ s.flight??=freshFlight();save();
+ flight=createFlight(s.flight,initial)
+}
+function restartCampaign(){
+ flight=null;s=fresh();previous=0;
+ sharedInputs.forEach((id,i)=>$(id).onclick=groundInputs[i]);
+ $('flightStats').onclick=$('skip').onclick=null;
+ switchDeck(false);enter('land',182,1);quiet();globalThis.openIntro?.()
+}
+window.addEventListener('resize',()=>flight?flight.center():center());
 Object.assign(person,onGround(s.room,person.x,person.y));
-ui();center();requestAnimationFrame(frame)
+if(s.flight)takeControls();else{ui();center()}
+requestAnimationFrame(frame)

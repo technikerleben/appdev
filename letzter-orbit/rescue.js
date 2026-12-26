@@ -104,7 +104,7 @@ function rescueHint(id){
 function rescueGoal(tip=false){
  if(examining&&!seen('a0'))return tip?rescueHint('a0'):'Finde heraus, wie es Enna geht.';
  if(examining)return 'Ennas Bein ist versorgt. Geh zurück in die Schleuse.';
- if(seen('e2'))return 'Alle drei sind an Bord. Wähle im Bordmenü oder am Sitzplan „Weiter zu Kapitel IV“.';
+ if(seen('e2'))return 'Alle drei sind an Bord. Übernimm das Steuer der MÖWE.';
  if(s.room==='lock'&&ready('a0'))return tip?rescueHint('a0'):'Untersuche Ennas Bein, bevor ihr sie auf die Liege hebt.';
  const job=plan.nodes.find(n=>ready(n.id));
  if(tip)return rescueHint(job.id);
@@ -312,25 +312,17 @@ function seatPlan(note){
  gauge3(s.medSeat?3:2,3)
 }
 function flightOptions(){
- if(!seen('e2'))return [];
- const depart=()=>location.assign('/letzter-orbit/kapitel-4/#abflug');
- return [['Weiter zu Kapitel IV',()=>{
-  save();
-  if(persistent)return depart();
-  popup('Spielstand nicht gespeichert','Beim Wechsel zu Kapitel IV kann dein Fortschritt in Kapitel III verloren gehen.',[
-   ['Trotzdem weiter',depart]
-  ],'Hierbleiben')
- }]]
+ return seen('e2')?[['Ans Steuer',takeControls]]:[]
 }
 function finale(){
- popup('Kapitel III abgeschlossen',[
+ popup('MÖWE / Startfreigabe',[
   ['ari','Drei von drei. Startfreigabe erteilt.'],
   ['enna','So. Jetzt kannst du mich auf die Liste setzen.'],
   ['suit','Da standest du die ganze Zeit.'],
   ['radio','Und wer fliegt?'],
   ['suit','ARI? Sag mir bitte, dass du den Kurs auch hattest.'],
   ['ari','Ich habe ihn gegeben.']
- ],flightOptions(),'Weiter erkunden')
+ ],flightOptions(),'Noch warten')
 }
 // Only persist the departure and the arrival. Reloading mid-journey keeps the stretcher in reach.
 function rollBed(mode){
