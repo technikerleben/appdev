@@ -1,14 +1,69 @@
 'use strict';
-const transportDuration=mode=>mode==='lift'?1650:mode?2100:3200;
+const transportDuration=mode=>mode==='lift'?3400:mode?2100:3200;
+function transportX(mode,f){
+ if(mode==='lift')return 269;
+ if(mode)return 231-306*f*f;
+ return f<.53?216+335*(f/.53)**1.4:54+195*(f-.53)/.47
+}
 let knockStart=null,lastKnock=-1;
+function hallDetails(g,s,t,glow,lamp){
+ const r=painter(g),l=(...a)=>line(g,...a),lit=seen('s4');
+ if(!lit){r(0,0,480,200,'#060728a3');glow(304,63,54,'#ec5318',.39)}
+ if(s.cover){
+  gear(g,'flap',212,110,44,28);
+  if(!seen('s3'))gear(g,'link',224,119,19,16)
+ }else{
+  r(228,122,6,4,gold);l(228,126,237,126,2,gold);l(236,126,230,132,2,gold)
+ }
+ // Replace the middle two cartridges. The diagonal bridge joins the two actual sockets.
+ r(297,70,15,22,deep);r(298,71,13,20,ink);
+ r(298,71,1,20,gray);r(299,90,12,1,gray);
+ for(let y=72;y<90;y+=3)r(299,y,11,1,'#302336');
+ for(const [x,y,dy] of [[300,86,1],[308,76,-1]]){
+  r(x-1,y,2,dy*5,'#964729');r(x-2,y-2,5,5,silver);r(x-1,y-1,3,3,ink)
+ }
+ if(s.linked||lit){
+  gear(g,'link',296,72,17,18);
+  for(const [x,y] of [[300,86],[308,76]]){
+   r(x-2,y-2,5,5,gray);r(x-1,y-1,3,3,white);l(x-1,y+1,x+1,y-1,1,deep)
+  }
+ }
+ lamp(321,71,lit|| (s.linked?'test':false));
+ r(317,76,9,10,ink);
+ if(lit){l(318,80,320,83,1,aqua);l(320,83,324,78,1,aqua)}
+ else if(s.linked){r(321,77,1,5,gold);r(321,83,1,1,gold)}
+ else{l(319,78,323,83,1,orange);l(319,83,323,78,1,orange)}
+ if(!seen('s3'))glow(233,127,12,gold,.45+.3*Math.cos(.004*t));
+ if(lit){glow(61,50,21,aqua,.45);glow(423,69,18,gold,.42)}
+}
+function rampLocker(g,s){
+ const r=painter(g),l=(...a)=>line(g,...a);
+ shadowUnder(g,150,159,19);
+ // Reuse the same door and recess in all three states.
+ const closed=!s.spareOpen&&!seen('b2');
+ g.save();
+ if(closed){g.beginPath();g.rect(137,127,29,32);g.clip()}
+ gear(g,'locker',124,128,42,31);g.restore();
+ if(closed){
+  g.save();g.beginPath();g.rect(137,133,26,24);g.clip();
+  g.translate(163,129);g.scale(-1,1);
+  gear(g,'locker',-1,0,73,31);g.restore();
+  l(143,149,148,140,1,white);l(148,140,153,149,1,white);r(143,149,11,1,white);
+  r(148,144,1,2,white);r(148,147,1,1,white)
+ }else if(seen('b2')){
+  r(139,134,22,21,'#281e27');r(141,136,18,18,'#120f20');
+  for(const x of [142,156]){r(x,137,2,17,'#62515a');r(x,137,1,11,gray)}
+  for(const y of [142,151]){r(141,y,18,2,deep);r(143,y,14,1,'#836357')}
+ }
+}
 function drawDeck(g,s,p,t,glow,lamp){
  const r=painter(g),l=(...a)=>line(g,...a),a=t/1000;
  const room=s.room,move=p.transport,mode=move?.mode;
  const f=move?Math.min(1,(t-move.start)/transportDuration(mode)):0;
- function crew(x,y,role,walk=0,face=1){
+ function crew(x,y,role,walk=0,face=1,feet=y){
   g.save();g.scale(.5,.5);
   if(role!=='player')g.filter=role==='enna'?'hue-rotate(260deg)':'hue-rotate(168deg)';
-  astronaut(g,{x,y,face,stride:walk,phase:a*11,act:-2000,seated:role==='enna'},t+(role==='jona'?890:0),false,true,role==='player'?55:52);
+  astronaut(g,{x,y,face,player:role==='player',stride:walk,phase:a*11,act:-2000,seated:role==='enna'},t+(role==='jona'?890:0),false,true,sceneHeight(room,{x,y:feet}));
   g.restore()
  }
  function bed(x,y,occupied=false){
@@ -29,34 +84,27 @@ function drawDeck(g,s,p,t,glow,lamp){
   if(!seen('a4')&&!move){crew(228,151,'enna');crew(295,149,'jona',0,-1)}
   if(s.bedOut&&!seen('a4')&&!move)bed(151,159);
   if(mode===true){
-   const x=231-306*f*f;
+   const x=transportX(mode,f);
    bed(x,154,true);crew(x-52,158,'jona',1,-1);crew(x+54,160,'player',1,-1)
   }
   lamp(388,91,seen('s2'))
  }else if(room==='hall'){
-  if(!seen('s4')){r(0,0,480,200,'#060728a3');glow(304,63,54,'#ec5318',.39)}
-  if(s.cover){
-   gear(g,'flap',212,110,44,28);
-   if(!seen('s3'))gear(g,'link',224,119,19,16)
-  }else{
-   r(228,122,6,4,gold);l(228,126,237,126,2,gold);l(236,126,230,132,2,gold)
-  }
-  if(s.linked)gear(g,'link',294,70,16,14);
-  lamp(321,71,seen('s4'));glow(233,127,12,gold,seen('s3')?0:.45+.3*Math.cos(4*a));
-  if(seen('s4')){glow(61,50,21,aqua,.45);glow(423,69,18,gold,.42)}
+  hallDetails(g,s,t,glow,lamp)
  }else if(room==='med'){
-  if(!s.bedOut&&!move)bed(216,151);
-  if(move&&f<.53){
-   const x=216+335*(f/.53)**1.4;bed(x,156);crew(x-52,163,'player',1)
-  }else if(move){
-   const img=backgrounds.hall;
-   if(img.width)g.drawImage(img,0,0,480,200);
-   const x=54+195*(f-.53)/.47;bed(x,164);crew(x-52,170,'player',1)
-  }else{
+  if(!move||f<.53){
    if(!seen('a2'))gear(g,'splint',66,87,21,27);
    else gear(g,'flap',67,88,21,26);
    if(!seen('b1'))gear(g,'reg',358,98,22,23);
    glow(367,71,21,aqua,.23+.14*Math.cos(a*4))
+  }
+  if(!s.bedOut&&!move)bed(216,151);
+  if(move&&f<.53){
+   const x=transportX(mode,f);bed(x,156);crew(x-52,163,'player',1)
+  }else if(move){
+   const img=backgrounds.hall;
+   if(img.width)g.drawImage(img,0,0,480,200);
+   hallDetails(g,s,t,glow,lamp);
+   const x=transportX(mode,f);bed(x,164);crew(x-52,170,'player',1)
   }
  }else if(room==='engine'){
   for(let n=1;n<=3;n++){
@@ -68,30 +116,28 @@ function drawDeck(g,s,p,t,glow,lamp){
   }
   pumpLever(g,!!s.pumping,t);
   glow(429,78,40,gold,.16+.15*Math.sin(a*2));glow(340,92,15,gold,ready('c4')?.6:0)
- }else if(room==='canyon'&&seen('s4')){
-  shadowUnder(g,151,158,17);
-  if(seen('b2'))gear(g,'flap',137,141,31,17);
-  else gear(g,'locker',134,128,31,31);
-  glow(155,132,10,gold,seen('b2')?0:.32+.2*Math.sin(a*3))
+ }else if(room==='canyon'){
+  rampLocker(g,s)
  }else if(room==='hangar'){
-  gear(g,seen('s1')?'open':'closed',441,74,45,72);
-  if(seen('s1'))glow(463,131,19,aqua,.25);
-  else{
+  const powered=seen('s4'),aboard=seen('e1');
+  gear(g,seen('s1')?'open':'closed',435,74,45,72);
+  if(seen('s1'))glow(458,131,19,aqua,.25);
+  else if(s.plotted){
    knockStart??=a;
    const knock=(a-knockStart)*2.7,beat=knock%9;
    if(knock<3&&lastKnock!==Math.floor(knock)){
     tone(135,.12,.08);lastKnock=Math.floor(knock)
    }
-   if(beat>=3)glow(464,79,9,aqua,.7);
-   else glow(464,111,18,gold,1-beat%1)
+   if(beat>=3)glow(458,79,9,aqua,.7);
+   else glow(458,111,18,gold,1-beat%1)
   }
-  if(!seen('s4'))return;
   gear(g,s.folded?'folded':'hold',218,90,22,20);
   if(seen('a1'))gear(g,'flap',221,94,16,12);
   else if(!s.folded)gear(g,'rails',223,96,12,5);
   gear(g,'valve',308,101,17,16);
   if(s.connected||seen('b4')){
    gear(g,'pack',307,100,21,24);
+   for(const y of [104,115]){r(307,y,21,2,ink);r(308,y,19,1,silver);r(317,y,3,2,gold)}
    glow(319,104,6,seen('b4')?aqua:gold,.57)
   }
   fuelLines(g,!seen('c4'));
@@ -99,24 +145,48 @@ function drawDeck(g,s,p,t,glow,lamp){
    l(x-1,75+dir,x+1,75-dir,1,white);
    l(x+1,75-dir,x+3,75+dir,1,white)
   }
-  const up=mode==='lift'?f*f:seen('e1')?1:0;
-  const y=154-up*37;
-  if(up<1){
-   shadowUnder(g,269,165,61,4);
-   if(up>0){
-    for(const dir of [-1,1]){
-     const x=269+dir*40;
-     l(x,160,269-dir*38,y,5,ink);
-     l(x,159,269-dir*38,y,3,gray);
-     l(x,159,269-dir*38,y,1,silver)
-    }
+  const lifting=mode==='lift';
+  const ramp=(start,end)=>Math.max(0,Math.min(1,(f-start)/(end-start)));
+  const rise=lifting?ramp(0,.41)-ramp(.72,1):0,y=154-37*rise;
+  const entry=lifting?ramp(.38,.72):0;
+  // The pit stays visible throughout. Only the scissor mechanism moves.
+  shadowUnder(g,269,165,61,4);
+  if(lifting){
+   const opening=Math.min(ramp(0,.25),1-ramp(.78,1));
+   const width=Math.round(44*opening);
+   g.save();g.beginPath();g.rect(269-width,69,width*2,51);g.clip();
+   gear(g,'open',225,69,88,51);g.restore();
+   for(const dir of [-1,1]){
+    const x=269+dir*width;
+    r(x,71,2,47,silver);r(x,76,2,6,gold);
+    l(269+dir*40,160,269-dir*38,y,5,ink);
+    l(269+dir*40,159,269-dir*38,y,3,gray);
+    l(269+dir*40,159,269-dir*38,y,1,silver)
    }
-   gear(g,'lift',209,y-9,120,21);
-   if(seen('a4')){bed(269,y,true);crew(340,151,'jona',0,-1)}
-   if(move)crew(351,169,'player',0,-1)
   }
+  gear(g,'lift',209,y-9,120,21);
+  if(!powered||aboard)r(219,155,100,8,'#080e23aa');
+  if(seen('a4')&&!aboard){
+   if(entry<1){
+    g.save();
+    if(lifting){
+     g.globalAlpha=1-Math.max(0,entry-.64)/.36;
+     g.beginPath();g.rect(198,42+entry*31,142,130);g.clip();
+     g.translate(269,y-entry*7);g.scale(1-.48*entry,1-.48*entry);g.translate(-269,-y)
+    }
+    bed(269,y,true);g.restore()
+   }
+   const follow=lifting?ramp(.42,.84):0;
+   if(follow<1){
+    g.save();g.translate(340-66*follow,151-46*follow);
+    g.scale(1-.62*follow,1-.62*follow);g.globalAlpha=1-Math.max(0,follow-.75)*4;
+    crew(0,0,'jona',lifting?1:0,-1,151);g.restore()
+   }
+  }
+  if(lifting)crew(p.x,p.y,'player',0,-1);
   shadowUnder(g,362,157,13);
   gear(g,'panel',351,115,22,42);
+  if(!powered){r(356,117,11,5,ink);return}
   ['a4','b4','c4'].forEach((id,i)=>{
    const x=358.6+i*3.35,on=seen(id);
    g.fillStyle=on?aqua:orange;g.beginPath();g.arc(x,119,1.42,0,Math.PI*2);g.fill();

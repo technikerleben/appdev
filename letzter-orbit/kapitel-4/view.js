@@ -115,26 +115,56 @@ function cockpit4(g,t){
  const bg=backgrounds.pit;
  if(bg.width)g.drawImage(bg,0,0,480,200);
  const r=painter(g);
- g.font='10px Orbit,monospace';g.fillStyle=aqua;g.fillText('MÖWE   /   START',151,133);
+ g.font='10px Orbit,monospace';g.fillStyle=aqua;g.fillText('Crew 3/3 · Liege gesichert',151,133);
  r(151,138,171,1,'#355d74');
- for(const [i,id,title]of [[0,'seat','Platz drei'],[1,'course','Flugbahn']]){
+ for(const [i,id,title]of [[0,'seat','Enna'],[1,'course','Flugbahn']]){
   g.fillStyle=white;g.fillText(title,151,152+i*16);
-  g.fillStyle=known(id)?aqua:gold;g.fillText(known(id)?'Bereit':'Prüfen',255,152+i*16)
+  g.fillStyle=known(id)?aqua:gold;g.fillText(known(id)?'Bereit':i?'Prüfen':'Anfunken',251,152+i*16)
  }
  haze(g,known('seat')?83:412,134,22,'#60fff6',.4+.22*Math.cos(4*t))
 }
-function corridor4(g,t,x){
+function corridor4(g,t){
  const r=painter(g);
- if(known('fitted')){
-  g.save();g.translate(394,130);g.scale(-1,1);
-  gear(g,'rails',0,0,73,9);g.restore();
-  const secured=known('secured');
-  gear(g,'link',381,secured?136:132,9,7);
-  haze(g,385,141,6,secured?aqua:orange,.91)
+ function rail(x,y,w,h){
+  r(x-1,y-1,w+2,h+2,ink);r(x,y,w,h,gray);r(x,y,w,.7,white);
+  r(x+4,y+h-1,w-5,1,deep);r(x,y,4,h,gold);r(x+w-4,y,3,h,deep);
+  for(let i=8;i<w-3;i+=10){r(x+i,y,1,1,gray);r(x+i+1,y+h-1,1,1,silver)}
  }
- haze(g,245,112,23,'#27d3ff',.24+.12*Math.sin(t*3));
- if(x===null)return;
- rescueCot(g,x,149,t*1000,true)
+ // The broad cargo rail remains on the rack.
+ r(84,98,52,20,ink);r(85,99,50,18,'#252434');
+ for(let x=86;x<134;x+=3)r(x,99,1,18,'#3b3340');
+ for(const x of [88,128])r(x,100,2,16,gray);
+ rail(86,110,47,5);r(106,110,6,5,ink);r(107,111,4,3,gold);
+ if(!known('tools'))for(const y of [100,105])rail(86,y,47,2);
+ for(const [x,y,w] of [[324,132,65],[321,136,71]]){
+  r(x,y,w,2,ink);
+  if(known('fitted'))rail(x,y,w,2)
+ }
+ if(known('fitted')){
+  const locked=known('secured');
+  r(384,locked?131:127,3,9,ink);r(385,locked?132:128,1,6,silver);
+  haze(g,386,139,6,locked?aqua:orange,.91)
+ }
+ haze(g,245,112,23,'#27d3ff',.24+.12*Math.sin(t*3))
+}
+function transferX(u){
+ return 27+329*ease(u/.66)+86*ease((u-.66)/.26)
+}
+function transferCrew(g,t,u){
+ // Roll onto the platform, then turn into the corridor behind the jamb.
+ const r=painter(g);
+ const part=(start,end)=>ease(sat((u-start)/(end-start)));
+ const approach=part(0,.66),turn=part(.66,.92),away=part(.85,1);
+ const x=transferX(u),y=153-14*approach-16*turn;
+ const zoom=1-.53*turn-.25*away;
+ r(413,41,59,9,ink);g.font='6px Orbit,monospace';g.fillStyle=aqua;g.fillText('+ Station ›',418,48);
+ g.save();g.beginPath();g.rect(6,20,463,161);g.clip();
+ g.globalAlpha=1-away;
+ g.translate(x,y);g.scale(zoom,zoom);
+ rescueCot(g,0,0,t*1000,true);
+ g.scale(.5,.5);g.filter='hue-rotate(168deg)';
+ astronaut(g,{x:-49,y:4,face:1,phase:t*12,stride:1,act:-1000},t*1000,false,true,55);
+ g.restore()
 }
 function paintFlight(time){
  const g=ctx,t=time/1000;
@@ -175,21 +205,18 @@ function paintFlight(time){
  else{
   const bg=flightImages[f.room];if(bg?.naturalWidth)g.drawImage(bg,0,0,480,200);
   if(f.room==='bay'){
+   corridor4(g,t);
    if(k==='transfer'){
     gear(g,'ramp',4,48,61,102);
     haze(g,35,143,18,'#8affff',.42);
-    corridor4(g,t,29+490*ease(u))
-   }else corridor4(g,t,null)
+    transferCrew(g,t,u)
+   }
   }else{
    haze(g,89,99,13,'#4bff92',.17+.15*Math.sin(t*3));
    g.fillStyle=known('roster')?aqua:gold;g.font='6px Orbit,monospace';g.fillText(known('roster')?'ERDE':'SUCHE',354,106);
    for(let i=0;i<3;i++)haze(g,162+i*52,79+30*Math.sin(i),2,'#afbaff',.5+.45*Math.sin(t+i))
   }
   g.save();g.scale(.5,.5);astronaut(g,actor,time,false,true,59);
-  if(k==='transfer'){
-   const x=29+490*ease(u)-49;g.filter='hue-rotate(168deg)';
-   astronaut(g,{x,y:153,face:1,phase:time*.012,stride:1,act:-1000},time,false,true,55)
-  }
   g.restore()
  }
  g.restore()

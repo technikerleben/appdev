@@ -10,7 +10,7 @@ const prior=readSlot(saveKey);
 let f=prior&&Object.hasOwn(locations,prior.room)&&Array.isArray(prior.log)?prior:freshFlight();
 let saved=true,show=false,selected='',walkTo=null,sceneTime=0,previousFrame,film=null,until=0;
 let soundOn=false,audioBus;
-const actor={x:f.x,y:174,face:f.face,phase:0,act:-1200,stride:0};
+const actor={player:true,x:f.x,y:174,face:f.face,phase:0,act:-1200,stride:0};
 function storeFlight(){
  try{localStorage.setItem(saveKey,JSON.stringify(f))}catch{saved=false}
 }
@@ -122,15 +122,15 @@ function help(){
  box('ARI / Bordfunk',task()[0],[['Auf Mensch, bitte.',()=>box('ARI / Hinweis',task()[1],[],'Danke')]],'Funk beenden')
 }
 function menuFlight(){
- box('Kepler 03 / Kapitel IV',(saved?'Eigener Spielstand auf diesem Gerät.':'Speichern ist auf diesem Gerät nicht möglich.')+'|Tippe direkt auf die Szene oder wähle unten eine Aktion. Das Auge zeigt alle Ziele. Du kannst dir Zeit lassen.',[
+ box('Kepler 03 / Kapitel IV',(saved?'Eigener Spielstand auf diesem Gerät.':'Speichern ist auf diesem Gerät nicht möglich.')+'|Tippe direkt auf die Szene. Mit „Ansehen“ untersuchst du Dinge. „Ziele“ zeigt alle erreichbaren Stellen als Tasten. ARI kennt deinen nächsten Schritt.',[
   ['Flugbuch',flightBook],['Zu Kapitel I bis III',()=>location.assign('../')],
   ['Kapitel IV neu starten',confirmRestart]
  ],'Weiterspielen')
 }
 function arrive(room,x=60,face=1){
- f.room=room;f.x=x;f.face=face;walkTo=null;selected='';
+ show=false;f.room=room;f.x=x;f.face=face;walkTo=null;selected='';
  Object.assign(actor,{x,face,stride:0,act:-2000});
- storeFlight();refreshFlight();quietFlight()
+ storeFlight();refreshFlight();trackActor(actor.x,true);quietFlight()
 }
 function ennaCheck(){
  if(known('seat'))return say('Enna ist bereit. Ich bin noch unentschlossen.');
@@ -143,17 +143,20 @@ function ennaCheck(){
 }
 function plot(note=''){
  if(known('course'))return say('Der Kurs zur ALBATROS ist gespeichert.',true);
- box('Radar / Gespeicherte Flugbahn',note||'Trümmer der KEPLER kreuzen unseren Kurs. Auf welchem Weg kommen wir durch die Lücke? Die orangefarbenen Kreuze sind Wrackteile.',[
+ box('Radar / Gespeicherte Flugbahn',note||'Trümmer der KEPLER kreuzen unseren Kurs. Auf welchem Weg kommen wir durch die Lücke? Die orangefarbenen Teile treiben auf die Flugbahnen zu.',[
   ['1 · Oberer Bogen',()=>plot('Da treibt ein Stück der Tragfläche. Ich hätte die KEPLER lieber in guter Erinnerung.')],
   ['2 · Mittlerer Bogen',()=>{mark('course');ping();refreshFlight();say('Kurs steht. Den Rest übernehme ich.',true)}],
   ['3 · Unterer Bogen',()=>plot('Auf dieser Strecke liegt ein Triebwerk. Versuch es etwas höher.')],
   ['ARI, beschreib mir das Bild.',()=>plot('Oben treibt die Tragfläche. Weiter unten liegt ein Triebwerk. Dazwischen ist alles frei.')]
  ]);
- const route=document.createElement('div');route.innerHTML=`<svg class="trajectory" viewBox="0 0 400 121" role="img" aria-label="Obere und untere Flugbahn durchkreuzt, mittlere Flugbahn frei">
+ const route=document.createElement('div');route.innerHTML=`<svg class="trajectory" viewBox="0 0 400 121" role="img" aria-label="Tragfläche auf der oberen Flugbahn, Triebwerk auf der unteren. Der mittlere Weg ist frei.">
  <path d="M0 121V73Q45 61 108 121" fill="#234365"/>
  <g stroke="#68e4d9" stroke-width="2" fill="none">
  <path d="M32 74C89 0 250 0 356 44"/><path d="M32 74Q193 49 356 44"/><path d="M32 74Q210 131 356 44"/></g>
- <path d="M167 8l19 19m0-19l-19 19M183 85l19 19m0-19l-19 19" stroke="#ff9767" stroke-width="5"/>
+ <g fill="#b75836" stroke="#ffb170" stroke-width="2">
+  <g class="debris wing"><path d="M161 22l13-16 13 3-6 7 11 5-7 5-11-6-5 5z"/><path d="M171 14l9 1" stroke="#391f30"/></g>
+  <g class="debris motor"><path d="M183 86h15l6 5v8l-6 4h-15z"/><path d="M183 87v15m7-16v17m7-14v11" stroke="#4c2633"/></g>
+ </g>
  <circle cx="32" cy="74" r="4" fill="white"/><circle cx="356" cy="44" r="6" fill="#ffb772"/>
  <g fill="#e1fff9" font-size="15"><text x="8" y="100">MÖWE</text><text x="310" y="90">ALBATROS</text>
  <text x="101" y="19">1</text><text x="101" y="57">2</text><text x="101" y="108">3</text></g></svg>`;$('content').children[0].append(route)
@@ -290,7 +293,7 @@ function epilogue(){
  ],[],'Ende')
 }
 function startFilm(kind){
- quietFlight();walkTo=null;selected='';
+ quietFlight();walkTo=null;selected='';show=false;displayTargets(false);
  const len={launch:8600,dock:3700,transfer:4300,home:9800}[kind];
  film={kind,start:sceneTime,len:matchMedia('(prefers-reduced-motion: reduce)').matches?120:len};
  $('game').classList.add('film');$('skip').hidden=false;$('skip').focus();$('points').replaceChildren();ping(kind==='launch'?90:170,.72)
@@ -333,29 +336,66 @@ const actionSet=()=>({
   ['Schlussdialog',null,epilogue,'talk'],['Flugbuch',null,flightBook,'open'],['Bordmenü',null,menuFlight,'menu']
  ]
 })[f.room];
-function focusText(){return selected?(selected==='pair'?'Schienen':'Multitool')+' mit …':({pit:'Cockpit der MÖWE',orbit:'Anflug auf die ALBATROS',bay:'An Bord der ALBATROS',helm:'Brücke der ALBATROS',home:'Ende · Kepler 03'})[f.room]}
+const observations={
+ 'Bordfunk':'Ennas Sprechknopf blinkt. Sie wartet auf meinen Anruf.',
+ 'Radar':'Auf dem Schirm ziehen Trümmer an der MÖWE vorbei.',
+ 'Start':'Zwei Startprogramme. Bei einem davon würde ich vorher die Zähne zusammenbeißen.',
+ 'Schleuse A':'An der ersten Schleuse ist schon eine Fähre.',
+ 'Schleuse B':'Ein ebener Zugang. Der Boden hat zwei Rillen.',
+ 'Schleuse C':'Eine Treppe. Der Konstrukteur ist offenbar noch nie mit einer Liege verreist.',
+ 'Schrank':'Zwei schmale Halter und eine breite Schiene für Fracht.',
+ 'Plattform':'Zwei Rillen führen von der MÖWE zum grünen Kreuz.',
+ 'Pult':'Das Pult steuert die Übergabe aus der MÖWE.',
+ 'Zur Brücke':'Hinter der Schleuse führt der Gang zur Brücke.',
+ 'Funkgerät':'Das Licht für eingehende Meldungen blinkt.',
+ 'Heimkurs':'Hier stelle ich den Kurs zur Erde ein.',
+ 'Kaffee':'Die einzige Maschine, für die ich die vollständige Ausbildung habe.',
+ 'Zur Schleuse':'Der Gang führt zur MÖWE zurück.'
+};
+function focusText(){return selected==='look'?'Ansehen …':selected?(selected==='pair'?'Schienen':'Multitool')+' mit …':({pit:'Cockpit der MÖWE',orbit:'Anflug auf die ALBATROS',bay:'An Bord der ALBATROS',helm:'Brücke der ALBATROS',home:'Ende · Kepler 03'})[f.room]}
 function refreshFlight(){
  $('place').textContent=locations[f.room];$('action').textContent=focusText();
+ const roomChanged=$('world').dataset.room!==f.room;
+ $('world').dataset.room=f.room;
+ $('inspect').hidden=f.room==='home';$('inspect').setAttribute('aria-pressed',selected==='look');
+ $('detect').hidden=f.room==='home';
  $('goal').textContent=task()[0];$('crew').textContent=known('roster')?'Alle da':'3 / 3';
  const points=$('points'),keys=$('choices');points.replaceChildren();keys.replaceChildren();
- points.classList.toggle('show',show);
+ $('targets').replaceChildren();displayTargets(show);
+ panButtons();
+ if(roomChanged)trackActor(actor.x,true);
  const list=actionSet();
  function use(entry){
   if(film||dialog.open)return;
-  quietFlight();const [name,rect,fn]=entry,item=selected;selected='';
+  quietFlight();walkTo=null;
+  const [name,rect,fn,kind]=entry,item=selected;
+  selected='';show=false;displayTargets(false);
+  if(item==='look'){
+   refreshFlight();
+   if(kind==='look')return fn();
+   if(name==='Plattform'&&known('fitted'))return say(known('secured')?'Beide Riegel sitzen.':'Der rechte Riegel steht noch hoch.');
+   if(name==='Schrank'&&known('tools'))return say('Nur die breite Schiene für Fracht ist noch da.');
+   if(name==='Funkgerät'&&known('roster'))return say('Die Suche ist beendet. Endlich Ruhe.');
+   if(name==='Bordfunk'&&known('seat'))return say('Enna ist bereit.');
+   if(name==='Landefunk')return say('Der Funk steht auf dem Kanal der ALBATROS.');
+   if(name==='Ausrichten')return say('Die Dreiecke zeigen die Stellung von Schleuse und Fähre.');
+   return say(observations[name]||'Das kenne ich schon.')
+  }
   const run=()=>{
-   if(item&&fn!==platform)return say('Das brauche ich an der Plattform unter dem Kreuz.');
+   if(item&&fn!==platform)return say(f.room==='bay'?'Das brauche ich an der Plattform unter dem Kreuz.':'Die ALBATROS funktioniert. Ich würde das gern so lassen.');
    if(fn===platform)fn(item);else fn()
   };
   if(rect&&['bay','helm'].includes(f.room)){
    const mid=rect[0]+rect[2]/2;
+   refreshFlight();
    walkTo={x:Math.min(450,Math.max(28,mid+(actor.x>mid?21:-21))),mid,run};
    $('action').textContent=name
-  }else run()
+  }else{refreshFlight();run()}
  }
  for(const entry of list){
   const [name,rect,fn,ic,marking]=entry;
   if(!rect)continue;
+  targetButton(name,()=>use(entry));
   const [x,y,w,h]=rect;
   const b=button(points,'',()=>use(entry),'spot '+(marking?'target'+(marking==='ABC'[f.port-1]?' active':''):ic==='go'&&f.room!=='pit'&&fn!==homeCourse?'exit'+(x<10?' left':''):''));
   b.setAttribute('aria-label',name);if(marking)b.dataset.mark=marking;
@@ -363,18 +403,29 @@ function refreshFlight(){
   b.onpointerenter=()=>{$('action').textContent=(selected?focusText().slice(0,-1):'')+name};
   b.onpointerleave=()=>{$('action').textContent=focusText()}
  }
- const keysForRoom=f.room==='bay'?[list[1],list[3],list[2],list[4]]:list;
- for(const entry of keysForRoom){
-  const [name,,,ic]=entry;const b=button(keys,name,()=>use(entry),ic==='go'?'main':'');b.innerHTML='<i>'+icon(ic)+'</i>'+name
- }
- if(f.room==='bay'){
-  for(const [id,name]of [['tool','Multitool'],['pair',known('fitted')?'Schienen fest?':'Schienen']]){
-   const b=button(keys,name,()=>{
+ // The same bottom row holds only items in walkable scenes and instruments in flight.
+ if(['pit','orbit','home'].includes(f.room)){
+  for(const entry of list){
+   const [name,rect,,ic]=entry;
+   if(f.room==='orbit'&&(rect||ic==='look'))continue;
+   const b=button(keys,name,()=>use(entry),ic==='go'?'main':'');
+   b.innerHTML='<i>'+icon(ic)+'</i>'+name
+  }
+  if(f.room==='orbit')targetButton('Rückkehrschiff',()=>use(list[list.length-1]))
+ }else{
+  const inventory=[['tool','Multitool']];
+  if(known('tools')&&!known('fitted'))inventory.push(['pair','Schienen']);
+  for(const [id,name]of inventory){
+   const b=itemButton(id==='pair'?'rails':'tool',name,()=>{
+    if(film||dialog.open)return;
     walkTo=null;quietFlight();
-    if(id==='pair'&&(!known('tools')||known('fitted')))return say(known('fitted')?(known('secured')?'Beide Riegel sitzen.':'Ein Riegel klemmt noch.'):'Im Schrank links finde ich bestimmt welche.');
+    if(selected==='look'){
+     selected='';refreshFlight();
+     return say(id==='pair'?'Zwei schmale Schienen mit gelben Enden.':'Mein Multitool. Inzwischen könnte ich damit vermutlich Dienst machen.')
+    }
     selected=selected===id?'':id;refreshFlight()
-   });b.setAttribute('aria-pressed',selected===id);
-   if(id==='tool'||known('tools'))b.append(itemArt(id==='tool'?'tool':'rails'))
+   });
+   b.setAttribute('aria-pressed',selected===id);keys.append(b)
   }
  }
 }
@@ -382,11 +433,13 @@ function frameFlight(time){
  const dt=Math.min(120,time-(previousFrame??time));previousFrame=time;
  if(!document.hidden&&!dialog.open){
   sceneTime+=dt;
+  if(film?.kind==='transfer')trackActor(transferX((sceneTime-film.start)/film.len));
   if(film&&sceneTime-film.start>=film.len)endFilm();
   if(walkTo){
    const dx=walkTo.x-actor.x,step=Math.min(Math.abs(dx),.112*dt);
    actor.stride=Math.min(1,actor.stride+dt/115);actor.phase+=step*Math.PI*suitUnits/(stepLength*59);
    actor.face=Math.sign(dx)||actor.face;actor.x+=step*actor.face;
+   trackActor(actor.x);
    if(Math.abs(dx)<=step){
     const dest=walkTo;walkTo=null;actor.face=actor.x<dest.mid?1:-1;actor.pose='use';actor.act=sceneTime;
     f.x=actor.x;f.face=actor.face;storeFlight();refreshFlight();dest.run()
@@ -399,13 +452,19 @@ function frameFlight(time){
 }
 $('canvas').onclick=e=>{
  if(film||!['bay','helm'].includes(f.room))return;
+ if(selected){const observing=selected==='look';selected='';refreshFlight();return say(observing?'Ein sauberer Boden. Das habe ich vermisst.':'Hier passt das nicht.')}
  quietFlight();selected='';refreshFlight();
  const b=$('canvas').getBoundingClientRect(),x=Math.max(22,Math.min(458,(e.clientX-b.left)*480/b.width));
  walkTo={x,mid:x+actor.face,run(){}}
 };
 $('skip').onclick=endFilm;
 $('ari').onclick=help;$('stats').onclick=flightBook;$('menu').onclick=menuFlight;
-$('detect').onclick=()=>{show=!show;$('detect').setAttribute('aria-pressed',show);$('points').classList.toggle('show',show)};
+$('detect').onclick=()=>{show=!show;displayTargets(show)};
+$('inspect').onclick=()=>{
+ if(film||dialog.open)return;
+ walkTo=null;quietFlight();selected=selected==='look'?'':'look';refreshFlight()
+};
+window.addEventListener?.('resize',()=>{trackActor(actor.x,true);panButtons()});
 $('sound').innerHTML=icon('mute');
 $('sound').onclick=()=>{
  try{
@@ -419,7 +478,7 @@ $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exi
 dialog.oncancel=e=>{if(!f.started)e.preventDefault();else speech.stop()};
 document.addEventListener('keydown',e=>{
  if(dialog.open||film)return;
- if(e.key==='Escape'){walkTo=null;selected='';quietFlight();refreshFlight()}
+ if(e.key==='Escape'){show=false;walkTo=null;selected='';quietFlight();refreshFlight()}
  if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();$('detect').onclick()}
 });
 refreshFlight();requestAnimationFrame(frameFlight);

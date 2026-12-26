@@ -16,9 +16,10 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 
 ## Bedienung
 
-- Auf den Boden klicken oder tippen, um zu laufen. Objekte haben eine Standardaktion. Ein Verb oder einen Gegenstand auswählen, um eine andere Aktion zu versuchen.
-- Zum Kombinieren beide Gegenstände nacheinander im Inventar wählen. „Schau an“ funktioniert auch im Inventar.
-- Das Auge zeigt interaktive Stellen. ARI bietet Ziel, Anzugdiagnose und Hinweise. Über die seitlichen Pfeile oder per Wischgeste lässt sich die Landschaft verschieben.
+- Tippe auf den Boden zum Laufen oder direkt auf ein Objekt. Die Aktion passt sich dem Zustand an. Über „Ansehen“ untersuchst du Gegenstände. Unter „Mehr“ kannst du in I–III auch ungewöhnliche Aktionen ausprobieren.
+- Tippe zum Kombinieren zuerst auf ein Inventarteil und danach auf das zweite Teil oder ein Ziel. Ein erneuter Tipp auf denselben Gegenstand oder Escape hebt die Auswahl auf.
+- „Ziele“ oder die Leertaste zeigt erreichbare Objekte zusätzlich als große Tasten. ARI bietet gestufte Hinweise. Seitliche Pfeile und Wischgesten verschieben die Landschaft.
+- Im Cockpit und Orbit nehmen die Instrumente den Platz des Inventars ein. In Schleuse B und auf der Brücke funktionieren Ansehen, Ziele und Inventar wieder wie am Boden. Das Flugbuch öffnet sich über die Besatzungsanzeige.
 - Über die Sauerstoffanzeige oder die Taste A öffnet sich das Anzugdisplay. Die Karte wächst beim Erkunden. Das Logbuch merkt sich Entdeckungen, Reparaturen und Entscheidungen.
 - Eine neue Umgebungsmessung kostet 15 % Akku. Wiederholungen sind kostenlos. Kapsel 03 lädt den Akku beim Betreten. Die drei Messungen aus Kapitel I sind optional. Eine Warnung an Sieben oder die Aufzeichnung des Signals hilft beim Flugschreiber. In der Schlucht und im Hangar gibt es je eine weitere lokale Messung.
 - Der Aufstieg von der Absturzstelle kostet 8 % Sauerstoff, das Seil in die Silberschlucht 12 % und der Wracksteg zum Hangartor 6 % je vollständiger Überquerung. Reserveflaschen an Kapsel 07 füllen Luft und Akku auf. Es gibt keinen Echtzeit-Countdown.
@@ -27,6 +28,7 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 
 ## Aufbau
 
+- `controls.js` enthält die gemeinsamen Ziel- und Inventartasten sowie die Kameraführung aller Kapitel.
 - `game.js` verwaltet Fortschritt, Szenen, Laufziele, Interaktionen, Geräusche und Speicherung.
 - `chapter.js` ergänzt die Schauplätze, den Funkverkehr und die Reparaturrätsel des zweiten Kapitels.
 - `rescue.js` steuert die Rettung, die Gespräche und den Sitzplan. `deck.js` zeichnet die Crew, die Liege und die beweglichen Teile im Schiff.

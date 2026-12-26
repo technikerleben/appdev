@@ -21,12 +21,12 @@ module.exports=function checkVerbs(context,doc){
   wheel:['open','open use','III · Drei Plätze, zwei Anschlüsse'],
   patient:['talk','talk','Enna / Der dritte Sitz'],jona:['talk','talk','Jona / Der dunkle Flur'],
   cot:['use','use push','Außenschleuse'],list:['look',''],
-  belt:['open','open','cover'],fuse:['look','use push','s4'],
+  belt:['open','open','cover'],fuse:['push','use push','s4'],
   locker:['open','open','Krankenstation / Schrank'],bed:['look','use push','blocked'],
   cart:['look','',''],monitor:['look',''],pipes:['use','use','Tankstand / Leitungstest'],
-  lever:['look','pull use','pumping'],tank:['look',''],
+  lever:['pull','pull use','pumping'],tank:['look',''],
   hold:['open','open use','folded'],stern:['open','open','c2'],
-  port:['look','push use','b4'],lift:['use','use pull','Ladeplattform / Noch offen'],
+  port:['push','push use','b4'],lift:['use','use pull','Ladeplattform / Noch offen'],
   cockpit:['use','use','Ladeplattform / Noch offen'],spare:['open','open use','spareOpen'],
   seats:['use','use','Cockpit / Sitzplan'],skyline:['look',''],
   tohangar:exit('hangar'),tohall:exit('hall'),tolock:exit('lock'),tomed:exit('med'),toengine:exit('engine')
@@ -118,21 +118,21 @@ module.exports=function checkVerbs(context,doc){
  scene('hall',['s1','s2','s3'],{cover:true,linked:true},{belt:['open','open','blocked'],tomed:['go','open use','blocked'],toengine:['go','open use','blocked']});
  scene('med',lit,{},{bed:['look','use push','blocked']});
  scene('med',parts,{},{locker:['open','open','blocked']});
- scene('med',bed,{}, {locker:['open','open','blocked'],bed:['look','push use','roll']});
+ scene('med',bed,{}, {locker:['open','open','blocked'],bed:['push','push use','roll']});
  const consent=['talk','talk','Außenschleuse'];
  const unexamined=['talk','talk use','Außenschleuse'];
  scene('lock',['s1','s2'],{},{patient:unexamined,jona:consent});
  scene('lock',bed,{bedOut:true},{patient:unexamined,jona:consent});
  scene('lock',[...bed,'a0'],{bedOut:true},{patient:consent,jona:consent});
- scene('engine',lit,{}, {lever:['look','pull use','blocked']});
+ scene('engine',lit,{}, {lever:['pull','pull use','blocked']});
  scene('engine',fuel,{}, {pipes:['use','use','blocked']});
- scene('engine',fuel,{pumping:true},{pipes:['use','use','blocked'],lever:['look','push use','c4']});
+ scene('engine',fuel,{pumping:true},{pipes:['use','use','blocked'],lever:['push','push use','c4']});
  scene('hangar',air,{connected:true},{wheel:exit('lock')});
  const waiting=['talk','talk','Ladeplattform / Noch offen'];
  scene('hangar',[...bed,'a0','a4'],{folded:true,bedOut:true},{wheel:exit('lock'),hold:['open','open use take pull','blocked'],port:['look','use push','blocked'],patient:waiting,jona:waiting});
- scene('hangar',air,{folded:true,connected:true},{wheel:exit('lock'),hold:['open','open use take pull','a1']});
+ scene('hangar',air,{folded:true,connected:true},{wheel:exit('lock'),hold:['take','open use take pull','a1']});
  scene('canyon',lit);
- scene('canyon',lit,{spareOpen:true},{spare:['open','open take use','b2']});
+ scene('canyon',lit,{spareOpen:true},{spare:['take','open take use','b2']});
  scene('pit',aboard);
  assert.deepEqual([...tested].sort(),Object.keys(matrix).sort());
  assert(customReplies.size>=12);

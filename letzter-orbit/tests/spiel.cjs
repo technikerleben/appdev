@@ -15,11 +15,11 @@ function run(checkScene){
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
  const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],addEventListener(){}},localStorage:{getItem:()=>state,setItem:(k,v)=>state=v},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
  context.location={assign(path){assert(JSON.parse(state).log.includes('e2'));navigation=path}};
- for(const script of ['terrain.js','graphics.js','equipment.js','voice.js','systems.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','deck.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ for(const script of ['terrain.js','graphics.js','equipment.js','voice.js','systems.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','deck.js','controls.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  if(checkScene)return checkScene(context,doc);
  const play=(...keys)=>{
  for(const id of keys){
- function find(n){return n.tagName==='button'&&n.textContent===id?n:(n.children||[]).map(find).find(Boolean)} let b=doc.dialog.open?find(doc.content):doc.points.children.find(x=>x.id==='obj-'+id)||doc.items.children.find(x=>x.dataset.item===id.replace('@',''))||doc.verbs.children.find(x=>x.id===id)||doc[id];
+ function find(n){return n.tagName==='button'&&n.textContent===id?n:(n.children||[]).map(find).find(Boolean)} let b=doc.dialog.open?find(doc.content):doc.points.children.find(x=>x.id==='obj-'+id)||doc.items.children.find(x=>x.dataset.item===id.replace('@',''))||doc.verbs.children.find(x=>x.id===id)||(!doc.targets.hidden&&doc.targets.children.find(x=>x.textContent===id))||doc[id];
  assert(b?.onclick,'Missing '+id+' '+state);b.onclick();for(let j=0;j<ticks;j++)raf(ts+=400)
  }
  return JSON.parse(state)
@@ -111,7 +111,7 @@ click('wheel','Handrad drehen','jona','Weiter','patient','Weiter','tohall','tome
 assert.equal(click().room,'hall');check('s3');
 assert(click().linked&&!click().bag.includes('link'));
 const linked=state;
-click=run();click('fuse');assert.equal(state,linked);
+click=run();click('look','fuse');assert.equal(state,linked);
 click('push','fuse');check('s4');
 const lit=state;
 click('tomed','locker','Lange Schiene nehmen','locker','Kurze Beinschiene nehmen','tool','cart','tohall','tolock','tohangar','hold','pull','hold','stern');
@@ -121,7 +121,7 @@ click=run();click('take','spare','tanks');
 assert.equal(click().bag.length,6);
 click=run();click('bottle','reg','cross','gate','pack','port');assert(click().connected&&!click().bag.includes('pack'));
 const beforeBranches=state;
-click=run();click('port','push','port','Verstanden','wheel','tohall','toengine','lever','pipes','Zum Schiff · –','Zurück · –','Test','Zum Schiff · I','Test','Zum Schiff · II','Test');
+click=run();click('look','port','port','Verstanden','wheel','tohall','toengine','lever','pipes','Zum Schiff · –','Zurück · –','Test','Zum Schiff · I','Test','Zum Schiff · II','Test');
 const free=state;
 click('push','lever');assert.equal(state,free);
 click('pull','lever');
@@ -129,10 +129,10 @@ check('b4');check('c3');assert(click().pumping);
 // Restore the exact pre-V3 pumping format and complete the chapter.
 const pumping=JSON.parse(state);delete pumping.spareOpen;
 state=JSON.stringify(pumping);click=run();
-assert(click().pumping);click('lever');assert(click().pumping);
+assert(click().pumping);click('look','lever');assert(click().pumping);
 click('push','lever','Verstanden','tohall','tomed','rail','bed');
 assert.equal(click().fitFirst,'rail');assert(!click().bag.includes('rail'));
-click=run();click('splint','bed','bed');assert.equal(click().room,'med');
+click=run();click('splint','bed','look','bed');assert.equal(click().room,'med');
 click('push','bed');
 check('a3');check('c4');assert.equal(click().room,'lock');assert(click().bedOut);
 const waitingForExam=state;
@@ -170,14 +170,18 @@ assert(!click().log.includes('s1')&&click().plotted&&click().room==='hangar'&&cl
 console.log('Chapter III: six items, restart, return, transport, interrupted repairs, pumping, seating and end OK');
 // Full run without either directional verb, including the fuse and the lever.
 state=atStart;click=run();
-click('wheel','Handrad drehen','patient','Weiter','jona','Weiter','patient','Zeig mir das Bein','Bein ansehen','use','toes','talk','toes','tool','bandage','examExit');
+click('wheel','Handrad drehen','patient','Weiter','jona','Weiter','patient','Zeig mir das Bein','Bein ansehen','toes','Druck prüfen','toes','Enna fragen','tool','bandage','examExit');
 check('toeTest');check('toeFeeling');check('a0');
-click('tohall','belt','tool','belt','link','fuse','use','fuse');check('s4');
+click('tohall','detect');
+assert.equal(click.doc.targets.hidden,false);
+click('Wartungsklappe');assert(click().cover);
+assert.equal(click.doc.targets.hidden,true);
+click('inspect','fuse','tool','belt','link','fuse','fuse');check('s4');
 click('toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','Tankstand verlassen');
 assert(!click().log.includes('c3'));
-click('tohall','tolock','tohangar','scanner','stern','hold','use','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','splint','bed','rail','bed','use','bed','patient','Gemeinsam zur MÖWE','Verstanden');
-check('a4');click('lift','Weiter','leave','bank','spare','use','spare','tanks','cross','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','use','lever','use','lever','Verstanden','tohall','tolock','tohangar','pack','port','use','port','Verstanden','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
-check('e2');console.log('Full Chapter III with alternative order and without Drücke or Ziehe OK');
+click('tohall','tolock','tohangar','scanner','stern','hold','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','splint','bed','rail','bed','bed','patient','Gemeinsam zur MÖWE','Verstanden');
+check('a4');click('lift','Weiter','leave','bank','spare','spare','tanks','cross','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','lever','lever','Verstanden','tohall','tolock','tohangar','pack','port','port','Verstanden','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
+check('e2');console.log('Full Chapter III with compact actions, no verb drawer OK');
 navigation='';click('Weiter zu Kapitel IV');assert.equal(navigation,flightPath);
 console.log('III → IV: immediate departure, free exploration, menu, cockpit, radio and logbook OK');
 state=JSON.stringify({...JSON.parse(atStart),energy:0,log:JSON.parse(atStart).log.filter(id=>id!=='enna')});
@@ -278,3 +282,26 @@ for(const order of ['abc','acb','bac','bca','cab','cba']){
 console.log('Chapter III: Jona calls at 31, 18 and 6 minutes in all six orders, no replay after reload OK');
 state=atStart;
 run(require('./verben.cjs'));
+run((context,doc)=>{
+ const ev=code=>vm.runInContext(code,context);
+ const hit=(x,y)=>ev('nearby().filter(({box:[u,v,w,h]})=>'+x+'>=u&&'+x+'<u+w&&'+y+'>=v&&'+y+'<v+h).at(-1)?.id');
+ ev("s.room='hangar';s.plotted=false;s.log=[];ui()");
+ assert.equal(hit(458,111),'side');assert.equal(hit(125,110),'engine');
+ assert.equal(doc.items.children.length,ev('s.bag.length'));
+ assert(doc.verbs.hidden);
+ doc.more.onclick();assert(!doc.verbs.hidden);
+ doc.inspect.onclick();assert(doc.verbs.hidden);assert.equal(ev('verb'),'look');
+ doc.inspect.onclick();assert.equal(ev('verb'),'go');
+ ev("s.plotted=true;s.log=['s1','s2','s3','s4'];ui()");
+ assert.equal(hit(458,111),'wheel');assert.equal(hit(125,110),'engine');
+ assert.equal(hit(130,85),'stern');assert.equal(hit(317,107),'port');
+ ev("s.room='engine';s.pumping=true;ui()");
+ assert.equal(hit(311,78),'lever');assert.equal(hit(332,110),'lever');
+ ev("s.pumping=false;ui()");assert.equal(hit(345,77),'lever');
+ for(const room of ['hangar','engine','hall','lock','med','pod','land','bridge']){
+  ev("s.room='"+room+"'");
+  assert(ev('figureHeight(person)===sceneHeight(s.room,person)'));
+  assert(ev("nearby().every(({box:[x,y,w,h]})=>x>=0&&y>=0&&x+w<=480&&y+h<=200)"),room)
+ }
+ console.log('Compact inventory, controls, scene heights and interaction geometry OK')
+});

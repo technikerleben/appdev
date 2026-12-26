@@ -1,5 +1,5 @@
 'use strict';
-const verbs={go:'Gehe zu',look:'Schau an',take:'Nimm',open:'Öffne',close:'Schließe',use:'Benutze',talk:'Rede mit',push:'Drücke',pull:'Ziehe'};
+const verbs={go:'Gehe zu',look:'Ansehen',take:'Nimm',open:'Öffne',close:'Schließe',use:'Benutze',talk:'Rede mit',push:'Drücke',pull:'Ziehe'};
 const rooms={...decks,land:'Absturzstelle',pod:'Kapsel 03',ridge:'Hochebene',canyon:'Silberschlucht',bridge:'Wracksteg',hangar:'Hangar'};
 const items={
  cable:['Kupferband','Ein flaches Band aus Kupfer. Damit kann ich das Triebwerk wieder mit der Hülle verbinden.'],
@@ -16,7 +16,7 @@ const storage='letzter-orbit.1',fresh=()=>({room:'land',air:38,energy:65,log:[],
 let s=fresh(),persistent=true,returning=false;
 try{let saved=JSON.parse(localStorage.getItem(storage));if(saved&&rooms[saved.room]&&saved.bag.every(k=>items[k])){s=saved;returning=true}}catch{persistent=false}
 migrate();
-const person={x:s.x,y:s.y,face:s.face,dest:null,phase:0,stride:0,act:-1000};
+const person={player:true,x:s.x,y:s.y,face:s.face,dest:null,phase:0,stride:0,act:-1000};
 let verb='go',held='',hover='',speechUntil=0,now=0,previous=0,show=false;
 const has=id=>s.bag.includes(id),remove=id=>s.bag=s.bag.filter(k=>k!==id);
 const world=$('world'),dialog=$('dialog');
@@ -109,7 +109,7 @@ function menu(){
  ['Anzugdisplay',()=>panel()],
  ...(globalThis.openIntro?[['Intro ansehen',()=>openIntro(true)]]:[]),
  ...(s.done?[['Funkspruch abspielen',ending]]:[]),
- ['Steuerung',()=>popup('Steuerung','Klicke oder tippe auf den Boden zum Laufen. Bei „Gehe zu“ wählst du an Objekten direkt die naheliegende Aktion. Du kannst vorher auch ein Verb wählen.|Wähle im Inventar einen Gegenstand und danach sein Ziel. Erneutes Antippen oder Esc hebt die Auswahl auf.|Das Auge oder die Leertaste zeigt interaktive Stellen. Verschiebe die Landschaft mit den seitlichen Pfeilen oder per Wischgeste. ARI kennt dein Ziel.|Über die Sauerstoffanzeige oder A öffnest du das Anzugdisplay. Dort findest du Scanner, Karte und Logbuch.|Die Sprechblase oben schaltet Stimmen ein und aus. Der Lautsprecher regelt die Geräusche.')],
+ ['Steuerung',()=>popup('Steuerung','Tippe auf den Boden zum Laufen. Tippe auf die Dinge, um sie zu benutzen. „Ansehen“ und danach ein Ziel zeigt dir Details. Weitere Aktionen findest du unter „Mehr“.|Wähle einen Gegenstand und danach sein Ziel oder einen zweiten Gegenstand. Erneutes Antippen oder Esc hebt die Auswahl auf.|„Ziele“ oder die Leertaste zeigt alle erreichbaren Dinge als Tasten. Verschiebe die Landschaft mit den Pfeilen oder per Wischgeste. ARI kennt dein Ziel.|Über die Sauerstoffanzeige oder A öffnest du das Anzugdisplay. Dort findest du Scanner, Karte und Logbuch.|Die Sprechblase oben schaltet Stimmen ein und aus. Der Lautsprecher regelt die Geräusche.')],
  ...(s.rescueSave?[[ 'Kapitel neu starten',()=>popup('Neustart','Zum Handrad im Hangar zurückkehren? Nur der Fortschritt in Kapitel III geht verloren.',[['Neu starten',restartRescue]],'Abbrechen')]]:s.checkpoint?[['Kapitel neu starten',()=>popup('Neustart','Zum ersten Abstieg zurückkehren? Dein Fortschritt in Kapitel II geht verloren.',[['Neu starten',()=>{s=s.checkpoint;person.dest=null;descend()}]],'Abbrechen')]]:[]),
  [s.checkpoint||s.rescueSave?'Ganzes Spiel neu starten':'Kapitel neu starten',()=>popup('Neustart','Den gesamten Spielstand löschen?',[['Neu starten',()=>{s=fresh();person.dest=null;enter('land',182,1);quiet();globalThis.openIntro?.()}]],'Abbrechen')]
  ],'Weiterspielen')
@@ -117,19 +117,27 @@ function menu(){
 $('stats').onclick=()=>panel();$('menu').onclick=menu;$('ari').onclick=ari;
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say('Vollbild ist in diesem Browser nicht verfügbar.',true)}};
 function toggleShow(){
- show=!show;$('points').classList.toggle('show',show);$('detect').setAttribute('aria-pressed',show)
+ show=!show;displayTargets(show);if(show)moreActions(false)
 }
 $('detect').onclick=toggleShow;
+function moreActions(open){
+ $('verbs').hidden=!open;$('more').setAttribute('aria-expanded',open);
+ if(open){show=false;displayTargets(false)}
+}
+$('more').onclick=()=>moreActions($('verbs').hidden);
+$('inspect').onclick=()=>selectVerb(verb==='look'?'go':'look');
 document.addEventListener('keydown',e=>{
  if(dialog.open||person.ride||person.transport)return;
  if(e.key.toLowerCase()==='a'&&!e.altKey&&!e.ctrlKey&&!e.metaKey){panel();return}
  if(e.key==='Escape'){
+  if(!$('verbs').hidden)return moreActions(false);
+  if(show){show=false;displayTargets(false);return}
   if(examining&&!held&&verb==='go')return leaveExam();
   reset();quiet();person.dest=null
  }
  if(e.code==='Space'&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();toggleShow()}
 });
-function reset(){held='';verb='go';command()}
+function reset(){held='';verb='go';moreActions(false);command()}
 function command(){
  const obj=nearby().find(o=>o.id===hover);
  const item=hover.startsWith('@')?items[hover.slice(1)]:null;
@@ -137,7 +145,8 @@ function command(){
  if(held)v='use';
  if(verb==='go'&&item)v='use';
  const name=(v==='open'&&obj?.containerName)||obj?.name||item?.[0]||'';
- $('action').innerHTML='<strong>'+verbs[v]+'</strong> '+(held?items[held][0]+' mit ':'')+(name||'…');
+ $('inspect').setAttribute('aria-pressed',verb==='look');
+ $('action').innerHTML=!name&&verb==='go'&&!held?rooms[s.room]+(examining?' · Untersuchung':''):'<strong>'+verbs[v]+'</strong> '+(held?items[held][0]+' mit ':'')+(name||'…');
  for(let b of $('verbs').children)b.setAttribute('aria-pressed',b.id===verb);
  for(let b of $('items').querySelectorAll('button'))b.setAttribute('aria-pressed',held===b.dataset.item)
 }
@@ -146,9 +155,14 @@ function target(b,id,fn){
  b.onpointerleave=()=>{hover='';command()};
  b.onclick=fn
 }
+function selectVerb(id){
+ person.dest=null;held='';verb=id;moreActions(false);quiet();command();tone()
+}
 for(const [id,name]of Object.entries(verbs)){
  let b=document.createElement('button');b.id=id;b.innerHTML='<i>'+icon(id)+'</i>'+name;
- b.onclick=()=>{person.dest=null;held='';verb=id;quiet();command();tone()};$('verbs').append(b)
+ b.onclick=()=>selectVerb(verb===id&&!held?'go':id);
+ if(id==='go'||id==='look')b.hidden=true;
+ $('verbs').append(b)
 }
 function ui(){
  syncRecords();
@@ -159,26 +173,30 @@ function ui(){
  $('place').textContent=examining?'Untersuchung':rooms[s.room];
  $('air').textContent=s.air+'%';$('stats').style.color=s.air<25?'#ff8b67':'';
  $('gauge').innerHTML=Array.from({length:16},(_,i)=>'<b class="'+(i<Math.round(s.air*.16)?'on':'')+'"></b>').join('');
- $('count').textContent='0'+s.bag.length+' / 06';
+ moreActions(false);
  $('items').replaceChildren();hover='';
  for(const id of s.bag){
-  let b=document.createElement('button');b.dataset.item=id;b.title=items[id][0];b.setAttribute('aria-label',b.title);b.append(itemArt(id));
-  target(b,'@'+id,()=>inventory(id));$('items').append(b)
+  const b=itemButton(id,items[id][0],()=>inventory(id));
+  target(b,'@'+id,b.onclick);$('items').append(b)
  }
- while($('items').children.length<6)$('items').append(document.createElement('div'));
- $('points').replaceChildren();
+ $('points').replaceChildren();$('targets').replaceChildren();displayTargets(show);
  for(const obj of nearby()){
   const b=document.createElement('button');b.className='spot '+(obj.extra||'');b.setAttribute('aria-label',obj.name);b.id='obj-'+obj.id;
   if(examining){
    const label=document.createElement('span');label.textContent=obj.name;b.append(label)
   }
   const [x,y,w,h]=obj.box;Object.assign(b.style,{left:x/4.8+'%',top:y/2+'%',width:w/4.8+'%',height:h/2+'%'});
-  target(b,obj.id,()=>visit(obj));$('points').append(b)
+  const choose=()=>{
+   if(show){show=false;displayTargets(false)}
+   visit(obj)
+  };
+  target(b,obj.id,choose);$('points').append(b);
+  targetButton(obj.name,choose)
  }
  command();save();panButtons()
 }
 function inventory(id){
- person.dest=null;quiet();tone();
+ moreActions(false);person.dest=null;quiet();tone();
  if(verb==='look'){say(id==='scanner'&&s.tuned?'Kapsel 07 · Notkanal 43,6 MHz. Im Rauschen höre ich eine Stimme.':items[id][1]);reset();return}
  if(held===id)return reset();
  if(held){
@@ -244,10 +262,7 @@ function nearby(){
  if(decks[s.room])return rescueObjects();
  if(s.plotted&&(s.room==='hangar'||s.room==='canyon')){
   const old=chapterObjects().filter(o=>!['cockpit','shuttle'].includes(o.id));
-  if(s.room==='hangar'){
-   old.find(o=>o.id==='power').box=[391,57,50,89];
-   if(seen('s4'))old.find(o=>o.id==='engine').box=[94,69,19,45]
-  }else if(seen('s4'))old.find(o=>o.id==='seven').box=[81,44,96,97];
+  if(s.room==='canyon'&&seen('s4'))old.find(o=>o.id==='seven').box=[81,44,96,92];
   return [...old,...rescueObjects()]
  }
  switch(s.room){
@@ -293,8 +308,16 @@ $('canvas').onclick=e=>{
  walk(x,y)
 };
 function visit(o){
- const v=verb==='go'?o.default:verb,item=held;reset();
- if(examining)return examAction(o.id,v,item);
+ const direct=verb==='go',v=direct?o.default:verb,item=held;reset();
+ if(examining){
+  if(!item&&v==='look'&&o.id==='toes'&&direct&&!seen('a0')){
+   const act=verb=>()=>examAction(o.id,verb,'');
+   return popup('Untersuchung / Zehen','Was möchte ich prüfen?',[
+    ['Ansehen',act('look')],['Enna fragen',act('talk')],['Druck prüfen',act('push')]
+   ])
+  }
+  return examAction(o.id,v,item)
+ }
  const face=()=>{person.face=o.box[0]+o.box[2]/2>person.x?1:-1};
  if(v==='look'&&!item){
   person.dest=null;face();person.act=now;person.pose='inspect';say(o.look);return
@@ -314,26 +337,10 @@ function visit(o){
   handle(o.id,v,item);ui()
  })
 }
-function panButtons(){
- $('west').hidden=world.scrollLeft<=2;
- $('east').hidden=world.scrollLeft>=world.scrollWidth-world.clientWidth-2
-}
-function center(){
- world.scrollLeft=person.x/480*world.scrollWidth-world.clientWidth*.5;
- panButtons()
-}
-function follow(){
- const pos=person.x/480*world.scrollWidth-world.scrollLeft;
- const margin=world.clientWidth*.37;
- if(pos<margin)world.scrollLeft+=pos-margin;
- if(pos>world.clientWidth-margin)world.scrollLeft+=pos-world.clientWidth+margin;
- panButtons()
-}
-world.onscroll=panButtons;
-for(const [id,sign] of [['west',-1],['east',1]]){
- $(id).onclick=()=>world.scrollBy({left:sign*world.clientWidth*.66,behavior:'smooth'})
-}
+function center(){trackActor(person.x,true);panButtons()}
+function follow(){trackActor(person.x)}
 function enter(room,x,face,firstLine='',ariVoice=false){
+ show=false;
  examining=false;
  // ui() records the visit. Check the existing journal before that happens.
  const firstVisit=!s.log.includes(room);
@@ -355,7 +362,7 @@ function rideCable(up,arrive){
 }
 function figureHeight(p){
  // Elevation on the ramp changes, but the camera distance barely changes.
- return s.room==='bridge'?bridgeHeight(p.x):suitHeight(p.y,s.room==='pod')
+ return sceneHeight(s.room,p)
 }
 function handle(id,v,item){
  if(s.plotted){
@@ -483,7 +490,12 @@ function frame(t){
  }
  now+=dt;
  if(person.dest)advance(dt);
- if(person.transport&&now-person.transport.start>=transportDuration(person.transport.mode))finishBed(person.transport.mode);
+ if(person.transport){
+  const {mode,start}=person.transport;
+  const progress=(now-start)/transportDuration(mode);
+  if(progress>=1){finishBed(mode);center()}
+  else trackActor(transportX(mode,progress))
+ }
  if(person.ride&&now-person.ride.start>=1900){
   const {arrive}=person.ride;
   person.ride=null;$('game').inert=false;arrive()

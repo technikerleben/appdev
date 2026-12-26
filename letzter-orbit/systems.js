@@ -90,7 +90,7 @@ function panel(tab='status'){
   suitView.width=196;suitView.height=254;
   const outline=suitView.getContext('2d');
   outline.translate(0,-98);
-  astronaut(outline,{x:48,y:170,face:1,phase:0,stride:0,act:-10000},0,true,s.cuff);
+  astronaut(outline,{player:true,x:48,y:170,face:1,phase:0,stride:0,act:-10000},0,true,s.cuff);
   const gauges=element('div',status,'readings');
   for(const [name,value,key]of [['Sauerstoff',s.air,'oxygen'],['Energie',s.energy,'power']]){
    const label=element('div',gauges,'meterLabel',name);

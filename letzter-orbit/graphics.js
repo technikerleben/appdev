@@ -37,6 +37,11 @@ function line(ctx,x,y,u,v,size,c){
  r(36,16,1,5,aqua);r(34,18,5,1,aqua);r(4,5,2,2,white)
 }
 // Height and position are defined in the 480 × 200 walkable scene.
+function sceneHeight(room,p){
+ if(room==='bridge')return bridgeHeight(p.x);
+ const factor={hangar:1.16,hall:1.14,med:1.14,engine:1.12,lock:1.12}[room]||1;
+ return suitHeight(p.y,room==='pod')*factor
+}
 function suitHeight(y,inside){
  return inside ? 118+(y-172)*.72 : 55+(y-172)*.46
 }
@@ -69,6 +74,12 @@ const parts={
 };
 const suitUnits=1787,stepLength=640;
 const bridgeHeight=x=>55-(x-40)*.014;
+// Reflective tape follows each limb in atlas coordinates, including when mirrored.
+const medicTape={
+ torso:[332,81,368,47,422,24,485,16,543,35,572,58,515,61,456,58,398,72,351,102],
+ sleeve:[827,237,872,222,916,220,960,232,949,266,910,256,872,258,826,271],
+ shin:[1208,641,1337,596,1329,639,1212,682]
+};
 function astronaut(g,p,t,inside,repaired,height=suitHeight(p.y,inside)){
  if(!suit.naturalWidth)return;
  const scale=2*height/suitUnits;
@@ -88,6 +99,13 @@ function astronaut(g,p,t,inside,repaired,height=suitHeight(p.y,inside)){
   g.save();g.translate(x,y);g.rotate(angle);g.scale(sx,sy);
   const f=sheet===suit?1:.25;
   g.drawImage(sheet,u*f,v*f,w*f,h*f,u-ox,v-oy,w,h);
+  const tape=medicTape[name];
+  if(tape&&p.player){
+   g.translate(-ox,-oy);g.beginPath();g.moveTo(tape[0],tape[1]);
+   for(let j=2;j<tape.length;j+=2)g.lineTo(tape[j],tape[j+1]);
+   g.closePath();g.lineWidth=12;g.lineJoin='round';g.strokeStyle=ink;g.stroke();
+   g.fillStyle=sheet!==farSuit?'#dcff36':'#b4cb39';g.fill()
+  }
   g.restore()
  };
  function led(x,y,r,color){
@@ -283,7 +301,7 @@ function render(s,p,t){
   g.globalAlpha=k;let grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,color);grad.addColorStop(1,color+'00');g.fillStyle=grad;g.fillRect(x-r,y-r,2*r,2*r);g.globalAlpha=1
  }
  function lamp(x,y,on){
-  let col=on?aqua:'#ff3315';g.fillStyle=col;g.fillRect(x-3,y-3,6,6);
+  const col=on==='test'?'#ffdb34':on?aqua:'#ff3315';g.fillStyle=col;g.fillRect(x-3,y-3,6,6);
   glow(x,y,12,col,.56+.42*Math.cos(4*a));g.fillStyle=light;g.fillRect(x-1,y-1,2,2)
  }
  if(decks[room])drawDeck(g,s,p,t,glow,lamp);
@@ -301,6 +319,7 @@ function render(s,p,t){
   if(s.online)glow(418,86,9,aqua,.65);
  }else if(room==='canyon'){
   // The cut edge of the landing ramp continues in the next scene.
+  shadowUnder(g,461,176,26,3);
   const ramp=backgrounds.bridge;
   if(ramp.width===960){
    g.save();g.beginPath();g.moveTo(433,174);g.lineTo(446,162);
@@ -329,7 +348,7 @@ function render(s,p,t){
   }
  }else if(room==='hangar'){
   for(let i=0;i<3;i++){
-   const y=85+14*i,on=s.online||!!(s.circuits&1<<i);
+   const y=85+14*i,on=!!(s.circuits&1<<i);
    line(g,413,y,428,y,5,on?blue:'#502437');
    line(g,414,y,427,y,2,on?aqua:'#bb5e36');
    if(on)glow(420,y,14,aqua,.46)
@@ -349,6 +368,7 @@ function render(s,p,t){
   }else sparks(g,119,108,t%2300);
   glow(63,102,13,aqua,.2+.1*Math.sin(a*3));
   if(s.online){
+   lamp(420,128,true);
    for(const [x,y] of [[264,81],[277,84],[289,88],[301,90]])glow(x,y,9,aqua,.54+.2*Math.cos(a*2));
    glow(131,91,20,aqua,.62);glow(124,155,25,aqua,.17)
   }
@@ -379,6 +399,12 @@ function render(s,p,t){
   }g.globalAlpha=1;
   if(room==='land'){
    silk(g,a);
+   const loose=!s.mast&&!s.bag.includes('cord')&&!s.bag.includes('boom');
+   for(const [width,col] of [[2.3,ink],[1,gold]]){
+    g.beginPath();g.moveTo(393,118);g.lineTo(382,139);
+    if(loose){g.bezierCurveTo(368,164,335,146,354,155);g.quadraticCurveTo(375,161,386,154)}
+    g.lineWidth=width;g.strokeStyle=col;g.stroke()
+   }
    if(s.pump||s.bag?.includes('hose')){
     // The removed hose leaves a pair of empty sockets on the hull.
     gear(g,'ports',27,119,15,12)
@@ -395,11 +421,12 @@ function render(s,p,t){
     repairedMast(g);glow(446,5,8,aqua,.8)
    }
    lamp(454,68,s.mast);
+   shadowUnder(g,452,147,20);
    if(s.done){
-    shadowUnder(g,452,147,20);
     for(let i=0;i<5;i++)line(g,456+i*.35,135,479+i*.35,146,1,i===2?gold:i===1?orange:ink);
-    gear(g,'winch',434,121,35,27);glow(466,136,4,aqua,.75)
    }
+   gear(g,'winch',434,121,35,27);
+   if(s.done)glow(466,136,4,aqua,.75)
    if(s.mast)sparks(g,424,113,t-p.repairAt);
    if(s.done)for(let k=0;k<3;k++){
     const f=(a*.41+k/3)%1;
@@ -410,10 +437,10 @@ function render(s,p,t){
    for(let i=0;i<20;i++){g.fillStyle=gold;g.globalAlpha=(1-(a*.4+i*.13)%1);g.fillRect(310+i%9+Math.sin(i+a)*3,90-((a*.4+i*.13)%1)*22,.8,1)}
   }
  }
- if(s.plotted&&['hangar','canyon'].includes(room))drawDeck(g,s,p,t,glow,lamp);
+ if(['hangar','canyon'].includes(room))drawDeck(g,s,p,t,glow,lamp);
  if(room==='pit'){g.restore();return}
  if(room==='land'||room==='ridge')foreground(g,room,p,a,false,glow);
- let actor=p,height=room==='bridge'?bridgeHeight(p.x):suitHeight(p.y,room==='pod');
+ let actor=p,height=sceneHeight(room,p);
  if(p.ride){
   const u=Math.min(1,Math.max(0,(t-p.ride.start)/1900));
   const travel=.5-.5*Math.cos(Math.PI*u);

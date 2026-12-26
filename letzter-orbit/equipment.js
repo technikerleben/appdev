@@ -88,7 +88,7 @@ function rescueCot(g,x,y,t,occupied,grip=true,brace=true){
  if(!grip)g.restore();
  if(occupied){
   g.save();g.scale(.5,.5);g.filter='hue-rotate(260deg)';
-  astronaut(g,{x:-14,y:-34,face:1,act:-1200,phase:0,stride:0,seated:true},t,false,true,52);
+  astronaut(g,{x:-14,y:-34,face:1,act:-1200,phase:0,stride:0,seated:true},t,false,true,55);
   g.restore()
  }
  if(brace){
@@ -115,9 +115,9 @@ function pumpLever(g,pumping,t){
 
 function fuelLines(g,connected){
  gear(g,'ports',118,78,25,16);
- if(!connected)return;
  shadowUnder(g,158,150,15);
  gear(g,'ports',145,144,26,7);
+ if(!connected)return;
  for(const i of [1,0]){
   const x=124+12*i,end=151+12*i;
   g.save();

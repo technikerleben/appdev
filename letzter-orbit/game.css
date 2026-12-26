@@ -45,19 +45,30 @@ nav button,#detect{justify-content:center;width:2.9cqw;height:2.9cqw;color:#e3de
 #ari span{margin-left:-.14em}
 #ari i{font-size:1.92cqw}
 #ari:hover,#detect:hover{color:var(--orange)}
-#panel{display:grid;grid-template-columns:48% 1fr;padding:1.14cqw 2cqw 1.38cqw;gap:2.1cqw;height:11.5cqw}
-#verbs{display:grid;grid-template-columns:repeat(3,1fr);gap:.45cqw .55cqw}
-#verbs button{font-size:1.56cqw;padding-left:1.17cqw;gap:.74em;color:#e3defd;background:#282943;box-shadow:inset 0 .14cqw #474967,inset 0 -.16cqw #19192b,0 0 0 .1cqw #0d0e1e}
-#verbs i{color:#aca9d1;font-size:1.52cqw}
-#verbs button[aria-pressed=true],#verbs button:hover,#items button:hover,#items button[aria-pressed=true]{color:var(--orange);background:#433040;box-shadow:inset 0 0 0 .13cqw #f7a16a}
-#verbs button:is([aria-pressed=true],:hover) i{color:inherit}
-#cargo{min-width:0;display:flex;flex-direction:column;justify-content:space-between}
-.label{font-size:1.25cqw;color:#b9b6d6;gap:1cqw;letter-spacing:.12em}
-.label span{height:2px;background:#434360;flex:1}
-.label b{font-weight:400;letter-spacing:.04em}
-#items{min-width:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.58cqw}
-#items>*{min-width:0;grid-template-columns:minmax(0,1fr);aspect-ratio:1.05;display:grid;place-items:center;background:linear-gradient(140deg,#0d0e20,#1a1b30);box-shadow:inset 0 0 0 .14cqw #40415c,inset 0 .37cqw #0c0d1c,0 .12cqw #080919}
-#items canvas{width:94%;image-rendering:auto}
+/* Shared deck. Only carried items consume space, and the optional rows leave the scene clear. */
+.tools,.pocket,#verbs,#targets{display:flex;align-items:center;gap:.7cqw;flex-wrap:wrap}
+.tools,#verbs,#targets{padding:.8cqw 2cqw}
+.tools,#verbs,#targets,#line{font-size:clamp(14px,1.56cqw,25px)}
+#verbs,#targets{border-top:1px solid var(--edge);background:#101224}
+.tools button,#verbs button,#targets button{
+ min-height:max(44px,4.4cqw);padding:.55em .85em;gap:.5em;justify-content:center;
+ background:linear-gradient(#2c304f,#1c203c);border:1px solid #474e70;border-radius:.32em;
+ box-shadow:inset 0 2px #ffffff0a,0 2px #080918
+}
+.tools i,#verbs i{color:#aca9d1}
+#detect{width:auto;gap:.42em;padding:0 .7em}
+#detect,#ari{height:100%;min-height:40px;font-size:inherit}
+#ari i{font-size:1.15em}
+#line{min-height:44px;height:auto;padding-block:.42cqw}
+#action{min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.pocket{flex:1}
+.pocket button[data-item]{padding:0;background:#0e1020;width:max(44px,5.25cqw);aspect-ratio:1}
+.pocket canvas{width:96%;image-rendering:auto}
+#more{margin-left:auto}
+#targets button{min-height:44px;padding:.55em .75em;font-size:.95em}
+#targets button:hover,#verbs button:hover,.tools button:hover,.tools [aria-pressed=true],
+#more[aria-expanded=true],#verbs [aria-pressed=true]{color:var(--orange);border-color:var(--orange);background:#3c2b3d}
+#detect[aria-expanded=true],.tools .main{color:var(--cyan);border-color:var(--cyan)}
 dialog{background:#171931;color:var(--white);border:2px solid #75769c;padding:clamp(16px,2.4vw,36px);width:min(94vw,550px);box-shadow:0 10px 0 #07091c;font-size:clamp(16px,2.5vh,22px);line-height:1.4}
 dialog::backdrop{background:#050611ae}
 dialog h2{color:var(--orange);font-size:1.2em;margin:0 0 .65em;font-weight:400}
@@ -78,7 +89,17 @@ dialog:not(.display) button:last-child{color:var(--cyan)}
 #game{width:100%}header{height:11cqw;gap:2.2cqw}h1{font-size:3.7cqw;gap:1.2cqw}#logo{width:7cqw}#location{display:none}#stats{font-size:3cqw}#gauge b{width:.72cqw;height:2.35cqw}nav{font-size:4cqw;gap:1cqw}nav button,#detect{width:7cqw;height:8cqw}
 #world{height:63cqw;overflow-x:auto;scrollbar-width:none}#speech{font-size:3.4cqw;max-width:70%}.spot.exit:after{font-size:7cqw;width:6cqw;height:8cqw}.spot{font-size:3cqw}
 #line{font-size:3.5cqw;height:12cqw}#ari,#ari i{font-size:4cqw;height:7cqw}#ari span{display:none}
-#panel{display:flex;flex-direction:column;height:auto;padding:3cqw;gap:4cqw}#verbs{gap:1.4cqw}#verbs button{font-size:3.6cqw;height:10cqw;padding-left:2.4cqw}#verbs i{font-size:3.7cqw}#cargo{gap:1.5cqw}.label{font-size:3cqw}#items{gap:1cqw}
+#line,.tools,#verbs,#targets{font-size:clamp(14px,3.55cqw,22px);gap:1.3cqw;padding:1.6cqw 2cqw}
+#line{height:auto;min-height:50px;padding-block:2px}
+#detect,#ari{min-height:44px;width:auto;font-size:inherit;padding:0 .45em}
+#detect i{display:none}
+#action:before{margin-right:.3em}
+#ari i{font-size:1.15em}
+.tools button,#verbs button,#targets button{padding:.5em .65em;min-height:44px}
+.pocket{gap:1cqw}
+.pocket button[data-item]{width:max(44px,11cqw)}
+.tools:has(#items>:nth-child(4)) #items{order:3;flex:0 0 100%}
+#targets button{flex:1 1 43%}
 }
 #voice[aria-pressed=true]{color:var(--cyan);background:#25545870}
 #voice[aria-pressed=false] i{position:relative}
@@ -196,14 +217,14 @@ dialog.cinema::backdrop{background:#02020a}
 .cinema p{font-size:16px;text-align:center;padding:0 12px}
 @media(max-width:540px){.cinema button{width:46%;font-size:16px}}
 
-/* The close-up replaces only the scene. The verb bar and inventory remain live. */
+/* The close-up uses the same controls and pocket as the room. */
 #world[data-room=exam]{overflow:hidden;cursor:default}
 #world[data-room=exam] #scene{width:100%;height:100%;top:0}
 #exam{height:100%;background:#102334}
 #exam svg{display:block;width:100%;height:71%;background:radial-gradient(ellipse at 60% 70%,#1d3748,transparent 70%)}
 #exam .digits{fill:#e3ddcf}
 #exam[data-done=true] .digits{fill:#eb9e84}
-#exam[data-done=true] .ties{display:none}
+#exam[data-done=true] .ties,#exam:not([data-done=true]) .recovery{display:none}
 #examLines{height:29%;display:flex;flex-direction:column;justify-content:center;gap:.22em;padding:0 3%;background:#0b0f21;font:1.75cqw/1.26 Orbit,monospace}
 #examLines div{display:grid;grid-template-columns:3.2em 1fr}
 #examLines b{color:#ffd69c;font-weight:400}

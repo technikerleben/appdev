@@ -14,6 +14,7 @@
 <script defer src="../equipment.js"></script>
 <script defer src="../voice.js"></script>
 <script defer src="view.js"></script>
+<script defer src="../controls.js"></script>
 <script defer src="flight.js"></script>
 </head>
 <body>
@@ -29,18 +30,27 @@
 <button id="menu" aria-label="Bordmenü" title="Bordmenü"><i data-icon="menu"></i></button>
 </nav>
 </header>
-<section id="world" aria-label="Spielwelt">
+<section id="viewport"><section id="world" aria-label="Spielwelt">
 <div id="scene"><canvas id="canvas" width="960" height="400"></canvas>
 <div id="points"></div></div>
+</section>
+<button class="pan" id="west" aria-label="Nach links schauen" hidden>‹</button>
+<button class="pan" id="east" aria-label="Nach rechts schauen" hidden>›</button>
 <div id="speech" role="status" hidden></div>
 <button id="skip" hidden>Überspringen ›</button>
 </section>
 <section id="deck">
-<div id="line"><div id="action" aria-live="polite"></div>
-<button id="detect" title="Interaktive Stellen anzeigen" aria-label="Interaktive Stellen anzeigen" aria-pressed="false"><i data-icon="eye"></i></button>
-<button id="ari"><i data-icon="bot"></i>ARI<span> fragen</span></button></div>
-<div id="controls"><div id="choices"></div>
-<div id="task"><small>IV · KURS NACH HAUSE</small><span id="goal"></span></div></div>
+<div id="line">
+<div id="action" aria-live="polite"></div>
+<button id="detect" title="Interaktive Stellen anzeigen (Leertaste)" aria-expanded="false" aria-controls="targets"><i data-icon="pin"></i>Ziele</button>
+<button id="ari"><i data-icon="bot"></i>ARI<span> fragen</span></button>
+</div>
+<div class="tools">
+<button id="inspect" aria-pressed="false"><i data-icon="look"></i>Ansehen</button>
+<div id="choices" class="pocket" role="group" aria-label="Ausrüstung und Instrumente"></div>
+</div>
+<div id="goal" role="status"></div>
+<div id="targets" role="group" aria-label="Interaktive Stellen" hidden></div>
 </section>
 </main>
 <dialog id="dialog"><div id="content"></div></dialog>

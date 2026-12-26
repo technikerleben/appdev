@@ -40,7 +40,10 @@ function load(hash=''){
  };
  tick(2)
 }
-load();play('Vorschau starten','Start','Bordfunk','Gurte prüfen','Radar','1 · Oberer Bogen','3 · Unterer Bogen','2 · Mittlerer Bogen','Start','Sanft abheben');
+load();play('Vorschau starten','inspect','Bordfunk');
+assert(!run('known("seat")'));assert(run('!selected && !dialog.open'));
+play('detect');assert(run('!$("targets").hidden && $("targets").children.length===3'));
+play('Start','Bordfunk','Gurte prüfen','Radar','1 · Oberer Bogen','3 · Unterer Bogen','2 · Mittlerer Bogen','Start','Sanft abheben');
 assert(run('film'));load();assert.equal(run('f.room'),'pit');play('Start','Sanft abheben','skip');
 assert.equal(run('f.room'),'orbit');
 store['letzter-orbit.1']=checkpoint;delete store['letzter-orbit.4'];
@@ -49,10 +52,14 @@ assert.equal(run('f.room'),'orbit');
 play('Schleuse B','Landefunk','Schleuse wählen','Schleuse C','Schleuse A','Schleuse B','Andocken');
 assert.equal(run('f.room'),'orbit');play('Ausrichten','Rechts drehen','Rechts drehen','Rechts drehen');
 load();play('Ausrichten','Andocken');assert.equal(run('f.room'),'bay');
+assert(run('$("choices").children.length===1'));
+play('inspect','Schrank');assert(!run('known("tools") || dialog.open'));
 play('Zur Brücke','Plattform','Schrank','Breite Schiene nehmen','Schrank','Schmale Schienen nehmen','Schienen','Plattform','Nach rechts');
 assert(!run('known("fitted")'));
+assert(run('$("choices").children.length===2'));
+play('Schienen','Schienen');assert(!run('selected'));
 play('Schienen','Plattform','Nach links','Pult','Multitool','Plattform','Pult','Liege herüberholen');
-assert(run('known("safe")'));load();play('Zur Brücke','Umsehen','Kaffee','Drei Becher füllen','Heimkurs','Funkgerät','Liste öffnen','Meldung senden','Kapsel 03 · 0','Kapsel 03 · 1','Kapsel 07 · 0','Meldung senden');
+assert(run('known("safe")'));assert(run('$("choices").children.length===1'));load();play('Zur Brücke','Umsehen','Kaffee','Drei Becher füllen','Heimkurs','Funkgerät','Liste öffnen','Meldung senden','Kapsel 03 · 0','Kapsel 03 · 1','Kapsel 07 · 0','Meldung senden');
 assert(!run('known("roster")'));play('Kapsel 03 · 2','Kapsel 03 · 3','Kapsel 03 · 0','Kapsel 07 · 1','Meldung senden','Heimkurs vorbereiten');
 play('Zur Schleuse','Zur Brücke','Heimkurs','Heimflug beginnen');tick(62);
 assert.equal(run('f.room'),'home');play('Ende');load();play('Schlussdialog','Ende','menu','Kapitel IV neu starten','Neu starten');

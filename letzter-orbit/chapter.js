@@ -47,14 +47,21 @@ function chapterObjects(){
   obj('beacon','Flugschreiber',[335,104,64,49],339,s.unlocked&&!has('core')&&!s.installed?'take':'open',
    s.unlocked?'Der Schreiber ist entriegelt.': 'Ein Ortungssender der KEPLER. Die Lampe blinkt dreimal, dann bleibt sie einen Takt dunkel.'),
   obj('plate','Lose Abdeckung',[405,116,55,40],415,'look',has('cable')||s.grounded?'Nur noch verbogenes Blech.':'Unter der Abdeckung ist ein geflochtenes Kupferband verschraubt.'),
+  ...(!seen('s4')?[obj('reserve','Notfach unter der Rampe',[125,134,41,27],192,'look','Ein Dreieck. Der elektrische Verschluss hat keinen Strom.')]:[]),
   obj('cross','Wracksteg',[442,155,38,38],454,'go','Hinter den Platten beginnt ein Metallsteg. Er führt über den Fluss.','exit')];
  return [
   obj('leave','Wracksteg',[0,146,34,46],28,'go','Durch das offene Tor hinaus auf den Ladesteg.','exit left'),
   obj('terminal','Hangarcomputer',[40,87,49,60],96,'use','Der grüne Bildschirm hat eine eigene Batterie.'),
-  obj('engine','Triebwerk',[101,68,57,47],124,'look',s.grounded?'Das Kupferband sitzt fest.':'Zwischen den Schrauben sprühen Funken. Da hing mal ein Kupferband.'),
+  obj('engine','Triebwerk',[96,66,62,54],124,'look',s.grounded?'Das Kupferband sitzt fest.':'Zwischen den Schrauben sprühen Funken. Da hing mal ein Kupferband.'),
   obj('shuttle','Landefähre MÖWE',[159,86,188,51],212,'look','Enna hat einen kleinen Vogel auf die Tragfläche gemalt. Die MÖWE. Sie hat es tatsächlich geschafft.'),
   obj('cockpit','Cockpit',[248,69,72,31],266,'use',s.installed?'Der Speicherchip sitzt im Flugrechner.':'Unter dem Fenster ist ein Schlitz für einen Speicherchip.'),
-  obj('power','Stromverteiler',[391,57,80,89],385,'use','Drei Schalter, aber nur Strom für zwei Geräte. Die Kühlung muss anbleiben.')];
+  ...(!s.plotted?[
+   obj('side','Handrad der Seitentür',[435,74,45,72],424,'look','Das Rad sitzt fest. Auf der anderen Seite ist alles still.'),
+   obj('service','Serviceklappe',[211,91,36,32],214,'look','Die Klappe ist gesperrt. Die Anzeige am Griff bleibt dunkel.'),
+   obj('airValve','Sauerstoffanschluss',[304,100,26,31],289,'look','Eine Buchse für eine zweite Sauerstoffleitung.')
+  ]:[]),
+  ...(!seen('s4')?[obj('platform','Ladehebel',[350,111,34,45],389,'look','Der Hebel ist blockiert. Der Ladeplattform fehlt Strom.')]:[]),
+  obj('power','Stromverteiler',[391,57,44,89],385,'use','Drei Schalter, aber nur Strom für zwei Geräte. Die Kühlung muss anbleiben.')];
 }
 function descend(){
  if(s.air<32)return say('Abstieg 12 %, Rückweg bis Kapsel 03 weitere 20 %. Erst in der Kapsel auftanken.',true);
@@ -195,6 +202,7 @@ function secondAction(id,v,item){
  const o=nearby().find(o=>o.id===id);
  if(o.default==='go'&&(item||v!=='go'))return say(item?o.look:verbReply(o,v));
  if(item==='scanner')return survey();
+ if(['side','service','airValve','platform','reserve'].includes(id))return say(item?'Das passt hier nicht.':o.look);
  if(id==='plate'&&item==='tool'){
   if(has('cable')||s.grounded)return say('Das Kupferband ist schon ausgebaut.');
   s.bag.push('cable');record('cable');tone(710);return say('Ein Stück Kupferband. Sogar die Löcher für die Schrauben sind noch heil.')
