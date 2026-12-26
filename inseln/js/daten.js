@@ -1,0 +1,75 @@
+// Alle Stellschrauben des Spiels. Hier kann man am leichtesten eingreifen.
+export const GUETER = {
+  fisch: { name: 'Fisch' }, holz: { name: 'Holz' }, stein: { name: 'Stein' },
+  korn: { name: 'Korn' }, brot: { name: 'Brot' }, wolle: { name: 'Wolle' },
+};
+export const GUT_IDS = Object.keys(GUETER);
+
+export const INSELN = {
+  tannhorn: { name: 'Tannhorn', art: 'Waldinsel', kann: ['fisch', 'holz'], karte: [58, 66],
+    text: 'Dichter Wald und volle Netze. Kein Stein, kein Acker.' },
+  witthall: { name: 'Witthall', art: 'Kreideinsel', kann: ['stein', 'wolle'], karte: [160, 140],
+    text: 'Weißer Stein und gute Weiden. Kein Baum, und die Fische meiden die Klippen.' },
+  halmerau: { name: 'Halmerau', art: 'Korninsel', kann: ['korn', 'fisch'], karte: [62, 218],
+    text: 'Schwerer Boden, goldene Felder. Holz und Stein müssen übers Wasser.' },
+};
+export const INSEL_IDS = Object.keys(INSELN);
+
+export const STUFEN = ['Hafen', 'Unterhang', 'Oberhang', 'Gipfel'];
+// Feste Bauplätze: [Höhenstufe, x-Mitte in der Szene]
+export const PLAETZE = [
+  [0, 101], [0, 139],
+  [1, 54], [1, 90], [1, 126], [1, 162],
+  [2, 62], [2, 96], [2, 130], [2, 164],
+  [3, 76], [3, 112], [3, 148],
+];
+
+// zeit = Arbeitszeit in Sekunden, gibt/nimmt pro Durchgang, leute = Arbeitskräfte
+export const GEBAEUDE = {
+  haus: { name: 'Wohnhaus', kosten: { holz: 6 }, stufen: [0, 1, 2, 3],
+    text: 'Platz für 4 Fischerleute. Sie ziehen ein, solange es Fisch gibt.' },
+  fischerei: { name: 'Fischerei', kosten: { holz: 6 }, stufen: [0], braucht: 'fisch',
+    zeit: 14, gibt: { fisch: 3 }, leute: 2, text: 'Fängt Fisch. Nur direkt am Wasser.' },
+  holzfaeller: { name: 'Holzfäller', kosten: { holz: 4 }, stufen: [1, 2, 3], braucht: 'holz',
+    zeit: 16, gibt: { holz: 3 }, leute: 2, text: 'Schlägt Holz und pflanzt nach.' },
+  steinbruch: { name: 'Steinbruch', kosten: { holz: 8 }, stufen: [1, 2, 3], braucht: 'stein',
+    zeit: 18, gibt: { stein: 3 }, leute: 2, text: 'Bricht Kreidestein aus der Wand.' },
+  schaeferei: { name: 'Schäferei', kosten: { holz: 6, stein: 4 }, stufen: [2, 3], braucht: 'wolle',
+    zeit: 18, gibt: { wolle: 2 }, leute: 2, text: 'Schafe mögen es weit oben. Gibt Wolle.' },
+  kornfeld: { name: 'Kornfeld', kosten: { holz: 5 }, stufen: [1, 2], braucht: 'korn',
+    zeit: 16, gibt: { korn: 3 }, leute: 2, winterruhe: true, text: 'Gibt Korn. Im Winter ruht der Acker.' },
+  baeckerei: { name: 'Bäckerei', kosten: { holz: 8, stein: 10 }, stufen: [0, 1, 2],
+    zeit: 13, nimmt: { korn: 2, holz: 1 }, gibt: { brot: 3 }, leute: 3, meister: true,
+    text: 'Backt aus 2 Korn und 1 Holz 3 Brote. Braucht 3 Handwerker.' },
+  lager: { name: 'Lagerhaus', kosten: { holz: 8, stein: 6 }, stufen: [0, 1],
+    text: 'Platz für 40 weitere Einheiten von jeder Ware. Das Schiff bringt dann auch mehr.' },
+  leuchtturm: { name: 'Leuchtturm', kosten: { holz: 50, stein: 50, brot: 30, wolle: 30 }, stufen: [3],
+    text: 'Das große Ziel. Braucht 18 Handwerker auf allen Inseln zusammen.' },
+};
+
+export const KOSTEN = {
+  siedeln: { holz: 10 }, aufwerten: { holz: 4, stein: 6 },
+  aufzug: { holz: 10, stein: 12 }, schiff: { holz: 30, stein: 20 },
+};
+export const HAUS_PLATZ = { 1: 4, 2: 6 };
+export const KONTOR_LEUTE = 4;
+export const LAGER_BASIS = 40, LAGER_PLUS = 40;
+export const LADERAUM = 24, LADERAUM_GROSS = 48;
+export const LEUCHTTURM_MEISTER = 18;
+
+// Verbrauch pro Kopf und Minute
+export const BEDARF = {
+  fischer: { fisch: 0.5 },
+  meister: { fisch: 0.25, wolle: 0.2, brot: 0.25 },
+  winterholz: 0.25,
+};
+
+export const JAHRESZEITEN = ['Frühling', 'Sommer', 'Herbst', 'Winter'];
+export const JAHRESZEIT_DAUER = 75;
+export const WIND_BASIS = [0.4, 1.7, 3.3, 4.9]; // Richtung, in die der Wind weht
+
+export const FAHRPLAN_VORSCHLAG = {
+  tannhorn: { fisch: 'holt', holz: 'holt', stein: 'bringt', wolle: 'bringt', brot: 'bringt' },
+  witthall: { fisch: 'bringt', holz: 'bringt', stein: 'holt', wolle: 'holt', brot: 'bringt' },
+  halmerau: { holz: 'bringt', stein: 'bringt', wolle: 'bringt', brot: 'holt' },
+};

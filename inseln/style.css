@@ -1,0 +1,75 @@
+@font-face { font-family: "Alegreya Sans"; font-weight: 500; font-display: swap; src: url(fonts/alegreya-sans-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya Sans"; font-weight: 800; font-display: swap; src: url(fonts/alegreya-sans-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Grenze Gotisch"; font-weight: 700; font-display: swap; src: url(fonts/grenze-gotisch-latin-700-normal.woff2) format("woff2"); }
+:root { --holz: #33241b; --holz2: #4a3426; --kante: #6e4e36; --perg: #efe3c4; --perg2: #e0cfa6; --tinte: #2a1f1a; --leise: #69543f; --rot: #a83f27; --blau: #245a78; --gruen: #4c6b2c; --gold: #ffd36b; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #1d1511; overscroll-behavior: none; }
+body { font: 500 17px/1.35 "Alegreya Sans", system-ui, sans-serif; color: var(--tinte); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+h1, h2 { font-family: "Grenze Gotisch", serif; font-weight: 700; line-height: 1; }
+.z { image-rendering: pixelated; vertical-align: -0.35em; flex: none; }
+#spiel { position: relative; display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 620px; margin: 0 auto; background: var(--holz); overflow: hidden; }
+
+#kopf { background: var(--holz); color: var(--perg); padding: calc(env(safe-area-inset-top) + 6px) 10px 6px; border-bottom: 3px solid var(--kante); }
+#zeile { display: flex; align-items: center; gap: 8px; }
+#ort { font-size: 27px; margin-right: auto; white-space: nowrap; }
+#zeit { font-size: 14px; line-height: 1.15; text-align: right; white-space: nowrap; color: #d9c79d; }
+#zeit .pfeil { display: inline-block; font-weight: 800; color: var(--gold); }
+#tempo, #menue { width: 46px; height: 44px; background: var(--holz2); border: 2px solid var(--kante); font-weight: 800; }
+#menue { display: grid; place-content: center; gap: 4px; } #menue i { width: 20px; height: 3px; background: var(--perg); }
+#waren { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 6px; }
+.ware { display: flex; align-items: center; justify-content: center; gap: 3px; height: 44px; background: var(--holz2); border: 2px solid transparent; font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; position: relative; }
+.ware.knapp { border-color: #d9694c; } .ware.voll { color: var(--gold); }
+.ware::after { content: ""; position: absolute; bottom: 2px; left: 50%; margin-left: -4px; border: 4px solid transparent; }
+.ware.auf::after { border-bottom-color: #a9c46c; border-top-width: 0; } .ware.ab::after { border-top-color: #e58a6c; border-bottom-width: 0; }
+
+#sicht { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: pan-y; background: #2f85a0; }
+#bild { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+#bild.links { animation: li .22s ease-out; } #bild.rechts { animation: re .22s ease-out; }
+@keyframes li { from { transform: translateX(45%); opacity: .3; } } @keyframes re { from { transform: translateX(-45%); opacity: .3; } }
+#stellen button.stelle { position: absolute; transform: translate(-50%, -100%); }
+.karteninsel { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: flex-end; justify-content: center; }
+.karteninsel span { background: var(--perg); border: 2px solid var(--holz); padding: 1px 8px 3px; font: 700 20px/1.1 "Grenze Gotisch", serif; white-space: nowrap; }
+.unbewohnt { position: absolute; left: 14px; right: 14px; bottom: 18%; background: var(--perg); border: 3px solid var(--holz); padding: 14px; text-align: center; }
+.unbewohnt h2 { font-size: 26px; } .unbewohnt p { margin: 4px 0 10px; }
+#meldung { position: absolute; left: 10px; right: 10px; top: 10px; background: var(--perg); border: 2px solid var(--holz); padding: 7px 12px; text-align: center; opacity: 0; transform: translateY(-8px); transition: .2s; pointer-events: none; }
+#meldung.da { opacity: 1; transform: none; }
+
+#fuss { background: var(--holz); border-top: 3px solid var(--kante); padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px); }
+#auftrag { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; text-align: left; background: var(--perg); padding: 4px 12px; border-bottom: 3px solid #b99f6c; }
+#auftrag b { font-weight: 800; flex: 1; line-height: 1.15; } #auftrag span { color: var(--leise); font-size: 15px; white-space: nowrap; }
+#wahl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; }
+#wahl button { height: 50px; color: #d9c79d; background: var(--holz2); border: 2px solid var(--kante); font-size: 16px; font-weight: 800; position: relative; padding: 0 2px; }
+#wahl button[aria-current="true"] { background: var(--perg); color: var(--tinte); border-color: var(--gold); }
+#wahl button.fremd:not([aria-current="true"]) { opacity: .72; font-weight: 500; }
+#wahl .hierschiff { position: absolute; top: 3px; right: 4px; width: 9px; height: 9px; background: var(--gold); border: 2px solid var(--holz); }
+
+#schleier { position: absolute; inset: 0; background: rgba(20, 13, 9, .45); }
+#blatt { position: absolute; left: 0; right: 0; bottom: 0; max-height: 78%; overflow-y: auto; overscroll-behavior: contain; background: var(--perg); border-top: 5px solid var(--kante); padding: 14px 14px calc(env(safe-area-inset-bottom) + 16px); animation: hoch .18s ease-out; outline: 0; }
+@keyframes hoch { from { transform: translateY(30%); } }
+.titel { display: flex; align-items: center; gap: 10px; position: sticky; top: -14px; margin: -14px -14px 8px; padding: 10px 14px 8px; background: var(--perg); z-index: 1; }
+.titel h2 { flex: 1; font-size: 29px; } .titel button { width: 46px; height: 44px; font-size: 26px; background: var(--perg2); }
+#blatt p { margin: 4px 0 10px; } .leise { color: var(--leise); font-size: 16px; }
+#blatt h3 { font-size: 17px; font-weight: 800; margin: 14px 0 6px; }
+.knopf { display: block; width: 100%; min-height: 50px; background: var(--blau); color: #fff; font-weight: 800; padding: 8px 12px; margin-top: 10px; border-bottom: 4px solid #163c52; }
+.knopf.zwei { background: var(--perg2); color: var(--tinte); border-color: #b99f6c; } .knopf.warn { background: var(--rot); border-color: #6d2616; }
+.knopf[aria-disabled="true"], .bau[aria-disabled="true"] { background: #d5c9ad; color: #65584a; border-color: #b8aa88; }
+.grund { display: block; font-size: 15px; font-weight: 500; }
+.bau { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; width: 100%; text-align: left; background: #f8f0d9; border: 2px solid #b99f6c; padding: 9px 11px; margin-top: 7px; }
+.bau b { font-weight: 800; font-size: 18px; } .bau small { grid-column: 1 / -1; font-size: 15.5px; line-height: 1.25; }
+.preis { display: inline-flex; gap: 8px; font-weight: 800; white-space: nowrap; flex-wrap: wrap; } .preis .zu { color: var(--rot); }
+.knopf .preis { margin-left: 6px; }
+.balken { height: 14px; background: #cbb98f; border: 2px solid var(--holz); } .balken i { display: block; height: 100%; background: var(--gruen); } .balken i.matt { background: #c07a2c; }
+.zeilen { display: grid; gap: 7px; } .zl { display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 10px; }
+.lade { display: grid; grid-template-columns: 1fr 48px 48px 1fr; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px solid #cdb98c; }
+.lade button, .stufen button { height: 46px; background: var(--blau); color: #fff; font-weight: 800; font-size: 19px; } .lade button:disabled { background: #d5c9ad; color: #8b7d68; }
+.lade > :last-child { text-align: right; font-weight: 800; } .lade > :first-child { font-weight: 800; }
+.plan { display: grid; grid-template-columns: 74px repeat(3, 1fr); gap: 4px; align-items: center; } .plan > b { font-weight: 800; font-size: 15px; text-align: center; }
+.plan button { height: 46px; background: #f8f0d9; border: 2px solid #b99f6c; font-size: 15px; font-weight: 800; }
+.plan .holt { background: var(--gruen); color: #fff; border-color: #33491c; } .plan .bringt { background: var(--blau); color: #fff; border-color: #163c52; } .plan .fremd { opacity: .55; }
+.schalter { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; border-bottom: 1px solid #cdb98c; text-align: left; } .schalter b { font-weight: 800; color: var(--blau); }
+#schiffleiste { position: absolute; left: 8px; right: 8px; bottom: 8px; background: var(--perg); border: 3px solid var(--holz); padding: 8px 10px; }
+#schiffleiste .preis { min-height: 24px; } #schiffleiste div.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #schiffleiste .knopf { margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { #bild, #blatt { animation: none !important; } #meldung { transition: none; } }

@@ -1,0 +1,193 @@
+// Steilküste einer Insel und die Seekarte
+import { PLAETZE, INSELN, INSEL_IDS, GEBAEUDE } from './daten.js';
+import { jahreszeit, tragezeit } from './modell.js';
+import { stift, wuerfel, leinwand } from './stift.js';
+import { gebaeude, figur, schiff } from './gebaeude.js';
+import { BILD_VON } from './zeichen.js';
+
+export const SB = 216, SH = 330; // Mindestmaß der Szene
+export const BODEN = [282, 224, 166, 108];
+const LINKS = [6, 10, 22, 34], RECHTS = [212, 211, 206, 201];
+const TREPPE = [0, 26, 36, 48], AUFZUG_X = 190, KONTOR_X = 52;
+const FARBEN = {
+  tannhorn: { gras: ['#6f9440', '#4f7a36', '#a8863a', '#e6ecee'], tief: ['#4d6f2f', '#375a29', '#7d5f28', '#b9c8d0'], fels: '#6e5d4e', hell: '#8c7863', dunkel: '#4c3f37' },
+  witthall: { gras: ['#93b45a', '#7da24c', '#b7a455', '#eef2f3'], tief: ['#6f8f43', '#5d803a', '#8c7a3b', '#c3d0d6'], fels: '#d9d5c6', hell: '#f3f0e4', dunkel: '#aeb0a6' },
+  halmerau: { gras: ['#a3b14c', '#b9ad4a', '#c0983e', '#eaeeea'], tief: ['#7b8a38', '#8f8436', '#8e6b2c', '#bec9ca'], fels: '#b07a4c', hell: '#cd9963', dunkel: '#7f5335' },
+};
+const HIMMEL = [['#8fc3d6', '#b5d9dc', '#dcebda'], ['#69b1d8', '#9accdf', '#d8ecdf'], ['#d08f5c', '#e6b377', '#f3dba5'], ['#8d9fb4', '#b1bfcb', '#d8dee0']];
+const MEER = [['#3f8290', '#2f6b7c', '#7fb8ba'], ['#2f85a0', '#216b88', '#7cc4cc'], ['#41707e', '#305a69', '#a9b99d'], ['#4f7285', '#3c5b6d', '#a5bcc6']];
+
+function baum(S, x, y, h, jz, rnd) {
+  const g = jz === 3 ? ['#3f5a4c', '#2f463c'] : jz === 2 ? ['#5a6b35', '#424f28'] : ['#3f6b3a', '#2c4f2d'];
+  S.r(x, y - 3, 1, 3, '#4a3222');
+  for (let j = 0; j < h; j++) { const w = 1 + ((j % 5) * 0.5 + j * 0.28); S.r(x - w, y - 2 - h + j, w, 1, g[0]); S.r(x, y - 2 - h + j, w + 1, 1, g[1]); }
+  if (jz === 3) { S.r(x - 1, y - 2 - h, 2, 2, '#fff'); S.r(x - 2, y - h + 3, 2, 1, '#fff'); if (rnd() > 0.4) S.r(x - 3, y - h + 8, 3, 1, '#fff'); }
+}
+function gelaende(id, jz, W, H) {
+  const c = leinwand(W, H), S = stift(c.getContext('2d')), P = FARBEN[id], rnd = wuerfel(INSEL_IDS.indexOf(id) * 91 + 5);
+  const ox = Math.round((W - SB) / 2), oy = H - SH;
+  const [h0, h1, h2] = HIMMEL[jz], meer = 286 + oy;
+  S.r(0, 0, W, H, h0); const m = Math.round(meer * 0.42), u = Math.round(meer * 0.75);
+  S.raster(0, m - 14, W, 7, h1, 4); S.raster(0, m - 7, W, 7, h1, 2); S.r(0, m, W, meer - m, h1);
+  S.raster(0, u - 14, W, 7, h2, 4); S.raster(0, u - 7, W, 7, h2, 2); S.r(0, u, W, meer - u, h2);
+  S.r(0, meer - 32, W, 32, MEER[jz][2]); S.raster(0, meer - 32, W, 3, h2, 3); S.raster(0, meer - 20, W, 20, MEER[jz][0], 3); // ferne See
+  S.r(0, meer, W, H - meer, MEER[jz][0]); S.raster(0, meer + 14, W, 6, MEER[jz][1], 2); S.r(0, meer + 20, W, H, MEER[jz][1]);
+  S.ctx.translate(ox, oy);
+  // Kuppe hinter dem Gipfel
+  const kuppe = [[LINKS[3] + 4, BODEN[3]]]; for (let x = 50; x <= 190; x += 14) kuppe.push([x, BODEN[3] - 14 - Math.sin((x - 40) / 50) * 13 - rnd() * 7]); kuppe.push([RECHTS[3] - 4, BODEN[3]]);
+  S.poly(kuppe, P.tief[jz]); S.poly(kuppe.map(([x, y]) => [x, Math.min(BODEN[3], y + 5)]), P.gras[jz]);
+  if (id === 'tannhorn') for (let i = 0; i < 26; i++) { const x = 48 + rnd() * 140; baum(S, x, BODEN[3] - 4 - rnd() * 12, 12 + rnd() * 9, jz, rnd); }
+  for (let e = 3; e >= 0; e--) {
+    const y = BODEN[e], L = LINKS[e], R = RECHTS[e], unten = e ? BODEN[e - 1] : 292;
+    const l2 = e ? L - 7 : L - 2, r2 = e ? R + 4 : R + 2, kl = [[L, y]], kr = [[R, y]];
+    for (let k = 1; k <= 6; k++) { const t = k / 6; kl.push([L + (l2 - L) * t + (rnd() - 0.5) * 5, y + (unten - y) * t]); kr.push([R + (r2 - R) * t + (rnd() - 0.5) * 5, y + (unten - y) * t]); }
+    S.poly([...kl, ...kr.reverse()], P.fels);
+    if (e) {
+      for (let k = 0; k < 34; k++) { // Schichten und Risse
+        const x = L + 4 + rnd() * (R - L - 12), yy = y + 8 + rnd() * (unten - y - 14), w = 4 + rnd() * 14;
+        S.r(x, yy, Math.min(w, R - x - 2), 1, rnd() > 0.5 ? P.hell : P.dunkel); if (rnd() > 0.6) S.r(x + 2, yy + 1, 1, 2 + rnd() * 6, P.dunkel);
+      }
+      S.raster(L + 2, y + 6, R - L - 4, 4, P.dunkel, 2); S.raster(R - 14, y + 8, 14, unten - y - 12, P.dunkel, 2);
+      if (id === 'witthall') for (let k = 0; k < 6; k++) S.raster(L + 8, y + 16 + k * 6, R - L - 30, 1, '#c4c2b6', 3);
+      // Treppe
+      const tx = TREPPE[e] - 12; S.r(tx - 2, y + 2, 11, unten - y - 4, P.dunkel);
+      for (let k = 0; k < unten - y - 4; k += 3) S.r(tx - 1 + ((k / 3) % 2), y + 2 + k, 8, 2, P.hell);
+    } else { S.r(L, y + 4, R - L, 2, '#8d7a63'); for (let x = L; x < R; x += 9) { S.r(x, y + 6, 8, 5, '#6b5c4d'); S.r(x, y + 6, 8, 1, '#93826c'); } }
+    // Grasnarbe
+    S.r(L - 1, y - 6, R - L + 2, 10, P.gras[jz]); S.r(L - 1, y + 3, R - L + 2, 2, P.tief[jz]);
+    for (let x = L; x < R; x += 2) if (rnd() > 0.45) S.r(x, y + 5, 2, 1 + rnd() * 3, P.tief[jz]);
+    S.raster(L, y - 6, R - L, 2, P.tief[jz], 4);
+    if (e) S.r(L + 6, y, R - L - 14, 1, jz === 3 ? '#cfd6d8' : '#b79a68');
+    else S.r(L, y - 5, R - L, 8, jz === 3 ? '#d6dbdc' : '#a8957a'), S.raster(L, y - 5, R - L, 8, '#8d7a63', 4);
+    if (jz < 2 && id !== 'halmerau') for (let k = 0; k < 9; k++) S.r(L + rnd() * (R - L), y - 5 + rnd() * 4, 1, 1, ['#f4e06a', '#f6f1e6', '#d8705a'][k % 3]);
+    if (id === 'tannhorn' && e) { baum(S, L + 3, y - 3, 15, jz, rnd); baum(S, R - 3, y - 2, 13, jz, rnd); }
+    if (id === 'halmerau' && e) for (let k = 0; k < 12; k++) { const x = L + rnd() * (R - L); S.r(x, y - 8, 1, 3, P.tief[jz]); S.r(x + 1, y - 9, 1, 2, P.gras[jz]); }
+    if (id === 'witthall' && e) for (let k = 0; k < 4; k++) S.kreis(L + 6 + rnd() * (R - L - 12), y - 5, 2 + rnd() * 1.5, k % 2 ? P.fels : P.dunkel, 2);
+  }
+  // Anleger
+  S.r(160, BODEN[0] - 1, 56, 3, '#8a6240'); S.r(160, BODEN[0] - 1, 56, 1, '#b58a5c'); for (let x = 163; x < 216; x += 10) S.r(x, BODEN[0] + 2, 2, 11, '#553620');
+  return c;
+}
+
+let speicher = {}, masse = '';
+function hintergrund(id, jz, W, H) {
+  if (masse !== `${W}x${H}`) { speicher = {}; masse = `${W}x${H}`; }
+  return (speicher[id + jz] ??= gelaende(id, jz, W, H));
+}
+function wellen(S, W, y0, y1, jz, z, sturm) {
+  const n = Math.round((W * (y1 - y0)) / 260), hell = MEER[jz][2], rnd = wuerfel(3);
+  for (let i = 0; i < n; i++) {
+    const y = y0 + rnd() * (y1 - y0), v = 2 + rnd() * 5, x = (rnd() * W + z * v * (sturm ? 3 : 1)) % (W + 20) - 10, a = Math.sin(z * 1.3 + i * 2);
+    if (a > -0.2) S.r(x, y, 3 + a * 5, 1, sturm && i % 3 === 0 ? '#f0f4f4' : hell);
+  }
+}
+function wetter(S, W, H, jz, z, sturm, ruhig) {
+  if (ruhig) return;
+  const rnd = wuerfel(9);
+  if (jz === 3) for (let i = 0; i < 46; i++) { const v = 9 + rnd() * 10, x = (rnd() * W + Math.sin(z + i) * 5 + z * 4) % W, y = (rnd() * H + z * v) % H; S.r(x, y, 1, 1, '#fff'); }
+  if (sturm) for (let i = 0; i < 60; i++) { const x = (rnd() * W + z * 90) % W, y = (rnd() * H + z * 210) % H; S.linie(x, y, x + 2, y + 5, '#b9cdd6'); }
+}
+
+// Weg vom Betrieb hinunter zum Kontor
+function weg(i, e, x) {
+  const p = [[x, BODEN[e]]];
+  for (let k = e; k > 0; k--) { const tx = i.aufzug ? AUFZUG_X : TREPPE[k] - 9; p.push([tx, BODEN[k]], [tx, BODEN[k - 1]]); }
+  p.push([KONTOR_X + 10, BODEN[0]]);
+  return p;
+}
+function punkt(p, t) {
+  const L = p.slice(1).map((q, n) => Math.hypot(q[0] - p[n][0], q[1] - p[n][1])); let r = t * L.reduce((a, b) => a + b, 0);
+  for (let n = 0; n < L.length; n++) { if (r <= L[n]) return [p[n][0] + ((p[n + 1][0] - p[n][0]) * r) / (L[n] || 1), p[n][1] + ((p[n + 1][1] - p[n][1]) * r) / (L[n] || 1)]; r -= L[n]; }
+  return p[p.length - 1];
+}
+const HALT = { voll: null, leute: 'leute', winter: null };
+
+export function zeichneInsel(ctx, W, H, s, id, z, opt = {}) {
+  const S = stift(ctx), i = s.inseln[id], jz = jahreszeit(s), ox = Math.round((W - SB) / 2), oy = H - SH;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(hintergrund(id, jz, W, H), 0, 0);
+  // Wolken und Möwen
+  for (let k = 0; k < 3; k++) { const x = ((k * 97 + z * (2 + k)) % (W + 70)) - 35, y = 16 + k * 19 + Math.max(0, oy * 0.4); S.kreis(x, y, 13, '#f5f3ea', 4); S.kreis(x + 9, y - 2, 9, '#f5f3ea', 5); S.kreis(x - 8, y + 1, 8, '#e4e6e0', 3); }
+  if (!opt.ruhig) for (let k = 0; k < 3; k++) { const x = ((k * 71 + z * 9) % (W + 30)) - 15, y = 46 + k * 13 + Math.sin(z * 0.8 + k) * 6 + Math.max(0, oy * 0.6), f = Math.sin(z * 7 + k) > 0 ? 1 : 0; S.r(x - 3, y - f, 3, 1, '#fff'); S.r(x + 1, y - f, 3, 1, '#fff'); S.r(x, y, 1, 1, '#5a6066'); }
+  ctx.translate(ox, oy);
+  if (i.besiedelt) {
+    if (i.aufzug) {
+      S.r(AUFZUG_X - 5, BODEN[3] - 12, 1, BODEN[0] - BODEN[3] + 12, '#553620'); S.r(AUFZUG_X + 5, BODEN[3] - 12, 1, BODEN[0] - BODEN[3] + 12, '#553620');
+      for (let y = BODEN[3] - 12; y < BODEN[0]; y += 14) { S.r(AUFZUG_X - 5, y, 11, 1, '#7b5233'); S.linie(AUFZUG_X - 5, y + 13, AUFZUG_X + 5, y + 1, '#7b5233'); }
+      const k = BODEN[0] - ((Math.sin(z * 0.6) + 1) / 2) * (BODEN[0] - BODEN[3]); S.r(AUFZUG_X, BODEN[3] - 14, 1, k - BODEN[3], '#2a1f1a'); S.r(AUFZUG_X - 4, k - 9, 9, 9, '#2a1f1a'); S.r(AUFZUG_X - 3, k - 8, 7, 7, '#a5754a'); S.r(AUFZUG_X - 6, BODEN[3] - 16, 13, 3, '#66727a');
+    }
+    const o = { z, jz, winter: jz === 3, licht: jz === 3 || s.sturm > 0 };
+    for (let n = PLAETZE.length - 1; n >= 0; n--) {
+      const [e, x] = PLAETZE[n], b = i.plaetze[n], y = BODEN[e];
+      if (opt.wahl === n) { S.r(x - 17, y + 1, 34, 1, '#ffd36b'); S.r(x - 17, y - 4, 1, 5, '#ffd36b'); S.r(x + 16, y - 4, 1, 5, '#ffd36b'); }
+      if (!b) { S.r(x - 13, y - 1, 2, 2, '#f0e6cc'); S.r(x + 11, y - 1, 2, 2, '#f0e6cc'); S.r(x - 13, y - 8, 2, 2, '#f0e6cc'); S.r(x + 11, y - 8, 2, 2, '#f0e6cc'); S.r(x, y - 9, 1, 8, '#553620'); S.r(x - 4, y - 13, 9, 6, '#553620'); S.r(x - 3, y - 12, 7, 4, '#d9b67a'); S.r(x, y - 12, 1, 4, '#553620'); S.r(x - 1.5, y - 10.5, 3, 1, '#553620'); continue; }
+      const aktiv = GEBAEUDE[b.typ].zeit && !b.halt && b.phase === 'arbeit';
+      gebaeude(S, b.typ === 'haus' ? 'haus' + b.stufe : b.typ, x, y, { ...o, b, aktiv });
+      if (b.halt) blase(S, x, y - 34, b.halt, z);
+    }
+    gebaeude(S, 'kontor', KONTOR_X, BODEN[0], o);
+    i.plaetze.forEach((b, n) => {
+      if (b?.phase !== 'trage' || !tragezeit(i, 0)) return;
+      const [e, x] = PLAETZE[n], [px, py] = punkt(weg(i, e, x), Math.min(1, b.p));
+      figur(S, px, py + 2, GEBAEUDE[b.typ].meister ? '#c4532f' : '#3f7189', z * 4, BILD_VON[Object.keys(GEBAEUDE[b.typ].gibt)[0]]);
+    });
+    const n = i.plaetze.reduce((m, b) => m + (b?.leute || 0), 2); // Spaziergänger
+    for (let k = 0; k < Math.min(9, 1 + (n >> 1)); k++) { const e = k % 4 && i.plaetze.some((b, q) => b && PLAETZE[q][0] === k % 4) ? k % 4 : 0, L = LINKS[e] + 16, w = 150 - e * 10; figur(S, L + ((Math.sin(z * 0.09 * (1 + (k % 3) * 0.3) + k * 2.1) + 1) / 2) * w, BODEN[e] + 3, ['#8a4b5c', '#4d6b8a', '#6b7d3c', '#a8763a'][k % 4], z * 3 + k); }
+  }
+  // Schiff am Anleger, beim Ab- und Anlegen gleitet es aus dem Bild
+  const sch = s.schiff; let sx = null;
+  if (sch.ort === id) sx = 0; else if (sch.von === id && sch.p < 0.3) sx = (sch.p / 0.3) ** 1.5 * 150; else if (sch.ziel === id && sch.p > 0.7) sx = ((1 - sch.p) / 0.3) ** 1.5 * 150;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  wellen(S, W, 292 + oy, H, jz, z, s.sturm > 0);
+  if (sx !== null) { const y = 303 + oy + Math.round(Math.sin(z * 1.4) * 1.2); schiff(S, ox + 186 + sx, y, { segel: !sch.ort, gross: sch.gross, links: sch.ziel === id }); S.r(ox + 164 + sx, y + 5, 44, 1, MEER[jz][2]); }
+  i.plaetze.forEach((b, n) => { // Leuchtfeuer
+    if (b?.typ !== 'leuchtturm') return;
+    const x = ox + PLAETZE[n][1], y = BODEN[3] - 47 + oy, a = z * 0.9, l = Math.cos(a) * 140;
+    ctx.globalAlpha = 0.3; S.poly([[x, y - 1], [x + l, y - 14], [x + l, y + 14], [x, y + 1]], '#ffe9a0'); ctx.globalAlpha = 1;
+  });
+  wetter(S, W, H, jz, z, s.sturm > 0, opt.ruhig);
+}
+function blase(S, x, y, halt, z) {
+  y += Math.sin(z * 3 + x) > 0 ? 0 : 1;
+  S.r(x - 7, y - 7, 14, 13, '#2a1f1a'); S.r(x - 6, y - 6, 12, 11, '#f4ead0'); S.r(x - 1, y + 6, 3, 2, '#2a1f1a');
+  const b = BILD_VON[halt] || BILD_VON[HALT[halt]];
+  if (b) S.ctx.drawImage(b, Math.round(x) - 6, Math.round(y) - 7);
+  else if (halt === 'winter') { S.r(x - 4, y - 1, 9, 1, '#4f7f9c'); S.r(x, y - 5, 1, 9, '#4f7f9c'); S.linie(x - 3, y - 4, x + 3, y + 2, '#4f7f9c'); S.linie(x - 3, y + 2, x + 3, y - 4, '#4f7f9c'); }
+  else for (let k = 0; k < 3; k++) S.r(x - 4, y + 2 - k * 3, 8, 2, '#b5492e');
+}
+
+// ---------- Seekarte ----------
+export const KB = 216, KH = 272;
+export function zeichneKarte(ctx, W, H, s, z, opt = {}) {
+  const S = stift(ctx), jz = jahreszeit(s), ox = Math.round((W - KB) / 2), oy = (opt.oy || 0) - 8;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  S.r(0, 0, W, H, MEER[jz][1]); S.raster(0, 0, W, H, MEER[jz][0], 4);
+  wellen(S, W, 0, H, jz, z, s.sturm > 0);
+  if (!opt.ruhig) for (let k = 0; k < 16; k++) { // Windstriche
+    const t = (z * (s.sturm > 0 ? 0.5 : 0.2) + k * 0.37) % 1, q = wuerfel(k + 1), a = s.wind, L = 12 * Math.sin(t * Math.PI);
+    const x = q() * W + Math.cos(a) * (t - 0.5) * 70, y = q() * H + Math.sin(a) * (t - 0.5) * 70; S.linie(x, y, x + Math.cos(a) * L, y + Math.sin(a) * L, '#e9f3f1');
+  }
+  ctx.translate(ox, oy);
+  const sch = s.schiff, best = INSEL_IDS.filter((id) => s.inseln[id].besiedelt);
+  if (sch.auto || sch.ziel) for (const [a, b] of sch.auto ? best.map((id, n) => [id, best[(n + 1) % best.length]]) : [[sch.von, sch.ziel]]) {
+    const [ax, ay] = INSELN[a].karte, [bx, by] = INSELN[b].karte, n = Math.hypot(bx - ax, by - ay) / 7;
+    for (let k = 3; k < n - 2; k++) S.r(ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n, 2, 2, '#f0e6cc');
+  }
+  for (const id of INSEL_IDS) {
+    const [x, y] = INSELN[id].karte, P = FARBEN[id], q = wuerfel(INSEL_IDS.indexOf(id) + 20);
+    const form = (r, dy = 0) => { const w = wuerfel(INSEL_IDS.indexOf(id) * 7 + 2); return Array.from({ length: 14 }, (_, k) => { const a = (k / 14) * 6.283, f = r * (0.8 + w() * 0.35); return [x + Math.cos(a) * f, y + dy + Math.sin(a) * f * 0.72]; }); };
+    S.poly(form(39, 3), MEER[jz][2]); S.poly(form(34, 4), P.dunkel); S.poly(form(34), P.fels); S.poly(form(31, -2), P.gras[jz]); S.poly(form(20, -7), P.dunkel); S.poly(form(20, -11), P.gras[jz]); S.poly(form(10, -15), P.dunkel); S.poly(form(10, -18), P.gras[jz]);
+    if (id === 'tannhorn') for (let k = 0; k < 11; k++) baum(S, x - 21 + q() * 42, y - 8 + q() * 16, 7 + q() * 3, jz, q);
+    if (id === 'witthall') for (let k = 0; k < 6; k++) S.r(x - 20 + q() * 38, y - 6 + q() * 14, 4, 2, P.hell);
+    if (id === 'halmerau') for (let k = 0; k < 4; k++) { const a = x - 21 + k * 11; S.r(a, y + 1 + (k % 2) * 4, 9, 6, jz === 3 ? '#cdb58d' : '#dcae3c'); S.r(a, y + 3 + (k % 2) * 4, 9, 1, '#b3821f'); }
+    if (s.inseln[id].besiedelt) { S.r(x + 6, y - 5, 9, 6, '#2a1f1a'); S.r(x + 7, y - 4, 7, 4, '#e9dcbd'); S.poly([[x + 5, y - 5], [x + 10.5, y - 10], [x + 16, y - 5]], '#b5492e'); S.r(x + 18, y - 14, 1, 15, '#2a1f1a'); S.r(x + 19, y - 14, 6, 4, '#c4532f'); }
+    if (s.inseln[id].plaetze.some((b) => b?.typ === 'leuchtturm')) { S.r(x - 2, y - 32, 5, 14, '#f6f1e6'); S.r(x - 2, y - 28, 5, 3, '#b5492e'); S.kreis(x, y - 34, 3 + Math.sin(z * 3), '#ffd36b'); }
+  }
+  let x, y, links = false;
+  if (sch.ziel) { const [ax, ay] = INSELN[sch.von].karte, [bx, by] = INSELN[sch.ziel].karte, t = 0.16 + Math.min(1, sch.p) * 0.68; x = ax + (bx - ax) * t; y = ay + (by - ay) * t + 8; links = bx < ax; }
+  else { [x, y] = INSELN[sch.ort].karte; x += sch.ort === 'witthall' ? -36 : 38; y += 22; links = sch.ort === 'witthall'; }
+  y += Math.round(Math.sin(z * 1.6));
+  schiff(S, x, y, { segel: !!sch.ziel, gross: sch.gross, links });
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  wetter(S, W, H, jz, z, s.sturm > 0, opt.ruhig);
+}
