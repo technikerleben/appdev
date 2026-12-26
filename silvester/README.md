@@ -42,11 +42,13 @@ Der Speicher verwendet weiter den Schlüssel `wichtel-alarm-spielstand-v2` und s
 
 ## Medien und Einstellungen
 
-Funki und Pumpernickel sprechen mit vorproduzierten deutschen Piper-Stimmen. Beim Countdown sprechen sie abwechselnd, ab drei gemeinsam. Der Ton richtet sich nach dem Takt der angezeigten Zahlen. Fehlende Aufnahmen ersetzt nach Möglichkeit eine einzelne Browserstimme. Die MP3-Dateien liegen unter `assets/audio/stimmen/<Zeilen-ID>.mp3`. Die Vorlagen einschließlich der dynamisch ausgewählten Tipps stehen in `LINES` in `js/texte.js`. Alle übrigen Kommentare und die Vorlesefunktion für die Antwortauswahl verwenden weiterhin die Browserstimme.
+Funki und Pumpernickel sprechen mit in ElevenLabs (Eleven v3) aufgenommenen Stimmen. Die vier Sammelaufnahmen wurden an den Pausen automatisch in die einzelnen Zeilen geschnitten und auf etwa −16 LUFS angeglichen. Beim Countdown sprechen sie abwechselnd, ab drei gemeinsam. Der Ton richtet sich nach dem Takt der angezeigten Zahlen. Fehlende Aufnahmen ersetzt nach Möglichkeit eine einzelne Browserstimme. Die MP3-Dateien liegen unter `assets/audio/stimmen/<Zeilen-ID>.mp3`. Die Vorlagen einschließlich der dynamisch ausgewählten Tipps stehen in `LINES` in `js/texte.js`. Alle übrigen Kommentare und die Vorlesefunktion für die Antwortauswahl verwenden weiterhin die Browserstimme.
 
 In `js/speech.js` ist `VOICE_MODE` auf `hybrid` gesetzt. Wenn eine Aufnahme fehlt oder nicht rechtzeitig lädt, springt die Browserstimme ein. Die Modi `tts` und `audio` stehen für reine Browserstimmen bzw. reine Aufnahmen bei den Dialogen zur Verfügung. Beim Spielen ist keine Verbindung zu einem Sprachdienst für die MP3s erforderlich.
 
-### Stimmen neu erzeugen
+### Ersatzstimmen mit Piper erzeugen
+
+Die früheren Piper-Aufnahmen liegen in der Git-Geschichte. Für einzelne neue Zeilen ohne ElevenLabs funktioniert weiterhin das Skript.
 
 Die Modelle stammen aus [rhasspy/piper-voices auf Hugging Face](https://huggingface.co/rhasspy/piper-voices). Die Modellkarten nennen CC0 als Lizenz der jeweiligen Trainingsdatensätze. Die Tonhöhe und das Sprechtempo sind für die Figuren angepasst.
 
