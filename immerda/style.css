@@ -1,0 +1,70 @@
+@font-face { font-family: Bangers; src: url(fonts/bangers-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Comic Neue"; src: url(fonts/comic-neue-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Comic Neue"; font-weight: 700; src: url(fonts/comic-neue-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+:root { --tusche: #1d1626; --papier: #fff8e6; --gelb: #f7c93e; --rot: #d3322b; --lila: #4b2f6b; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--tusche); color: var(--tusche); font: 400 17px/1.4 "Comic Neue", "Comic Sans MS", sans-serif; overscroll-behavior: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: var(--papier); border: 3px solid var(--tusche); border-radius: 5px 9px 4px 10px; padding: 7px 13px; min-height: 44px; font-weight: 700; touch-action: manipulation; }
+@media (hover: hover) { button:hover { background: var(--gelb); } .rot:hover { background: #a9211c; } .ding:hover .feld { stroke: #fff; stroke-width: 6; stroke-dasharray: 12 9; fill: #ffffff22; } #rede:hover { background: var(--papier); } #rede.erzaehlt:hover { background: #ffe9a8; } }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 4px solid #2aa7ff; outline-offset: 2px; }
+h1, h2, h3 { font-family: Bangers, sans-serif; font-weight: 400; letter-spacing: .03em; line-height: 1.1; margin: 0; }
+.rot { background: var(--rot); color: #fff; }
+
+#spiel { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#kopf { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: 7px 10px; background: var(--gelb); border-bottom: 4px solid var(--tusche); }
+#ort { font-size: 1.6rem; transform: rotate(-1.2deg); } #ort small { font: 700 .85rem "Comic Neue"; letter-spacing: 0; margin-left: 6px; }
+nav { display: flex; gap: 6px; flex-wrap: wrap; } nav button { padding: 4px 10px; }
+#buehne { position: relative; overflow: hidden; }
+#rolle { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; display: flex; scrollbar-width: none; } #rolle::-webkit-scrollbar { display: none; }
+#szene { height: 100%; flex: none; margin: auto; display: block; }
+.ding { cursor: pointer; outline: none; }
+.feld { fill: transparent; stroke: none; }
+  .ding:focus-visible .feld, .zeigen .feld { stroke: #fff; stroke-width: 6; stroke-dasharray: 12 9; fill: #ffffff22; }
+.waehlt .ding { cursor: crosshair; }
+.pfeil { position: absolute; top: 42%; min-width: 44px; height: 60px; padding: 0; opacity: .92; } .links { left: 6px; } .rechts { right: 6px; }
+#wahl { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: 5px; background: var(--papier); border: 4px solid var(--tusche); border-radius: 14px 9px 16px 8px; padding: 9px; min-width: 170px; max-width: 250px; box-shadow: 5px 6px 0 #1d162699; }
+#wahl b { font: 1.2rem Bangers; letter-spacing: .03em; padding: 0 4px; }
+#rede { position: absolute; z-index: 4; left: 50%; bottom: 10px; width: min(760px, calc(100% - 20px)); transform: translateX(-50%); display: flex; gap: 12px; align-items: center; text-align: left; background: var(--papier); border: 4px solid var(--tusche); border-radius: 16px 10px 18px 9px; padding: 10px 14px; font-weight: 400; font-size: 1.08rem; box-shadow: 5px 6px 0 #1d162699; }
+#rede svg, #rede img { width: 74px; height: 92px; flex: none; } #rede b { display: block; font: 1.15rem Bangers; letter-spacing: .03em; color: var(--rot); } #rede i { margin-left: auto; font-style: normal; font-weight: 700; align-self: end; }
+#rede.erzaehlt { background: #ffe9a8; }
+#tasche { background: var(--lila); border-top: 4px solid var(--tusche); padding: 6px 8px; min-height: 86px; }
+#aktiv { color: #fff; display: flex; align-items: center; gap: 8px; min-height: 0; } #aktiv:not(:empty) { margin-bottom: 6px; } #aktiv span { flex: 1; } #aktiv button { min-height: 44px; padding: 3px 10px; }
+#inventar { display: flex; gap: 6px; overflow-x: auto; } #inventar p { color: #d9c9ea; margin: 14px 6px; }
+#inventar button { width: 66px; height: 66px; flex: none; padding: 4px; } #inventar button[aria-pressed=true] { background: var(--gelb); box-shadow: 0 0 0 3px #fff; } #inventar svg, #inventar img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+
+dialog { border: 5px solid var(--tusche); border-radius: 18px 11px 20px 10px; background: var(--papier); color: inherit; padding: 18px; width: min(720px, calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 20px); overflow: auto; }
+dialog::backdrop { background: #1d1626c9; }
+dialog > header { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 12px; } dialog h2 { font-size: 1.8rem; }
+dialog p { margin: 8px 0; }
+.reihe { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .mitte { justify-content: center; }
+.liste { display: grid; gap: 8px; } .liste button { text-align: left; }
+.leise { color: #665a6e; } .meldung { min-height: 1.5em; font-weight: 700; color: var(--rot); }
+.gross { font: 2.2rem Bangers; letter-spacing: .12em; }
+dialog input[type=text], dialog textarea, dialog select { width: 100%; background: #fff; border: 3px solid var(--tusche); border-radius: 6px; padding: 9px; font-size: 1.05rem; min-height: 44px; }
+dialog svg { max-width: 100%; display: block; }
+.zug { width: 52px; border-radius: 6px; padding: 0; background: linear-gradient(#0000 0 0), var(--papier); } .zug span { display: block; width: 6px; margin: 0 auto; background: var(--tusche); } .zug u { display: block; text-decoration: none; background: var(--gelb); border: 3px solid var(--tusche); border-radius: 50%; width: 30px; height: 30px; margin: 0 auto 8px; line-height: 24px; }
+.stift { width: 34px; height: 90px; background: #b8862a; border: 3px solid var(--tusche); border-radius: 6px 6px 2px 2px; text-align: center; color: #fff; transition: transform .15s; align-self: end; } .stift.hoch { transform: translateY(-34px); background: var(--rot); } .stifte { padding-top: 40px; }
+.rad { display: grid; justify-items: center; } .rad output { font: 2.6rem Bangers; background: #fff; border: 3px solid var(--tusche); width: 60px; text-align: center; margin: 4px 0; }
+.bahnen { display: flex; justify-content: center; } .bahnen button { padding: 0; width: 19%; max-width: 110px; border-radius: 0; margin-left: -3px; background: #e8a93a; }
+.rahmen { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; } .rahmen button { padding: 2px; aspect-ratio: 3/4; background: #e0b040; font-size: .8rem; overflow: hidden; } .rahmen svg, .rahmen img { width: 100%; height: 78%; }
+.fotos button { width: 92px; padding: 4px; font-size: .85rem; } .fotos svg, .fotos img { width: 70px; height: 84px; margin: auto; display: block; } button.an { background: var(--gelb); box-shadow: 0 0 0 3px var(--rot); }
+.seite { background: #fff; border: 3px solid var(--tusche); padding: 12px; margin: 8px 0; line-height: 2.1; } .wort { min-height: 34px; padding: 1px 5px; border-width: 0 0 2px; border-radius: 0; background: none; font-weight: 400; } .wort.da { background: var(--gelb); }
+.reiter { margin-bottom: 12px; } .reiter [aria-selected=true] { background: var(--gelb); }
+.notiz { border-left: 6px solid var(--gelb); padding: 4px 10px; margin: 9px 0; } .notiz small { color: #665a6e; display: block; } .notiz p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 2px 0; }
+table { border-collapse: collapse; width: 100%; } th, td { border: 2px solid var(--tusche); padding: 5px; text-align: center; } th:first-child { text-align: left; } td button { width: 100%; padding: 0; border: 0; background: none; font-size: 1.4rem; }
+.personen { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 9px; } .personen button { text-align: center; } .personen svg, .personen img { width: 90px; height: 110px; margin: auto; display: block; }
+.probe { display: grid; grid-template-columns: 1fr 1.4fr; align-items: center; gap: 8px; width: 100%; text-align: left; margin: 6px 0; } .probe svg { width: 100%; background: #123c44; } div.probe { font-weight: 700; padding: 7px 13px; }
+#titel { text-align: center; } #titel h1 { font-size: clamp(2rem, 8vw, 3.4rem); color: var(--rot); transform: rotate(-2deg); } #titel h1 span { display: block; font-size: .62em; color: var(--tusche); } #titel svg, #titel img { max-height: 38dvh; margin: 0 auto; }
+.schalter { display: inline-flex; border: 3px solid var(--tusche); border-radius: 8px; overflow: hidden; } .schalter button { border: 0; border-radius: 0; } .schalter [aria-pressed=true] { background: var(--tusche); color: #fff; }
+.karte text { font-family: Bangers; } .karte .raum { cursor: pointer; } .karte .raum:focus-visible path { stroke: #2aa7ff; stroke-width: 8; }
+.nebel { animation: treib 9s ease-in-out infinite alternate; } @keyframes treib { to { transform: translateX(16px); } }
+.pendel { animation: pendel 1.6s ease-in-out infinite alternate; transform-origin: 64px 146px; } @keyframes pendel { from { transform: rotate(8deg); } to { transform: rotate(-8deg); } }
+.kopf { animation: nick 3.4s ease-in-out infinite alternate; } @keyframes nick { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg) translateY(2px); } }
+.feuer { animation: flacker .5s steps(2) infinite alternate; } @keyframes flacker { to { transform: translateY(2px) skewX(1.5deg); } }
+.dampf { animation: dampf 2.4s ease-in-out infinite alternate; } @keyframes dampf { to { transform: translateY(-8px); opacity: .5; } }
+@media (max-width: 600px) { #ort { font-size: 1.35rem; } nav { width: 100%; } nav { flex-wrap: nowrap; gap: 4px; } nav button { flex: 1 1 auto; padding: 2px 3px; font-size: .84rem; border-width: 2px; } #rede { font-size: 1rem; } #rede svg, #rede img { width: 58px; height: 74px; } dialog { padding: 13px; } th, td { font-size: .85rem; } .zug { width: 46px; } }
+@media (max-height: 480px) { #tasche { min-height: 62px; padding: 4px 8px; } #inventar button { width: 48px; height: 48px; min-height: 48px; } #inventar p { margin: 8px 6px; } #kopf { padding: 3px 8px; } #ort { font-size: 1.25rem; } #tasche:has(#aktiv:not(:empty)) { display: flex; gap: 10px; align-items: center; } #tasche:has(#aktiv:not(:empty)) #inventar { flex: 1; } #aktiv:not(:empty) { margin: 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -1,0 +1,107 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const lade = async () => {
+  const [L, H, T, R, K, B] = await Promise.all(['logik', 'handlung', 'texte', 'raeume', 'kunst', 'bilder'].map(n => import(`../immerda/js/${n}.js`)));
+  return { L, H, T, R, K, B };
+};
+const sicht = (R, S) => R.RAEUME[S.raum].dinge.filter(d => !d[6] || d[6](S)).map(d => d[0]);
+
+// Spielt blind: probiert in zufälliger Reihenfolge alles, was sichtbar ist.
+// Richtige Rätseleingaben gibt es nur, wenn das Spiel die Nahaufnahme öffnet.
+function spiele({ L, H, R, T }, saat) {
+  let x = saat; const wuerfel = n => (x = (x * 48271) % 2147483647) % n;
+  const S = L.neu(), offen = [];
+  const auf = out => { for (const e of out) if (e.zeig) loese(e.zeig, e.x); };
+  const loese = (z, wer) => {
+    const g = (n, w) => { const r = L.RAETSEL[n](S, w); assert.ok(r.ok, n); auf(r.out); };
+    if (z === 'klingel') { if (S.f.kurbel_drin) g('klingel', L.MELODIE); }
+    if (z === 'parole') { if (L.hat(S, 'scheibe') && S.f.katzen?.length === 7) g('parole', 'mammut '); }
+    if (z === 'tapete' && !S.f.tapete) g('tapete', L.TAPETENBAHN);
+    if (z === 'ahnen' && S.fotos.length === 5 && !L.offen(S, 'labor')) g('ahnen', L.AHNEN);
+    if (z === 'kammer' && L.hat(S, 'skizze_o') && L.hat(S, 'skizze_u') && !L.offen(S, 'kammer')) g('kammer', '2814');
+    if (z === 'koffer' && !S.f.koffer && S.gefragt.includes('u6')) g('koffer', '159');
+    if (z === 'platte' && !S.f.lola_alibi) g('platte', 78);
+    if (z === 'spiegel' && !S.f.ilvy_alibi) g('spiegel', 1);
+    if (z === 'probe' && !S.f.wasser && ['probe', 'eis_d'].every(i => S.f.laborprobe.includes(i))) g('probe', 'eis_d');
+    if (z === 'buch' && !S.f.flieger) g('buch');
+    if (z === 'gespraech') for (const t of T.GESPRAECH[wer].themen) if (!t.wenn || t.wenn(S)) { if (!S.gefragt.includes(t.id)) S.gefragt.push(t.id); if (t.id === 'l5') g('idee', 'filter'); }
+  };
+  for (let n = 0; n < 60000; n++) {
+    const w = wuerfel(10), dinge = sicht(R, S), d = dinge[wuerfel(dinge.length)];
+    if (w < 6) { const v = L.verben(d).filter(v => v !== 'tipp'); if (v.length) auf(L.tu(S, d, v[wuerfel(v.length)])); }
+    else if (w < 8 && S.inv.length) auf(L.gib(S, S.inv[wuerfel(S.inv.length)], d));
+    else if (w === 8 && S.inv.length > 1) auf(L.kombiniere(S, S.inv[wuerfel(S.inv.length)], S.inv[wuerfel(S.inv.length)]));
+    else if (S.inv.includes('glocke_ok')) { const z = L.kontext(S); H.SELBST.glocke_ok(S, z); }
+    if (S.f.uhr && S.f.lola_alibi && S.f.ilvy_alibi && S.f.schrift && Object.values(L.beweise(S)).every(Boolean)) return { S, n };
+  }
+  return { S, n: -1 };
+}
+
+test('Immerda: Fall ist in jeder gewürfelten Reihenfolge vollständig lösbar', async () => {
+  const m = await lade();
+  for (let s = 1; s <= 60; s++) {
+    const { S, n } = spiele(m, s * 7919);
+    assert.ok(n > 0, `Startwert ${s} bleibt hängen: ${JSON.stringify(S)}`);
+    assert.equal(m.L.beschuldige(S, 'gerda').art, 'bestes');
+  }
+});
+
+test('Immerda: Leicht verzeiht einen Irrtum, Schwer keinen', async () => {
+  const { L } = await lade();
+  const a = L.neu('leicht');
+  assert.equal(L.beschuldige(a, 'uwe').art, 'daneben');
+  assert.equal(L.beschuldige(a, 'leopold').art, 'verloren');
+  assert.equal(L.beschuldige(L.neu('schwer'), 'uwe').art, 'verloren');
+  const c = L.neu('schwer');
+  assert.equal(L.beschuldige(c, 'nils').art, 'nils');
+  assert.equal(c.fehler, 0);
+  assert.equal(L.beschuldige(c, 'gerda').art, 'glueck');
+});
+
+test('Immerda: Ohne laufende Uhr gibt es nicht das beste Ende', async () => {
+  const { L } = await lade(), S = L.neu();
+  Object.assign(S.f, { gelaeutet: true, wasser: true, handschuh: true, koffer: true, flieger: true });
+  assert.equal(L.beschuldige(S, 'gerda').art, 'geloest');
+});
+
+test('Immerda: Falsche Eingaben öffnen nichts', async () => {
+  const { L } = await lade(), S = L.neu(), vorher = JSON.stringify(S);
+  for (const [n, w] of [['klingel', [1, 2, 3, 4, 5]], ['parole', 'KATZE'], ['tapete', 1], ['ahnen', ['uwe', 'nils', 'lola', 'horst', 'leopold']], ['kammer', '0000'], ['koffer', '149'], ['platte', 33], ['spiegel', 11], ['probe', 'eis_h'], ['idee', 'telefon']]) assert.equal(L.RAETSEL[n](S, w).ok, false, n);
+  assert.equal(JSON.stringify(S), vorher);
+});
+
+test('Immerda: Karte verrät keine unbekannten Orte und führt nicht durch verschlossene Türen', async () => {
+  const { L } = await lade(), S = L.neu();
+  assert.deepEqual(Object.keys(S.orte).sort(), ['flur', 'herren', 'kueche', 'wohn']);
+  for (const r of ['musik', 'kind', 'draussen', 'labor', 'kammer']) assert.equal(L.reise(S, r), false);
+});
+
+test('Immerda: Buchchiffre, Parole und Texte passen zusammen', async () => {
+  const { L, H, T, R, K } = await lade();
+  assert.equal(L.BUCHCODE.map(([s, w]) => L.woerter(L.TAGEBUCH[s - 1])[w - 1]).join(' '), 'Heute halte ich Die Uhr an Sie bekommt keinen Montag');
+  assert.equal(L.geheim('MAMMUT'), 'THTTBA');
+  const S = L.neu();
+  for (const [raum, r] of Object.entries(R.RAEUME)) {
+    for (const [id] of r.dinge) assert.ok(L.verben(id).length, `${id} hat keine Aktion`);
+    assert.ok(!/undefined|NaN/.test(K.szene(raum, S, (i, n, a) => a)), raum);
+  }
+  for (const i of Object.keys(T.DINGE)) assert.ok(!/undefined|NaN/.test(K.icon(i)), i);
+  for (const [i, z] of Object.entries(H.GIB)) { assert.ok(T.DINGE[i], i); for (const k of Object.keys(z)) assert.ok(H.AKTION[k], k); }
+});
+
+test('Immerda: Platzhalter lassen sich einzeln durch Bilder ersetzen', async () => {
+  const { L, K, B } = await lade(), S = L.neu(), male = () => K.szene('kueche', S, (i, n, a) => `<i id="${i}">${a}</i>`);
+  Object.assign(B.BILDER, { 'raum/kueche': 'bilder/k.webp', 'figur/gerda': 'bilder/g.webp', 'ding/herd': '' });
+  const s = male();
+  assert.match(s, /href="bilder\/k.webp"/); assert.match(s, /href="bilder\/g.webp"/);
+  assert.match(s, /id="herd"><g[^>]*><rect class="feld"/);
+  for (const k of Object.keys(B.BILDER)) delete B.BILDER[k];
+  assert.ok(!male().includes('<image'));
+});
+
+test('Immerda: Beschädigte Spielstände werden verworfen, gute bleiben', async () => {
+  const { L } = await lade();
+  for (const t of [null, '', '{', '{"v":1}', '{"v":1,"raum":"keller"}', '{"v":2,"raum":"flur"}']) assert.equal(L.lade(t), null);
+  const S = L.neu(); S.inv.push('kurbel');
+  assert.deepEqual(L.lade(JSON.stringify(S)), S);
+});
