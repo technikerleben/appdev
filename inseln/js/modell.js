@@ -7,7 +7,8 @@ const leer = () => Object.fromEntries(GUT_IDS.map((g) => [g, 0]));
 const ja = { ok: true };
 const nein = (grund) => ({ ok: false, grund });
 
-export function neu(saat = 7) {
+export const LEHRE_ANFANG = { kapitel: 1, offen: false }; // Führung für den Anfang, siehe lehre.js
+export function neu(saat = 7, mitLehre = false) {
   const inseln = {};
   for (const id of INSEL_IDS) {
     inseln[id] = { besiedelt: false, lager: leer(), plaetze: PLAETZE.map(() => null), aufzug: false,
@@ -20,7 +21,7 @@ export function neu(saat = 7) {
     schiff: { ort: 'tannhorn', von: null, ziel: null, p: 0, dauer: 0, ladung: leer(), gross: false, auto: false, ruht: false, richtung: 1, warte: 0 },
     fahrplan: JSON.parse(JSON.stringify(D.FAHRPLAN_VORSCHLAG)),
     auftrag: 0, gewonnen: 0, fahrten: 0,
-    lehre: { kapitel: 1, offen: false }, // Führung für den Anfang, siehe lehre.js. null = aus
+    lehre: mitLehre ? { ...LEHRE_ANFANG } : null,
   };
 }
 
@@ -40,7 +41,8 @@ export function wandle(alt) {
   for (const k of ['t', 'saat', 'wind', 'sturm', 'sturmPlan', 'gewonnen', 'fahrten']) s[k] = num(alt[k], s[k]);
   s.auftrag = Math.max(0, Math.min(AUFTRAEGE.length, Math.floor(num(alt.auftrag, 0))));
   // Stände von vor der Führung bekommen sie nur, wenn noch kein Auftrag erledigt ist
-  s.lehre = alt.lehre === undefined ? (s.auftrag ? null : s.lehre) : alt.lehre && { kapitel: Math.max(1, Math.floor(num(alt.lehre.kapitel, 1))), offen: !!alt.lehre.offen };
+  if (alt.lehre === undefined) s.lehre = s.auftrag ? null : { ...LEHRE_ANFANG };
+  else if (alt.lehre && s.auftrag <= 8) s.lehre = { kapitel: Math.max(1, Math.floor(num(alt.lehre.kapitel, 1))), offen: !!alt.lehre.offen }; // ab dem Fahrplan gibt es nichts mehr zu zeigen
   for (const id of INSEL_IDS) {
     const a = alt.inseln[id], i = s.inseln[id];
     if (!a) continue;
@@ -335,9 +337,11 @@ function schiffTick(s, dt, melde) {
 }
 
 // ---------- Zeit ----------
+// In den ersten beiden Kapiteln der Führung bleibt es Frühling: kein Sturm auf der ersten Fahrt, kein Winter vor dem ersten Korn
+export const kalenderWartet = (s) => !!s.lehre && s.lehre.kapitel <= 2;
 export function tick(s, dt, melde = () => {}) {
   const vorher = jahreszeit(s);
-  s.t += dt;
+  if (!kalenderWartet(s)) s.t += dt;
   const jz = jahreszeit(s);
   if (jz !== vorher) {
     s.wind = (D.WIND_BASIS[jz] + (zufall(s) - 0.5) * 1.6 + Math.PI * 2) % (Math.PI * 2);

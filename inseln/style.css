@@ -54,8 +54,8 @@ h1, h2 { font-family: "Grenze Gotisch", serif; font-weight: 700; line-height: 1;
 #auftrag { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; text-align: left; background: var(--perg); padding: 4px 12px; border-bottom: 3px solid #b99f6c; }
 #auftrag b { font-weight: 800; flex: 1; line-height: 1.15; } #auftrag span { color: var(--leise); font-size: 15px; white-space: nowrap; }
 #auftrag.lehrt { display: grid; align-content: center; gap: 1px; height: 74px; border-left: 5px solid var(--gold); } #auftrag.lehrt span { font-size: 14px; line-height: 1.1; }
-.gesche { background: #f8f0d9; border-left: 5px solid var(--gold); padding: 6px 10px; font-weight: 800; line-height: 1.2; }
-.lehrziel { box-shadow: 0 0 0 2px var(--holz), 0 0 0 6px var(--gold), 0 0 0 8px var(--holz); animation: lehrziel 1.2s steps(2, jump-none) infinite; z-index: 3; } button.lehrziel:not(.stelle, .karteninsel, #hoehe) { position: relative; }
+#blatt .gesche { flex: 0 0 100%; margin: 0; font-size: 17px; background: #f8f0d9; border-left: 5px solid var(--gold); padding: 6px 10px; font-weight: 800; line-height: 1.2; }
+.lehrziel { box-shadow: 0 0 0 2px var(--holz), 0 0 0 6px var(--gold), 0 0 0 8px var(--holz); animation: lehrziel 1.2s steps(2, jump-none) infinite; z-index: 3; } button.lehrziel:not(.stelle, .karteninsel, #hoehe, #schiffmarke) { position: relative; }
 @keyframes lehrziel { 50% { box-shadow: 0 0 0 2px var(--holz), 0 0 0 4px var(--gold), 0 0 0 6px var(--holz); } }
 #wahl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; }
 #wahl button { height: 50px; color: #d9c79d; background: var(--holz2); border: 2px solid var(--kante); font-size: 16px; font-weight: 800; position: relative; padding: 0 2px; }
@@ -68,7 +68,7 @@ h1, h2 { font-family: "Grenze Gotisch", serif; font-weight: 700; line-height: 1;
 #schleier { position: absolute; inset: 0; background: rgba(20, 13, 9, .45); }
 #blatt { position: absolute; left: 0; right: 0; bottom: 0; max-height: 78%; overflow-y: auto; overscroll-behavior: contain; background: var(--perg); border-top: 5px solid var(--kante); padding: 14px 14px calc(env(safe-area-inset-bottom) + 16px); animation: hoch .18s ease-out; outline: 0; }
 @keyframes hoch { from { transform: translateY(30%); } }
-.titel { display: flex; align-items: center; gap: 10px; position: sticky; top: -14px; margin: -14px -14px 8px; padding: 10px 14px 8px; background: var(--perg); z-index: 1; }
+.titel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; position: sticky; top: -14px; margin: -14px -14px 8px; padding: 10px 14px 8px; background: var(--perg); z-index: 1; }
 .titel h2 { flex: 1; font-size: 29px; } .titel button { width: 46px; height: 44px; font-size: 26px; background: var(--perg2); }
 #blatt p { margin: 4px 0 10px; } .leise { color: var(--leise); font-size: 16px; }
 #blatt h3 { font-size: 17px; font-weight: 800; margin: 14px 0 6px; }
