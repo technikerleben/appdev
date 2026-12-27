@@ -348,10 +348,15 @@ function render(s,p,t){
   }
  }else if(room==='hangar'){
   for(let i=0;i<3;i++){
-   const y=85+14*i,on=!!(s.circuits&1<<i);
-   line(g,413,y,428,y,5,on?blue:'#502437');
-   line(g,414,y,427,y,2,on?aqua:'#bb5e36');
-   if(on)glow(420,y,14,aqua,.46)
+   // Each painted tube slopes slightly upward to the right.
+   const y=84.25+14.4*i,on=!!(activeCircuits()&1<<i);
+   g.save();g.translate(421,y);g.rotate(-.045+i*.016);
+   g.fillStyle=on?'#ac4f1d':'#1f1629';g.fillRect(-9,-2.75,18,5.5);
+   g.fillStyle=on?'#f68c2b':'#372a3e';g.fillRect(-9,-1.85,18,3.7);
+   g.fillStyle=on?'#fff4bf':'#8c7282';g.fillRect(-9,-.35,18,.7);
+   for(let x=-4;x<5;x+=1.25)g.fillRect(x,-1,.7,2);
+   g.restore();
+   if(on)glow(421,y,10,'#ffa035',.47)
   }
   const f=a*1.65%5;
   for(let j=0;j<18;j++){

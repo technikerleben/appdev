@@ -83,7 +83,7 @@ dialog.conversation{width:min(94vw,670px);max-height:92dvh;font-size:clamp(16px,
  .conversation p{line-height:1.22;margin:.48em 0}
 }
 dialog button{width:100%;background:#272c47;border:1px solid #474f6c;text-align:left;padding:.45em .7em;margin-top:.38em}
-dialog:not(.display) button:last-child{color:var(--cyan)}
+dialog:not(.display,.powerBoard) button:last-child{color:var(--cyan)}
 @media(orientation:portrait){
 #world:has(#obj-pump) #speech{max-width:95%;font-size:3.1cqw;line-height:1.2}
 #game{width:100%}header{height:11cqw;gap:2.2cqw}h1{font-size:3.7cqw;gap:1.2cqw}#logo{width:7cqw}#location{display:none}#stats{font-size:3cqw}#gauge b{width:.72cqw;height:2.35cqw}nav{font-size:4cqw;gap:1cqw}nav button,#detect{width:7cqw;height:8cqw}
@@ -191,11 +191,56 @@ dialog.display{width:min(94vw,680px);padding:0;border-color:#58758b;background:l
 @keyframes pause{0%{border-color:var(--cyan)}23%,100%{border-color:#636689}}
 dialog button[aria-pressed=true]{color:var(--cyan);border-color:#53bca7;background:#13404a}
 dialog button:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
-.loadInfo{min-height:5.2em}
-.rail{display:flex;gap:.22em;padding:.35em 0 .45em}
-.rail i{flex:1;background:#0c1323;height:.66em;border:1px solid #495476}
-.rail .cool{background:var(--cyan)}
-.rail .aux{background:var(--orange)}
+/* The touch targets cover entire rows. The artwork and switches share a common frame. */
+dialog.powerBoard{padding:0;width:min(97vw,1160px,calc((100dvh - 122px)*2.445));max-width:99vw;max-height:98dvh;border-color:#635c74;background:#101224}
+.powerBoard #content{container-type:inline-size}
+.powerHead,.powerFoot,.powerMeter{display:flex;align-items:center}
+.powerHead,.powerFoot{gap:1em;font-size:clamp(14px,1.8cqw,20px);padding:.55em 1em}
+.powerHead{background:linear-gradient(#1e2339,#131629);justify-content:space-between}
+.powerHead h2{margin:0;font-size:1.04em}
+.powerMeter{gap:.22em}
+.powerMeter span{margin-right:.5em;white-space:nowrap}
+.powerMeter i{background:#090c19;width:1em;height:.85em;border:1px solid #444563}
+.powerMeter .cool{background:var(--cyan)}
+.powerMeter .aux{background:var(--orange)}
+.powerHead .pressure{color:var(--orange)}
+.pressure[data-ready=true],.powerReport[data-role=ari]{color:var(--cyan)}
+.powerPlate{position:relative;aspect-ratio:1962/802;background:#171931 url(art/switchboard.webp) center/100% 100%}
+.powerPlate canvas{display:block;width:100%;height:100%;image-rendering:auto}
+dialog.powerBoard .breaker{position:absolute;margin:0;padding:0 0 0 10.4%;left:7.6%;width:84%;height:24.94%;display:flex;align-items:flex-start;justify-content:center;flex-direction:column;background:none;border:0;color:#ebe9fa;font:700 2.25cqw/1.16 system-ui,sans-serif}
+dialog.powerBoard .breaker:after{content:attr(data-rating);font-size:.84em;font-weight:500;letter-spacing:.025em;margin-top:.14em}
+dialog.powerBoard .breaker[aria-pressed=true]{color:var(--cyan)}
+@media(hover:hover){dialog.powerBoard .breaker:not(:disabled):hover{color:#ffd69c;background-color:#ffbc3808}}
+.powerBoard .breaker:focus-visible{outline-offset:-2px}
+.powerBoard .breaker:disabled{cursor:default;opacity:1}
+.powerFoot{gap:.55em;min-height:4.3em;padding-block:.3em}
+.powerReport{flex:1;line-height:1.33}
+.powerFoot button{margin:0;width:auto;min-height:44px;justify-content:center;white-space:nowrap;padding:.45em .62em}
+.powerFoot .powerHelp{color:var(--cyan)}
+.powerFoot .powerClose{color:var(--orange)}
+.powerFoot button:hover{border-color:var(--orange)}
+.powerFoot .ready{color:var(--cyan);background:#154044;border-color:var(--cyan)}
+@container(max-width:620px){
+ .powerHead,.powerFoot{padding:.45em .65em;gap:.45em;font:500 clamp(13px,3.55cqw,16px)/1.22 system-ui,sans-serif}
+ .powerHead h2{font-size:1em}
+ .powerMeter i{width:.56em}
+ .powerMeter span{margin-right:.1em}
+ .powerFoot{flex-wrap:wrap}
+ .powerReport{flex-basis:100%;min-height:2.66em}
+ .powerFoot button{flex:1}
+ dialog.powerBoard .breaker{padding-left:4.6%;font-size:3.02cqw;background:linear-gradient(#141626,#101325) 4.8% 50% / 27% 55% no-repeat}
+}
+@container(max-width:420px){
+ .powerMeter i{display:none}
+}
+@media(orientation:landscape) and (max-height:525px){
+ dialog.powerBoard{width:min(97vw,max(440px,calc((100dvh - 106px)*2.44)))}
+ .powerHead,.powerFoot{padding:.25em .6em;font:500 14px/1.2 system-ui,sans-serif}
+ .powerFoot{flex-wrap:nowrap;min-height:3.8em}
+ .powerReport{flex:1;min-height:0}
+ .powerFoot button{flex:none;padding:.35em}
+}
+
 .trajectory{display:block;width:100%;margin-top:.65em;background:#071827;border:1px solid #365368}
 .ascent{stroke-dasharray:400;animation:plot 2s ease-out}
 @keyframes plot{from{stroke-dashoffset:400}to{stroke-dashoffset:0}}

@@ -29,7 +29,7 @@ function secondGoal(tip=false){
  if(!has('core')&&!s.installed)return step('Hol den Speicherchip aus dem Flugschreiber.','Benutze dein Multitool mit dem orangefarbenen Flugschreiber.');
  if(!s.grounded&&!has('cable'))return step('Am Triebwerk fehlt ein Stück Kupferband. Finde Ersatz.','Rechts neben dem Flugschreiber liegt eine lose Abdeckung. Löse ihr Kupferband mit dem Multitool.');
  if(!s.grounded)return step('Befestige das Kupferband am Triebwerk der Fähre.','Hinter Kapsel 07 führt der Wracksteg zum offenen Hangartor hinauf. Benutze das Kupferband mit dem Triebwerk links am Heck.');
- if(!s.online)return step('Schalte am gelben Kasten den Strom für die Fähre ein.',s.pressure?'Lass die Kühlung an. Schalte die Pumpe aus und die Navigation ein.':'Schalte am Verteiler erst die Kühlung ein, dann die Pumpe. Die Navigation muss dabei aus sein.');
+ if(!s.online)return step('Schalte am gelben Kasten den Strom für die Fähre ein.','Am Stromverteiler im Hangar. '+powerHint());
  if(!s.installed)return step('Setze den Speicherchip in die Fähre ein.','Benutze den Speicherchip mit dem blauen Cockpitfenster der MÖWE.');
  return step('Finde am Hangarcomputer heraus, wann ihr starten müsst.','Benutze den grünen Bildschirm links von der Fähre und wähle „Startzeit berechnen“.')
 }
@@ -61,7 +61,7 @@ function chapterObjects(){
    obj('airValve','Sauerstoffanschluss',[304,100,26,31],289,'look','Eine Buchse für eine zweite Sauerstoffleitung.')
   ]:[]),
   ...(!seen('s4')?[obj('platform','Ladehebel',[350,111,34,45],389,'look','Der Hebel ist blockiert. Der Ladeplattform fehlt Strom.')]:[]),
-  obj('power','Stromverteiler',[391,57,44,89],385,'use','Drei Schalter, aber nur Strom für zwei Geräte. Die Kühlung muss anbleiben.')];
+  obj('power','Stromverteiler',[391,57,44,89],385,'use',s.online?'Die MÖWE hat Strom. Zwei der drei Röhren leuchten.':'Drei Schalter. Fünf Kilowatt. Das ist der ganze Notstrom.')];
 }
 function descend(){
  if(s.air<32)return say(prefs.hints?'Abstieg 12 %, Rückweg bis Kapsel 03 weitere 20 %. Erst in der Kapsel auftanken.':'Für Hin- und Rückweg brauche ich 32 % Sauerstoff.',prefs.hints);
@@ -131,47 +131,6 @@ function recorder(){
  for(let i=0;i<4;i++){const led=document.createElement('i');led.style.animationDelay=i*.6+'s';display.append(led)}
  $('content').children[1].append(display)
 }
-function switchboard(){
- if(!s.grounded)return say(prefs.hints?'Solange am Triebwerk Funken sprühen, bleibt der Strom aus. Dort fehlt ein Kupferband.':'Der Stromverteiler schaltet sofort wieder ab.',prefs.hints);
- if(s.online)return say('Die Fähre hat wieder Strom.',true);
- const loads=[['Kühlung',2],['Druckpumpe',3],['Navigation',3]];
- const draw=()=>loads.reduce((w,[,kw],i)=>w+((s.circuits>>i&1)*kw),0);
- popup('MÖWE / Notstrom','',loads.map(([name])=>[name]),'Verteiler schließen');
- const nodes=$('content').children;
- nodes[1].setAttribute('role','status');
- nodes[1].className='loadInfo';
- function update(message){
-  const load=draw();
-  nodes[1].textContent=load+' / 5 kW · '+(s.pressure?'Druck stabil':'Kein Druck');
-  const rail=document.createElement('span');rail.className='rail';
-  for(let i=0;i<5;i++){
-   const bar=document.createElement('i');
-   if(i<load)bar.className=i<2?'cool':'aux';
-   rail.append(bar)
-  }
-  const guidance=s.pressure?'Schalte die Pumpe aus. Jetzt reicht der Strom für die Navigation.':'Erst die Kühlung einschalten, dann die Pumpe.';
-  nodes[1].append(rail,message||(prefs.hints?guidance:''));
-  loads.forEach(([name,kw],i)=>{
-   const on=!!(s.circuits&1<<i);
-   nodes[2+i].textContent=(on?'AN  · ':'AUS · ')+name+'  '+kw+' kW';
-   nodes[2+i].setAttribute('aria-pressed',on)
-  })
- }
- loads.forEach((_,i)=>nodes[2+i].onclick=()=>{
-  const next=s.circuits^1<<i;
-  if((next&6)&&!(next&1))return update('Die Kühlung muss laufen.');
-  if(next===7)return update(prefs.hints?'Dafür reicht der Strom nicht. Schalte erst die Pumpe aus.':'Überlastung.');
-  if((next&4)&&!s.pressure)return update(prefs.hints?'Für die Lenkung fehlt noch Druck. Schalte zuerst die Pumpe ein.':'Zu wenig Druck.');
-  s.circuits=next;tone(360+i*165);
-  if(next===3){s.pressure=true;record('pressure')}
-  if(next===5){
-   s.online=true;record('online');dialog.close();ui();tone(1010,.3);
-   return say(prefs.hints?'Die Fähre hat wieder Strom. Jetzt fehlt der Chip mit den Flugdaten.':'Die Fähre hat wieder Strom.',true)
-  }
-  update('');save()
- });
- update('')
-}
 function flightPlan(){
  s.plotted=true;record('plotted');ui();
  popup('Kapsel 07 / Startfenster','„Drei, wir sehen deine Flugbahn. In 47 Minuten kommt das Rückkehrschiff über den Horizont. Dann haben wir genau einen Versuch.“|„Eine Sache noch. Ennas Sauerstoffanschluss ist abgerissen. Wir sind drei. Die Fähre kann nur zwei versorgen.“|Kapitel II abgeschlossen · Der vierte Takt',s.room==='hangar'&&!seen('s1')?[[ 'Dem Klopfen rechts folgen',()=>visit(nearby().find(o=>o.id==='wheel')) ]]:[],'Weiter erkunden')
@@ -193,7 +152,7 @@ function terminal(){
   ['Startfenster abspielen',flightPlan],...crewHelpOptions()
  ],'Terminal verlassen');
  const status=!s.grounded?'Fehler am Triebwerk.':!s.online?'Kein Strom.':!s.installed?'Flugdaten fehlen.':'Flugdaten geladen.';
- const diag=!s.grounded?'Am Triebwerk fehlt ein Kupferband.':!s.online?'Lass die Kühlung an. Sobald der Druck stabil ist, kannst du die Pumpe ausschalten. Dann reicht der Strom für die Navigation.':!s.installed?'Der Computer läuft. Setze den Chip am Cockpit ein.':'Wir wissen, wo das Schiff ist. Jetzt können wir die Startzeit berechnen.';
+ const diag=!s.grounded?'Am Triebwerk fehlt ein Kupferband.':!s.online?powerHint():!s.installed?'Der Computer läuft. Setze den Chip am Cockpit ein.':'Wir wissen, wo das Schiff ist. Jetzt können wir die Startzeit berechnen.';
  popup('Hangar / MÖWE',prefs.hints?diag:status,[
   ...(s.installed?[['Startzeit berechnen',flightPlan]]:[]),
   ['Letzten Werftbericht lesen',()=>popup('Werftbericht / Enna','„Die MÖWE hat jetzt drei Sitze. Jona meint, ich hätte lieber Platz für Gepäck lassen sollen. Ich habe ihn gefragt, wer von uns dann im Frachtraum mitfliegt.“',[],'Schließen')],
