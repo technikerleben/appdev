@@ -98,7 +98,7 @@ function sevenRadio(){
   '„Das zweite Signal kommt vom Flugschreiber. Er weiß, wo unser Schiff ist. Warte, bis das Licht kurz ausbleibt. Dann kannst du ihn öffnen.“';
  popup('Kapsel 07 / Jona','„Drei? Jona hier. Ich hab Enna über den Steg gebracht. Ihr Bein ist gebrochen. Wir warten an der Außenschleuse des Hangars.“|'+message,[
   ['Kann ich Enna sprechen?',ennaRadio],
-  ['Was braucht die Fähre?',()=>popup('Kapsel 07 / Jona',s.grounded?secondGoal(true):'„Am Triebwerk fehlt ein Kupferband. Schau mal unter dem Blech neben dem Sender. Danach kannst du den Strom einschalten.“',[],'Verstanden')],
+  ['Was braucht die Fähre?',()=>popup('Kapsel 07 / Jona',s.grounded?secondGoal(prefs.hints):prefs.hints?'„Am Triebwerk fehlt ein Kupferband. Schau mal unter dem Blech neben dem Sender. Danach kannst du den Strom einschalten.“':'„Vom Triebwerk aus sehe ich Funken. Mehr kann ich von hier nicht erkennen.“',[],'Verstanden')],
   ['Wo kann ich auftanken?',()=>popup('Kapsel 07 / Jona','„Links an unserer Kapsel hängen zwei Flaschen. Nimm dir, was du brauchst.“',[],'Danke')]
  ],'Funk beenden')
 }
@@ -176,7 +176,7 @@ function secondAction(id,v,item){
   s.bag.push('core');record('core');tone(930);return say('Der Speicherchip ist frei. Jetzt brauche ich den Flugrechner der Fähre.')
  }
  if(['cockpit','shuttle','terminal'].includes(id)&&item==='core'){
-  if(!s.online)return say('Das Cockpit hat keinen Strom. Ich muss erst die Navigation einschalten.');
+  if(!s.online)return say(prefs.hints?'Das Cockpit hat keinen Strom. Ich muss erst die Navigation einschalten.':'Das Cockpit hat keinen Strom.');
   if(id==='terminal')return say('Der Chip gehört in den Schlitz unter dem Cockpitfenster.');
   s.installed=true;remove('core');record('installed');tone(1020);return say(prefs.hints?'Der Chip funktioniert. Am grünen Bildschirm kann ich jetzt den Kurs berechnen.':'Der Chip funktioniert.',true)
  }

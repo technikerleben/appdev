@@ -14,31 +14,99 @@ const items={
 for(const [id,description] of Object.entries(rescueItems))items[id]=[plan.objects[id],description];
 const storage='letzter-orbit.1',fresh=()=>({room:'land',air:38,energy:65,log:[],bag:['tool','scanner'],pump:false,cuff:false,caseOpen:false,spareOpen:false,mast:false,tuned:false,done:false,x:182,y:174,face:1});
 let s=fresh(),persistent=true,returning=false,flight=null;
-try{let saved=JSON.parse(localStorage.getItem(storage));if(saved&&rooms[saved.room]&&saved.bag.every(k=>items[k])){s=saved;returning=true}}catch{persistent=false}
+// Compare the entire last snapshot. A paused tab must never overwrite a later save.
+let lastSave=null,blocked='',pendingSave=null,writing=false;
+function validSave(value){
+ return value&&Object.hasOwn(rooms,value.room)&&Array.isArray(value.bag)&&
+  value.bag.every(k=>Object.hasOwn(items,k))&&
+  [value.x,value.y,value.air].every(Number.isFinite)&&
+  (value.log==null||Array.isArray(value.log))&&
+  (!value.flight||validFlight(value.flight))&&
+  (!value.checkpoint||validSave(value.checkpoint))&&(!value.rescueSave||validSave(value.rescueSave))
+}
+function decodeSave(raw){
+ try{const value=JSON.parse(raw);return validSave(value)?value:null}catch{return null}
+}
+function saveMessage(){
+ if(blocked==='conflict')return 'Ein anderer Tab hat den Spielstand geändert. Hier wird nicht mehr gespeichert. Lade die Seite neu, um den gespeicherten Stand zu übernehmen.';
+ if(blocked==='damaged')return 'Spielstand nicht lesbar. Das Original bleibt erhalten. Bis zur Wiederherstellung wird nicht gespeichert.';
+ return persistent?'Dein Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.'
+}
+function stopWriting(reason){
+ blocked=reason;persistent=false;
+ const notice=$('saveNotice');
+ notice.hidden=false;$('saveText').textContent=saveMessage();
+ $('reloadSave').hidden=reason!=='conflict';
+ $('recoverSave').hidden=reason!=='damaged'
+}
+try{
+ lastSave=localStorage.getItem(storage)??null;
+ if(lastSave!==null){
+  const saved=decodeSave(lastSave);
+  if(saved){s=saved;returning=true}
+  else{stopWriting('damaged');returning=true}
+ }
+}catch{stopWriting('unavailable')}
 migrate();
-// Only the first load after the update may import the old stand-alone flight.
-// A preview must never skip an unfinished ground campaign.
-if(!s.unified){
+// A separate preview may seed an empty slot only. Even a cleared ground game wins.
+if(!returning&&persistent){
  try{
   const old=JSON.parse(localStorage.getItem('letzter-orbit.4'));
-  if(old?.started&&validFlight(old)&&(!returning||seen('e2'))){
-   s.flight=old;returning=true
-  }
+  if(old?.started&&validFlight(old)){s.flight=old;returning=true}
  }catch{}
 }
-if(!validFlight(s.flight))delete s.flight;
+$('reloadSave').onclick=()=>location.reload();
+$('recoverSave').onclick=()=>{
+ if(blocked!=='damaged')return;
+ let backup;
+ try{backup=decodeSave(localStorage.getItem(storage+'.backup'))}catch{}
+ const label=backup?'Sicherung wiederherstellen':'Neues Spiel anlegen';
+ popup('Spielstand reparieren',backup?
+  'Die letzte lesbare Sicherung führt nach '+(backup.flight?flightRooms[backup.flight.room]:rooms[backup.room])+'. Der beschädigte Stand wird getrennt aufbewahrt.':
+  'Es gibt keine lesbare Sicherung. Der beschädigte Stand wird getrennt aufbewahrt. Ein neues Spiel beginnt bei Kapsel 03.',[
+  [label,()=>writeSnapshot(JSON.stringify(backup||fresh()),true)]
+ ],'Abbrechen')
+};
+window.addEventListener('storage',e=>{
+ if(blocked||e.key!==storage&&e.key!==null)return;
+ try{if((localStorage.getItem(storage)??null)!==lastSave)stopWriting('conflict')}
+ catch{stopWriting('unavailable')}
+});
 const person={player:true,x:s.x,y:s.y,face:s.face,dest:null,phase:0,stride:0,act:-1000};
 let verb='go',held='',hover='',speechUntil=0,now=0,previous=0,show=false;
 const has=id=>s.bag.includes(id),remove=id=>s.bag=s.bag.filter(k=>k!==id);
 const world=$('world'),dialog=$('dialog');
+function writeSnapshot(raw,recover=false){
+ function commit(){
+  if(recover?blocked!=='damaged':blocked)return;
+  try{
+   if((localStorage.getItem(storage)??null)!==lastSave)return stopWriting('conflict');
+   if(raw===lastSave)return;
+   if(lastSave!==null)localStorage.setItem(storage+(recover?'.damaged':'.backup'),lastSave);
+   localStorage.setItem(storage,raw);lastSave=raw;
+   if(recover)location.reload()
+  }catch{stopWriting('unavailable')}
+ }
+ // Serialize competing tabs where Web Locks are available. Else compare just before writing.
+ const locks=window.navigator?.locks;
+ if(!locks)return commit();
+ if(writing){if(!recover)pendingSave=raw;return}
+ writing=true;
+ locks.request(storage,commit).catch(()=>stopWriting('unavailable')).finally(()=>{
+  writing=false;
+  const next=pendingSave;pendingSave=null;
+  if(next&&!blocked)writeSnapshot(next)
+ })
+}
 function save(){
  Object.assign(s,{unified:true,x:person.x,y:person.y,face:person.face});
- try{localStorage.setItem(storage,JSON.stringify(s))}catch{persistent=false}
+ if(!blocked)writeSnapshot(JSON.stringify(s))
 }
 const tone=effects.tone;
 function adjustWind(){effects.setWind(s.room==='pod' ? .045 : .14)}
 adjustWind();
 function say(msg,ai=false){
+ if(flight)return flight.say(msg,ai);
  if(examining||repairing)return examLines([[ai?'ari':'suit',msg]]);
  const el=$('speech');el.classList.toggle('ai',ai);el.textContent=(ai?'ARI · ':'')+msg;el.hidden=false;
  speechUntil=now+Math.max(3900,msg.length*69);
@@ -98,7 +166,7 @@ function hint(){
 }
 function menu(){
  quiet();
- openBoard((s.rescueSave?'III':s.chapter2?'II':'I')+' · '+rooms[s.room],persistent?'Dein Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.',[
+ openBoard((s.rescueSave?'III':s.chapter2?'II':'I')+' · '+rooms[s.room],saveMessage(),[
  ...flightOptions(),
  ['Anzugdisplay',()=>panel()],['Karte',()=>panel('map')],['Logbuch',()=>panel('log')],
  ...(globalThis.openIntro?[['Intro ansehen',()=>openIntro(true)]]:[]),
@@ -324,7 +392,9 @@ function visit(o){
  }
  const face=()=>{person.face=o.box[0]+o.box[2]/2>person.x?1:-1};
  if(v==='look'&&!item){
-  person.dest=null;face();person.act=now;person.pose='inspect';say(o.look);return
+  person.dest=null;face();person.act=now;person.pose='inspect';
+  if(o.id==='stern')return stern();
+  say(o.look);return
  }
  // Refuse here too: even walking to the target would overwrite the saved position.
  if(!item&&o.allowed&&!o.allowed.includes(v)){
@@ -534,7 +604,7 @@ function switchDeck(flying){
  world.scrollLeft=0
 }
 function takeControls(){
- if(flight||(!s.flight&&!seen('e2')))return;
+ if(flight||(!s.flight&&(!seen('e2')||s.room!=='pit')))return;
  const initial=!s.flight;
  person.dest=null;reset();switchDeck(true);
  effects.setWind(0);

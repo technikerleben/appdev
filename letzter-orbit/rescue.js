@@ -89,14 +89,14 @@ function rescueHint(id){
  if(id==='a0')return examHint(true);
  if(id==='a1')return s.folded?'Nimm den Haltegriff an der offenen Serviceklappe der MÖWE.':'Öffne die Serviceklappe an der Seite der MÖWE.';
  if(id==='a2')return 'Öffne den Schrank links in der Krankenstation und nimm die kurze Beinschiene.';
- if(id==='a3')return s.fitFirst==='rail'?'Benutze die Beinschiene mit der Rettungsliege.':s.fitFirst==='splint'?'Benutze den Haltegriff mit der Rettungsliege.':'Benutze den Haltegriff und die Beinschiene nacheinander mit der Rettungsliege.';
+ if(id==='a3')return s.fitFirst==='rail'?'Benutze die Beinschiene mit der Liege und tippe auf das rechte Polster.':s.fitFirst==='splint'?'Benutze den Haltegriff mit der Liege und tippe auf das Fußende.':'Öffne die Nahaufnahme der Liege. Setze den Griff ans Fußende und die Schiene aufs rechte Polster.';
  if(id==='a4')return s.bedOut?'Rede mit Enna in der Schleuse. Frag sie, ob sie bereit ist.':(examining?'Geh zurück in die Schleuse. ':'')+'Drücke auf die fertige Rettungsliege in der Krankenstation.';
  if(id==='b1')return 'Benutze das Multitool mit dem Sauerstoffwagen rechts in der Krankenstation.';
  if(id==='b2')return s.spareOpen?'Nimm die Ersatzflasche aus dem offenen Notfach an Kapsel 07.':'Öffne das Notfach unter der Rampe von Kapsel 07. Vom Hangar geht es links über den Steg dorthin.';
  if(id==='b3')return 'Benutze die Ersatzflasche mit dem Verteiler im Inventar.';
  if(id==='b4')return s.connected?'Drücke die Prüftaste am Sauerstoffanschluss unter dem Cockpit.':'Benutze das Sauerstoff-Set mit dem Sauerstoffanschluss unter dem Cockpit.';
  if(id==='c1')return 'Benutze den Tankstand im Maschinenraum.';
- if(id==='c2')return 'Öffne die Tankklappe links am Heck der MÖWE.';
+ if(id==='c2')return 'Sieh dir die Tankklappe links am Heck der MÖWE an.';
  if(id==='c3')return 'Benutze den Tankstand. Drei Striche zur Fähre, einer zurück. Dann „Test“.';
  if(id==='c4')return s.pumping?'Drücke den gelben Hebel im Maschinenraum zurück.':'Ziehe den gelben Hebel im Maschinenraum.';
  if(id==='e1')return 'Rede mit Enna auf der Plattform im Hangar. Sie gibt das Zeichen zum Einfahren.';
@@ -110,7 +110,7 @@ function rescueGoal(tip=false){
  }
  if(examining&&!seen('a0'))return tip?rescueHint('a0'):'Finde heraus, wie es Enna geht.';
  if(examining)return 'Ennas Bein ist versorgt. Geh zurück in die Schleuse.';
- if(seen('e2'))return 'Alle drei sind an Bord. Übernimm das Steuer der MÖWE.';
+ if(seen('e2'))return s.room==='pit'?'Alle drei sind an Bord. Übernimm das Steuer der MÖWE.':'Die Startfreigabe liegt vor. Kehre zum Cockpit der MÖWE im Hangar zurück.';
  if(s.room==='lock'&&ready('a0'))return tip?rescueHint('a0'):'Untersuche Ennas Bein, bevor ihr sie auf die Liege hebt.';
  const job=plan.nodes.find(n=>ready(n.id));
  if(tip)return rescueHint(job.id);
@@ -142,7 +142,7 @@ function clue3(id){
   a0:examHint(false),
   a1:s.folded?'Die Stange unter dem Sitz hat zwei Krallen. Die kenne ich von der Liege.':'Enna hat den dritten Sitz selbst umgebaut. Schau an der Seite der MÖWE nach dem Kufenzeichen.',
   a2:'Du kennst die Krankenstation besser als ich. Was passt zu Ennas Bein?',
-  a3:'Vergleiche die Zeichnung auf der Liege mit deinem Inventar.',
+  a3:'Sieh dir die Aussparung im Polster und die beiden Ösen am Fußende an.',
   a4:s.bedOut?'Ich würde Enna das letzte Wort lassen.':'Die Liege rollt endlich. Versuch es am Fußende.',
   b1:'Auf der Krankenstation stehen noch Geräte für den Transport.',
   b2:s.spareOpen?'Die kleine Flasche hat das passende Ventil.':'Schau auf die Packliste in der Außenschleuse.',
@@ -214,15 +214,7 @@ function bedStatus(){
  if(seen('a3'))return 'Schiene und Griff sitzen. Die Rollen sind frei.';
  if(s.fitFirst==='rail')return 'Der Griff sitzt. Die Halterung für die Schiene ist noch leer.';
  if(s.fitFirst==='splint')return 'Die Schiene sitzt. Am Fußende fehlt noch der Griff.';
- return 'Die Rollen sind blockiert. Auf der Zeichnung sind eine Beinschiene und ein Griff mit zwei Krallen.'
-}
-function stretcher(item){
- if(seen('a3'))return rollBed(false);
- if(!item||item===s.fitFirst)return say(bedStatus());
- if(!s.fitFirst){
-  remove(item);remember('fitFirst',item);return say(bedStatus())
- }
- if(complete('a3'))say(bedStatus())
+ return 'Die Rollen sind blockiert. Am Polster und am Fußende fehlt etwas.'
 }
 function oxygen(item){
  if(seen('b4'))return say('Die Luft reicht für alle drei.');
@@ -246,7 +238,7 @@ function gauge3(n,total){
  $('content').children[0].append(bar)
 }
 function stern(){
- if(!seen('c2'))complete('c2');
+ if(!seen('c2')&&!complete('c2'))return;
  say('Drei Striche zur MÖWE, einer zurück zum Tank. Die Pfeile stehen jetzt im Logbuch.')
 }
 function leverStatus(){
@@ -293,7 +285,7 @@ function seatPlan(note){
  gauge3(s.medSeat?3:2,3)
 }
 function flightOptions(){
- return seen('e2')?[['Ans Steuer',takeControls]]:[]
+ return seen('e2')&&s.room==='pit'?[['Ans Steuer',takeControls]]:[]
 }
 function finale(){
  popup('MÖWE / Startfreigabe',[
@@ -396,7 +388,7 @@ function rescueObjects(){
     ['Lange Schiene nehmen',()=>say('Die gehört an die Decke. So lang sind Ennas Beine nun auch wieder nicht.')]
    ])
   }),
-  ...(!s.bedOut?[spot('bed','Rettungsliege',[164,103,102,55],279,seen('a3')?'push':'look',bedStatus(),stretcher)]:[]),
+  ...(!s.bedOut?[spot('bed','Rettungsliege',[164,103,102,55],279,seen('a3')?'push':'use',bedStatus(),stretcher)]:[]),
   spot('cart','Sauerstoffwagen',[347,98,50,54],339,'look',seen('b1')?'Der Verteiler ist ab. Der Wagen hat eine eigene Leitung.':'Der Verteiler mit dem Dreieck ist angeschraubt.',()=>{
    if(seen('b1'))return say('Den Verteiler habe ich schon abgenommen.');
    complete('b1');say('Ein dreieckiger Anschluss. Wo habe ich das schon mal gesehen?')

@@ -68,7 +68,10 @@ const equipment=(()=>{
  };
  sheet.onerror=()=>{failed=true;pending.clear()};
  sheet.src='/letzter-orbit/art/ausruestung.webp';
- return {draw,iconCanvas}
+ function onReady(fn){
+  if(!sheet.naturalWidth&&!failed)sheet.addEventListener('load',fn,{once:true})
+ }
+ return {draw,iconCanvas,onReady}
 })();
 const gear=equipment.draw;
 function itemArt(id){
@@ -89,13 +92,24 @@ function rescueCot(g,x,y,t,occupied,grip=true,brace=true){
  }
  gear(g,'cot',-43,-40,86,40);
  if(!grip)g.restore();
+ // Match the two lamps and the hinged brakes in the close-up.
+ for(const side of [-1,1]){
+  const fitted=side<0?brace:grip;
+  g.fillStyle=fitted?'#68ffde':'#ff7935';
+  g.fillRect(side*31-2,-27,4,1.5);
+  g.save();g.translate(side*28,-5);g.scale(side,1);
+  if(grip&&brace)g.rotate(-1.03);
+  g.fillStyle='#252136';g.fillRect(0,-1,10,2.5);
+  g.fillStyle=grip&&brace?'#52c9bf':'#f27729';g.fillRect(7,-1,4,2);
+  g.restore()
+ }
  if(occupied){
   g.save();g.scale(.5,.5);g.filter='hue-rotate(260deg)';
   astronaut(g,{x:-14,y:-34,face:1,act:-1200,phase:0,stride:0,seated:true},t,false,true,55);
   g.restore()
  }
  if(brace){
-  g.save();g.translate(5,-35);g.rotate(1.09);
+  g.save();g.translate(occupied?5:18,-35);g.rotate(1.09);
   gear(g,'splint',-6,-13,12,26);
   g.restore()
  }

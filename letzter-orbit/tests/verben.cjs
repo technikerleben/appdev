@@ -22,7 +22,7 @@ module.exports=function checkVerbs(context,doc){
   patient:['talk','talk','Enna / Der dritte Sitz'],jona:['talk','talk','Jona / Der dunkle Flur'],
   cot:['use','use push','Außenschleuse'],list:['look',''],
   belt:['open','open','cover'],fuse:['use','open use push','cabinet'],
-  locker:['open','open','Krankenstation / Schrank'],bed:['look','use push','blocked'],
+  locker:['open','open','Krankenstation / Schrank'],bed:['use','use push','Rettungsliege'],
   cart:['look','',''],monitor:['look',''],pipes:['use','use','Tankstand / Leitungstest'],
   lever:['pull','pull use','pumping'],tank:['look',''],
   hold:['open','open use','folded'],stern:['open','open','c2'],
@@ -56,6 +56,14 @@ module.exports=function checkVerbs(context,doc){
     doc.points.children.find(x=>x.id==='obj-'+id).onclick();
     game.finish();
     pairs++;
+    if(id==='stern'&&v==='look'){
+     assert(game.current().log.includes('c2'),label);
+     assert.match(doc.speech.textContent,/Drei Striche/,label);
+     const previous=JSON.parse(before);
+     if(!previous.log.includes('c2')){previous.log.push('c2');previous.face=-1}
+     assert.deepEqual(JSON.parse(game.state()),previous,label);
+     continue
+    }
     if(v==='look'||!permitted){
      assert(!doc.dialog.open,label);
      assert.equal(game.state(),before,label);
@@ -120,7 +128,7 @@ module.exports=function checkVerbs(context,doc){
  scene('hall',lit,{cover:true,linked:true},{belt:['open','open','blocked'],fuse:['use','open use push','cabinet']});
  scene('hall',['s1','s2'],{},{fuse:['use','open use push','cabinet'],tomed:['go','open use','blocked'],toengine:['go','open use','blocked']});
  scene('hall',['s1','s2','s3'],{cover:true,linked:true},{belt:['open','open','blocked'],tomed:['go','open use','blocked'],toengine:['go','open use','blocked']});
- scene('med',lit,{},{bed:['look','use push','blocked']});
+ scene('med',lit,{},{bed:['use','use push','Rettungsliege']});
  scene('med',parts,{},{locker:['open','open','blocked']});
  scene('med',bed,{}, {locker:['open','open','blocked'],bed:['push','push use','roll']});
  const consent=['talk','talk','Außenschleuse'];
@@ -153,7 +161,7 @@ module.exports=function checkVerbs(context,doc){
   ['b2','canyon',{spareOpen:true},'spare','take',/Nimm.*Ersatzflasche/],
   ['b4','hangar',{connected:true},'port','push',/Drücke.*Sauerstoffanschluss/],
   ['c1','engine',{},'pipes','use',/Benutze den Tankstand/],
-  ['c2','hangar',{},'stern','open',/Öffne die Tankklappe/],
+  ['c2','hangar',{},'stern','look',/Sieh dir.*Tankklappe/],
   ['c4','engine',{},'lever','pull',/Ziehe.*Hebel/],
   ['c4','engine',{pumping:true},'lever','push',/Drücke.*Hebel/]
  ]){
@@ -167,6 +175,10 @@ module.exports=function checkVerbs(context,doc){
   if(id==='s4'){
    assert.match(game.rescueHint(id),/TEST/);
    doc.points.children.find(x=>x.id==='obj-checkPower').onclick()
+  }
+  if(id==='a3'){
+   const scene=doc.content.children.find(n=>n.className==='cotScene');
+   scene.children.find(n=>n.dataset.socket===v).onclick()
   }
   const after=game.current();
   if(id==='s3'&&!flags.cover)assert(after.cover);

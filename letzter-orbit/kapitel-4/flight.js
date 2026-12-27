@@ -95,7 +95,7 @@ function help(){
 }
 function menuFlight(){
  walkTo=null;quietFlight();
- openBoard('IV · '+flightRooms[f.room],persistent?'Dein Spielstand wird auf diesem Gerät automatisch gespeichert.':'Speichern ist in diesem Browser nicht verfügbar.',[
+ openBoard('IV · '+flightRooms[f.room],saveMessage(),[
   ['Steuerung',()=>box('Steuerung','Tippe auf ein Objekt oder auf ein Instrument. „Ansehen“ zeigt Details. Wähle für eine Reparatur erst einen Gegenstand und dann sein Ziel.'+(prefs.hints?'|„Ziele“ zeigt anklickbare Stellen. ARI gibt Hinweise.':''))],
   ['Flugbuch',flightBook],
   ['Kapitel IV neu starten',confirmRestart],
@@ -109,12 +109,20 @@ function arrive(room,x=60,face=1){
 }
 function ennaCheck(){
  if(known('seat'))return say('Enna ist bereit. Ich bin noch unentschlossen.');
- mark('seat');
  box('MÖWE / Platz drei',[
   ['suit','Enna? Wie sitzt die Schiene?'],['enna','Gut.'],['suit','Das hatten wir schon.'],
   ['enna','Sie drückt ein bisschen. Aber wenn du uns sanft hier rausbringst, geht’s.'],
   ['suit','Ich hab noch nie jemanden auf einer Liege geflogen.'],['enna','Dann stell dir vor, du fährst sie durch eine Tür. Ohne den Rahmen mitzunehmen.']
- ],[],'Gurte prüfen')
+ ],[['Gurte prüfen',()=>checkStraps()]],'Später')
+}
+function checkStraps(note='Jona prüft die Verschlüsse. Zwei rasten ein. Einer gibt nach.'){
+ const positions=['Kopfende','Mitte','Fußende'];
+ const buttons=positions.map((place,i)=>[place+(i===1?' · offen':' · fest'),()=>{
+  if(i!==1)return checkStraps('„Der hält schon“, sagt Jona. „Wo soll ich noch mal nachsehen?“');
+  mark('seat');refreshFlight();ping(840);
+  say('Jona lässt den mittleren Verschluss einrasten. Enna meldet sich. „Jetzt sitzt alles. Bring uns nach Hause.“')
+ }]);
+ box('Platz drei / Gurte',note+'|Welchen Verschluss soll Jona nachziehen?',buttons,'Später')
 }
 function plot(note=''){
  if(known('course'))return say('Der Kurs zur ALBATROS ist gespeichert.',true);
@@ -294,7 +302,9 @@ function endFilm(){
 }
 const actionSet=()=>({
  pit:[
-  ['Bordfunk',[370,111,85,80],ennaCheck,'talk'],['Radar',[20,110,91,80],plot,'pin'],['Flug starten',[139,154,202,29],launch,'go']
+  ['Radar',[20,110,91,80],plot,'pin',[139,135,100,19]],
+  ['Flug starten',[139,154,202,29],launch,'go'],
+  ['Bordfunk',[370,111,85,80],ennaCheck,'talk',[239,135,102,19]]
  ],
  orbit:[
   ['Landefunk',null,radioCall,'talk'],['Ausrichten',null,align,'use'],['Schleuse B',[211,77,58,50],()=>selectPort(2),'go','B'],
@@ -375,15 +385,19 @@ function refreshFlight(){
   }else{refreshFlight();run()}
  }
  for(const entry of list){
-  const [name,rect,fn,ic,marking]=entry;
+  const [name,rect,fn,ic,extra]=entry,marking=f.room==='orbit'?extra:null;
   if(!rect)continue;
   targetButton(name,()=>use(entry));
-  const [x,y,w,h]=rect;
-  const b=button(points,'',()=>use(entry),'spot '+(marking?'target'+(marking==='ABC'[f.port-1]?' active':''):ic==='go'&&f.room!=='pit'&&fn!==homeCourse?'exit'+(x<10?' left':''):''));
-  b.setAttribute('aria-label',name);if(marking)b.dataset.mark=marking;
-  Object.assign(b.style,{left:x/4.8+'%',top:y/2+'%',width:w/4.8+'%',height:h/2+'%'});
-  b.onpointerenter=()=>{$('action').textContent=(selected?focusText().slice(0,-1):'')+name};
-  b.onpointerleave=()=>{$('action').textContent=focusText()}
+  // Screen labels and physical instruments share one action and one target-list entry.
+  const labelRect=f.room==='pit'&&extra;
+  for(const [x,y,w,h] of labelRect?[rect,labelRect]:[rect]){
+   const b=button(points,'',()=>use(entry),'spot '+(marking?'target'+(marking==='ABC'[f.port-1]?' active':''):ic==='go'&&f.room!=='pit'&&fn!==homeCourse?'exit'+(x<10?' left':''):''));
+   b.setAttribute('aria-label',name);if(marking)b.dataset.mark=marking;
+   Object.assign(b.style,{left:x/4.8+'%',top:y/2+'%',width:w/4.8+'%',height:h/2+'%'});
+   b.onpointerenter=()=>{$('action').textContent=(selected?focusText().slice(0,-1):'')+name};
+   b.onpointerleave=()=>{$('action').textContent=focusText()};
+   if(labelRect&&x===labelRect[0])b.tabIndex=-1
+  }
  }
  // The same bottom row holds only items in walkable scenes and instruments in flight.
  if(['pit','orbit','home'].includes(f.room)){
@@ -458,7 +472,7 @@ function keydown(e){
 }
 refreshFlight();
 if(initial)say('Jona sitzt neben mir. Gut, dass wenigstens einer von uns den Grundkurs ernst genommen hat.');
-return {frame:frameFlight,keydown,center(){trackActor(actor.x,true);panButtons()},
+return {frame:frameFlight,keydown,say,center(){trackActor(actor.x,true);panButtons()},
  visibility(){
   previousFrame=undefined;
   if(document.hidden)film?.engine?.update(0)

@@ -58,14 +58,14 @@ const plan = (() => {
  step('a2','Die kurze Schiene','med',['s4'],
   'Im offenen Schrank hängen eine lange Deckenschiene und eine kurze, gepolsterte Beinschiene. Nur eine trägt das Symbol der Liege.',
   'Die kurze Schiene mit dem Kufenzeichen nehmen. Der Sanitäter erkennt sie sofort. „ARI, diesmal kann ich dir erklären, wie das geht.“ Das geht auch vor dem Besuch der Fähre.',
-  'Die Halterung im Schrank wird leer. An der Liege blinkt das passende Symbol.',
+  'Die Halterung im Schrank wird leer. Die kurze Schiene passt in die Aussparung auf der Liege.',
   'Die lange Schiene bleibt im Schrank. Sie gehört an die Decke.',
   'Der gepolsterte Einsatz hat die gleiche Länge wie die Aussparung in der Liege.',['splint']);
  step('a3','Die Liege lösen','med',['a1','a2'],
-  'Auf einer Zeichnung fehlen zwei Teile. Am Fußende hängt die Liege am Boden fest.',
-  'Schiene und Griff einzeln mit der Liege benutzen. Die Reihenfolge ist frei. Das erste Teil bleibt auch bei einem Raumwechsel an der Liege.',
+  'Am rechten Polster sind zwei Schnallen leer. Am Fußende sitzen zwei Ösen. Die Rollen sind blockiert.',
+  'Die Liege öffnen. Die Schiene auf das rechte Polster setzen und den Griff am Fußende einhaken. Die Reihenfolge ist frei. Das erste Teil bleibt auch bei einem Raumwechsel an der Liege.',
   'Beide Teile sitzen. Die Rollen sind frei.',
-  'Mit nur einem Teil zeigt die Zeichnung das fehlende Gegenstück. Nichts geht verloren.',
+  'Mit nur einem Teil bleibt die zweite Halterung leer. Nichts geht verloren.',
   'Die kurze Schiene passt in die Liege. Mit dem Griff kannst du sie vom Boden lösen.',[],['rail','splint']);
  step('a4','Zusammen schieben','lock',['a3','a0'],
   'Die freien Rollen zeigen zum Flur. Auf dem Boden läuft eine breite Spur zurück zur Schleuse.',
@@ -107,7 +107,7 @@ const plan = (() => {
   'Schalte den Leitungstest im Maschinenraum ein. Die Zeichen erscheinen auch am anderen Ende.');
  step('c2','Was am Heck ankommt','hangar',['s4'],
   'Hinter der Tankklappe am Heck der MÖWE sind zwei Anzeigen mit Richtungspfeilen. Eine zeigt zum Schiff, die andere vom Schiff weg. Die Lichter sind mit dem Tankstand verbunden.',
-  'Tankklappe öffnen oder den Scanner an die Klappe halten. Drei Striche zeigen in die Fähre, einer heraus. Die Pfeile landen automatisch im Logbuch.',
+  'Tankklappe ansehen, öffnen oder den Scanner an die Klappe halten. Drei Striche zeigen in die Fähre, einer heraus. Die Pfeile landen automatisch im Logbuch.',
   'Die beiden Pfeile mit ihren Strichen stehen im Logbuch. Dieser Fund ist vor oder nach dem Besuch im Maschinenraum möglich.',
   'Ein leerer Scannerakku blockiert nichts. Die Streifen sind auch im Sichtfenster der Tankklappe ablesbar.',
   'Achte auf die Pfeilspitzen an der Fähre. Welche Leitung führt hinein?');
