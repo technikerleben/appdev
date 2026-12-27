@@ -44,8 +44,8 @@ const plan = (() => {
   'Die beiden Zapfen passen in den Halter unter dem Prüftaster.',[],['link']);
 
  step('a0','Ennas „Gut“','lock',['s2'],
-  'ARI meldet normale Werte. Enna sagt „Gut“. Ihre Zehen sind blasser als am anderen Fuß.',
-  'Enna um Erlaubnis bitten. Zehen ansehen, vorsichtig prüfen und nachfragen. Den Verband ansehen und die Kabelbinder mit dem Multitool lösen. Wer es gleich erkennt, kann direkt handeln.',
+  'ARI meldet normale Werte. Enna sagt „Gut“. Ihre Zehen sind blasser als die Haut über dem Verband.',
+  'Enna um Erlaubnis bitten. Zehen ansehen oder Druck prüfen, Enna nach der Berührung fragen und Verband oder Bänder untersuchen. Die drei Befunde in beliebiger Reihenfolge sammeln, dann die Kabelbinder mit dem Multitool lösen.',
   'Die Farbe kehrt zurück. Enna spürt die Berührung wieder. Jetzt kann sie dem Transport zustimmen.',
   'Die Anzeige kennt nur den Anzug. Knie und falsche Werkzeuge ändern nichts. Die leere Liege darf schon in die Schleuse.',
   'Vergleiche, was Enna spürt, mit dem, was dir der Anzug anzeigt.');

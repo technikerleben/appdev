@@ -217,30 +217,88 @@ dialog.cinema::backdrop{background:#02020a}
 .cinema p{font-size:16px;text-align:center;padding:0 12px}
 @media(max-width:540px){.cinema button{width:46%;font-size:16px}}
 
-/* The close-up uses the same controls and pocket as the room. */
-#world[data-room=exam]{overflow:hidden;cursor:default}
+/* The close-up and its hit areas share the original 2.7:1 image ratio. */
+dialog.patient{padding:0;width:min(94vw,820px);overflow:auto}
+.patient #content{padding:0 1em 1em}
+.patient #content:before{content:"";display:block;margin:0 -1em .8em;aspect-ratio:2.5;background:#0b0f21 url(art/patient.webp) center/cover}
+.patient p{margin:.35em 0;line-height:1.24}
+.patient button{justify-content:center;min-height:40px}
+@media (orientation:landscape) and (max-height:600px){
+ dialog.patient{width:min(97vw,1100px);max-height:96dvh}
+ .patient #content{display:grid;grid-template-columns:45% 1fr;column-gap:1em;padding:.6em 1em .6em 0}
+ .patient #content:before{grid-column:1;grid-row:1/9;align-self:center;margin:0}
+ .patient #content>*{grid-column:2;margin:.12em 0}
+ .patient p{font-size:.93em}
+}
+#world[data-room=exam]{--photo:37.04cqw;height:calc(var(--photo) + 10cqw);cursor:default;overflow:hidden}
 #world[data-room=exam] #scene{width:100%;height:100%;top:0}
-#exam{height:100%;background:#102334}
-#exam svg{display:block;width:100%;height:71%;background:radial-gradient(ellipse at 60% 70%,#1d3748,transparent 70%)}
-#exam .digits{fill:#e3ddcf}
-#exam[data-done=true] .digits{fill:#eb9e84}
-#exam[data-done=true] .ties,#exam:not([data-done=true]) .recovery{display:none}
-#examLines{height:29%;display:flex;flex-direction:column;justify-content:center;gap:.22em;padding:0 3%;background:#0b0f21;font:1.75cqw/1.26 Orbit,monospace}
+#exam{height:100%;background:#0b0f21}
+#examArt,#exam:not([hidden])+#points{height:var(--photo)}
+#examArt{position:relative;overflow:hidden;background:#102334 url(art/exam.webp) center/100% 100%}
+#examArt .recovery,#examArt:before{position:absolute;inset:0;opacity:0;background:url(art/treated.webp) center/100% 100%}
+#examArt:before{content:"";clip-path:inset(0 0 0 62%)}
+#exam[data-done=true] .recovery{opacity:1;clip-path:inset(0 38% 0 0);animation:release 2.1s linear}
+#exam[data-done=true] #examArt:before{opacity:1;transition:opacity 1.8s 1.25s}
+@keyframes release{
+ 0%,26%{clip-path:inset(0 100% 0 0)}
+ 27%,59%{clip-path:inset(0 55% 0 0)}
+ 60%,100%{clip-path:inset(0 38% 0 0)}
+}
+/* 2 × 2 transparent atlas. Each cell has the same square viewport. */
+#examArt .glove{position:absolute;width:18%;aspect-ratio:1;background:url(art/hands.webp) 0 0/200% 200%;filter:drop-shadow(.3cqw .6cqw .3cqw #10061588)}
+#examArt .left{left:-3%;top:73%;background-position:0 100%}
+#examArt .right{right:-2%;top:78%;background-position:100% 100%}
+#examArt .gesture{display:none;width:32%}
+#examArt:is([data-pose=touch],[data-pose=press],[data-pose=check],[data-pose=cut]) .gesture{display:block;left:84%;top:20%;animation:examine 1.65s both}
+#examArt[data-pose=check] .gesture{left:48%;top:28%}
+#examArt[data-pose=cut] .gesture{left:30.5%;top:25%;background-position:100% 0;animation:snip 2.1s both}
+#examArt[data-pose]:not([data-pose=""]) .right{animation:moveAside 1.65s both}
+#examArt[data-pose=cut] .right{animation-duration:2.1s}
+@keyframes examine{
+ 0%,100%{transform:translate(25%,100%)}
+ 25%,74%{transform:translate(0,0)}
+ 46%,59%{transform:translate(-1%,2%)}
+}
+@keyframes moveAside{0%,100%{opacity:1}8%,92%{opacity:0}}
+@keyframes snip{
+ 0%,100%{transform:translate(35%,100%)}
+ 19%,31%{transform:translate(0,0)}
+ 47%{transform:translate(27%,12%)}
+ 60%,73%{transform:translate(52%,0)}
+}
+#examArt[data-pose=press]:after{content:"";position:absolute;left:88%;top:27%;width:5%;height:12%;opacity:0;background:radial-gradient(ellipse,#ffe6db99,transparent 70%);animation:colourTest 3s}
+@keyframes colourTest{25%,48%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ #examArt .glove,#examArt .recovery,#examArt:before,#examArt:after{animation:none!important;transition:none!important}
+ #examArt .gesture{display:none!important}
+}
+#examLines{height:calc(100% - var(--photo));display:flex;flex-direction:column;justify-content:safe center;overflow:auto;gap:.12em;padding:0 3%;border-top:1px solid #474f6c;font:1.72cqw/1.22 Orbit,monospace}
 #examLines div{display:grid;grid-template-columns:3.2em 1fr}
 #examLines b{color:#ffd69c;font-weight:400}
 #examLines .ari{color:var(--cyan)}
 #examLines .enna{color:#d3afff}
-#exam:not([hidden])+#points .spot{font-size:1.75cqw;align-items:end;border:1px solid transparent}
-#exam:not([hidden])+#points .spot span{background:#102339;border:1px solid #6792a5;padding:.28em .55em}
+#exam:not([hidden])+#points .spot{font-size:1.72cqw;align-items:end;border:1px solid transparent}
+#exam:not([hidden])+#points .spot span{visibility:hidden;background:#0b1126ef;border:1px solid #6792a5;padding:.28em .55em;pointer-events:none;white-space:nowrap}
 #exam:not([hidden])+#points .spot:is(:hover,:focus-visible),#exam:not([hidden])+.show .spot{border-color:var(--cyan);color:var(--cyan);background:#66eddd0c}
 #exam:not([hidden])+#points .spot:after{display:none}
 #exam:not([hidden])+#points :is(#obj-askEnna,#obj-examExit){align-items:center;color:var(--orange)}
 #exam:not([hidden])+#points #obj-askEnna{color:#d3afff}
+#exam:not([hidden])+#points :is(#obj-askEnna,#obj-examExit,:focus-visible) span,#exam:not([hidden])+#points.show .spot span{visibility:visible}
+@media(hover:hover){
+ #exam:not([hidden])+#points .spot:hover span{visibility:visible}
+}
 @media(orientation:portrait){
- #world[data-room=exam]{height:80cqw}
- #exam:not([hidden])+#points .spot{font-size:3.18cqw}
+ #world[data-room=exam]{height:65cqw}
+ #exam:not([hidden])+#points .spot{font-size:3.05cqw}
  #exam:not([hidden])+#points .spot span{padding:.32em .24em}
- #examLines{font:3.35cqw/1.2 system-ui,sans-serif;gap:.14em}
+ #exam:not([hidden])+#points :is(#obj-askEnna,#obj-examExit){min-height:8.5cqw}
+ #examLines{font:3.65cqw/1.2 system-ui,sans-serif;gap:.14em}
+}
+
+@media(orientation:landscape) and (max-height:520px){
+ #game:has(#world[data-room=exam]){width:min(100%,calc((100dvh - 92px) / .54))}
+ #examLines{font:clamp(11px,1.92cqw,14px)/1.12 system-ui,sans-serif}
+ #exam:not([hidden])+#points .spot{font-size:clamp(11px,2.1cqw,14px)}
 }
 
 /* Common board menu, shared by surface and flight. */

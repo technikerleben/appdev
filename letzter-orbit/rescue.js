@@ -14,10 +14,10 @@ const seen=id=>s.log.includes(id);
 const ready=id=>plan.available(plan.byId[id],new Set(s.log));
 Object.assign(records,{
  examStart:['Ennas Anzug','ARI meldet normale Werte. Enna sagt „Gut“.'],
- toeColor:['Beide Füße','Die Zehen am verletzten Bein waren blasser als am anderen Fuß.'],
+ toeColor:['Blasse Zehen','Die Zehen waren viel blasser als die Haut über dem Verband.'],
  toeTest:['Farbprobe','Nach leichtem Druck kam die Farbe nur langsam zurück.'],
  toeFeeling:['Ennas Antwort','Erst auf Nachfrage hat Enna gesagt, dass sie die Berührung kaum spürt.'],
- wrapping:['Jonas Notverband','Jona hat den Verband mit zwei Kabelbindern gesichert. Sehr gründlich.'],
+ wrapping:['Jonas Notverband','Die zwei Kabelbinder schnitten tief in den Verband ein.'],
  lock:['Außenschleuse','Hier haben sich Jona und Enna in Sicherheit gebracht. Die Tür rechts führt in den Versorgungsflur.'],
  hall:['Versorgungsflur','Links geht es in die Krankenstation, rechts in den Maschinenraum. In der Mitte steht das Gepäckband.'],
  med:['Krankenstation','Meine letzte Schicht ist kaum einen Tag her. Es kommt mir vor wie ein Jahr.'],
@@ -84,7 +84,7 @@ function rescueHint(id){
  if(id==='s2')return 'Rede in der Schleuse noch mit '+(s.metEnna?'Jona.':s.metJona?'Enna.':'Enna und Jona.');
  if(id==='s3')return s.cover?'Benutze das Multitool mit dem Halter am Gepäckband.':'Öffne die Wartungsklappe am Gepäckband im Flur.';
  if(id==='s4')return s.linked?'Drücke die gelbe Taste am Sicherungskasten im Flur.':'Benutze das Kupferstück mit dem Sicherungskasten im Flur.';
- if(id==='a0')return (examining?'':'Wähle im Gespräch mit Enna in der Schleuse „Zeig mir das Bein“. ')+'Benutze das Multitool mit dem Verband. Die Kabelbinder sitzen zu eng.';
+ if(id==='a0')return examHint(true);
  if(id==='a1')return s.folded?'Nimm den Haltegriff an der offenen Serviceklappe der MÖWE.':'Öffne die Serviceklappe an der Seite der MÖWE.';
  if(id==='a2')return 'Öffne den Schrank links in der Krankenstation und nimm die kurze Beinschiene.';
  if(id==='a3')return s.fitFirst==='rail'?'Benutze die Beinschiene mit der Rettungsliege.':s.fitFirst==='splint'?'Benutze den Haltegriff mit der Rettungsliege.':'Benutze den Haltegriff und die Beinschiene nacheinander mit der Rettungsliege.';
@@ -133,7 +133,7 @@ function clue3(id){
   s2:'Die beiden kennen unterschiedliche Teile des Schiffs.',
   s3:'Zwei gelbe Blitze. Welches Gerät darf heute ausfallen?',
   s4:s.linked?'Gelb heißt hier, dass der Test noch aussteht.':'Die Sicherung hat zwei versetzte Löcher. Danach fehlt noch der Test.',
-  a0:seen('examStart')?'Ich messe, was im Anzug passiert. Was spürt Enna an den Zehen?':'Frag Enna, ob du dir ihr Bein ansehen darfst.',
+  a0:examHint(false),
   a1:s.folded?'Die Stange unter dem Sitz hat zwei Krallen. Die kenne ich von der Liege.':'Enna hat den dritten Sitz selbst umgebaut. Schau an der Seite der MÖWE nach dem Kufenzeichen.',
   a2:'Du kennst die Krankenstation besser als ich. Was passt zu Ennas Bein?',
   a3:'Vergleiche die Zeichnung auf der Liege mit deinem Inventar.',

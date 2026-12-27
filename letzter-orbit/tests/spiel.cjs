@@ -141,7 +141,7 @@ assert(!click().log.includes('a0')&&!click().log.includes('a4'));
 click('use','patient','Bein ansehen','look','toes','push','toes','talk','askEnna','look','bandage');
 for(const id of ['toeColor','toeTest','toeFeeling','wrapping'])check(id);
 assert(!click().log.includes('a0'));
-click=run();click('patient','Zeig mir das Bein','Bein ansehen','tool','bandage','examExit');
+click=run();click('patient','Zeig mir das Bein','Bein ansehen','tool','ties','examExit');
 check('a0');assert(!click().log.includes('a4'));
 click('patient','Warte noch','jona','Gemeinsam zur MÖWE','Verstanden');
 const afterTransport=state;
@@ -172,7 +172,7 @@ console.log('Chapter III: six items, restart, return, transport, interrupted rep
 for(const hints of [true,false]){
 state=atStart;click=run();
 if(!hints)click('menu','Mit Tipps','Weiterspielen');
-click('wheel','Handrad drehen','patient','Weiter','jona','Weiter','patient','Zeig mir das Bein','Bein ansehen','toes','Druck prüfen','toes','Enna fragen','tool','bandage','examExit');
+click('wheel','Handrad drehen','patient','Weiter','jona','Weiter','patient','Zeig mir das Bein','Bein ansehen','toes','Druck prüfen','toes','Enna fragen','ties','tool','bandage','examExit');
 check('toeTest');check('toeFeeling');check('a0');
 click('tohall','detect');
 assert.equal(click.doc.targets.hidden,!hints);
@@ -195,7 +195,7 @@ assert.equal(click().fitFirst,'splint');assert(!click().bag.includes('splint'));
 click=run();click('tohall','tolock','tohangar','hold','take','hold','wheel','tohall','tomed','rail','bed');check('a3');
 ticks=1;click('use','bed');ticks=24;click=run();
 assert.equal(click().room,'med');assert(!click().bedOut);
-click('use','bed','use','patient','Bein ansehen','tool','bandage','examExit','patient');ticks=1;click('Gemeinsam zur MÖWE');ticks=24;
+click('use','bed','use','patient','Bein ansehen','bandage','toes','Ansehen','askEnna','tool','bandage','examExit','patient');ticks=1;click('Gemeinsam zur MÖWE');ticks=24;
 click=run();assert.equal(click().room,'lock');assert(click().bedOut);
 click('patient','Gemeinsam zur MÖWE','Verstanden');check('a4');assert.equal(click().energy,0);
 console.log('Chapter III: old save, Enna first, no battery, hints, interrupted stretcher trips OK');
@@ -225,11 +225,21 @@ run((context,doc)=>{
  assert(!doc.exam.hidden&&doc.canvas.hidden);
  assert.equal(lines(),'Alle Werte normal. Gut.');
  assert.doesNotMatch(ev("clue3('a0')"),/Multitool|Kabelbinder/);
- assert.match(ev('rescueGoal(true)'),/Multitool/);
+ assert.match(ev('rescueGoal(true)'),/Druck prüfen/);
+ assert.match(act('tool','bandage'),/Erst untersuchen/);
+ assert.match(act('look','ankle'),/geschwollen/);
+ assert.match(act('look','ties'),/Kabelbinder/);
+ assert.equal(doc.examArt.dataset.pose,'check');
+ assert.match(act('tool','ties'),/Erst untersuchen/);
  assert.match(act('look','readout'),/Puls und Atmung normal/);
  assert.match(act('look','toes'),/blasser/);
+ assert.match(act('tool','ties'),/Erst untersuchen/);
+ assert.match(ev('rescueGoal(true)'),/Enna fragen/);
  for(const v of ['push','use'])assert.match(act(v,'toes'),/langsam/);
+ assert.equal(doc.examArt.dataset.pose,'press');
  assert.match(act('talk','askEnna'),/Wie deutlich.*Kaum/);
+ assert.equal(doc.examArt.dataset.pose,'touch');
+ assert.match(ev('rescueGoal(true)'),/Multitool/);
  for(const v of ['pull','open'])assert.match(act(v,'bandage'),/Kabelbinder/);
  assert.match(act('scanner','bandage'),/normal/);
  assert.match(act('tool','knee'),/Enna nicht/);
@@ -237,17 +247,34 @@ run((context,doc)=>{
  const after=JSON.parse(state);
  assert(!after.log.includes('a0'));
  assert.deepEqual({...after,log:before.log},before);
- assert.match(act('tool','bandage'),/Farbe kommt zurück.*Oh. Das war wohl nicht gut.*Frag noch mal/);
+ assert.match(act('tool','bandage'),/Kabelbinder.*wieder.*Hinschauen/);
+ assert.equal(doc.examArt.dataset.pose,'cut');
+ assert.match(act('look','ties'),/Jona/);
+ assert.match(act('look','toes'),/Farbe ist zurück/);
  assert.equal(doc.exam.dataset.done,'true');
  assert.match(act('talk','askEnna'),/wieder/);
  act('tool','bandage');
  assert.equal(JSON.parse(state).log.filter(id=>id==='a0').length,1);
  act('go','examExit');assert(doc.exam.hidden&&!doc.canvas.hidden)
 });
+// Each finding matters. Leave during the examination and resume in the airlock.
+for(const [first,last] of [
+ [['askEnna','bandage'],['toes','Ansehen']],
+ [['toes','Druck prüfen','askEnna'],['ties']],
+ [['ties','toes','Ansehen'],['askEnna']]
+]){
+ state=waitingForExam;click=run();
+ click('use','patient','Bein ansehen',...first,'tool','ties');
+ assert(!click().log.includes('a0'));
+ click=run();assert(click.doc.exam.hidden);
+ click('use','patient','Bein ansehen',...last,'tool','bandage');
+ check('a0');assert.equal(click.doc.exam.dataset.done,'true');
+ click('examExit');assert.equal(click.doc.examArt.dataset.pose,'')
+}
 // Saves from either side of the transfer have no examination fields.
 state=waitingForExam;click=run();
 assert(!click().log.includes('a0'));
-click('patient','Zeig mir das Bein','Bein ansehen','tool','bandage','examExit');
+click('patient','Zeig mir das Bein','Bein ansehen','bandage','toes','Ansehen','askEnna','tool','bandage','examExit');
 check('a0');assert(!click().log.includes('a4'));
 const previousTransport=JSON.parse(afterTransport);
 previousTransport.log=previousTransport.log.filter(id=>!['a0','examStart','toeColor','toeTest','toeFeeling','wrapping'].includes(id));
@@ -258,7 +285,7 @@ check('e2');
 console.log('Chapter III: examination, consent and migration before and after transfer OK');
 // All three tasks can start in the hangar with the oxygen set already attached.
 const branches={
- a:['wheel','use','patient','Bein ansehen','tool','bandage','examExit','tohall','tomed','rail','bed','splint','bed','push','bed','patient','Gemeinsam zur MÖWE'],
+ a:['wheel','use','patient','Bein ansehen','bandage','toes','Ansehen','askEnna','tool','bandage','examExit','tohall','tomed','rail','bed','splint','bed','push','bed','patient','Gemeinsam zur MÖWE'],
  b:['push','port'],
  c:['wheel','tohall','toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','pull','lever','push','lever']
 };
