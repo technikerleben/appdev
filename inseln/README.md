@@ -9,6 +9,7 @@ Aufruf: `/inseln/`. Kein Build, keine Bibliotheken.
 | `js/daten.js` | Inseln, Waren, Gebäude, Kosten, Verbrauch. **Hier kann man am leichtesten eingreifen.** |
 | `js/modell.js` | Spielkern ohne Oberfläche: Zeit, Produktion, Bewohner, Schiff, Fahrplan, Aufträge |
 | `js/lehre.js` | Führung für den Anfang: Schritte, Texte und welche Stelle den Rahmen bekommt |
+| `js/tipps.js` | Gesches Tipps: Texte und wann sie passen. Jeder kommt einmal, höchstens einer pro Minute |
 | `js/szene.js` | zeichnet Steilküsten, Wetter und Seekarte |
 | `js/gebaeude.js` | zeichnet Häuser, Leute und Schiff aus Code |
 | `js/bilder.js` | **Hier kommen Pixelbilder hinein**: Gebäude, Inseln, Seekarte, Figuren, Waren. Ohne Eintrag zeichnet der Code |
@@ -44,6 +45,8 @@ Aufruf: `/inseln/`. Kein Build, keine Bibliotheken.
 
 Neue Spiele fragen „Zeig mir alles“ oder „Ich kenne mich aus“. Der Stand liegt in `s.lehre` (`null` = aus). Der nächste Hinweis wird immer aus Spielstand und Ansicht berechnet, es gibt keine feste Klickfolge. Drei Kapitel reichen bis zum laufenden Fahrplan. Bis zum Ende von Kapitel 2 steht der Kalender still (`kalenderWartet` in `modell.js`), deshalb kommen Sturm und Winter erst danach. Bei Halmerau schaut Gesche nur zu und hilft nach 30 Sekunden Stillstand.
 
+Nach der Führung melden sich Tipps in der Auftragsleiste, sobald sie passen (`TIPPS` in `tipps.js`, Stand in `s.tipps`). Abschalten und Nachschlagen geht im Menü. Wer „Ich kenne mich aus“ wählt, bekommt keine, kann aber alle nachlesen.
+
 ## Testen
 
-`node --test tests/inseln.test.js tests/inseln-bilder.test.js tests/inseln-lehre.test.js`. Der zweite Test prüft Maße, Palette und harte Kanten der Bilder. Ein Bot spielt dabei bis zum Leuchtturm. Mit `INSELN_PROTOKOLL=1` zeigt er, wann er was gebaut hat (hilfreich beim Balancieren).
+`node --test tests/inseln.test.js tests/inseln-bilder.test.js tests/inseln-lehre.test.js tests/inseln-tipps.test.js`. Der zweite Test prüft Maße, Palette und harte Kanten der Bilder. Ein Bot spielt dabei bis zum Leuchtturm. Mit `INSELN_PROTOKOLL=1` zeigt er, wann er was gebaut hat (hilfreich beim Balancieren).
