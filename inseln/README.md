@@ -8,7 +8,7 @@ Aufruf: `/inseln/`. Kein Build, keine Bibliotheken.
 |---|---|
 | `js/daten.js` | Inseln, Waren, Gebäude, Kosten, Verbrauch. **Hier kann man am leichtesten eingreifen.** |
 | `js/modell.js` | Spielkern ohne Oberfläche: Zeit, Produktion, Bewohner, Schiff, Fahrplan, Aufträge |
-| `js/lehre.js` | Führung für den Anfang: Schritte, Texte und welche Stelle den Rahmen bekommt. Bisher Kapitel 1 |
+| `js/lehre.js` | Führung für den Anfang: Schritte, Texte und welche Stelle den Rahmen bekommt |
 | `js/szene.js` | zeichnet Steilküsten, Wetter und Seekarte |
 | `js/gebaeude.js` | zeichnet Häuser, Leute und Schiff aus Code |
 | `js/bilder.js` | **Hier kommen Pixelbilder hinein**: Gebäude, Inseln, Seekarte, Figuren, Waren. Ohne Eintrag zeichnet der Code |
@@ -42,7 +42,7 @@ Aufruf: `/inseln/`. Kein Build, keine Bibliotheken.
 
 ## Führung für den Anfang
 
-Neue Spiele fragen „Zeig mir alles“ oder „Ich kenne mich aus“. Der Stand liegt in `s.lehre` (`null` = aus). Der nächste Hinweis wird immer aus Spielstand und Ansicht berechnet, es gibt keine feste Klickfolge. Ein weiteres Kapitel kommt als Eintrag in `KAPITEL` dazu. Wer Kapitel 1 geschafft hat, steht schon auf Kapitel 2.
+Neue Spiele fragen „Zeig mir alles“ oder „Ich kenne mich aus“. Der Stand liegt in `s.lehre` (`null` = aus). Der nächste Hinweis wird immer aus Spielstand und Ansicht berechnet, es gibt keine feste Klickfolge. Drei Kapitel reichen bis zum laufenden Fahrplan. Bis zum Ende von Kapitel 2 steht der Kalender still (`kalenderWartet` in `modell.js`), deshalb kommen Sturm und Winter erst danach. Bei Halmerau schaut Gesche nur zu und hilft nach 30 Sekunden Stillstand.
 
 ## Testen
 

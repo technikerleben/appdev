@@ -1,6 +1,6 @@
 import * as D from './daten.js';
 import * as M from './modell.js';
-import { lehre } from './lehre.js';
+import { lehre, KAPITEL } from './lehre.js';
 import { zeichneInsel, zeichneKarte, kartenlage, schiffsort, SB, SH, BODEN, KB, KH } from './szene.js';
 import { zeichen, uebernehme } from './zeichen.js';
 import { bereit } from './bilder.js';
@@ -12,7 +12,7 @@ const SPEICHER = 'drei-kuesten-1', OPTIONEN = 'drei-kuesten-optionen';
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 
 await bereit; uebernehme();
-let s = laden() || M.neu((Math.random() * 1e9) | 0);
+let s = laden() || M.neu((Math.random() * 1e9) | 0, true);
 let ansicht = 'karte', tempo = 1, blatt = null, sicher = '', zielwahl = false;
 const TEMPI = [1, 3, 0];
 
@@ -41,20 +41,28 @@ const setze = (el, html) => { if (druck && el !== druck && el.contains(druck)) r
 const preis = (k, lager) => `<span class="preis">${Object.entries(k).map(([g, n]) => `<span class="${lager && lager[g] + 1e-6 < n ? 'zu' : ''}">${zeichen(g, 20)} ${n}<span hidden> ${GUETER[g].name}</span></span>`).join('')}</span>`;
 const knopf = (a, text, r = { ok: true }, extra = '', art = '') => `<button type="button" class="knopf ${art}" data-a="${a}" aria-disabled="${!r.ok}">${text}${extra}${r.ok ? '' : `<span class="grund">${r.grund}</span>`}</button>`;
 const balken = (w, matt) => `<div class="balken"><i class="${matt ? 'matt' : ''}" style="width:${Math.round(Math.max(0, Math.min(1, w)) * 100)}%"></i></div>`;
-const kopf = (t, z = '') => `<div class="titel">${z}<h2 id="blatttitel">${t}</h2><button type="button" data-a="zu" aria-label="Schließen">×</button></div>${lehrsatz()}`;
+const kopf = (t, z = '') => `<div class="titel">${z}<h2 id="blatttitel">${t}</h2><button type="button" data-a="zu" aria-label="Schließen">×</button>${lehrsatz()}</div>`;
 const zahl = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 1, minimumFractionDigits: 0 });
 const windwort = (m) => (m > 0.35 ? 'Rückenwind' : m < -0.35 ? 'Gegenwind' : 'Seitenwind');
 
 // ---------- Führung für den Anfang ----------
 const OHNE_LEHRE = ['start', 'ende', 'fremd', 'kapitel'];
-const lehrstand = () => (OHNE_LEHRE.includes(blatt?.art) ? null : lehre(s, { ansicht, blatt, tempo }));
+const lehrstand = () => (OHNE_LEHRE.includes(blatt?.art) ? null : lehre(s, { ansicht, blatt, tempo, zielwahl: zielwahl && !!s.schiff.ort, hilfe }));
 function lehrsatz() { const l = blatt && lehrstand(); return l?.satz ? `<p class="gesche">${l.satz}</p>` : ''; }
-let lehrziel = '';
+let lehrziel = '', hilfe = false, probe = '', ruhe = 0, ruheAb = 0; // hilfe: beim Schritt ohne Rahmen nach 30 Sekunden Stillstand doch zeigen
+const GEDULD = 30;
+function schaueZu(l) {
+  const jetzt = performance.now(), dt = Math.min(1, (jetzt - ruheAb) / 1000), welche = l?.probe ? `${l.kapitel}.${l.nr}` : ''; ruheAb = jetzt;
+  if (welche !== probe) { probe = welche; hilfe = false; ruhe = 0; }
+  if (!welche || hilfe) return;
+  if (!l.warten) ruhe += dt; // Fahrten und Wartezeiten zählen nicht
+  if (ruhe >= GEDULD) hilfe = true;
+}
 function fuehre() { // setzt den Rahmen um die nächste Stelle, nach jedem Neuzeichnen
   if (ansicht === 'tannhorn' && s.lehre) s.lehre.offen = true;
-  let l = lehrstand();
-  if (l?.fertig) { if (!blatt) { s.lehre = { kapitel: s.lehre.kapitel + 1, offen: true }; spiel('fest'); zeige({ art: 'kapitel' }); sichern(); } l = null; }
-  let el = l && (blatt ? $('blatt') : $('spiel')).querySelector(`[data-a="${l.ziel}"]`);
+  let l = lehrstand(); schaueZu(l);
+  if (l?.fertig) { if (!blatt) { const k = s.lehre.kapitel; s.lehre = KAPITEL[k + 1] ? { kapitel: k + 1, offen: true } : null; spiel('fest'); zeige({ art: 'kapitel', k }); sichern(); } l = null; }
+  let el = l?.ziel ? (blatt ? $('blatt') : $('spiel')).querySelector(`[data-a="${l.ziel}"]`) : null;
   if (el?.classList.contains('stelle') && !$('hoehe').hidden) { // Bauplatz weggeschoben: erst zurückschieben
     const a = el.getBoundingClientRect(), b = $('sicht').getBoundingClientRect();
     if (a.top < b.top - 4 || a.bottom > b.bottom + 4) el = $('hoehe');
@@ -270,8 +278,8 @@ const BLATT = {
     return kopf('Menü') + sw('klang', 'Klänge', ton.klang) + sw('musik', 'Musik', ton.musik) + `<h3>So geht es</h3><p>Keine Insel hat alles. Tippe auf freie Plätze zum Bauen, auf Waren oben für Engpässe und wische zur Seite für die nächste Insel. Verlieren kann man nicht, Mangel kostet nur Zeit.</p><p class="leise">Der Spielstand liegt nur in diesem Browser. Ist die Seite nicht im Bild, steht die Zeit still.</p>` + (lehrstand() ? knopf('lehreaus', 'Führung beenden', { ok: true }, '', 'zwei') : '') + knopf('neu', sicher === 'neu' ? 'Ja, alles löschen und neu anfangen' : 'Neues Spiel', { ok: true }, '', sicher === 'neu' ? 'warn' : 'zwei');
   },
   fremd: () => `<div class="titel"><h2 id="blatttitel">Woanders geöffnet</h2></div><p>Drei Küsten läuft schon in einem anderen Tab. Damit nichts überschrieben wird, ruht das Spiel hier.</p>` + knopf('hier', 'Hier weiterspielen'),
-  start: () => kopf('Drei Küsten') + '<p>Drei steile Inseln, ein Schiff, und keine Insel hat alles. Tannhorn hat Holz und Fisch, aber keinen Stein. Den Rest findest du übers Wasser.</p><p>Lass dir Zeit. Hier geht niemand pleite.</p><p class="leise">Gesche, Hafenmeisterin</p>' + knopf('zu', 'Zeig mir alles', { ok: true }, '<span class="grund">Ich führe dich durch die ersten Schritte.</span>') + knopf('lehreaus', 'Ich kenne mich aus', { ok: true }, '', 'zwei'),
-  kapitel: () => kopf('Tannhorn läuft') + '<p>Fisch, Holz und ein Dach über dem Kopf. Mehr gibt die Insel nicht her, der Stein liegt drüben auf Witthall.</p><p>Ab hier hast du das Ruder. Was als Nächstes ansteht, steht unten in der Leiste. Tipp drauf, wenn du nicht weiterweißt.</p><p class="leise">Gesche, Hafenmeisterin</p>' + knopf('zu', 'Weiterspielen'),
+  start: () => kopf('Drei Küsten') + '<p>Drei steile Inseln, ein Schiff, und keine Insel hat alles. Tannhorn hat Holz und Fisch, aber keinen Stein. Den Rest findest du übers Wasser.</p><p>Lass dir Zeit. Hier geht niemand pleite.</p><p class="leise">Gesche, Hafenmeisterin</p>' + knopf('lehrean', 'Zeig mir alles', { ok: true }, '<span class="grund">Ich führe dich durch die ersten Schritte.</span>') + knopf('lehreaus', 'Ich kenne mich aus', { ok: true }, '', 'zwei'),
+  kapitel({ k }) { const e = KAPITEL[k].ende; return kopf(e.titel) + e.text.map((x) => `<p>${x}</p>`).join('') + '<p class="leise">Gesche, Hafenmeisterin</p>' + knopf('zu', e.weiter) + (s.lehre ? knopf('lehreaus', 'Ab hier allein', { ok: true }, '', 'zwei') : ''); },
   ende: () => kopf('Das Licht brennt') + `<p>Nach ${Math.round(s.gewonnen / 60)} Minuten Inselzeit steht der Leuchtturm. ${M.leuteGesamt(s)} Menschen wohnen an den drei Küsten, das Schiff ist ${s.fahrten} Mal eingelaufen.</p><p>Gesche hat kurz genickt. Mehr Lob gibt es bei ihr nicht.</p>` + knopf('zu', 'Weiterbauen'),
 };
 
@@ -301,14 +309,15 @@ const TAT = {
   plan: (id, g) => { const f = [undefined, 'holt', 'bringt'], p = s.fahrplan[id]; p[g] = f[(f.indexOf(p[g]) + 1) % 3]; },
   planneu: () => { s.fahrplan = JSON.parse(JSON.stringify(D.FAHRPLAN_VORSCHLAG)); },
   auto: () => { const an = !s.schiff.auto; pruef(M.setzeAuto(s, an), 'glocke', an); },
+  lehrean: () => { s.lehre = { ...M.LEHRE_ANFANG }; zu(); sichern(); },
   lehreaus: () => { s.lehre = null; zu(); sichern(); },
   klang: () => { ton.klang = !ton.klang; }, musik: () => { ton.musik = !ton.musik; },
-  neu: () => { if (sicher !== 'neu') { sicher = 'neu'; return; } s = M.neu((Math.random() * 1e9) | 0); ansicht = 'karte'; tempo = 1; masse(); zeige({ art: 'start' }); sichern(); },
+  neu: () => { if (sicher !== 'neu') { sicher = 'neu'; return; } s = M.neu((Math.random() * 1e9) | 0, true); ansicht = 'karte'; tempo = 1; masse(); zeige({ art: 'start' }); sichern(); },
 };
 $('spiel').addEventListener('click', (ev) => {
   if (wischte) return;
   const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;
-  wecke(); gedrueckt = false; druck = null; const [a, ...r] = b.dataset.a.split(':');
+  wecke(); ruhe = 0; gedrueckt = false; druck = null; const [a, ...r] = b.dataset.a.split(':');
   if (!['abriss', 'neu'].includes(a)) sicher = ''; if (!['schiff', 'insel', 'segle'].includes(a)) zielwahl = false;
   if (!['baue', 'auf', 'siedle', 'segle', 'aufzug', 'schiffplus', 'auto'].includes(a)) spiel('tipp');
   TAT[a](...r); anzeige(); if (a === 'klang' || a === 'musik') sichern();
@@ -356,6 +365,6 @@ function schleife(t) {
 document.addEventListener('visibilitychange', () => { if (document.hidden) { sichern(); schlafe(); } else { pruefeTab(); zuletzt = performance.now(); if (navigator.userActivation?.hasBeenActive) wecke(); } });
 addEventListener('pagehide', sichern);
 new ResizeObserver(() => { masse(); anzeige(); }).observe($('sicht'));
-uebernimm(); masse(); anzeige(); if (!s.t) zeige({ art: 'start' });
+uebernimm(); masse(); anzeige(); if (!s.t && !s.lehre?.offen) zeige({ art: 'start' });
 requestAnimationFrame((t) => { zuletzt = t; schleife(t); });
 window.dreiKuesten = { get s() { return s; }, set s(n) { s = n; }, tick: (sek) => { for (let k = 0; k < sek * 5; k++) M.tick(s, 0.2, ereignis); anzeige(); } }; // zum Ausprobieren in der Konsole
