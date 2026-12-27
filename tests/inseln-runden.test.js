@@ -26,15 +26,15 @@ test('Sackgasse: auf Halmerau zieht auch ohne eigene Fischerei jemand ein', asyn
   assert.equal(s.inseln.halmerau.plaetze[2].leute, 4);
 });
 
-test('Runden: ohne Variante bleibt alles beim Alten', async () => {
-  const { M, R } = await lade(), s = R.wuerfle(M.neu(), '');
-  assert.equal(s.runde, null); assert.equal(R.auftraege(s), M.AUFTRAEGE);
+test('Runden: Spielstände von vorher laufen wie bisher weiter', async () => {
+  const { M, R } = await lade(), alt = JSON.parse(JSON.stringify(M.neu())); delete alt.runde;
+  const s = M.wandle(alt); assert.equal(s.runde, null); assert.equal(R.auftraege(s), M.AUFTRAEGE);
 });
 
 test('Runden: jede Saat würfelt, und der Spielstand merkt sich alles', async () => {
   const { M, R } = await lade(), arten = new Set();
   for (let k = 1; k < 40; k++) {
-    const s = R.wuerfle(M.neu(k * 99), 'abc'); assert.equal(new Set(s.runde.ziele).size, 2);
+    const s = R.wuerfle(M.neu(k * 99)); assert.equal(new Set(s.runde.ziele).size, 2);
     arten.add(Object.values(s.inseln).map((i) => i.eigen).join() + s.runde.ziele);
     voll(s); s.schiff.auto = true; R.waehleZiel(s, s.runde.ziele[1]); laeuft(M, s, 70); assert.ok(s.runde.besuch.da);
     s.inseln.tannhorn.schub = { typ: 'fischerei', plus: 0.6, rest: 50 };
@@ -47,7 +47,7 @@ test('Runden: jede Saat würfelt, und der Spielstand merkt sich alles', async ()
 test('Runden: ein Besuch rechnet genau ab, wegschicken kostet nichts', async () => {
   const { M, R, D } = await lade();
   for (const art in R.BESUCHE) for (const k of [0, 1, -1]) {
-    const s = voll(R.wuerfle(M.neu(5), 'b')), i = s.inseln.tannhorn;
+    const s = voll(R.wuerfle(M.neu(5))), i = s.inseln.tannhorn;
     i.plaetze[0] = betrieb('fischerei'); i.plaetze[2] = betrieb('holzfaeller'); i.plaetze[3] = { ...haus(1), leute: 1 };
     s.runde.besuch.da = { art, insel: 'tannhorn', ...R.BESUCHE[art](s, 'tannhorn', i), rest: 9 };
     const w = s.runde.besuch.da.wahl[k], vorher = { ...i.lager };
@@ -60,7 +60,7 @@ test('Runden: ein Besuch rechnet genau ab, wegschicken kostet nichts', async () 
 test('Runden: jedes große Ziel lässt sich abschließen', async () => {
   const { M, R } = await lade();
   for (const ziel of ['fest', 'fahrt', 'leuchtturm']) {
-    const s = voll(R.wuerfle(M.neu(3), 'c')); s.runde.ziele = [ziel, 'x']; R.waehleZiel(s, ziel);
+    const s = voll(R.wuerfle(M.neu(3))); s.runde.ziele = [ziel, 'x']; R.waehleZiel(s, ziel);
     for (const i of Object.values(s.inseln)) { for (let n = 2; n < 8; n++) i.plaetze[n] = haus(n < 4 ? 2 : 1); for (const g in i.lager) i.lager[g] = 50; }
     assert.equal(M.baubar(s, 'tannhorn', 11, 'leuchtturm').ok, ziel === 'leuchtturm');
     if (ziel === 'fahrt') { assert.equal(R.zielReif(s, 'tannhorn').ok, false); s.schiff.ausbau = 3; assert.equal(R.zielReif(s, 'witthall').ok, false); }

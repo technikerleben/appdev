@@ -1,10 +1,9 @@
-// Prototyp: Was eine Runde von der anderen unterscheidet. Drei Bausteine, einzeln oder zusammen einschaltbar:
-//   a = Eigenheiten der Inseln, b = Besuch am Kai, c = großes Ziel zur Wahl
-// Ohne Baustein (s.runde = null) läuft das Spiel genau wie bisher. Läuft auch in Node (siehe tests/inseln-runden.test.js).
+// Was eine Runde von der anderen unterscheidet: Eigenheiten der Inseln, Besuch am Kai und ein großes Ziel zur Wahl.
+// Spielstände von vorher haben s.runde = null und laufen ohne das alles zu Ende. Läuft auch in Node (siehe tests/inseln-runden.test.js).
 import * as D from './daten.js';
 import * as M from './modell.js';
 
-// ---------- a: Eigenheiten ----------
+// ---------- Eigenheiten ----------
 // plus wirkt wie ein Nachbar auf jeden Betrieb dieser Art, start liegt beim Gründen (auf Tannhorn zu Beginn) im Lager
 export const EIGENHEITEN = {
   tannhorn: {
@@ -25,7 +24,7 @@ export const EIGENHEITEN = {
 };
 export const eigenheit = (i) => (i.eigen ? Object.values(EIGENHEITEN).find((x) => x[i.eigen])?.[i.eigen] : null) || null;
 
-// ---------- c: große Ziele ----------
+// ---------- große Ziele ----------
 const alle = (s) => Object.values(s.inseln);
 const zahl = (s, typ) => alle(s).reduce((n, i) => n + i.plaetze.filter((b) => b?.typ === typ).length, 0);
 const froh = (s) => D.INSEL_IDS.every((id) => s.inseln[id].besiedelt && M.lage(s, id).fischer + M.lage(s, id).meister >= 8 && M.stimmung(s, id) > 0.8);
@@ -50,7 +49,7 @@ export const ZIELE = {
 const WAHL = { titel: 'Such dir ein großes Ziel aus', tipp: '', fertig: (s) => !!s.runde.ziel, wahl: true };
 export function auftraege(s) { // nach dem Fahrplan wird gewählt, am Ende stehen die Etappen des Ziels
   const a = M.AUFTRAEGE;
-  if (!s.runde?.ziele) return a;
+  if (!s.runde) return a;
   return [...a.slice(0, 9), WAHL, ...a.slice(9, -1), ...(s.runde.ziel ? ZIELE[s.runde.ziel].etappen : [])];
 }
 export const zielAufKontor = (s) => (s.runde?.ziel && ZIELE[s.runde.ziel].kosten ? ZIELE[s.runde.ziel] : null);
@@ -66,7 +65,7 @@ export function erreiche(s, id) {
   return r;
 }
 
-// ---------- b: Besuch am Kai ----------
+// ---------- Besuch am Kai ----------
 // Ein Besuch wird beim Eintreffen festgelegt und als reine Daten gespeichert: { wer, insel, text, wahl: [{ text, nimmt, gibt, ... }] }
 // Wirkungen: gibt (Waren), gaeste (Leute ziehen ein), schub ({ typ, plus, rest }), wind (Fahrplan bekommt Rückenwind), froh
 const PAUSE = [100, 60]; // Sekunden bis zum nächsten Besuch: mindestens, dazu zufällig bis zu
@@ -126,13 +125,11 @@ function guterWind(s) { // der Wind, bei dem eine Runde in der jetzigen Richtung
 }
 
 // ---------- Gemeinsam ----------
-export function wuerfle(s, teile) { // teile: 'a', 'bc', 'abc' …
+export function wuerfle(s) { // macht aus einem neuen Spiel eine eigene Runde
   const zieh = (liste) => liste.splice(Math.floor(M.zufall(s) * liste.length), 1)[0];
-  if (!teile) return s;
-  s.runde = { teile, ziele: null, ziel: null, besuch: null };
-  if (teile.includes('a')) for (const id of D.INSEL_IDS) { s.inseln[id].eigen = zieh(Object.keys(EIGENHEITEN[id])); if (id === 'tannhorn') anfang(s.inseln[id]); }
-  if (teile.includes('b')) s.runde.besuch = { in: 60, da: null, zuletzt: [] };
-  if (teile.includes('c')) { const l = Object.keys(ZIELE); s.runde.ziele = [zieh(l), zieh(l)]; }
+  for (const id of D.INSEL_IDS) { s.inseln[id].eigen = zieh(Object.keys(EIGENHEITEN[id])); if (id === 'tannhorn') anfang(s.inseln[id]); }
+  const l = Object.keys(ZIELE);
+  s.runde = { ziele: [zieh(l), zieh(l)], ziel: null, besuch: { in: 60, da: null, zuletzt: [] } };
   return s;
 }
 export function anfang(i) { for (const [g, n] of Object.entries(eigenheit(i)?.start || {})) i.lager[g] += n; }
@@ -155,9 +152,9 @@ export function tick(s, dt, melde) {
 }
 export function wandle(alt, s) { // Runde aus einem gespeicherten Stand übernehmen
   if (!alt.runde || typeof alt.runde !== 'object') return;
-  const kopie = JSON.parse(JSON.stringify(alt.runde)), b = kopie.besuch;
-  s.runde = { teile: String(kopie.teile || ''), ziele: Array.isArray(kopie.ziele) ? kopie.ziele.filter((z) => Object.hasOwn(ZIELE, z)) : null, ziel: Object.hasOwn(ZIELE, kopie.ziel) ? kopie.ziel : null,
-    besuch: b ? { in: Number.isFinite(b.in) ? b.in : 60, da: Object.hasOwn(BESUCHE, b.da?.art) && s.inseln[b.da.insel] ? b.da : null, zuletzt: Array.isArray(b.zuletzt) ? b.zuletzt : [] } : null };
+  const kopie = JSON.parse(JSON.stringify(alt.runde)), b = kopie.besuch || {}, ziele = Array.isArray(kopie.ziele) ? kopie.ziele.filter((z) => Object.hasOwn(ZIELE, z)) : [];
+  s.runde = { ziele: ziele.length ? ziele : Object.keys(ZIELE), ziel: Object.hasOwn(ZIELE, kopie.ziel) ? kopie.ziel : null,
+    besuch: { in: Number.isFinite(b.in) ? b.in : 60, da: Object.hasOwn(BESUCHE, b.da?.art) && s.inseln[b.da.insel] ? b.da : null, zuletzt: Array.isArray(b.zuletzt) ? b.zuletzt : [] } };
   for (const id of D.INSEL_IDS) {
     const a = alt.inseln[id] || {}, i = s.inseln[id];
     if (Object.hasOwn(EIGENHEITEN[id], a.eigen)) i.eigen = a.eigen;

@@ -10,10 +10,8 @@ import { ton, spiel, wecke, schlafe } from './ton.js';
 
 const $ = (id) => document.getElementById(id);
 const { GUT_IDS, GUETER, INSEL_IDS, INSELN, GEBAEUDE, PLAETZE, KOSTEN } = D;
-// Prototyp: ?variante=a, b, c oder abc schaltet die Bausteine aus runden.js ein. Jede Variante hat einen eigenen Spielstand.
-const VARIANTE = ['a', 'b', 'c'].filter((x) => (new URLSearchParams(location.search).get('variante') || '').includes(x)).join('');
-const neuesSpiel = () => R.wuerfle(M.neu((Math.random() * 1e9) | 0, true), VARIANTE);
-const SPEICHER = 'drei-kuesten-1' + (VARIANTE && `-${VARIANTE}`), OPTIONEN = 'drei-kuesten-optionen';
+const neuesSpiel = () => R.wuerfle(M.neu((Math.random() * 1e9) | 0, true));
+const SPEICHER = 'drei-kuesten-1', OPTIONEN = 'drei-kuesten-optionen';
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 
 await bereit; uebernehme();
@@ -251,7 +249,7 @@ function bedarfstafel() {
   };
   return `<p>Gesche schaut in alle Lager. Was in den nächsten ${D.MEISTEREI.minuten} Minuten knapp wird, kommt zuerst an Bord. Bleibt Platz, füllt das Schiff die Vorräte auf.</p><div class="plan"><b></b>${INSEL_IDS.map((id) => `<b>${INSELN[id].name}</b>`).join('')}${GUT_IDS.map((g) => `<span>${zeichen(g, 22)} ${GUETER[g].name}</span>` + INSEL_IDS.map((id) => { const [k, t] = wort(id, g); return `<span class="feld ${k}">${t}</span>`; }).join('')).join('')}</div><p class="leise" style="margin-top:6px">Rot ist dringend, Blau füllt nur auf, Grün gibt ab.${M.besiedelt(s).length > 2 ? ' Dreht der Wind, wendet das Schiff von selbst.' : ''}</p>`;
 }
-// Prototyp der Runden: großes Ziel im Kontor, Zielwahl, Besuch am Kai
+// Runden: großes Ziel im Kontor, Zielwahl, Besuch am Kai
 const zielblock = (insel) => { const z = R.zielAufKontor(s); return z && !s.gewonnen ? `<h3>${z.name}</h3>` + knopf('erreiche', z.knopf, R.zielReif(s, insel), preis(z.kosten, s.inseln[insel].lager)) : ''; };
 function wirkung(w) {
   return [w.gaeste ? `${w.gaeste} Leute ziehen ein` : '', w.schub ? 'drei Minuten lang' : '', w.froh ? 'zwei Minuten sind alle zufrieden' : '', w.wind ? 'Rückenwind für den Fahrplan, bis die Jahreszeit wechselt' : ''].filter(Boolean).join('');
@@ -266,7 +264,7 @@ const BLATT = {
   platz({ insel, n }) {
     const i = s.inseln[insel], b = i.plaetze[n], e = PLAETZE[n][0], l = M.lage(s, insel);
     if (!b) {
-      const liste = Object.entries(GEBAEUDE).filter(([, g]) => g.stufen.includes(e) && (!g.braucht || INSELN[insel].kann.includes(g.braucht)) && (g !== GEBAEUDE.leuchtturm || !s.runde?.ziele || s.runde.ziel === 'leuchtturm'));
+      const liste = Object.entries(GEBAEUDE).filter(([, g]) => g.stufen.includes(e) && (!g.braucht || INSELN[insel].kann.includes(g.braucht)) && (g !== GEBAEUDE.leuchtturm || !s.runde || s.runde.ziel === 'leuchtturm'));
       return kopf(`Bauplatz am ${D.STUFEN[e]}`) + `<p class="leise">Hier geht, was Höhe und Boden erlauben. Abreißen erstattet alles.</p>` + liste.map(([t, g]) => { const r = M.baubar(s, insel, n, t); return `<button type="button" class="bau" data-a="baue:${n}:${t}" aria-disabled="${!r.ok}"><b>${g.name}</b>${preis(g.kosten, i.lager)}<small>${g.text}${platzwert(insel, n, t)}${r.ok ? '' : ` <b class="grund">${r.grund}</b>`}</small></button>`; }).join('');
     }
     const g = GEBAEUDE[b.typ];
@@ -319,13 +317,13 @@ const BLATT = {
   auftrag() { const l = lehrstand(); if (l && !l.fertig) return kopf(l.titel) + `<p>${l.mehr}</p><p class="leise">Gesche, Hafenmeisterin. Kapitel ${l.kapitel}, Schritt ${l.nr} von ${l.von}.</p>` + knopf('lehreaus', 'Führung beenden', { ok: true }, '', 'zwei');
     const liste = R.auftraege(s), a = liste[s.auftrag];
     if (a?.wahl) return kopf(a.titel) + '<p>Die Inseln laufen. Worauf arbeitet ihr hin? Du entscheidest für diese Runde.</p>' + s.runde.ziele.map((z) => knopf(`waehle:${z}`, R.ZIELE[z].name, { ok: true }, `<span class="grund">${R.ZIELE[z].text}</span>`)).join('');
-    return a ? kopf(a.titel) + `<p>${a.tipp}</p><p class="leise">Gesche, Hafenmeisterin. Auftrag ${s.auftrag + 1} von ${liste.length + (s.runde?.ziele && !s.runde.ziel ? 3 : 0)}, und nein, es eilt nicht.</p>` : kopf('Alles erledigt') + '<p>Gesche sitzt am Kai und trinkt Tee. Du darfst weiterbauen.</p>'; },
+    return a ? kopf(a.titel) + `<p>${a.tipp}</p><p class="leise">Gesche, Hafenmeisterin. Auftrag ${s.auftrag + 1} von ${liste.length + (s.runde && !s.runde.ziel ? 3 : 0)}, und nein, es eilt nicht.</p>` : kopf('Alles erledigt') + '<p>Gesche sitzt am Kai und trinkt Tee. Du darfst weiterbauen.</p>'; },
   menue() {
     const sw = (a, t, an) => `<button type="button" class="schalter" data-a="${a}" aria-pressed="${an}">${t}<b>${an ? 'an' : 'aus'}</b></button>`;
     return kopf('Menü') + sw('klang', 'Klänge', ton.klang) + sw('musik', 'Musik', ton.musik) + sw('tipps', 'Gesches Tipps', s.tipps.an) + `<h3>So geht es</h3><p>Keine Insel hat alles. Tippe auf freie Plätze zum Bauen, auf Waren oben für Engpässe und wische zur Seite für die nächste Insel. Verlieren kann man nicht, Mangel kostet nur Zeit.</p><p class="leise">Der Spielstand liegt nur in diesem Browser. Ist die Seite nicht im Bild, steht die Zeit still.</p>` + knopf('buch', 'Nachschlagen', { ok: true }, '', 'zwei') + (lehrstand() ? knopf('lehreaus', 'Führung beenden', { ok: true }, '', 'zwei') : '') + knopf('neu', sicher === 'neu' ? 'Ja, alles löschen und neu anfangen' : 'Neues Spiel', { ok: true }, '', sicher === 'neu' ? 'warn' : 'zwei');
   },
   fremd: () => `<div class="titel"><h2 id="blatttitel">Woanders geöffnet</h2></div><p>Drei Küsten läuft schon in einem anderen Tab. Damit nichts überschrieben wird, ruht das Spiel hier.</p>` + knopf('hier', 'Hier weiterspielen'),
-  start: () => kopf('Drei Küsten') + '<p>Drei steile Inseln, ein Schiff, und keine Insel hat alles. Tannhorn hat Holz und Fisch, aber keinen Stein. Den Rest findest du übers Wasser.</p><p>Lass dir Zeit. Hier geht niemand pleite.</p><p class="leise">Gesche, Hafenmeisterin</p>' + knopf('lehrean', 'Zeig mir alles', { ok: true }, '<span class="grund">Ich führe dich durch die ersten Schritte.</span>') + knopf('lehreaus', 'Ich kenne mich aus', { ok: true }, '', 'zwei'),
+  start: () => kopf('Drei Küsten') + '<p>Drei steile Inseln, ein Schiff, und keine Insel hat alles. Tannhorn hat Holz und Fisch, aber keinen Stein. Den Rest findest du übers Wasser.</p><p>Keine Runde ist wie die andere: Jede Insel hat diesmal ihre Eigenheit, und worauf ihr hinarbeitet, entscheidest du später selbst.</p><p>Lass dir Zeit. Hier geht niemand pleite.</p><p class="leise">Gesche, Hafenmeisterin</p>' + knopf('lehrean', 'Zeig mir alles', { ok: true }, '<span class="grund">Ich führe dich durch die ersten Schritte.</span>') + knopf('lehreaus', 'Ich kenne mich aus', { ok: true }, '', 'zwei'),
   tipp({ id }) { const t = tippMit(id), wo = t.wo(s); return kopf(t.titel) + absaetze(t) + '<p class="leise">Gesche, Hafenmeisterin. Nachlesen kannst du das im Menü.</p>' + (wo ? knopf(wo, 'Hinsehen') : '') + knopf('zu', 'Danke', { ok: true }, '', wo ? 'zwei' : ''); },
   buch() {
     const eintrag = (titel, html) => `<details><summary>${titel}</summary>${html}</details>`, bis = s.lehre ? s.lehre.kapitel : Infinity, offen = nochOffen(s);

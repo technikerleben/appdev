@@ -193,7 +193,7 @@ export function baubar(s, id, n, typ) {
   if (!g.stufen.includes(PLAETZE[n][0])) return nein(`Geht hier nicht, nur: ${g.stufen.map((x) => D.STUFEN[x]).join(', ')}.`);
   if (g.braucht && !D.INSELN[id].kann.includes(g.braucht)) return nein(`${D.INSELN[id].name} gibt das nicht her.`);
   if (typ === 'leuchtturm') {
-    if (s.runde?.ziele && s.runde.ziel !== 'leuchtturm') return nein('In dieser Runde geht es um etwas anderes.');
+    if (s.runde && s.runde.ziel !== 'leuchtturm') return nein(s.runde.ziel ? 'In dieser Runde geht es um etwas anderes.' : 'Wähle erst euer großes Ziel.');
     if (s.gewonnen) return nein('Ein Leuchtturm genügt.');
     const m = meisterGesamt(s);
     if (m < D.LEUCHTTURM_MEISTER) return nein(`Erst ${m} von ${D.LEUCHTTURM_MEISTER} Handwerkern.`);

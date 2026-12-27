@@ -102,6 +102,6 @@ details { border-bottom: 1px solid #cdb98c; } summary { min-height: 44px; paddin
 .richtung { display: grid; gap: 6px; } .richtung button { display: flex; justify-content: space-between; min-height: 46px; align-items: center; padding: 4px 10px; background: #f8f0d9; border: 2px solid #b99f6c; font-size: 15.5px; } .richtung b { font-weight: 800; } .richtung [aria-pressed="true"] { background: var(--blau); color: #fff; border-color: #163c52; }
 @media (prefers-reduced-motion: reduce) { #bild, #blatt, .lehrziel { animation: none !important; } #meldung { transition: none; } }
 
-/* Prototyp der Runden: Eigenheit einer Insel und Tauschangebot beim Besuch */
+/* Runden: Eigenheit einer Insel und Tauschangebot beim Besuch */
 .eigen { margin-top: 8px; padding: 8px 10px; background: rgba(90, 125, 50, .14); border-left: 4px solid #5a7d32; } .eigen .wert { display: inline-block; margin-right: 12px; }
 .handel { display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 16px; } .handel i { font-style: normal; } .handel .preis { margin-left: 0; }
