@@ -8,6 +8,7 @@ Aufruf: `/inseln/`. Kein Build, keine Bibliotheken.
 |---|---|
 | `js/daten.js` | Inseln, Waren, Gebäude, Kosten, Verbrauch. **Hier kann man am leichtesten eingreifen.** |
 | `js/modell.js` | Spielkern ohne Oberfläche: Zeit, Produktion, Bewohner, Schiff, Fahrplan, Aufträge |
+| `js/lehre.js` | Führung für den Anfang: Schritte, Texte und welche Stelle den Rahmen bekommt. Bisher Kapitel 1 |
 | `js/szene.js` | zeichnet Steilküsten, Wetter und Seekarte |
 | `js/gebaeude.js` | zeichnet Häuser, Leute und Schiff aus Code |
 | `js/bilder.js` | **Hier kommen Pixelbilder hinein**: Gebäude, Inseln, Seekarte, Figuren, Waren. Ohne Eintrag zeichnet der Code |
@@ -39,6 +40,10 @@ Aufruf: `/inseln/`. Kein Build, keine Bibliotheken.
 
 `wandle()` in `modell.js` bringt alte Stände auf die heutige Fassung. Wer ein Gebäude umbenennt, trägt es dort in `UMBENANNT` ein. Es spielt immer nur der zuletzt geöffnete Tab.
 
+## Führung für den Anfang
+
+Neue Spiele fragen „Zeig mir alles“ oder „Ich kenne mich aus“. Der Stand liegt in `s.lehre` (`null` = aus). Der nächste Hinweis wird immer aus Spielstand und Ansicht berechnet, es gibt keine feste Klickfolge. Ein weiteres Kapitel kommt als Eintrag in `KAPITEL` dazu. Wer Kapitel 1 geschafft hat, steht schon auf Kapitel 2.
+
 ## Testen
 
-`node --test tests/inseln.test.js tests/inseln-bilder.test.js`. Der zweite Test prüft Maße, Palette und harte Kanten der Bilder. Ein Bot spielt dabei bis zum Leuchtturm. Mit `INSELN_PROTOKOLL=1` zeigt er, wann er was gebaut hat (hilfreich beim Balancieren).
+`node --test tests/inseln.test.js tests/inseln-bilder.test.js tests/inseln-lehre.test.js`. Der zweite Test prüft Maße, Palette und harte Kanten der Bilder. Ein Bot spielt dabei bis zum Leuchtturm. Mit `INSELN_PROTOKOLL=1` zeigt er, wann er was gebaut hat (hilfreich beim Balancieren).

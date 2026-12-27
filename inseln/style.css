@@ -53,6 +53,10 @@ h1, h2 { font-family: "Grenze Gotisch", serif; font-weight: 700; line-height: 1;
 #fuss { background: var(--holz); border-top: 3px solid var(--kante); padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px); }
 #auftrag { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; text-align: left; background: var(--perg); padding: 4px 12px; border-bottom: 3px solid #b99f6c; }
 #auftrag b { font-weight: 800; flex: 1; line-height: 1.15; } #auftrag span { color: var(--leise); font-size: 15px; white-space: nowrap; }
+#auftrag.lehrt { display: grid; align-content: center; gap: 1px; height: 74px; border-left: 5px solid var(--gold); } #auftrag.lehrt span { font-size: 14px; line-height: 1.1; }
+.gesche { background: #f8f0d9; border-left: 5px solid var(--gold); padding: 6px 10px; font-weight: 800; line-height: 1.2; }
+.lehrziel { box-shadow: 0 0 0 2px var(--holz), 0 0 0 6px var(--gold), 0 0 0 8px var(--holz); animation: lehrziel 1.2s steps(2, jump-none) infinite; z-index: 3; } button.lehrziel:not(.stelle, .karteninsel, #hoehe) { position: relative; }
+@keyframes lehrziel { 50% { box-shadow: 0 0 0 2px var(--holz), 0 0 0 4px var(--gold), 0 0 0 6px var(--holz); } }
 #wahl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; }
 #wahl button { height: 50px; color: #d9c79d; background: var(--holz2); border: 2px solid var(--kante); font-size: 16px; font-weight: 800; position: relative; padding: 0 2px; }
 #wahl button[aria-current="true"] { background: var(--perg); color: var(--tinte); border-color: var(--gold); }
@@ -91,4 +95,4 @@ h1, h2 { font-family: "Grenze Gotisch", serif; font-weight: 700; line-height: 1;
 #schiffleiste > div { display: flex; gap: 6px; } #schiffleiste .knopf { margin: 0; width: auto; padding: 4px 10px; font-size: 16px; line-height: 1.05; } #schiffleiste .knopf small { display: block; font-size: 13px; font-weight: 500; }
 .wert { display: block; font-weight: 500; color: var(--leise); } .wert.gut { color: #3d5a20; font-weight: 800; } .wert.schlecht { color: var(--rot); font-weight: 800; } .boni { font-size: 16px; }
 .richtung { display: grid; gap: 6px; } .richtung button { display: flex; justify-content: space-between; min-height: 46px; align-items: center; padding: 4px 10px; background: #f8f0d9; border: 2px solid #b99f6c; font-size: 15.5px; } .richtung b { font-weight: 800; } .richtung [aria-pressed="true"] { background: var(--blau); color: #fff; border-color: #163c52; }
-@media (prefers-reduced-motion: reduce) { #bild, #blatt { animation: none !important; } #meldung { transition: none; } }
+@media (prefers-reduced-motion: reduce) { #bild, #blatt, .lehrziel { animation: none !important; } #meldung { transition: none; } }
