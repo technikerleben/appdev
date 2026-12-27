@@ -25,11 +25,11 @@ const stern = (hoch) => `<svg viewBox="0 0 100 300" aria-hidden="true">${[40, 12
 
 // Was die Kommissarin gehört hat. Ob es wichtig ist, entscheidet, wer spielt.
 function gehoertes(app) {
-  const alle = app.S.gehoert.map((g, n) => ({ ...g, n })).reverse(), leer = '<p class="leise">Noch nichts einsortiert.</p>';
+  const alle = app.S.gehoert.map((g, n) => ({ ...g, n })).reverse(), leer = '<p class="leise">Diese Liste ist gerade leer.</p>';
   if (!alle.length) return '<p class="leise">Was die Leute sagen, landet hier von selbst, Wort für Wort. Ob es wichtig ist, entscheidest du.</p>';
   const satz = g => `<div class="notiz"><small>${g.wer ? NAMEN[g.wer] : 'Beobachtet'} · ${L.ORTE[g.ort]}</small><p>${app.esc(g.text)}</p><div class="reihe">${[[1, 'Wichtig'], [-1, 'Unwichtig']].map(([w, t]) => `<button data-n="${g.n}" data-w="${w}" aria-pressed="${g.w === w}">${t}</button>`).join('')}</div></div>`;
-  const neu = alle.filter(g => !g.w), ja = alle.filter(g => g.w === 1), nein = alle.filter(g => g.w === -1);
-  return `<h3>Neu (${neu.length})</h3>${neu.map(satz).join('') || '<p class="leise">Alles einsortiert.</p>'}<h3>Wichtig (${ja.length})</h3>${ja.map(satz).join('') || leer}<details ${app.unwichtigAuf ? 'open' : ''}><summary><h3>Unwichtig (${nein.length})</h3></summary>${nein.map(satz).join('') || leer}</details>`;
+  const listen = [[0, 'Neu'], [1, 'Wichtig'], [-1, 'Unwichtig']].map(([w, t]) => [w, t, alle.filter(g => (g.w || 0) === w)]), hier = app.sorte || 0;
+  return `<div class="reihe sorten">${listen.map(([w, t, l]) => `<button data-s="${w}" aria-pressed="${w === hier}">${t} (${l.length})</button>`).join('')}</div>${listen.find(l => l[0] === hier)[2].map(satz).join('') || leer}`;
 }
 
 export const ANSICHT = {
@@ -88,7 +88,7 @@ export const ANSICHT = {
       : S.getroffen.filter(p => p !== 'nils').length ? `<p>Tippe zum Ankreuzen. Ob es stimmt, musst du selbst wissen.${L.fragen(S).length < 3 ? ' Neue Fragen kommen dazu, sobald du etwas Wichtiges herausfindest.' : ''}</p><table><tr><th></th>${L.fragen(S).map(i => `<th>${L.FRAGEN[i]}</th>`).join('')}</tr>${S.getroffen.filter(p => p !== 'nils').map(p => `<tr><th>${NAMEN[p]}</th>${L.fragen(S).map(i => { const v = S.tafel[p + i] || 0; return `<td><button data-z="${p + i}" aria-label="${NAMEN[p]}, ${L.FRAGEN[i]}: ${['offen', 'ja', 'nein', 'unklar'][v]}">${['·', '✓', '✗', '?'][v]}</button></td>`; }).join('')}</tr>`).join('')}</table>` : '<p class="leise">Noch niemand verdächtig. Lerne erst die Bewohner kennen.</p>';
     return { titel: 'Notizbuch', html: `<div class="reihe reiter" role="tablist">${[['notizen', 'Eigene Notizen'], ['gehoert', 'Gehört'], ['tafel', 'Verdachtstafel']].map(([k, n]) => `<button role="tab" data-k="${k}" aria-selected="${r === k}">${n}</button>`).join('')}</div>${inhalt}`,
       an: w => { je(w, '[role=tab]', b => { app.reiter = b.dataset.k; app.bearbeite = null; app.zeige('notizbuch'); }); const f = w.querySelector('form'); if (f) f.onsubmit = ev => { ev.preventDefault(); const t = w.querySelector('#nt').value.trim(), z = w.querySelector('#nz').value; if (!t) return; if (e) Object.assign(e, { text: t, ziel: z }); else S.notizen.push({ id: Date.now().toString(36), text: t, ziel: z }); app.bearbeite = null; app.speichern(); app.erneut(); };
-        je(w, '[data-w]', b => { const g = S.gehoert[b.dataset.n], v = +b.dataset.w; g.w = g.w === v ? 0 : v; app.speichern(); app.erneut(); }); const un = w.querySelector('details'); if (un) un.ontoggle = () => app.unwichtigAuf = un.open;
+        je(w, '[data-w]', b => { const g = S.gehoert[b.dataset.n], v = +b.dataset.w; g.w = g.w === v ? 0 : v; app.speichern(); app.erneut(); }); je(w, '[data-s]', b => { app.sorte = +b.dataset.s; app.erneut(); });
         je(w, '[data-e]', b => { app.bearbeite = b.dataset.e; app.zeige('notizbuch'); w.querySelector('#nt').focus(); }); je(w, '[data-l]', b => { S.notizen = S.notizen.filter(n => n.id !== b.dataset.l); app.bearbeite = null; app.speichern(); app.erneut(); }); je(w, '[data-z]', b => { S.tafel[b.dataset.z] = ((S.tafel[b.dataset.z] || 0) + 1) % 4; app.speichern(); app.erneut(); }); } }; },
 
   verdacht: (app, p) => { const S = app.S, rest = L.maxFehler(S) - S.fehler;
