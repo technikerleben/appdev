@@ -8,7 +8,7 @@ module.exports=function checkVerbs(context,doc){
    s.log.push(...log);
    s.bag=plan.inventory(new Set(log)).filter(id=>!fitted(id));
    Object.assign(person,{x:180,y:171,face:1,dest:null,transport:null});
-   dialog.close();reset();quiet();ui();
+   dialog.close();repairing=false;reset();quiet();ui();
    return rescueObjects()
   },
   finish:()=>advance(10000),rescueAction,rescueHint
@@ -21,7 +21,7 @@ module.exports=function checkVerbs(context,doc){
   wheel:['open','open use','III · Drei Plätze, zwei Anschlüsse'],
   patient:['talk','talk','Enna / Der dritte Sitz'],jona:['talk','talk','Jona / Der dunkle Flur'],
   cot:['use','use push','Außenschleuse'],list:['look',''],
-  belt:['open','open','cover'],fuse:['push','use push','s4'],
+  belt:['open','open','cover'],fuse:['use','open use push','cabinet'],
   locker:['open','open','Krankenstation / Schrank'],bed:['look','use push','blocked'],
   cart:['look','',''],monitor:['look',''],pipes:['use','use','Tankstand / Leitungstest'],
   lever:['pull','pull use','pumping'],tank:['look',''],
@@ -74,9 +74,13 @@ module.exports=function checkVerbs(context,doc){
      assert.equal(game.state(),before,label);
      assert(!doc.speech.hidden&&!doc.dialog.open,label);
      assert.equal(doc.speech.textContent,line,label);
+    }else if(effect==='cabinet'){
+     assert(!doc.fuseArt.hidden&&doc.canvas.hidden,label);
+     assert.equal(game.current().log.includes('s4'),log.includes('s4'),label);
+     assert.equal(doc.points.children.some(x=>x.id==='obj-checkPower'),true,label);
     }else if(effect.startsWith('room:')){
      assert.equal(game.current().room,effect.slice(5),label)
-    }else if(['cover','folded','spareOpen','pumping','s4','a1','b2','b4','c2','c4'].includes(effect)){
+    }else if(['cover','folded','spareOpen','pumping','a1','b2','b4','c2','c4'].includes(effect)){
      if(effect==='b4'||effect==='c4'){
       assert(doc.dialog.open&&doc.speech.hidden,label);
       const [title,status,call,ack]=doc.content.children;
@@ -113,8 +117,8 @@ module.exports=function checkVerbs(context,doc){
  }
  scene('hangar',[],{},{hold:['open','open use','blocked']});
  scene('lock',['s1'],{},{tohall:['go','open use','blocked']});
- scene('hall',lit,{cover:true,linked:true},{belt:['open','open','blocked'],fuse:['look','use push','blocked']});
- scene('hall',['s1','s2'],{},{fuse:['look','use push','blocked'],tomed:['go','open use','blocked'],toengine:['go','open use','blocked']});
+ scene('hall',lit,{cover:true,linked:true},{belt:['open','open','blocked'],fuse:['use','open use push','cabinet']});
+ scene('hall',['s1','s2'],{},{fuse:['use','open use push','cabinet'],tomed:['go','open use','blocked'],toengine:['go','open use','blocked']});
  scene('hall',['s1','s2','s3'],{cover:true,linked:true},{belt:['open','open','blocked'],tomed:['go','open use','blocked'],toengine:['go','open use','blocked']});
  scene('med',lit,{},{bed:['look','use push','blocked']});
  scene('med',parts,{},{locker:['open','open','blocked']});
@@ -141,7 +145,7 @@ module.exports=function checkVerbs(context,doc){
  for(const [id,room,flags,target,v,words] of [
   ['s3','hall',{},'belt','open',/Öffne.*Wartungsklappe/],
   ['s3','hall',{cover:true},'belt','tool',/Benutze das Multitool/],
-  ['s4','hall',{linked:true},'fuse','push',/Drücke.*Sicherungskasten/],
+  ['s4','hall',{linked:true},'fuse','open',/Öffne.*Sicherungskasten/],
   ['a1','hangar',{folded:true},'hold','take',/Nimm.*Haltegriff/],
   ['a3','med',{fitFirst:'rail'},'bed','splint',/Benutze die Beinschiene/],
   ['a3','med',{fitFirst:'splint'},'bed','rail',/Benutze den Haltegriff/],
@@ -160,6 +164,10 @@ module.exports=function checkVerbs(context,doc){
   assert(obj.allowed.includes(v)||game.current().bag.includes(v),id);
   const choice=doc.verbs.children.find(b=>b.id===v)||doc.items.children.find(b=>b.dataset.item===v);
   choice.onclick();doc.points.children.find(b=>b.id==='obj-'+target).onclick();game.finish();
+  if(id==='s4'){
+   assert.match(game.rescueHint(id),/TEST/);
+   doc.points.children.find(x=>x.id==='obj-checkPower').onclick()
+  }
   const after=game.current();
   if(id==='s3'&&!flags.cover)assert(after.cover);
   else if(id==='b2'&&!flags.spareOpen)assert(after.spareOpen);

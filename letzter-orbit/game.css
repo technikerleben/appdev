@@ -301,6 +301,21 @@ dialog.patient{padding:0;width:min(94vw,820px);overflow:auto}
  #exam:not([hidden])+#points .spot{font-size:clamp(11px,2.1cqw,14px)}
 }
 
+/* The cabinet uses the same caption and inventory as Enna's close-up. */
+#world[data-room=exam]:has(#fuseArt:not([hidden])){--photo:40.8333cqw}
+#fuseArt{width:100%;height:var(--photo);background:#101022 url(art/cabinet.webp) center/100% 100%;image-rendering:auto}
+#exam:not([hidden])+#points .cabControl{align-items:center;color:var(--orange)}
+#exam:not([hidden])+#points .cabControl span{visibility:visible;padding:.48em .8em;border-color:#e4a95c}
+#exam:not([hidden])+#points #obj-checkPower span{transform:translateY(100%)}
+.copperIcon{width:100%;transform:rotate(-45deg)}
+@media(orientation:landscape) and (max-height:520px){
+ #game:has(#fuseArt:not([hidden])){width:min(100%,calc((100dvh - 92px) / .58))}
+}
+@media(orientation:portrait){
+ #world[data-room=exam]:has(#fuseArt:not([hidden])){height:68cqw}
+ #exam:not([hidden])+#points .cabControl span{padding:.51em .35em}
+}
+
 /* Common board menu, shared by surface and flight. */
 dialog.board{width:min(94vw,800px);max-height:92dvh;padding:0;border-color:#516077;background:#101528;font:clamp(15px,2.1vh,19px)/1.35 Orbit,monospace}
 .board #content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:clamp(12px,3vw,24px)}

@@ -31,17 +31,17 @@ const plan = (() => {
   'Enna lässt sich nicht tragen. Sie will die rollbare Liege aus der Krankenstation. Jona bleibt bei ihr.',
   'Warum hat Enna neben den dritten Sitz zwei Kufen gezeichnet?');
  step('s3','Eine Brücke aus Kupfer','hall',['s2'],
-  'Die Flurtür lässt sich von Hand aufschieben. Dahinter liegt ein gebrochenes Kupferstück. Gleich daneben, am stillgelegten Gepäckband, entdecke ich dieselbe Zickzackmarkierung.',
+  'Die Flurtür lässt sich von Hand aufschieben. Im Sicherungskasten steckt ein gebrochenes Kupferstück. Gleich daneben, am stillgelegten Gepäckband, entdecke ich dieselbe Zickzackmarkierung.',
   'Am stillgelegten Gepäckband die Wartungsklappe öffnen und mit dem Multitool das passende Kupferstück lösen.',
-  'Der Halter am Gepäckband ist sichtbar leer. Das Ersatzteil hat zwei versetzte Zapfen.',
+  'Der Halter am Gepäckband ist sichtbar leer. Das Ersatzteil hat an jedem Ende einen Zapfen.',
   'Die Fähre hat schon Strom. ARI zeigt, wo der Strom für den Flur fehlt.',
   'Suche die gezackte Markierung ein zweites Mal. Welches Gerät brauchen wir nicht mehr?',['link']);
  step('s4','Licht im Korridor','hall',['s3'],
-  'Unter dem gebrochenen Einsatz im Sicherungskasten sind zwei versetzte Aussparungen zu erkennen.',
-  'Das Kupferstück am Kasten einsetzen. Sobald die Taste gelb leuchtet, „Drücke“ oder „Benutze“ am Kasten wählen.',
+  'Die Kontakte im Sicherungskasten liegen schräg gegenüber.',
+  'Die Bruchstücke aus dem Halter nehmen. Das Kupferstück drehen, bis beide Zapfen über den Kontakten liegen. Einsetzen und die gelbe Prüftaste drücken.',
   'Licht läuft den Flur entlang. Links fährt die Medizintür auf, rechts läuft der Lüfter des Maschinenraums an. Die Ladeplattform der MÖWE hat Strom. Alle drei Aufgaben lassen sich ab jetzt mischen.',
   'Ohne Ersatzteil leuchtet nur die unterbrochene Leitung. Der Taster verbraucht nichts.',
-  'Die beiden Zapfen passen in den Halter unter dem Prüftaster.',[],['link']);
+  'Beide Zapfen müssen gleichzeitig auf die Kontakte passen.',[],['link']);
 
  step('a0','Ennas „Gut“','lock',['s2'],
   'ARI meldet normale Werte. Enna sagt „Gut“. Ihre Zehen sind blasser als die Haut über dem Verband.',

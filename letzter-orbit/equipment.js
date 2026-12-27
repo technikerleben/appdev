@@ -71,7 +71,10 @@ const equipment=(()=>{
  return {draw,iconCanvas}
 })();
 const gear=equipment.draw;
-function itemArt(id){return equipment.iconCanvas(id)}
+function itemArt(id){
+ if(id!=='link')return equipment.iconCanvas(id);
+ const el=document.createElement('img');el.src=copperImage.src;el.alt='';el.className='copperIcon';return el
+}
 
 function shadowUnder(g,x,y,w,h=2){
  g.save();g.fillStyle='#10091d88';g.beginPath();g.ellipse(x,y,w,h,0,0,Math.PI*2);g.fill();g.restore()

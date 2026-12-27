@@ -39,7 +39,7 @@ const tone=effects.tone;
 function adjustWind(){effects.setWind(s.room==='pod' ? .045 : .14)}
 adjustWind();
 function say(msg,ai=false){
- if(examining)return examLines([[ai?'ari':'suit',msg]]);
+ if(examining||repairing)return examLines([[ai?'ari':'suit',msg]]);
  const el=$('speech');el.classList.toggle('ai',ai);el.textContent=(ai?'ARI · ':'')+msg;el.hidden=false;
  speechUntil=now+Math.max(3900,msg.length*69);
  speech.speak(msg,ai?'ari':'suit');
@@ -128,6 +128,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
   if(!$('verbs').hidden)return moreActions(false);
   if(show){show=false;displayTargets(false);return}
+  if(repairing&&!held&&verb==='go')return closeCabinet();
   if(examining&&!held&&verb==='go')return leaveExam();
   reset();quiet();person.dest=null
  }
@@ -142,7 +143,7 @@ function command(){
  if(verb==='go'&&item)v='use';
  const name=(v==='open'&&obj?.containerName)||obj?.name||item?.[0]||'';
  $('inspect').setAttribute('aria-pressed',verb==='look');
- $('action').innerHTML=!name&&verb==='go'&&!held?rooms[s.room]+(examining?' · Untersuchung':''):'<strong>'+verbs[v]+'</strong> '+(held?items[held][0]+' mit ':'')+(name||'…');
+ $('action').innerHTML=!name&&verb==='go'&&!held?rooms[s.room]+(examining?' · Untersuchung':repairing?' · Sicherungskasten':''):'<strong>'+verbs[v]+'</strong> '+(held?items[held][0]+' mit ':'')+(name||'…');
  for(let b of $('verbs').children)b.setAttribute('aria-pressed',b.id===verb);
  for(let b of $('items').querySelectorAll('button'))b.setAttribute('aria-pressed',held===b.dataset.item)
 }
@@ -162,11 +163,14 @@ for(const [id,name]of Object.entries(verbs)){
 }
 function ui(){
  syncRecords();
- world.dataset.room=examining?'exam':s.room;
- $('canvas').hidden=examining;$('exam').hidden=!examining;
+ const detail=examining||repairing;
+ world.dataset.room=detail?'exam':s.room;
+ $('canvas').hidden=detail;$('exam').hidden=!detail;
+ $('examArt').hidden=!examining;$('fuseArt').hidden=!repairing;
+ $('exam').setAttribute('aria-label',repairing?'Sicherungskasten':'Ennas Bein untersuchen');
  $('exam').dataset.done=String(seen('a0'));
  $('energy').textContent=s.energy+'%';
- $('place').textContent=examining?'Untersuchung':rooms[s.room];
+ $('place').textContent=repairing?'Sicherungskasten':examining?'Untersuchung':rooms[s.room];
  $('air').textContent=s.air+'%';$('stats').style.color=s.air<25?'#ff8b67':'';
  $('gauge').innerHTML=Array.from({length:16},(_,i)=>'<b class="'+(i<Math.round(s.air*.16)?'on':'')+'"></b>').join('');
  moreActions(false);
@@ -181,7 +185,7 @@ function refreshPoints(){
  $('points').replaceChildren();$('targets').replaceChildren();displayTargets(show);
  for(const obj of nearby()){
   const b=document.createElement('button');b.className='spot '+(obj.extra||'');b.setAttribute('aria-label',obj.name);b.id='obj-'+obj.id;
-  if(examining){
+  if(examining||repairing){
    const label=document.createElement('span');label.textContent=obj.name;b.append(label)
   }
   const [x,y,w,h]=obj.box;Object.assign(b.style,{left:x/4.8+'%',top:y/2+'%',width:w/4.8+'%',height:h/2+'%'});
@@ -256,6 +260,7 @@ function obj(id,name,box,x,def,look,extra){
  return {id,name,box,x,default:def,look,extra,kind}
 }
 function nearby(){
+ if(repairing)return cabinetObjects();
  if(examining)return examObjects();
  if(decks[s.room])return rescueObjects();
  if(s.plotted&&(s.room==='hangar'||s.room==='canyon')){
@@ -307,6 +312,7 @@ $('canvas').onclick=e=>{
 };
 function visit(o){
  const direct=verb==='go',v=direct?o.default:verb,item=held;reset();
+ if(repairing)return cabinetAction(o.id,v,item);
  if(examining){
   if(!item&&v==='look'&&o.id==='toes'&&direct&&!seen('a0')){
    const act=verb=>()=>examAction(o.id,verb,'');
@@ -339,7 +345,7 @@ function center(){trackActor(person.x,true);panButtons()}
 function follow(){trackActor(person.x)}
 function enter(room,x,face,firstLine='',ariVoice=false){
  show=false;
- examining=false;
+ examining=false;repairing=false;cabinetMotion=null;
  // ui() records the visit. Check the existing journal before that happens.
  const firstVisit=!s.log.includes(room);
  s.room=room;if(room==='pod')s.energy=100;
@@ -484,7 +490,8 @@ function frame(t){
   flight.frame(t);requestAnimationFrame(frame);return
  }
  const dt=previous?Math.min(800,t-previous):0;previous=t;
- if(dialog.open||document.hidden||examining){
+ if(repairing&&!document.hidden)paintCabinet(t);
+ if(dialog.open||document.hidden||examining||repairing){
   // Finish the lever movement even if the player immediately opens a menu.
   if(!document.hidden&&s.room==='engine'&&leverPose&&leverPose.value!==Number(!!s.pumping))render(s,person,now);
   requestAnimationFrame(frame);return

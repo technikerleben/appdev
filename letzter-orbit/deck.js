@@ -11,29 +11,28 @@ function hallDetails(g,s,t,glow,lamp){
  if(!lit){r(0,0,480,200,'#060728a3');glow(304,63,54,'#ec5318',.39)}
  if(s.cover){
   gear(g,'flap',212,110,44,28);
-  if(!seen('s3'))gear(g,'link',224,119,19,16)
+  if(!seen('s3')){
+   g.save();g.translate(234,130);drawCopper(g,25);g.restore()
+  }
  }else{
   r(228,122,6,4,gold);l(228,126,237,126,2,gold);l(236,126,230,132,2,gold)
  }
- // Replace the middle two cartridges. The diagonal bridge joins the two actual sockets.
- r(297,70,15,22,deep);r(298,71,13,20,ink);
- r(298,71,1,20,gray);r(299,90,12,1,gray);
- for(let y=72;y<90;y+=3)r(299,y,11,1,'#302336');
- for(const [x,y,dy] of [[300,86,1],[308,76,-1]]){
-  r(x-1,y,2,dy*5,'#964729');r(x-2,y-2,5,5,silver);r(x-1,y-1,3,3,ink)
+ // Shared diagonal and cartridge. The two outer glass fuses stay visible.
+ r(296,70,17,22,deep);r(297,71,15,20,ink);
+ for(let y=72;y<91;y+=3)r(298,y,13,1,'#302336');
+ g.save();g.translate(304.5,81);g.rotate(-fuseAxis);
+ for(const side of [-1,1]){
+  g.fillStyle=s.linked||lit?'#ffc271':'#baa397';g.fillRect(side*7-2,-2,4,4);
+  g.fillStyle=ink;g.fillRect(side*7-1,-1,2,2)
  }
- if(s.linked||lit){
-  gear(g,'link',296,72,17,18);
-  for(const [x,y] of [[300,86],[308,76]]){
-   r(x-2,y-2,5,5,gray);r(x-1,y-1,3,3,white);l(x-1,y+1,x+1,y-1,1,deep)
-  }
- }
- lamp(321,71,lit|| (s.linked?'test':false));
- r(317,76,9,10,ink);
- if(lit){l(318,80,320,83,1,aqua);l(320,83,324,78,1,aqua)}
- else if(s.linked){r(321,77,1,5,gold);r(321,83,1,1,gold)}
- else{l(319,78,323,83,1,orange);l(319,83,323,78,1,orange)}
- if(!seen('s3'))glow(233,127,12,gold,.45+.3*Math.cos(.004*t));
+ if(brokenFuse()||fittedFuse())drawCopper(g,18,brokenFuse(),brokenFuse()?0.6:0);
+ g.restore();
+ lamp(323,80,lit||(s.linked?'test':false));
+ r(320,85,7,6,ink);
+ if(lit){l(321,87,323,89,1,aqua);l(323,89,325,86,1,aqua)}
+ else if(s.linked){r(323,85,1,3,gold);r(323,89,1,1,gold)}
+ else{l(322,86,325,89,1,orange);l(322,89,325,86,1,orange)}
+ if(!seen('s3'))glow(234,s.cover?130:127,12,gold,.45+.3*Math.cos(.004*t));
  if(lit){glow(61,50,21,aqua,.45);glow(423,69,18,gold,.42)}
 }
 function rampLocker(g,s){

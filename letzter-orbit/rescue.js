@@ -3,7 +3,7 @@
 const rescueTitle='III · Drei Plätze, zwei Anschlüsse';
 const decks={lock:'Außenschleuse',hall:'Versorgungsflur',med:'Krankenstation',engine:'Maschinenraum',pit:'Cockpit'};
 const rescueItems={
- link:'Zwei versetzte Zapfen. Das Zickzackzeichen kenne ich vom Sicherungskasten.',
+ link:'Zwei Zapfen, einer an jedem Ende. Den Blitz kenne ich vom Sicherungskasten.',
  rail:'Der Griff vom dritten Sitz. Seine beiden Krallen passen ans Fußende der Liege.',
  splint:'Kurz, gepolstert, mit zwei Gurten. Damit lässt sich Ennas Bein auf der Liege ruhig halten.',
  reg:'Ein Verteiler vom Wagen in der Krankenstation. Die Öffnung für die Flasche ist dreieckig.',
@@ -13,6 +13,7 @@ const rescueItems={
 const seen=id=>s.log.includes(id);
 const ready=id=>plan.available(plan.byId[id],new Set(s.log));
 Object.assign(records,{
+ fuseOut:['Gebrochene Sicherung','Die beiden Hälften sind raus. Die Kontakte im Kasten liegen schräg gegenüber.'],
  examStart:['Ennas Anzug','ARI meldet normale Werte. Enna sagt „Gut“.'],
  toeColor:['Blasse Zehen','Die Zehen waren viel blasser als die Haut über dem Verband.'],
  toeTest:['Farbprobe','Nach leichtem Druck kam die Farbe nur langsam zurück.'],
@@ -82,8 +83,9 @@ function nextJob(group){
 function rescueHint(id){
  if(id==='s1')return s.room==='hangar'?'Benutze das Handrad neben dem gelben Kasten.':'Gehe zurück zum Hangar. Benutze das Handrad rechts neben dem gelben Kasten.';
  if(id==='s2')return 'Rede in der Schleuse noch mit '+(s.metEnna?'Jona.':s.metJona?'Enna.':'Enna und Jona.');
+ if(id==='s3'&&repairing)return fuseHint(true);
  if(id==='s3')return s.cover?'Benutze das Multitool mit dem Halter am Gepäckband.':'Öffne die Wartungsklappe am Gepäckband im Flur.';
- if(id==='s4')return s.linked?'Drücke die gelbe Taste am Sicherungskasten im Flur.':'Benutze das Kupferstück mit dem Sicherungskasten im Flur.';
+ if(id==='s4')return fuseHint(true);
  if(id==='a0')return examHint(true);
  if(id==='a1')return s.folded?'Nimm den Haltegriff an der offenen Serviceklappe der MÖWE.':'Öffne die Serviceklappe an der Seite der MÖWE.';
  if(id==='a2')return 'Öffne den Schrank links in der Krankenstation und nimm die kurze Beinschiene.';
@@ -102,6 +104,10 @@ function rescueHint(id){
  return plan.byId[id].hint
 }
 function rescueGoal(tip=false){
+ if(repairing){
+  if(seen('s4'))return 'Der Flur hat Strom. Geh zurück in den Flur.';
+  return tip?fuseHint(true):'Bring das Licht im Versorgungsflur wieder zum Laufen.'
+ }
  if(examining&&!seen('a0'))return tip?rescueHint('a0'):'Finde heraus, wie es Enna geht.';
  if(examining)return 'Ennas Bein ist versorgt. Geh zurück in die Schleuse.';
  if(seen('e2'))return 'Alle drei sind an Bord. Übernimm das Steuer der MÖWE.';
@@ -131,8 +137,8 @@ function clue3(id){
  return ({
   s1:'Hörst du das Klopfen? Es kommt von der anderen Seite der Hangarwand.',
   s2:'Die beiden kennen unterschiedliche Teile des Schiffs.',
-  s3:'Zwei gelbe Blitze. Welches Gerät darf heute ausfallen?',
-  s4:s.linked?'Gelb heißt hier, dass der Test noch aussteht.':'Die Sicherung hat zwei versetzte Löcher. Danach fehlt noch der Test.',
+  s3:repairing?fuseHint(false):'Zwei gelbe Blitze. Welches Gerät darf heute ausfallen?',
+  s4:fuseHint(false),
   a0:examHint(false),
   a1:s.folded?'Die Stange unter dem Sitz hat zwei Krallen. Die kenne ich von der Liege.':'Enna hat den dritten Sitz selbst umgebaut. Schau an der Seite der MÖWE nach dem Kufenzeichen.',
   a2:'Du kennst die Krankenstation besser als ich. Was passt zu Ennas Bein?',
@@ -194,14 +200,6 @@ function conveyor(item){
  }
  if(item!=='tool')return say('Zwei Schrauben. Dafür habe ich doch was.');
  complete('s3');say('Passt in die Handfläche. Hoffentlich auch in den Kasten.')
-}
-function fuse(item){
- if(seen('s4'))return say('Das Licht bleibt an. Ich fasse da nichts mehr an.');
- if(item==='link'){
-  remove(item);remember('linked');return say('Beide Zapfen sitzen. Die Taste leuchtet gelb.')
- }
- if(!s.linked)return say('Die Taste leuchtet rot. Die Sicherung ist gebrochen.');
- if(complete('s4'))say('Licht im Flur. Beide Türen sind frei. Die Ladeplattform läuft auch wieder.',true)
 }
 function thirdSeat(item,v){
  if(!seen('s4'))return say('Die Klappe hat keinen Strom. Ich muss erst das Licht im Flur reparieren.');
@@ -352,7 +350,7 @@ const rescueRules={
  cot:rule('device',['use','push'],{take:'Die hat extra Rollen, damit ich das nicht muss.'}),
  list:rule('view',[],{pull:'Dann hätten wir keine Packliste mehr, nur noch Papier.',talk:'Ich bin auch auf einer Liste. Das verbindet.',use:'Ich könnte abhaken, was fehlt. Das dauert.'}),
  belt:rule('container',['open'],{push:'Wenn jetzt mein Koffer kommt, traue ich dem Frieden nicht.'}),
- fuse:rule('device',['push','use'],{talk:'Er hat eine Sicherung verloren. Ich lasse ihm etwas Zeit.',take:'Dann hätten wir im Flur noch weniger Licht.'}),
+ fuse:rule('device',['open','push','use'],{talk:'Er hat eine Sicherung verloren. Ich lasse ihm etwas Zeit.',take:'Dann hätten wir im Flur noch weniger Licht.'}),
  locker:rule('container',['open'],{take:'Den Schrank kriege ich durch die Tür. Die Tür kriege ich dann nicht mehr zu.'}),
  bed:rule('device',['push','use'],{take:'Die Liege hat vier Rollen. Ich habe einen Rücken.'}),
  cart:rule('device',[],{
@@ -404,7 +402,7 @@ function rescueObjects(){
   door('med',[20,40,81,104],83,415,-1,'Mein alter Arbeitsplatz. Sogar der Wagen steht noch da.'),
   door('engine',[375,50,87,96],396,66,1,'Drei Rohre. Bei einem davon sehe sogar ich, was kaputt ist.'),
   spot('belt',s.cover?'Halter am Gepäckband':'Wartungsklappe',[187,108,83,36],187,'open',seen('s3')?'Der Halter ist leer.':s.cover?'Das Kupferstück ist mit zwei Schrauben befestigt.':'Ein Blitz auf der Klappe. Das Zeichen ist auch am Sicherungskasten.',conveyor),
-  spot('fuse','Sicherungskasten',[272,39,61,64],281,s.linked&&!seen('s4')?'push':'look',seen('s4')?'Alle Lampen leuchten.':s.linked?'Das Kupferstück sitzt. Die Taste leuchtet gelb.':'Ein Kupferstück ist zerbrochen. Der Halter hat zwei versetzte Löcher.',fuse)
+  spot('fuse','Sicherungskasten',[272,39,61,64],281,'use',seen('s4')?'Alle Lampen leuchten.':s.linked?'Das Kupferstück sitzt. Die Taste leuchtet gelb.':brokenFuse()?'Die mittlere Sicherung ist gebrochen.':'Die Kontakte liegen schräg gegenüber.',openCabinet)
  ];
  if(s.room==='med')return [
   door('hall',[409,47,63,101],426,82,1,'','exit'),
