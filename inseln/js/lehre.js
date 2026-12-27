@@ -149,7 +149,7 @@ export const KAPITEL = {
         if (o.ansicht !== 'karte') return hinweis('Schluss mit Schleppen. Tipp auf die Seekarte.', 'geh:karte');
         return o.zielwahl ? gehe(o, HEIMAT) : hinweis('Das Schiff kann auch allein fahren. Tipp auf Fahrplan.', 'fahrplan');
       } },
-  ], ende: { titel: 'Drei Küsten', text: ['Das Schiff fährt, die Inseln versorgen sich. Jetzt kommst du ohne mich zurecht.', 'Zwei Dinge noch: Nach Halmerau bringt der Fahrplan keinen Fisch, bau dort bald eine Fischerei. Und was als Nächstes ansteht, steht immer unten in der Leiste.'], weiter: 'Weiterspielen' } },
+  ], ende: { titel: 'Drei Küsten', text: ['Das Schiff fährt, die Inseln versorgen sich. Jetzt kommst du ohne mich zurecht.', 'Zwei Dinge noch: Nach Halmerau bringt das Schiff nur etwas Fisch, bau dort bald eine eigene Fischerei. Und was als Nächstes ansteht, steht immer unten in der Leiste.'], weiter: 'Weiterspielen' } },
 };
 
 // Liefert null ohne Führung, { fertig: true } am Kapitelende, sonst { kapitel, nr, von, titel, mehr, probe, satz, ziel, warten }.

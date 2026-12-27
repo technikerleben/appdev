@@ -1,5 +1,6 @@
 // Spielkern ohne Oberfläche: läuft auch in Node (siehe tests/inseln.test.js).
 import * as D from './daten.js';
+import * as R from './runden.js';
 const { GUT_IDS, INSEL_IDS, GEBAEUDE, PLAETZE, KOSTEN } = D;
 
 export const STAND = 3; // Fassung des Spielstands, siehe wandle()
@@ -22,12 +23,13 @@ export function neu(saat = 7, mitLehre = false) {
     fahrplan: JSON.parse(JSON.stringify(D.FAHRPLAN_VORSCHLAG)),
     meisterei: null, nachBedarf: false, // Insel mit der Hafenmeisterei, und ob sie den Fahrplan macht
     auftrag: 0, gewonnen: 0, fahrten: 0,
+    runde: null, // was diese Runde besonders macht, siehe runden.js
     lehre: mitLehre ? { ...LEHRE_ANFANG } : null,
     tipps: { an: mitLehre, gesehen: [], naechster: 0 }, // siehe tipps.js
   };
 }
 
-function zufall(s) { // mulberry32, damit Tests wiederholbar sind
+export function zufall(s) { // mulberry32, damit Tests wiederholbar sind
   s.saat = (s.saat + 0x6d2b79f5) | 0;
   let x = Math.imul(s.saat ^ (s.saat >>> 15), 1 | s.saat);
   x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
@@ -41,7 +43,8 @@ export function wandle(alt) {
   if (!alt || typeof alt !== 'object' || !alt.inseln || !alt.schiff) return null;
   const s = neu(1), num = (x, sonst) => (Number.isFinite(x) ? x : sonst), menge = (x) => Math.max(0, num(x, 0));
   for (const k of ['t', 'saat', 'wind', 'sturm', 'sturmPlan', 'gewonnen', 'fahrten']) s[k] = num(alt[k], s[k]);
-  s.auftrag = Math.max(0, Math.min(AUFTRAEGE.length, Math.floor(num(alt.auftrag, 0))));
+  R.wandle(alt, s);
+  s.auftrag = Math.max(0, Math.min(R.auftraege(s).length, Math.floor(num(alt.auftrag, 0))));
   // Stände von vor der Führung bekommen sie nur, wenn noch kein Auftrag erledigt ist
   if (alt.lehre === undefined) s.lehre = s.auftrag ? null : { ...LEHRE_ANFANG };
   else if (alt.lehre && s.auftrag <= 8) s.lehre = { kapitel: Math.max(1, Math.floor(num(alt.lehre.kapitel, 1))), offen: !!alt.lehre.offen }; // ab dem Fahrplan gibt es nichts mehr zu zeigen
@@ -87,7 +90,7 @@ export function fehlt(lager, kosten) {
   return Object.entries(kosten).filter(([g, n]) => lager[g] + 1e-6 < n)
     .map(([g, n]) => `${Math.ceil(n - lager[g] - 1e-6)} ${D.GUETER[g].name}`).join(' und ');
 }
-function zahle(lager, kosten) { for (const [g, n] of Object.entries(kosten)) lager[g] = Math.max(0, lager[g] - n); }
+export function zahle(lager, kosten) { for (const [g, n] of Object.entries(kosten)) lager[g] = Math.max(0, lager[g] - n); }
 
 // Bewohner, Arbeitskräfte und Stimmung einer Insel
 export function lage(s, id) {
@@ -129,6 +132,7 @@ export function boni(i, n, typ = i.plaetze[n]?.typ) {
   const r = D.NACHBARN[typ], k = helfer(i, n, typ).length, liste = [];
   if (k) liste.push({ plus: r.plus * k, text: r.text });
   if (typ && ruf(i) === typ) liste.push({ plus: D.RUF.plus, text: `Ruf als ${D.RUF.namen[typ]}` });
+  if (typ) liste.push(...R.boni(i, typ));
   return liste;
 }
 const bonus = (i, n, typ) => 1 + boni(i, n, typ).reduce((m, b) => m + b.plus, 0);
@@ -189,6 +193,7 @@ export function baubar(s, id, n, typ) {
   if (!g.stufen.includes(PLAETZE[n][0])) return nein(`Geht hier nicht, nur: ${g.stufen.map((x) => D.STUFEN[x]).join(', ')}.`);
   if (g.braucht && !D.INSELN[id].kann.includes(g.braucht)) return nein(`${D.INSELN[id].name} gibt das nicht her.`);
   if (typ === 'leuchtturm') {
+    if (s.runde && s.runde.ziel !== 'leuchtturm') return nein(s.runde.ziel ? 'In dieser Runde geht es um etwas anderes.' : 'Wähle erst euer großes Ziel.');
     if (s.gewonnen) return nein('Ein Leuchtturm genügt.');
     const m = meisterGesamt(s);
     if (m < D.LEUCHTTURM_MEISTER) return nein(`Erst ${m} von ${D.LEUCHTTURM_MEISTER} Handwerkern.`);
@@ -295,7 +300,7 @@ export function siedle(s) {
   const sch = s.schiff, i = s.inseln[sch.ort];
   if (!i || i.besiedelt) return nein('Hier gibt es nichts zu besiedeln.');
   if (!reicht(sch.ladung, KOSTEN.siedeln)) return nein(`An Bord fehlen ${fehlt(sch.ladung, KOSTEN.siedeln)}.`);
-  zahle(sch.ladung, KOSTEN.siedeln); i.besiedelt = true;
+  zahle(sch.ladung, KOSTEN.siedeln); i.besiedelt = true; R.anfang(i);
   for (const g of GUT_IDS) lade(s, g, -999); // der Rest geht gleich an Land
   return ja;
 }
@@ -316,6 +321,8 @@ export function wende(s) {
   return ja;
 }
 const wunsch = (i) => raum(i) * 0.75;
+// Wie viel der Fahrplan von Hand anliefert. Zutaten wie Korn nur dorthin, wo ein Betrieb sie verarbeitet, sonst läge der Laderaum voll damit
+const abnahme = (i, gut) => (VORRATSWAREN.has(gut) || i.plaetze.some((b) => b && GEBAEUDE[b.typ].nimmt?.[gut]) ? wunsch(i) : 0);
 
 // ---------- Fahrplan nach Bedarf (Hafenmeisterei) ----------
 // Waren, die jede Insel auf Vorrat gebrauchen kann: zum Bauen oder für die Bewohner. Korn braucht nur, wer es verarbeitet.
@@ -369,14 +376,14 @@ function fahrplanHalt(s) {
   const andere = alle.filter((x) => x !== o);
   for (const g of GUT_IDS) { // abladen: gerecht auf die kommenden Abnehmer verteilt
     if (plan[o][g] !== 'bringt') continue;
-    const weitere = andere.filter((x) => plan[x][g] === 'bringt' && s.inseln[x].lager[g] < wunsch(s.inseln[x])).length;
+    const weitere = andere.filter((x) => plan[x][g] === 'bringt' && s.inseln[x].lager[g] < abnahme(s.inseln[x], g)).length;
     lade(s, g, -Math.ceil(s.schiff.ladung[g] / (1 + weitere)));
   }
   // laden: reihum je eine Einheit, und nur so viel, wie anderswo gebraucht wird
   const offen = {};
   for (const g of GUT_IDS) {
     if (plan[o][g] !== 'holt') continue;
-    const bedarf = andere.filter((x) => plan[x][g] === 'bringt').reduce((n, x) => n + Math.max(0, wunsch(s.inseln[x]) - s.inseln[x].lager[g]), 0);
+    const bedarf = andere.filter((x) => plan[x][g] === 'bringt').reduce((n, x) => n + Math.max(0, abnahme(s.inseln[x], g) - s.inseln[x].lager[g]), 0);
     offen[g] = Math.min(Math.floor(bedarf - s.schiff.ladung[g]), Math.floor(i.lager[g]) - 6);
   }
   for (let weiter = true; weiter;) {
@@ -421,7 +428,9 @@ export function tick(s, dt, melde = () => {}) {
   if (s.sturm > 0) s.sturm = Math.max(0, s.sturm - dt);
   for (const id of INSEL_IDS) if (s.inseln[id].besiedelt) inselTick(s, id, dt, melde);
   schiffTick(s, dt, melde);
-  while (s.auftrag < AUFTRAEGE.length && AUFTRAEGE[s.auftrag].fertig(s)) { melde('auftrag', s.auftrag); s.auftrag++; }
+  R.tick(s, dt, melde);
+  const geschafft = (a) => a.fertig(s) || (s.gewonnen && s.runde?.ziel); // mit dem großen Ziel ist auch alles davor erledigt
+  while (R.auftraege(s)[s.auftrag] && geschafft(R.auftraege(s)[s.auftrag])) { melde('auftrag', s.auftrag); s.auftrag++; }
 }
 
 function inselTick(s, id, dt, melde) {
@@ -453,7 +462,7 @@ function inselTick(s, id, dt, melde) {
     }
     const tempo = tempoVon(l, g) * bonus(i, n), vorher = b.halt;
     b.halt = '';
-    if (g.winterruhe && jz === 3) b.halt = 'winter';
+    if (g.winterruhe && jz === 3 && !R.eigenheit(i)?.ohneWinterruhe) b.halt = 'winter';
     else if (i.lager[ware] >= max) b.halt = 'voll';
     else if (!tempo) b.halt = 'leute';
     else if (g.nimmt && !b.zutat) {

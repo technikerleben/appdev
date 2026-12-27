@@ -1,5 +1,6 @@
 import * as D from './daten.js';
 import * as M from './modell.js';
+import * as R from './runden.js';
 import { lehre, KAPITEL } from './lehre.js';
 import { TIPPS, tippMit, faellig, merke as merkeTipp, nachlesbar, nochOffen } from './tipps.js';
 import { zeichneInsel, zeichneKarte, kartenlage, schiffsort, SB, SH, BODEN, KB, KH } from './szene.js';
@@ -10,11 +11,12 @@ import { ton, spiel, wecke, schlafe } from './ton.js';
 
 const $ = (id) => document.getElementById(id);
 const { GUT_IDS, GUETER, INSEL_IDS, INSELN, GEBAEUDE, PLAETZE, KOSTEN } = D;
+const neuesSpiel = () => R.wuerfle(M.neu((Math.random() * 1e9) | 0, true));
 const SPEICHER = 'drei-kuesten-1', OPTIONEN = 'drei-kuesten-optionen';
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 
 await bereit; uebernehme();
-let s = laden() || M.neu((Math.random() * 1e9) | 0, true);
+let s = laden() || neuesSpiel();
 let ansicht = 'karte', tempo = 1, blatt = null, sicher = '', zielwahl = false;
 const TEMPI = [1, 3, 0];
 
@@ -102,8 +104,9 @@ function ereignis(art, a, b) {
   }
   else if (art === 'sturm') melde('Sturm kommt auf! Wer jetzt ablegt, braucht länger.');
   else if (art === 'ankunft') { if (!s.schiff.auto) { melde(`Das Schiff liegt vor ${INSELN[a].name}.`); spiel('glocke'); } }
+  else if (art === 'besuch') { melde(`Besuch auf ${INSELN[a].name}: ${s.runde.besuch.da.wer}.`); spiel('glocke'); }
   else if (art === 'lieferung') { if (a === ansicht && !blatt) spiel('ware'); }
-  else if (art === 'auftrag') { spiel('fest'); if (a < M.AUFTRAEGE.length - 1) melde(`Geschafft: ${M.AUFTRAEGE[a].titel}!`); else setTimeout(() => zeige({ art: 'ende' }), 1200); }
+  else if (art === 'auftrag') { spiel('fest'); const liste = R.auftraege(s); if (a < liste.length - 1) { if (!s.gewonnen) melde(`Geschafft: ${liste[a].titel}!`); } else setTimeout(() => zeige({ art: 'ende' }), 1200); }
 }
 
 // ---------- Anzeige ----------
@@ -160,9 +163,9 @@ function anzeige() {
     }
     return `<button type="button" class="ware ${k}" data-a="gut:${g}" aria-label="${GUETER[g].name}: ${n} ${t}">${zeichen(g, 24)}${n}</button>`;
   }).join(''));
-  const a = M.AUFTRAEGE[s.auftrag];
-  const l = lehrstand(), fuehrt = !!l && !l.fertig; $('auftrag').classList.toggle('lehrt', fuehrt); pruefeTipps(); $('auftrag').classList.toggle('tipp', !fuehrt && !!tippJetzt);
-  setze($('auftrag'), fuehrt ? `<span>Kapitel ${l.kapitel}, Schritt ${l.nr} von ${l.von}</span><b>${l.satz || l.titel}</b>` : tippJetzt ? `<b>${tippJetzt.titel}</b><span>Gesches Tipp</span>` : a ? `<b>${a.titel}</b><span>Wie geht das?</span>` : '<b>Der Leuchtturm brennt. Alles Weitere ist Kür.</b>');
+  const a = R.auftraege(s)[s.auftrag], gast = s.runde?.besuch?.da;
+  const l = lehrstand(), fuehrt = !!l && !l.fertig; $('auftrag').classList.toggle('lehrt', fuehrt); pruefeTipps(); $('auftrag').classList.toggle('tipp', !fuehrt && !!(gast || tippJetzt));
+  setze($('auftrag'), fuehrt ? `<span>Kapitel ${l.kapitel}, Schritt ${l.nr} von ${l.von}</span><b>${l.satz || l.titel}</b>` : gast ? `<b>${gast.wer} auf ${INSELN[gast.insel].name}</b><span>Besuch am Kai</span>` : tippJetzt ? `<b>${tippJetzt.titel}</b><span>Gesches Tipp</span>` : a ? `<b>${a.titel}</b><span>${a.wahl ? 'Jetzt wählen' : 'Wie geht das?'}</span>` : `<b>${s.runde?.ziel ? 'Geschafft' : 'Der Leuchtturm brennt'}. Alles Weitere ist Kür.</b>`);
   setze($('wahl'), [...INSEL_IDS, 'karte'].map((id) => `<button type="button" data-a="geh:${id}" aria-current="${id === ansicht}" class="${id !== 'karte' && !s.inseln[id].besiedelt ? 'fremd' : ''}">${id === 'karte' ? 'Seekarte' : INSELN[id].name}${id === 'karte' ? '' : `<span class="merker">${M.warnungen(s, id).slice(0, 2).map((w) => `<span class="${w.art}">${warnbild(w, 16)}<span class="nurvorlesen">${WARNTEXT(w)}</span></span>`).join('')}</span>`}${s.schiff.ort === id ? '<i class="hierschiff" title="Schiff liegt hier"></i>' : ''}</button>`).join(''));
   stellen(); if (blatt) blattNeu(); fuehre(); meldeMangel();
 }
@@ -192,7 +195,7 @@ function stellen() {
   const i = s.inseln[ansicht], ox = Math.round((W - SB) / 2), oy = H - SH; // den Schub macht schiebe()
   if (!i.besiedelt) {
     const hier = s.schiff.ort === ansicht, r = hier ? { ok: M.reicht(s.schiff.ladung, KOSTEN.siedeln), grund: `An Bord fehlen ${M.fehlt(s.schiff.ladung, KOSTEN.siedeln)}.` } : null;
-    setze($('stellen'), `<div class="unbewohnt"><h2>Noch unbewohnt</h2><p>${INSELN[ansicht].text}</p>${hier ? knopf('siedle', 'Kontor gründen', r, preis(KOSTEN.siedeln, s.schiff.ladung)) : s.schiff.ort ? knopf(`segle:${ansicht}`, 'Schiff hierher segeln', { ok: true }, `<span class="grund">${M.reicht(s.schiff.ladung, KOSTEN.siedeln) ? `${Math.round(M.fahrzeit(s, s.schiff.ort, ansicht).sek)} s, 10 Holz fürs Kontor sind an Bord` : `Für ein Kontor fehlen an Bord noch ${M.fehlt(s.schiff.ladung, KOSTEN.siedeln)}`}</span>`) : ''}${hier ? '' : knopf('geh:karte', 'Zur Seekarte', { ok: true }, '', 'zwei')}</div>`);
+    setze($('stellen'), `<div class="unbewohnt"><h2>Noch unbewohnt</h2><p>${INSELN[ansicht].text}</p>${eigenzeile(i)}${hier ? knopf('siedle', 'Kontor gründen', r, preis(KOSTEN.siedeln, s.schiff.ladung)) : s.schiff.ort ? knopf(`segle:${ansicht}`, 'Schiff hierher segeln', { ok: true }, `<span class="grund">${M.reicht(s.schiff.ladung, KOSTEN.siedeln) ? `${Math.round(M.fahrzeit(s, s.schiff.ort, ansicht).sek)} s, 10 Holz fürs Kontor sind an Bord` : `Für ein Kontor fehlen an Bord noch ${M.fehlt(s.schiff.ladung, KOSTEN.siedeln)}`}</span>`) : ''}${hier ? '' : knopf('geh:karte', 'Zur Seekarte', { ok: true }, '', 'zwei')}</div>`);
     return;
   }
   const stelle = (a, x, e, name, w = 34, h = 38) => `<button type="button" class="stelle" data-a="${a}" aria-label="${name}" style="left:${px(ox + x)};top:${px(oy + BODEN[e] + 7)};width:${px(w)};height:${px(h + 4)}"></button>`;
@@ -229,12 +232,13 @@ function blattNeu() {
   if (el._h === h) return;
   setze(el, h); if (fokus) el.querySelector(`[data-a="${fokus}"]`)?.focus({ preventScroll: true });
 }
-const prozent = (w) => `+${Math.round(w * 100)} %`;
+const prozent = (w) => `${w < 0 ? '−' : '+'}${Math.round(Math.abs(w) * 100)} %`;
+const eigenzeile = (i) => { const e = R.eigenheit(i); return e ? `<p class="eigen"><b>${e.name}.</b> ${e.text} ${Object.entries(e.plus).map(([t, n]) => `<span class="wert ${n > 0 ? 'gut' : 'schlecht'}">${GEBAEUDE[t].name} ${prozent(n)}</span>`).join('')}${Object.entries(e.start || {}).map(([g, n]) => `<span class="wert gut">${n} ${GUETER[g].name} zum Start</span>`).join('')}</p>` : ''; };
 function platzwert(insel, n, t) { // Was dieser Bauplatz für diesen Betrieb bedeutet
   const i = s.inseln[insel], g = GEBAEUDE[t], liste = M.boni(i, n, t).map((b) => `${prozent(b.plus)} ${b.text}`), regel = D.NACHBARN[t];
   if (!liste.length && regel) liste.push(`Mag daneben: ${regel.mit === 'frei' ? 'freie Wiese' : GEBAEUDE[regel.mit].name}`);
   const weide = M.nachbarn(n).filter((k) => D.NACHBARN[i.plaetze[k]?.typ]?.mit === 'frei').length;
-  return (g.zeit ? `<span class="wert">Weg zum Hafen ${Math.round(M.tragezeit(i, PLAETZE[n][0]))} s</span>` : '') + liste.map((x) => `<span class="wert ${x[0] === '+' ? 'gut' : ''}">${x}</span>`).join('') + (weide ? '<span class="wert schlecht">Nimmt den Schafen nebenan die Weide</span>' : '');
+  return (g.zeit ? `<span class="wert">Weg zum Hafen ${Math.round(M.tragezeit(i, PLAETZE[n][0]))} s</span>` : '') + liste.map((x) => `<span class="wert ${{ '+': 'gut', '−': 'schlecht' }[x[0]] || ''}">${x}</span>`).join('') + (weide ? '<span class="wert schlecht">Nimmt den Schafen nebenan die Weide</span>' : '');
 }
 const abriss = (n, was) => knopf(`abriss:${n}`, sicher === `abriss:${n}` ? 'Ja, wirklich abreißen' : 'Abreißen', { ok: true }, sicher === `abriss:${n}` ? `<span class="grund">${was}</span>` : '', sicher === `abriss:${n}` ? 'warn' : 'zwei');
 
@@ -247,11 +251,22 @@ function bedarfstafel() {
   };
   return `<p>Gesche schaut in alle Lager. Was in den nächsten ${D.MEISTEREI.minuten} Minuten knapp wird, kommt zuerst an Bord. Bleibt Platz, füllt das Schiff die Vorräte auf.</p><div class="plan"><b></b>${INSEL_IDS.map((id) => `<b>${INSELN[id].name}</b>`).join('')}${GUT_IDS.map((g) => `<span>${zeichen(g, 22)} ${GUETER[g].name}</span>` + INSEL_IDS.map((id) => { const [k, t] = wort(id, g); return `<span class="feld ${k}">${t}</span>`; }).join('')).join('')}</div><p class="leise" style="margin-top:6px">Rot ist dringend, Blau füllt nur auf, Grün gibt ab.${M.besiedelt(s).length > 2 ? ' Dreht der Wind, wendet das Schiff von selbst.' : ''}</p>`;
 }
+// Runden: großes Ziel im Kontor, Zielwahl, Besuch am Kai
+const zielblock = (insel) => { const z = R.zielAufKontor(s); return z && !s.gewonnen ? `<h3>${z.name}</h3>` + knopf('erreiche', z.knopf, R.zielReif(s, insel), preis(z.kosten, s.inseln[insel].lager)) : ''; };
+function wirkung(w) {
+  return [w.gaeste ? `${w.gaeste} Leute ziehen ein` : '', w.schub ? 'drei Minuten lang' : '', w.froh ? 'zwei Minuten sind alle zufrieden' : '', w.wind ? 'Rückenwind für den Fahrplan, bis die Jahreszeit wechselt' : ''].filter(Boolean).join('');
+}
 const BLATT = {
+  besuch() {
+    const v = s.runde?.besuch?.da; if (!v) return null;
+    const { lager } = s.inseln[v.insel];
+    return kopf(`${v.wer} auf ${INSELN[v.insel].name}`) + `<p>${v.text}</p>` + v.wahl.map((w, k) => knopf(`antworte:${k}`, w.text, { ok: M.reicht(lager, w.nimmt), grund: `Es fehlen ${M.fehlt(lager, w.nimmt)}.` },
+      `<span class="handel">${preis(w.nimmt, lager)}<i>→</i>${w.gibt ? preis(w.gibt) : wirkung(w)}</span>`)).join('') + knopf('antworte:-1', 'Gute Reise!', { ok: true }, '<span class="grund">Kostet nichts, der nächste Besuch kommt bestimmt.</span>', 'zwei');
+  },
   platz({ insel, n }) {
     const i = s.inseln[insel], b = i.plaetze[n], e = PLAETZE[n][0], l = M.lage(s, insel);
     if (!b) {
-      const liste = Object.entries(GEBAEUDE).filter(([, g]) => g.stufen.includes(e) && (!g.braucht || INSELN[insel].kann.includes(g.braucht)));
+      const liste = Object.entries(GEBAEUDE).filter(([, g]) => g.stufen.includes(e) && (!g.braucht || INSELN[insel].kann.includes(g.braucht)) && (g !== GEBAEUDE.leuchtturm || !s.runde || s.runde.ziel === 'leuchtturm'));
       return kopf(`Bauplatz am ${D.STUFEN[e]}`) + `<p class="leise">Hier geht, was Höhe und Boden erlauben. Abreißen erstattet alles.</p>` + liste.map(([t, g]) => { const r = M.baubar(s, insel, n, t); return `<button type="button" class="bau" data-a="baue:${n}:${t}" aria-disabled="${!r.ok}"><b>${g.name}</b>${preis(g.kosten, i.lager)}<small>${g.text}${platzwert(insel, n, t)}${r.ok ? '' : ` <b class="grund">${r.grund}</b>`}</small></button>`; }).join('');
     }
     const g = GEBAEUDE[b.typ];
@@ -263,14 +278,14 @@ const BLATT = {
     if (b.typ === 'lager') return kopf(g.name) + `<p>${g.text}</p><p>Jetzt passen auf ${INSELN[insel].name} <b>${M.raum(i)}</b> von jeder Ware.</p>` + abriss(n, 'Das Material kommt zurück.');
     if (b.typ === 'leuchtturm') return kopf(g.name) + '<p>Man sieht ihn von allen drei Küsten. Gesche tut, als wäre er ihre Idee gewesen.</p>';
     const da = g.meister ? l.dichteM : l.dichteF, laune = g.meister ? l.launeM : l.launeF, takt = M.proMinute(s, insel, n), ware = Object.keys(g.gibt)[0];
-    const grund = { voll: 'Das Lager ist voll. Bring etwas weg oder bau ein Lagerhaus.', leute: g.meister ? 'Hier fehlen Handwerker. Werte ein volles Wohnhaus auf.' : 'Hier fehlen Fischerleute. Bau ein Wohnhaus.', winter: 'Winterruhe. Im Frühling geht es weiter.' }[b.halt] || (b.halt ? `Es fehlt ${GUETER[b.halt].name}.` : '');
+    const grund = { voll: 'Das Lager ist voll. Bring etwas weg oder bau ein Lagerhaus.', leute: g.meister ? 'Hier fehlen Handwerker. Werte ein volles Wohnhaus auf.' : 'Hier fehlen Fischerleute. Bau ein Wohnhaus.', winter: 'Winterruhe. Im Frühling geht es weiter.' }[b.halt] || (b.halt ? `Es fehlt ${GUETER[b.halt].name}.${s.schiff.auto && !s.nachBedarf && s.fahrplan[insel][b.halt] !== 'bringt' ? ` Stell es im Fahrplan für ${INSELN[insel].name} auf „bringt“.` : ''}` : '');
     return kopf(g.name, zeichen(ware, 30)) + (grund ? `<p><b>${grund}</b></p>` : `<p>${b.phase === 'trage' ? 'Ware ist auf dem Weg zum Hafen.' : 'Hier wird gearbeitet.'}</p>${balken(b.p)}`)
-      + `<h3>Leistung</h3><p>${b.halt ? 'Steht gerade still.' : `Etwa <b>${zahl(g.gibt[ware] * takt)} ${GUETER[ware].name}</b> pro Minute.`}${g.nimmt ? ` Verbraucht je Durchgang ${Object.entries(g.nimmt).map(([x, m]) => `${m} ${GUETER[x].name}`).join(' und ')}.` : ''}</p><div class="zeilen"><div class="zl"><span>Leute</span>${balken(da, da < 1)}<span>${Math.round(da * 100)} %</span></div><div class="zl"><span>Stimmung</span>${balken(laune, laune < 0.6)}<span>${Math.round(laune * 100)} %</span></div></div><p class="boni">${M.boni(i, n).map((q) => `<span class="wert gut">${prozent(q.plus)} ${q.text}</span>`).join('') || (D.NACHBARN[b.typ] ? `<span class="wert">Schneller neben: ${D.NACHBARN[b.typ].mit === 'frei' ? 'freier Wiese' : GEBAEUDE[D.NACHBARN[b.typ].mit].name}</span>` : '')}</p><p class="leise">Weg zum Hafen: ${zahl(M.tragezeit(i, e))} s${e && !i.aufzug ? '. Ein Lastenaufzug verkürzt ihn (im Kontor).' : '.'}</p>` + abriss(n, 'Das Material kommt vollständig zurück.');
+      + `<h3>Leistung</h3><p>${b.halt ? 'Steht gerade still.' : `Etwa <b>${zahl(g.gibt[ware] * takt)} ${GUETER[ware].name}</b> pro Minute.`}${g.nimmt ? ` Verbraucht je Durchgang ${Object.entries(g.nimmt).map(([x, m]) => `${m} ${GUETER[x].name}`).join(' und ')}.` : ''}</p><div class="zeilen"><div class="zl"><span>Leute</span>${balken(da, da < 1)}<span>${Math.round(da * 100)} %</span></div><div class="zl"><span>Stimmung</span>${balken(laune, laune < 0.6)}<span>${Math.round(laune * 100)} %</span></div></div><p class="boni">${M.boni(i, n).map((q) => `<span class="wert ${q.plus < 0 ? 'schlecht' : 'gut'}">${prozent(q.plus)} ${q.text}</span>`).join('') || (D.NACHBARN[b.typ] ? `<span class="wert">Schneller neben: ${D.NACHBARN[b.typ].mit === 'frei' ? 'freier Wiese' : GEBAEUDE[D.NACHBARN[b.typ].mit].name}</span>` : '')}</p><p class="leise">Weg zum Hafen: ${zahl(M.tragezeit(i, e))} s${e && !i.aufzug ? '. Ein Lastenaufzug verkürzt ihn (im Kontor).' : '.'}</p>` + abriss(n, 'Das Material kommt vollständig zurück.');
   },
   kontor({ insel }) {
     const i = s.inseln[insel], l = M.lage(s, insel), z = (a, b, c) => `<div class="zl"><span>${a}</span>${balken(b ? Math.min(1, c / b) : 1, c < b)}<span>${c} da, ${b} gebraucht</span></div>`;
     const neues = M.naechstesSchiff(s), jetzt = D.SCHIFFE[s.schiff.ausbau - 1], meister = s.meisterei === insel;
-    return kopf(`${meister ? 'Hafenmeisterei' : 'Kontor'} ${INSELN[insel].name}`) + `<p>${INSELN[insel].text}</p>${M.ruf(i) ? `<p><span class="wert gut">Bekannt als ${D.RUF.namen[M.ruf(i)]}: ${GEBAEUDE[M.ruf(i)].name} ${prozent(D.RUF.plus)}</span></p>` : `<p class="leise">Ab ${D.RUF.ab} gleichen Betrieben macht sich die Insel einen Namen, dann arbeiten diese ${prozent(D.RUF.plus)} schneller. Es zählt nur der häufigste.</p>`}<h3>Arbeitskräfte</h3><div class="zeilen">${z('Fischer', l.wollenF, l.fischer)}${z('Handwerker', l.wollenM, l.meister)}</div>`
+    return kopf(`${meister ? 'Hafenmeisterei' : 'Kontor'} ${INSELN[insel].name}`) + zielblock(insel) + `<p>${INSELN[insel].text}</p>${eigenzeile(i)}${M.ruf(i) ? `<p><span class="wert gut">Bekannt als ${D.RUF.namen[M.ruf(i)]}: ${GEBAEUDE[M.ruf(i)].name} ${prozent(D.RUF.plus)}</span></p>` : `<p class="leise">Ab ${D.RUF.ab} gleichen Betrieben macht sich die Insel einen Namen, dann arbeiten diese ${prozent(D.RUF.plus)} schneller. Es zählt nur der häufigste.</p>`}<h3>Arbeitskräfte</h3><div class="zeilen">${z('Fischer', l.wollenF, l.fischer)}${z('Handwerker', l.wollenM, l.meister)}</div>`
       + `<h3>Ausbau</h3>` + (i.aufzug ? '<p>Der Lastenaufzug läuft.</p>' : knopf('aufzug', 'Lastenaufzug bauen', M.reicht(i.lager, KOSTEN.aufzug) ? { ok: true } : { ok: false, grund: `Es fehlen ${M.fehlt(i.lager, KOSTEN.aufzug)}.` }, preis(KOSTEN.aufzug, i.lager)))
       + (meister ? '<p style="margin-top:10px">Gesche führt hier Buch über alle Lager.</p>' + knopf('fahrplan', 'Fahrplan ansehen', { ok: true }, '', 'zwei')
         : s.meisterei ? `<p class="leise" style="margin-top:10px">Die Hafenmeisterei steht auf ${INSELN[s.meisterei].name}. Eine genügt.</p>`
@@ -302,13 +317,15 @@ const BLATT = {
       + (s.meisterei ? '' : '<p class="leise">Eine Hafenmeisterei plant das von allein nach Bedarf. Ausbauen kannst du sie in jedem Kontor.</p>') + start + knopf('planneu', 'Auf Vorschlag zurücksetzen', { ok: true }, '', 'zwei');
   },
   auftrag() { const l = lehrstand(); if (l && !l.fertig) return kopf(l.titel) + `<p>${l.mehr}</p><p class="leise">Gesche, Hafenmeisterin. Kapitel ${l.kapitel}, Schritt ${l.nr} von ${l.von}.</p>` + knopf('lehreaus', 'Führung beenden', { ok: true }, '', 'zwei');
-    const a = M.AUFTRAEGE[s.auftrag]; return a ? kopf(a.titel) + `<p>${a.tipp}</p><p class="leise">Gesche, Hafenmeisterin. Auftrag ${s.auftrag + 1} von ${M.AUFTRAEGE.length}, und nein, es eilt nicht.</p>` : kopf('Alles erledigt') + '<p>Gesche sitzt am Kai und trinkt Tee. Du darfst weiterbauen.</p>'; },
+    const liste = R.auftraege(s), a = liste[s.auftrag];
+    if (a?.wahl) return kopf(a.titel) + '<p>Die Inseln laufen. Worauf arbeitet ihr hin? Du entscheidest für diese Runde.</p>' + s.runde.ziele.map((z) => knopf(`waehle:${z}`, R.ZIELE[z].name, { ok: true }, `<span class="grund">${R.ZIELE[z].text}</span>`)).join('');
+    return a ? kopf(a.titel) + `<p>${a.tipp}</p><p class="leise">Gesche, Hafenmeisterin. Auftrag ${s.auftrag + 1} von ${liste.length + (s.runde && !s.runde.ziel ? 3 : 0)}, und nein, es eilt nicht.</p>` : kopf('Alles erledigt') + '<p>Gesche sitzt am Kai und trinkt Tee. Du darfst weiterbauen.</p>'; },
   menue() {
     const sw = (a, t, an) => `<button type="button" class="schalter" data-a="${a}" aria-pressed="${an}">${t}<b>${an ? 'an' : 'aus'}</b></button>`;
     return kopf('Menü') + sw('klang', 'Klänge', ton.klang) + sw('musik', 'Musik', ton.musik) + sw('tipps', 'Gesches Tipps', s.tipps.an) + `<h3>So geht es</h3><p>Keine Insel hat alles. Tippe auf freie Plätze zum Bauen, auf Waren oben für Engpässe und wische zur Seite für die nächste Insel. Verlieren kann man nicht, Mangel kostet nur Zeit.</p><p class="leise">Der Spielstand liegt nur in diesem Browser. Ist die Seite nicht im Bild, steht die Zeit still.</p>` + knopf('buch', 'Nachschlagen', { ok: true }, '', 'zwei') + (lehrstand() ? knopf('lehreaus', 'Führung beenden', { ok: true }, '', 'zwei') : '') + knopf('neu', sicher === 'neu' ? 'Ja, alles löschen und neu anfangen' : 'Neues Spiel', { ok: true }, '', sicher === 'neu' ? 'warn' : 'zwei');
   },
   fremd: () => `<div class="titel"><h2 id="blatttitel">Woanders geöffnet</h2></div><p>Drei Küsten läuft schon in einem anderen Tab. Damit nichts überschrieben wird, ruht das Spiel hier.</p>` + knopf('hier', 'Hier weiterspielen'),
-  start: () => kopf('Drei Küsten') + '<p>Drei steile Inseln, ein Schiff, und keine Insel hat alles. Tannhorn hat Holz und Fisch, aber keinen Stein. Den Rest findest du übers Wasser.</p><p>Lass dir Zeit. Hier geht niemand pleite.</p><p class="leise">Gesche, Hafenmeisterin</p>' + knopf('lehrean', 'Zeig mir alles', { ok: true }, '<span class="grund">Ich führe dich durch die ersten Schritte.</span>') + knopf('lehreaus', 'Ich kenne mich aus', { ok: true }, '', 'zwei'),
+  start: () => kopf('Drei Küsten') + '<p>Drei steile Inseln, ein Schiff, und keine Insel hat alles. Tannhorn hat Holz und Fisch, aber keinen Stein. Den Rest findest du übers Wasser.</p><p>Keine Runde ist wie die andere: Jede Insel hat diesmal ihre Eigenheit, und worauf ihr hinarbeitet, entscheidest du später selbst.</p><p>Lass dir Zeit. Hier geht niemand pleite.</p><p class="leise">Gesche, Hafenmeisterin</p>' + knopf('lehrean', 'Zeig mir alles', { ok: true }, '<span class="grund">Ich führe dich durch die ersten Schritte.</span>') + knopf('lehreaus', 'Ich kenne mich aus', { ok: true }, '', 'zwei'),
   tipp({ id }) { const t = tippMit(id), wo = t.wo(s); return kopf(t.titel) + absaetze(t) + '<p class="leise">Gesche, Hafenmeisterin. Nachlesen kannst du das im Menü.</p>' + (wo ? knopf(wo, 'Hinsehen') : '') + knopf('zu', 'Danke', { ok: true }, '', wo ? 'zwei' : ''); },
   buch() {
     const eintrag = (titel, html) => `<details><summary>${titel}</summary>${html}</details>`, bis = s.lehre ? s.lehre.kapitel : Infinity, offen = nochOffen(s);
@@ -316,13 +333,13 @@ const BLATT = {
       + `<h3>Gesches Tipps</h3>` + nachlesbar(s).map((t) => eintrag(t.titel, absaetze(t))).join('') + (offen ? `<p class="leise">${offen === TIPPS.length ? 'Noch keine.' : `Noch ${offen} offen.`} Sie kommen, wenn es so weit ist.</p>` : '');
   },
   kapitel({ k }) { const e = KAPITEL[k].ende; return kopf(e.titel) + e.text.map((x) => `<p>${x}</p>`).join('') + '<p class="leise">Gesche, Hafenmeisterin</p>' + knopf('zu', e.weiter) + (s.lehre ? knopf('lehreaus', 'Ab hier allein', { ok: true }, '', 'zwei') : ''); },
-  ende: () => kopf('Das Licht brennt') + `<p>Nach ${Math.round(s.gewonnen / 60)} Minuten Inselzeit steht der Leuchtturm. ${M.leuteGesamt(s)} Menschen wohnen an den drei Küsten, das Schiff ist ${s.fahrten} Mal eingelaufen.</p><p>Gesche hat kurz genickt. Mehr Lob gibt es bei ihr nicht.</p>` + knopf('zu', 'Weiterbauen'),
+  ende: () => kopf(s.runde?.ziel ? R.ZIELE[s.runde.ziel].name : 'Das Licht brennt') + (s.runde?.ziel ? `<p>${R.ZIELE[s.runde.ziel].ende}</p>` : '') + `<p>Nach ${Math.round(s.gewonnen / 60)} Minuten Inselzeit ${s.runde?.ziel ? 'ist es geschafft' : 'steht der Leuchtturm'}. ${M.leuteGesamt(s)} Menschen wohnen an den drei Küsten, das Schiff ist ${s.fahrten} Mal eingelaufen.</p><p>Gesche hat kurz genickt. Mehr Lob gibt es bei ihr nicht.</p>` + knopf('zu', 'Weiterbauen') + (s.runde ? '<p class="leise">Im Menü beginnt mit „Neues Spiel“ eine Runde, die anders läuft.</p>' : ''),
 };
 
 // ---------- Eingabe ----------
 const pruef = (r, klang = 'bau', schliessen = true) => { if (r.ok) { spiel(klang); if (schliessen) zu(); sichern(); } else { spiel('nein'); melde(r.grund); } return r.ok; };
 const TAT = {
-  zu, menue: () => zeige({ art: 'menue' }), auftrag: () => { const t = !s.lehre && tippJetzt; tippJetzt = null; zeige(t ? { art: 'tipp', id: t.id } : { art: 'auftrag' }); }, buch: () => zeige({ art: 'buch' }),
+  zu, menue: () => zeige({ art: 'menue' }), auftrag: () => { if (!s.lehre && s.runde?.besuch?.da) return zeige({ art: 'besuch' }); const t = !s.lehre && tippJetzt; tippJetzt = null; zeige(t ? { art: 'tipp', id: t.id } : { art: 'auftrag' }); }, buch: () => zeige({ art: 'buch' }),
   sieh: (id, n) => { wechsle(id); zeige({ art: 'platz', insel: id, n: +n }); }, tipps: () => { s.tipps.an = !s.tipps.an; tippJetzt = null; sichern(); },
   fahrplan: () => zeige({ art: 'fahrplan' }), ladeblatt: () => zeige({ art: 'laden' }),
   hier: () => { uebernimm(); s = laden() || s; zu(); masse(); },
@@ -341,6 +358,7 @@ const TAT = {
   abriss: (n) => { if (sicher !== `abriss:${n}`) sicher = `abriss:${n}`; else pruef(M.reisseAb(s, blatt.insel, +n)); },
   aufzug: () => pruef(M.baueAufzug(s, blatt.insel)), schiffplus: () => pruef(M.vergroessereSchiff(s)),
   meisterei: () => { if (pruef(M.baueMeisterei(s, blatt.insel), 'fest')) melde('Gesche plant den Fahrplan jetzt nach Bedarf.'); }, nachbedarf: () => { s.nachBedarf = !!s.meisterei && !s.nachBedarf; sichern(); },
+  antworte: (k) => pruef(R.antworte(s, +k), +k < 0 ? 'tipp' : 'fest'), waehle: (z) => { R.waehleZiel(s, z); spiel('fest'); zu(); sichern(); }, erreiche: () => pruef(R.erreiche(s, blatt.insel), 'fest'),
   siedle: () => pruef(M.siedle(s), 'fest'),
   lade: (g, n) => { if (!M.lade(s, g, +n)) { spiel('nein'); melde(+n > 0 ? 'Mehr passt nicht an Bord.' : 'Das Lager an Land ist voll.'); } },
   allesraus: () => { for (const g of GUT_IDS) M.lade(s, g, -999); },
@@ -351,14 +369,14 @@ const TAT = {
   lehrean: () => { s.lehre = { ...M.LEHRE_ANFANG }; s.tipps.an = true; zu(); sichern(); },
   lehreaus: () => { if (blatt?.art === 'start') s.tipps.an = false; s.tipps.naechster = s.t + 20; s.lehre = null; zu(); sichern(); },
   klang: () => { ton.klang = !ton.klang; }, musik: () => { ton.musik = !ton.musik; },
-  neu: () => { if (sicher !== 'neu') { sicher = 'neu'; return; } s = M.neu((Math.random() * 1e9) | 0, true); tippJetzt = null; ansicht = 'karte'; tempo = 1; masse(); zeige({ art: 'start' }); sichern(); },
+  neu: () => { if (sicher !== 'neu') { sicher = 'neu'; return; } s = neuesSpiel(); tippJetzt = null; ansicht = 'karte'; tempo = 1; masse(); zeige({ art: 'start' }); sichern(); },
 };
 $('spiel').addEventListener('click', (ev) => {
   if (wischte) return;
   const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;
   wecke(); ruhe = 0; gedrueckt = false; druck = null; const [a, ...r] = b.dataset.a.split(':');
   if (!['abriss', 'neu'].includes(a)) sicher = ''; if (!['schiff', 'insel', 'segle'].includes(a)) zielwahl = false;
-  if (!['baue', 'auf', 'siedle', 'segle', 'aufzug', 'schiffplus', 'meisterei', 'auto'].includes(a)) spiel('tipp');
+  if (!['baue', 'auf', 'siedle', 'segle', 'aufzug', 'schiffplus', 'meisterei', 'auto', 'antworte', 'waehle', 'erreiche'].includes(a)) spiel('tipp');
   TAT[a](...r); anzeige(); if (a === 'klang' || a === 'musik') sichern();
 });
 let start = null, wischte = false, zieht = false, schub0 = 0, loslassen = 0;
