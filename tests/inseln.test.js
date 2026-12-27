@@ -37,6 +37,76 @@ test('Inseln: Aufzug verkürzt den Weg, Rückenwind die Fahrt', async () => {
   assert.ok(M.fahrzeit(s, 'tannhorn', 'witthall').sek < M.fahrzeit(s, 'witthall', 'tannhorn').sek);
 });
 
+const alleBesiedelt = (s) => { for (const i of Object.values(s.inseln)) { i.besiedelt = true; for (const g in i.lager) i.lager[g] = 30; } return s; };
+const betrieb = (typ) => ({ typ, phase: 'arbeit', p: 0, halt: '' });
+
+test('Inseln, Fund 3: eine Fahrt von Hand hält den Fahrplan an', async () => {
+  const M = await lade(), s = M.neu();
+  s.inseln.witthall.besiedelt = true; M.setzeAuto(s, true);
+  M.lade(s, 'holz', 18);
+  assert.equal(M.segle(s, 'halmerau').ruht, true);
+  laeuft(M, s, 120);
+  assert.equal(s.schiff.ort, 'halmerau');
+  assert.equal(M.siedle(s).ok, true);
+  assert.ok(s.schiff.ruht && !s.schiff.auto);
+  M.setzeAuto(s, true); laeuft(M, s, 10);
+  assert.equal(s.schiff.ort, null, 'nach dem Neustart fährt es wieder');
+});
+
+test('Inseln, Fund 4: der Wind entscheidet, welche Richtung schneller ist', async () => {
+  const M = await lade(), s = alleBesiedelt(M.neu());
+  const vorteil = Array.from({ length: 24 }, (_, k) => { s.wind = (k * Math.PI) / 12; return M.rundzeit(s, 1) / M.rundzeit(s, -1); });
+  assert.ok(Math.min(...vorteil) < 0.88 && Math.max(...vorteil) > 1.12, String(vorteil));
+  s.wind = (vorteil.indexOf(Math.max(...vorteil)) * Math.PI) / 12;
+  M.setzeAuto(s, true); assert.equal(M.wende(s).ok, true); laeuft(M, s, 6);
+  assert.equal(s.schiff.ziel, 'halmerau');
+});
+
+test('Inseln, Fund 2 und 5: Mangel und Stillstand werden gemeldet, höchstens das Nötige', async () => {
+  const M = await lade(), s = alleBesiedelt(M.neu());
+  assert.deepEqual(M.warnungen(s, 'witthall'), []);
+  s.inseln.witthall.lager.fisch = 0; s.inseln.witthall.plaetze[2] = betrieb('baeckerei');
+  laeuft(M, s, 40);
+  const w = M.warnungen(s, 'witthall');
+  assert.deepEqual([w[0].art, w[0].gut], ['fehlt', 'fisch']);
+  assert.deepEqual([w[1].art, w[1].anzahl, w[1].platz, w[1].grund], ['still', 1, 2, 'leute']);
+  assert.equal(M.stimmungswort(M.stimmung(s, 'witthall')), 'traurig');
+  assert.equal(M.stimmungswort(M.stimmung(s, 'tannhorn')), 'froh');
+});
+
+test('Inseln, Fund 6: Nachbarn, Ruf und Höhe zählen', async () => {
+  const M = await lade(), s = alleBesiedelt(M.neu()), i = s.inseln.halmerau;
+  const allein = M.proMinute(s, 'halmerau', 3, 'kornfeld');
+  i.plaetze[2] = { typ: 'haus', stufe: 1, leute: 4, p: 0 };
+  assert.ok(M.proMinute(s, 'halmerau', 3, 'kornfeld') > allein);
+  assert.equal(M.boni(i, 6, 'kornfeld').length, 0, 'andere Höhenstufe ist kein Nachbar');
+  const w = s.inseln.witthall; w.plaetze[6] = betrieb('schaeferei');
+  const mitWeide = M.proMinute(s, 'witthall', 6); w.plaetze[7] = betrieb('steinbruch');
+  assert.ok(M.proMinute(s, 'witthall', 6) < mitWeide);
+  for (const n of [2, 4, 11]) w.plaetze[n] = betrieb('steinbruch');
+  assert.equal(M.ruf(w), 'steinbruch');
+  for (const n of [8, 9, 10]) w.plaetze[n] = betrieb('schaeferei');
+  assert.equal(M.ruf(w), null, 'Gleichstand gibt keinen Ruf');
+  const t = M.neu(), unten = M.proMinute(t, 'tannhorn', 2, 'holzfaeller'), oben = M.proMinute(t, 'tannhorn', 10, 'holzfaeller');
+  assert.ok(oben < unten * 0.75, `${oben} gegen ${unten}`);
+});
+
+test('Inseln, Fund 10: alte und kaputte Spielstände werden gerettet', async () => {
+  const M = await lade(), alt = JSON.parse(JSON.stringify(M.neu()));
+  alt.v = 1; alt.t = 500; alt.inseln.tannhorn.lager.gold = 5; delete alt.inseln.tannhorn.lager.wolle;
+  delete alt.schiff.ruht; delete alt.schiff.richtung;
+  alt.inseln.tannhorn.plaetze[0] = betrieb('zauberturm'); alt.inseln.tannhorn.plaetze[2] = betrieb('holzfaeller');
+  const s = M.wandle(alt);
+  assert.equal(s.v, M.STAND); assert.equal(s.t, 500); assert.equal(s.schiff.richtung, 1);
+  assert.equal(s.inseln.tannhorn.plaetze[0], null); assert.equal(s.inseln.tannhorn.plaetze[2].typ, 'holzfaeller');
+  assert.equal(s.inseln.tannhorn.lager.wolle, 0); assert.ok(!('gold' in s.inseln.tannhorn.lager));
+  laeuft(M, s, 60);
+  for (const kaputt of [null, 7, {}, { inseln: {} }]) assert.equal(M.wandle(kaputt), null);
+  const mitten = alleBesiedelt(M.neu()); M.setzeAuto(mitten, true); laeuft(M, mitten, 47);
+  const ohneSteht = (x) => JSON.parse(JSON.stringify(x, (k, v) => (k === 'steht' ? undefined : v)));
+  assert.deepEqual(ohneSteht(M.wandle(JSON.parse(JSON.stringify(mitten)))), ohneSteht(mitten), 'ein heutiger Stand bleibt unverändert');
+});
+
 // Ein geduldiger Bot spielt bis zum Leuchtturm
 async function spiele(saat, protokoll) {
   const M = await lade(), s = M.neu(saat);

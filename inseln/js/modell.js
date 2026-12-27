@@ -2,6 +2,7 @@
 import * as D from './daten.js';
 const { GUT_IDS, INSEL_IDS, GEBAEUDE, PLAETZE, KOSTEN } = D;
 
+export const STAND = 2; // Fassung des Spielstands, siehe wandle()
 const leer = () => Object.fromEntries(GUT_IDS.map((g) => [g, 0]));
 const ja = { ok: true };
 const nein = (grund) => ({ ok: false, grund });
@@ -15,8 +16,8 @@ export function neu(saat = 7) {
   inseln.tannhorn.besiedelt = true;
   Object.assign(inseln.tannhorn.lager, { holz: 28, fisch: 14 });
   return {
-    v: 1, t: 0, saat, wind: D.WIND_BASIS[0], sturm: 0, sturmPlan: 0, inseln,
-    schiff: { ort: 'tannhorn', von: null, ziel: null, p: 0, dauer: 0, ladung: leer(), gross: false, auto: false, warte: 0 },
+    v: STAND, t: 0, saat, wind: D.WIND_BASIS[0], sturm: 0, sturmPlan: 0, inseln,
+    schiff: { ort: 'tannhorn', von: null, ziel: null, p: 0, dauer: 0, ladung: leer(), gross: false, auto: false, ruht: false, richtung: 1, warte: 0 },
     fahrplan: JSON.parse(JSON.stringify(D.FAHRPLAN_VORSCHLAG)),
     auftrag: 0, gewonnen: 0, fahrten: 0,
   };
@@ -27,6 +28,38 @@ function zufall(s) { // mulberry32, damit Tests wiederholbar sind
   let x = Math.imul(s.saat ^ (s.saat >>> 15), 1 | s.saat);
   x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
   return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+}
+
+// Alte Spielstände auf die heutige Fassung bringen: Unbekanntes fliegt raus, Fehlendes kommt dazu.
+// Gibt null zurück, wenn sich nichts retten lässt. Beim Umbenennen von Gebäuden hier eine Zeile ergänzen.
+const UMBENANNT = {}; // { alterName: 'neuerName' }
+export function wandle(alt) {
+  if (!alt || typeof alt !== 'object' || !alt.inseln || !alt.schiff) return null;
+  const s = neu(1), num = (x, sonst) => (Number.isFinite(x) ? x : sonst), menge = (x) => Math.max(0, num(x, 0));
+  for (const k of ['t', 'saat', 'wind', 'sturm', 'sturmPlan', 'gewonnen', 'fahrten']) s[k] = num(alt[k], s[k]);
+  s.auftrag = Math.max(0, Math.min(AUFTRAEGE.length, Math.floor(num(alt.auftrag, 0))));
+  for (const id of INSEL_IDS) {
+    const a = alt.inseln[id], i = s.inseln[id];
+    if (!a) continue;
+    i.besiedelt = !!a.besiedelt || id === 'tannhorn'; i.aufzug = !!a.aufzug; i.treibgut = menge(a.treibgut);
+    for (const g of GUT_IDS) i.lager[g] = menge(a.lager?.[g]);
+    for (const g in i.satt) i.satt[g] = Math.min(1, menge(a.satt?.[g] ?? i.satt[g]));
+    i.plaetze = PLAETZE.map((_, n) => {
+      const b = a.plaetze?.[n], typ = UMBENANNT[b?.typ] || b?.typ;
+      if (!b || !Object.hasOwn(GEBAEUDE, typ)) return null;
+      if (typ === 'haus') { const stufe = b.stufe === 2 ? 2 : 1; return { typ, stufe, leute: Math.min(D.HAUS_PLATZ[stufe], Math.floor(menge(b.leute))), p: menge(b.p) }; }
+      return { typ, phase: b.phase === 'trage' ? 'trage' : 'arbeit', p: menge(b.p), halt: '', ...(b.zutat ? { zutat: true } : {}) };
+    });
+  }
+  const z = alt.schiff, sch = s.schiff, insel = (x) => (INSEL_IDS.includes(x) ? x : null);
+  for (const g of GUT_IDS) sch.ladung[g] = menge(z.ladung?.[g]);
+  Object.assign(sch, { gross: !!z.gross, auto: !!z.auto, ruht: !!z.ruht, richtung: z.richtung === -1 ? -1 : 1, warte: menge(z.warte), dauer: menge(z.dauer) });
+  if (insel(z.von) && insel(z.ziel) && z.dauer > 0) Object.assign(sch, { ort: null, von: z.von, ziel: z.ziel, p: Math.min(1, menge(z.p)), dauer: z.dauer });
+  else sch.ort = insel(z.ort) || 'tannhorn';
+  for (const id of INSEL_IDS) if (alt.fahrplan?.[id]) {
+    s.fahrplan[id] = Object.fromEntries(GUT_IDS.filter((g) => ['holt', 'bringt'].includes(alt.fahrplan[id][g])).map((g) => [g, alt.fahrplan[id][g]]));
+  }
+  return s;
 }
 
 export const jahreszeit = (s) => Math.floor(s.t / D.JAHRESZEIT_DAUER) % 4;
@@ -66,7 +99,31 @@ export const leuteGesamt = (s) => INSEL_IDS.reduce((n, id) => { const l = lage(s
 
 // Unzufriedene arbeiten langsamer, aber niemand zieht weg
 const tempoVon = (l, g) => (g.meister ? l.dichteM * (0.6 + 0.5 * l.launeM) : l.dichteF * (0.6 + 0.5 * l.launeF));
-export const tragezeit = (i, stufe) => 2 + stufe * (i.aufzug ? 0.8 : 3);
+export const tragezeit = (i, stufe) => D.TRAGEN.fest + stufe * (i.aufzug ? D.TRAGEN.aufzug : D.TRAGEN.stufe);
+
+// ---------- Nachbarn und Ruf ----------
+export const nachbarn = (n) => [n - 1, n + 1].filter((k) => PLAETZE[k]?.[0] === PLAETZE[n][0]);
+export function helfer(i, n, typ = i.plaetze[n]?.typ) { // Nachbarplätze, die diesem Betrieb helfen
+  const r = D.NACHBARN[typ];
+  return r ? nachbarn(n).filter((k) => (r.mit === 'frei' ? !i.plaetze[k] : i.plaetze[k]?.typ === r.mit)) : [];
+}
+export function ruf(i) {
+  const z = {};
+  for (const b of i.plaetze) if (b && D.RUF.namen[b.typ]) z[b.typ] = (z[b.typ] || 0) + 1;
+  const [a, b] = Object.entries(z).sort((x, y) => y[1] - x[1]);
+  return a && a[1] >= D.RUF.ab && a[1] > (b?.[1] || 0) ? a[0] : null;
+}
+export function boni(i, n, typ = i.plaetze[n]?.typ) {
+  const r = D.NACHBARN[typ], k = helfer(i, n, typ).length, liste = [];
+  if (k) liste.push({ plus: r.plus * k, text: r.text });
+  if (typ && ruf(i) === typ) liste.push({ plus: D.RUF.plus, text: `Ruf als ${D.RUF.namen[typ]}` });
+  return liste;
+}
+const bonus = (i, n, typ) => 1 + boni(i, n, typ).reduce((m, b) => m + b.plus, 0);
+export function proMinute(s, id, n, typ = s.inseln[id].plaetze[n]?.typ) { // Durchgänge pro Minute bei jetziger Stimmung
+  const i = s.inseln[id], g = GEBAEUDE[typ], tempo = tempoVon(lage(s, id), g) * bonus(i, n, typ);
+  return tempo ? 60 / (g.zeit / tempo + tragezeit(i, PLAETZE[n][0])) : 0;
+}
 
 export function verbrauch(s, id, gut) { // pro Minute, nur Bewohner
   const l = lage(s, id);
@@ -75,20 +132,42 @@ export function verbrauch(s, id, gut) { // pro Minute, nur Bewohner
   return n;
 }
 export function bilanz(s, id, gut) {
-  const i = s.inseln[id], l = lage(s, id);
+  const i = s.inseln[id];
   let plus = 0, minus = verbrauch(s, id, gut);
   i.plaetze.forEach((b, n) => {
     if (!b) return;
     const g = GEBAEUDE[b.typ];
     if (!g.zeit || (b.halt && b.halt !== 'voll')) return;
-    const tempo = tempoVon(l, g);
-    if (!tempo) return;
-    const takt = 60 / (g.zeit / tempo + tragezeit(i, PLAETZE[n][0]));
+    const takt = proMinute(s, id, n);
     plus += (g.gibt[gut] || 0) * takt;
     minus += (g.nimmt?.[gut] || 0) * takt;
   });
   return { plus, minus };
 }
+
+// ---------- Überblick ----------
+// Was auf einer Insel Aufmerksamkeit braucht, Dringendes zuerst
+const STEHT_AB = 8; // so lange steht ein Betrieb still, bevor er gemeldet wird
+export function warnungen(s, id) {
+  const i = s.inseln[id], liste = [];
+  if (!i.besiedelt) return liste;
+  for (const gut of GUT_IDS) {
+    if (!(gut in i.satt)) continue;
+    const will = verbrauch(s, id, gut);
+    if (!will) continue;
+    if (i.satt[gut] < 0.6 && i.lager[gut] < 1) { liste.push({ art: 'fehlt', gut, rang: i.satt[gut] }); continue; }
+    const b = bilanz(s, id, gut), netto = b.minus - b.plus;
+    if (netto > 0 && i.lager[gut] / netto < 0.75) liste.push({ art: 'knapp', gut, rang: 2 + i.lager[gut] / netto });
+  }
+  const still = i.plaetze.map((b, n) => [b, n]).filter(([b]) => b?.halt && b.halt !== 'winter' && b.steht >= STEHT_AB);
+  if (still.length) liste.push({ art: 'still', anzahl: still.length, platz: still[0][1], grund: still[0][0].halt, rang: 1.5 });
+  return liste.sort((a, b) => a.rang - b.rang);
+}
+export function stimmung(s, id) { // 0 bis 1, nach Köpfen gewichtet
+  const l = lage(s, id), n = l.fischer + l.meister;
+  return n ? (l.fischer * l.launeF + l.meister * l.launeM) / n : 1;
+}
+export const stimmungswort = (w) => (w > 0.8 ? 'froh' : w > 0.45 ? 'maessig' : 'traurig');
 
 // ---------- Bauen ----------
 export function baubar(s, id, n, typ) {
@@ -173,9 +252,14 @@ export function lade(s, gut, n) { // n > 0 an Bord, n < 0 an Land
 export function fahrzeit(s, a, b) {
   const [ax, ay] = D.INSELN[a].karte, [bx, by] = D.INSELN[b].karte;
   const mit = Math.cos(Math.atan2(by - ay, bx - ax) - s.wind); // 1 = Rückenwind
-  return { sek: Math.hypot(bx - ax, by - ay) * 0.17 * (1 - 0.35 * mit) * (s.sturm > 0 ? 1.6 : 1), mit };
+  return { sek: Math.hypot(bx - ax, by - ay) * 0.15 * (mit > 0 ? 1 - D.WIND.schub * mit : 1 + D.WIND.kreuzen * mit * mit) * (s.sturm > 0 ? 1.6 : 1), mit };
 }
-export function segle(s, ziel) {
+export function segle(s, ziel) { // von Hand: der Fahrplan ruht, bis man ihn wieder startet
+  const r = legeAb(s, ziel), sch = s.schiff;
+  if (r.ok && sch.auto) { sch.auto = false; sch.ruht = true; return { ok: true, ruht: true }; }
+  return r;
+}
+function legeAb(s, ziel) {
   const sch = s.schiff;
   if (!sch.ort) return nein('Das Schiff ist schon unterwegs.');
   if (sch.ort === ziel) return nein('Da liegt es bereits.');
@@ -193,7 +277,17 @@ export function siedle(s) {
 export const besiedelt = (s) => INSEL_IDS.filter((id) => s.inseln[id].besiedelt);
 export function setzeAuto(s, an) {
   if (an && besiedelt(s).length < 2) return nein('Ein Fahrplan braucht zwei besiedelte Inseln.');
-  s.schiff.auto = an; s.schiff.warte = 0;
+  s.schiff.auto = an; s.schiff.warte = 0; s.schiff.ruht = false;
+  return ja;
+}
+const runde = (s, richtung) => { const r = besiedelt(s); return richtung < 0 ? r.reverse() : r; };
+export function rundzeit(s, richtung = s.schiff.richtung) { // reine Fahrzeit einer Runde beim jetzigen Wind
+  const r = runde(s, richtung);
+  return r.reduce((n, id, k) => n + (r.length > 1 ? fahrzeit(s, id, r[(k + 1) % r.length]).sek : 0), 0);
+}
+export function wende(s) {
+  if (besiedelt(s).length < 3) return nein('Bei zwei Inseln gibt es nur einen Weg.');
+  s.schiff.richtung = -s.schiff.richtung;
   return ja;
 }
 const wunsch = (i) => raum(i) * 0.75;
@@ -230,10 +324,10 @@ function schiffTick(s, dt, melde) {
   } else if (sch.auto) {
     sch.warte -= dt;
     if (sch.warte > 0) return;
-    const alle = besiedelt(s);
+    const alle = runde(s, sch.richtung);
     if (alle.length < 2) { sch.auto = false; return; }
     if (s.inseln[sch.ort].besiedelt) fahrplanHalt(s);
-    segle(s, alle[(alle.indexOf(sch.ort) + 1) % alle.length]);
+    legeAb(s, alle[(alle.indexOf(sch.ort) + 1) % alle.length]);
   }
 }
 
@@ -281,7 +375,7 @@ function inselTick(s, id, dt, melde) {
       if (b.p >= 1) { i.lager[ware] = Math.max(i.lager[ware], Math.min(max, i.lager[ware] + g.gibt[ware])); b.phase = 'arbeit'; b.p = 0; melde('lieferung', id, ware); }
       return;
     }
-    const tempo = tempoVon(l, g);
+    const tempo = tempoVon(l, g) * bonus(i, n), vorher = b.halt;
     b.halt = '';
     if (g.winterruhe && jz === 3) b.halt = 'winter';
     else if (i.lager[ware] >= max) b.halt = 'voll';
@@ -290,6 +384,7 @@ function inselTick(s, id, dt, melde) {
       const k = Object.keys(g.nimmt).find((x) => i.lager[x] < g.nimmt[x]);
       if (k) b.halt = k; else { zahle(i.lager, g.nimmt); b.zutat = true; }
     }
+    b.steht = b.halt && b.halt === vorher ? (b.steht || 0) + dt : 0;
     if (b.halt) return;
     b.p += dt * tempo / g.zeit;
     if (b.p >= 1) { b.p = 0; b.phase = 'trage'; b.zutat = false; }
@@ -299,16 +394,16 @@ function inselTick(s, id, dt, melde) {
 // ---------- Aufträge der Hafenmeisterin ----------
 const zahl = (s, typ, id) => (id ? [id] : INSEL_IDS).reduce((n, x) => n + s.inseln[x].plaetze.filter((b) => b?.typ === typ).length, 0);
 export const AUFTRAEGE = [
-  { titel: 'Baue eine Fischerei', tipp: 'Tippe auf einen freien Platz unten am Hafen von Tannhorn.', fertig: (s) => zahl(s, 'fischerei') > 0 },
-  { titel: 'Baue einen Holzfäller', tipp: 'Am Unterhang ist der Weg zum Hafen kürzer als am Gipfel.', fertig: (s) => zahl(s, 'holzfaeller') > 0 },
+  { titel: 'Baue eine Fischerei', tipp: 'Tippe auf der Seekarte auf Tannhorn, dann auf einen freien Platz unten am Hafen.', fertig: (s) => zahl(s, 'fischerei') > 0 },
+  { titel: 'Baue einen Holzfäller', tipp: 'Am Unterhang ist der Weg zum Hafen kürzer als am Gipfel. Zwei Holzfäller nebeneinander helfen sich.', fertig: (s) => zahl(s, 'holzfaeller') > 0 },
   { titel: 'Baue ein Wohnhaus', tipp: 'Mehr Leute, mehr Hände. Jeder Betrieb braucht zwei davon.', fertig: (s) => zahl(s, 'haus') > 0 },
   { titel: 'Besiedle Witthall', tipp: 'Lade auf der Seekarte mindestens 18 Holz und etwas Fisch, dann setz Segel. 10 Holz kostet das Kontor, 8 der Steinbruch.', fertig: (s) => s.inseln.witthall.besiedelt },
   { titel: 'Baue einen Steinbruch', tipp: 'Auf Witthall wächst kein Baum. Das Holz dafür bringt das Schiff.', fertig: (s) => zahl(s, 'steinbruch') > 0 },
   { titel: 'Baue eine Schäferei', tipp: 'Schafe stehen auf Witthall, am Oberhang oder Gipfel.', fertig: (s) => zahl(s, 'schaeferei') > 0 },
   { titel: 'Besiedle Halmerau', tipp: 'Wieder 10 Holz für das Kontor, dazu 5 für das erste Kornfeld.', fertig: (s) => s.inseln.halmerau.besiedelt },
   { titel: 'Baue ein Kornfeld', tipp: 'Auf Halmerau. Denk dran: Im Winter ruht der Acker.', fertig: (s) => zahl(s, 'kornfeld') > 0 },
-  { titel: 'Schalte den Fahrplan ein', tipp: 'Seekarte, dann Fahrplan. Das Schiff fährt ab da von allein im Kreis.', fertig: (s) => s.schiff.auto },
+  { titel: 'Schalte den Fahrplan ein', tipp: 'Seekarte, dann Fahrplan. Das Schiff fährt ab da von allein im Kreis. Dreht der Wind, lohnt es sich, andersherum zu fahren.', fertig: (s) => s.schiff.auto },
   { titel: 'Werte ein Wohnhaus auf', tipp: 'Ein volles Haus braucht dafür Holz, Stein und Wolle auf seiner Insel. Handwerker fischen nicht mehr.', fertig: (s) => meisterGesamt(s) > 0 },
-  { titel: 'Backe Brot', tipp: 'Die Bäckerei braucht Korn und Holz auf derselben Insel, dazu 3 Handwerker.', fertig: (s) => INSEL_IDS.some((id) => s.inseln[id].lager.brot >= 1) },
+  { titel: 'Backe Brot', tipp: 'Die Bäckerei braucht Korn und Holz auf derselben Insel, dazu 3 Handwerker. Neben einem Kornfeld backt sie schneller.', fertig: (s) => INSEL_IDS.some((id) => s.inseln[id].lager.brot >= 1) },
   { titel: 'Baue den Leuchtturm', tipp: 'Auf einem Gipfel: je 50 Holz und Stein, je 30 Brot und Wolle. Dafür braucht die Insel ein Lagerhaus und das Reich 18 Handwerker.', fertig: (s) => s.gewonnen > 0 },
 ];

@@ -28,7 +28,7 @@ const M = {
   haus1(S, x, y, o) {
     wand(S, x, y, 20, 9, HOLZH, HOLZ); for (let i = -8; i < 9; i += 4) S.r(x + i, y - 9, 1, 9, HOLZ);
     dach(S, x, y - 9, 25, 10, REET, REETD, o.winter); tuer(S, x - 4, y); fenster(S, x + 5, y - 4, o.licht);
-    if (o.b.leute) rauch(S, x + 7, y - 19, o.z);
+    if (o.b.leute && !o.trueb) rauch(S, x + 7, y - 19, o.z);
   },
   haus2(S, x, y, o) {
     wand(S, x, y, 22, 19, PUTZ, PUTZD); S.r(x - 11, y - 10, 22, 1, HOLZ); S.r(x - 11, y - 19, 22, 1, HOLZ);
@@ -36,7 +36,7 @@ const M = {
     S.linie(x - 10, y - 11, x - 5, y - 18, HOLZ); S.linie(x + 4, y - 18, x + 9, y - 11, HOLZ);
     S.r(x + 5, y - 32, 4, 8, K); S.r(x + 6, y - 31, 2, 7, ZIEGELD);
     dach(S, x, y - 19, 27, 11, ZIEGEL, ZIEGELD, o.winter); tuer(S, x, y);
-    fenster(S, x - 7, y - 5, o.licht); fenster(S, x + 7, y - 5, o.licht); fenster(S, x, y - 14, o.licht); rauch(S, x + 7, y - 33, o.z);
+    fenster(S, x - 7, y - 5, o.licht); fenster(S, x + 7, y - 5, o.licht); fenster(S, x, y - 14, o.licht); if (!o.trueb) rauch(S, x + 7, y - 33, o.z);
   },
   fischerei(S, x, y, o) {
     S.r(x - 16, y - 1, 32, 2, HOLZ); wand(S, x - 4, y - 1, 18, 9, '#6f8a92', '#546d76'); for (let j = 3; j < 9; j += 3) S.r(x - 13, y - 1 - j, 18, 1, '#546d76');
@@ -90,15 +90,26 @@ const M = {
     S.r(x - 8, y - 44, 16, 2, K); S.r(x - 5, y - 51, 10, 7, K); S.r(x - 4, y - 50, 8, 6, LICHT); S.poly([[x - 6, y - 51], [x, y - 57], [x + 6, y - 51]], ZIEGELD); tuer(S, x, y);
   },
 };
-export function figur(S, x, y, farbe, schritt, last) {
+export function figur(S, x, y, farbe, schritt, last, muede) { // muede: Kopf gesenkt, Schultern hängen
+  if (bild(S.ctx, 'figur', x, y, { stufe: schritt % 1 > 0.5 ? 1 : 0 })) { if (last) S.ctx.drawImage(last, 0, 0, 12, 12, Math.round(x) - 3, Math.round(y) - 14, 7, 7); return; }
+  if (muede) { S.r(x - 2, y - 6, 2, 2, '#e8b98c'); S.r(x - 2, y - 7, 2, 1, HOLZD); S.r(x - 1, y - 5, 2, 3, farbe); S.r(x - 2, y - 4, 1, 3, farbe); S.r(x - 1, y - 2, 1, 2, K); S.r(x, y - 2, 1, 2, K); return; }
   S.r(x - 1, y - 7, 2, 2, '#e8b98c'); S.r(x - 1, y - 8, 2, 1, HOLZD); S.r(x - 1, y - 5, 2, 3, farbe);
   const w = schritt % 1 > 0.5; S.r(x - 1, y - 2, 1, w ? 2 : 1, K); S.r(x, y - 2, 1, w ? 1 : 2, K);
   if (last) S.ctx.drawImage(last, 0, 0, 12, 12, Math.round(x) - 3, Math.round(y) - 14, 7, 7);
 }
-export function gebaeude(S, art, x, y, o) { if (!bild(S.ctx, art, x, y)) M[art](S, x, y, o); }
+export function gebaeude(S, art, x, y, o) { if (!bild(S.ctx, art, x, y, { ...o, rauch: (a, b) => rauch(S, a, b, o.z) })) M[art](S, x, y, o); }
+
+// Wimpelkette und Laternen, wenn es allen gut geht
+export function kette(S, x0, x1, y, z) {
+  const n = Math.round((x1 - x0) / 7), Y = (t) => y + Math.sin(t * Math.PI) * 5;
+  S.r(x0, y - 2, 1, 35, HOLZD); S.r(x1, y - 2, 1, 35, HOLZD);
+  for (let k = 0; k <= x1 - x0; k++) S.r(x0 + k, Y(k / (x1 - x0)), 1, 1, K);
+  for (let k = 1; k < n; k++) { const x = x0 + ((x1 - x0) * k) / n, h = Y(k / n) + 1, w = Math.sin(z * 3 + k) > 0.3 ? 1 : 0; S.r(x - 1, h, 3, 1, ['#c4532f', '#f0e6cc', '#245a78', LICHT][k % 4]); S.r(x + w - 0.5, h + 1, 2, 2, ['#c4532f', '#f0e6cc', '#245a78', LICHT][k % 4]); }
+}
+export function laterne(S, x, y, z) { S.r(x, y - 10, 1, 10, K); S.r(x - 1, y - 13, 3, 4, K); S.r(x, y - 12, 1, 2, Math.sin(z * 5 + x) > -0.7 ? LICHT : '#ff9a3c'); }
 
 export function schiff(S, x, y, o = {}) { // y = Wasserlinie
-  if (bild(S.ctx, 'schiff', x, y + 3)) return;
+  if (bild(S.ctx, 'schiff', x, y + 3, { stufe: o.segel ? 1 : 0 })) return;
   const f = o.links ? -1 : 1, X = (a) => x + a * f, g = o.gross ? 1.2 : 1;
   const P = (p, c) => S.poly(p.map(([a, b]) => [X(a * g), y + b * g]), c);
   P([[-19, -8], [-15, 4], [13, 4], [21, -7]], K); P([[-17, -7], [-14, 3], [12, 3], [18, -6]], HOLZ); P([[-17, -7], [-16, -4], [16, -4], [18, -6]], HOLZH);

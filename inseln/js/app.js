@@ -1,7 +1,8 @@
 import * as D from './daten.js';
 import * as M from './modell.js';
-import { zeichneInsel, zeichneKarte, SB, SH, BODEN, KB, KH } from './szene.js';
-import { zeichen } from './zeichen.js';
+import { zeichneInsel, zeichneKarte, kartenlage, schiffsort, SB, SH, BODEN, KB, KH } from './szene.js';
+import { zeichen, uebernehme } from './zeichen.js';
+import { bereit } from './bilder.js';
 import { ton, spiel, wecke, schlafe } from './ton.js';
 
 const $ = (id) => document.getElementById(id);
@@ -9,21 +10,33 @@ const { GUT_IDS, GUETER, INSEL_IDS, INSELN, GEBAEUDE, PLAETZE, KOSTEN } = D;
 const SPEICHER = 'drei-kuesten-1', OPTIONEN = 'drei-kuesten-optionen';
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 
+await bereit; uebernehme();
 let s = laden() || M.neu((Math.random() * 1e9) | 0);
-let ansicht = s.schiff.ort || 'tannhorn', tempo = 1, blatt = null, sicher = '';
+let ansicht = 'karte', tempo = 1, blatt = null, sicher = '', zielwahl = false;
 const TEMPI = [1, 3, 0];
 
 function laden() {
-  try {
-    const o = JSON.parse(localStorage.getItem(OPTIONEN)); if (o) Object.assign(ton, o);
-    const d = JSON.parse(localStorage.getItem(SPEICHER));
-    return d?.v === 1 && d.inseln?.halmerau && d.schiff ? d : null;
-  } catch { return null; }
+  try { const o = JSON.parse(localStorage.getItem(OPTIONEN)); if (o) Object.assign(ton, o); } catch { /* dann eben Vorgaben */ }
+  let roh = null;
+  try { roh = localStorage.getItem(SPEICHER); const d = M.wandle(JSON.parse(roh)); if (d) return d; } catch { /* unlesbar */ }
+  if (roh) try { localStorage.setItem(SPEICHER + '-unlesbar', roh); } catch { /* voll */ } // nichts wegwerfen, was man noch retten könnte
+  return null;
 }
-function sichern() { try { localStorage.setItem(SPEICHER, JSON.stringify(s)); localStorage.setItem(OPTIONEN, JSON.stringify(ton)); } catch { /* privat: dann eben ohne */ } }
+// Nur ein Tab spielt: Der zuletzt geöffnete trägt sich ein, ältere hören auf zu speichern.
+const TAB = 'drei-kuesten-tab', ICH = Math.random().toString(36).slice(2);
+let fremd = false;
+function uebernimm() { fremd = false; try { localStorage.setItem(TAB, ICH); } catch { /* privat */ } }
+function pruefeTab() {
+  if (fremd) return false;
+  try { const wer = localStorage.getItem(TAB); if (wer && wer !== ICH) { fremd = true; zeige({ art: 'fremd' }); return false; } } catch { /* privat */ }
+  return true;
+}
+function sichern() { if (!pruefeTab()) return; try { localStorage.setItem(SPEICHER, JSON.stringify(s)); localStorage.setItem(OPTIONEN, JSON.stringify(ton)); } catch { /* privat: dann eben ohne */ } }
+addEventListener('storage', (e) => { if (e.key === TAB) pruefeTab(); });
 
 // ---------- kleine Bausteine ----------
-const setze = (el, html) => { if (el._h !== html) { el._h = html; el.innerHTML = html; } };
+let druck = null; // Knopf unter dem Finger: wird nie ausgetauscht, sonst verpufft der Tipp
+const setze = (el, html) => { if (druck && el !== druck && el.contains(druck)) return; if (el._h !== html) { el._h = html; el.innerHTML = html; } };
 const preis = (k, lager) => `<span class="preis">${Object.entries(k).map(([g, n]) => `<span class="${lager && lager[g] + 1e-6 < n ? 'zu' : ''}">${zeichen(g, 20)} ${n}<span hidden> ${GUETER[g].name}</span></span>`).join('')}</span>`;
 const knopf = (a, text, r = { ok: true }, extra = '', art = '') => `<button type="button" class="knopf ${art}" data-a="${a}" aria-disabled="${!r.ok}">${text}${extra}${r.ok ? '' : `<span class="grund">${r.grund}</span>`}</button>`;
 const balken = (w, matt) => `<div class="balken"><i class="${matt ? 'matt' : ''}" style="width:${Math.round(Math.max(0, Math.min(1, w)) * 100)}%"></i></div>`;
@@ -41,7 +54,10 @@ function naechsteMeldung() {
 
 const SAISON = ['Frühling. Das Korn wächst wieder.', 'Sommer. Lange Tage, volle Netze.', 'Herbst. Jetzt Vorräte anlegen, und Obacht vor Sturm.', 'Winter. Die Felder ruhen, die Öfen wollen Holz.'];
 function ereignis(art, a, b) {
-  if (art === 'jahreszeit') melde(SAISON[a]);
+  if (art === 'jahreszeit') {
+    melde(SAISON[a]); const v = s.schiff.auto && M.besiedelt(s).length > 2 ? Math.round(M.rundzeit(s) - M.rundzeit(s, -s.schiff.richtung)) : 0;
+    if (v >= 5) melde(`Der Wind hat gedreht. Andersherum wäre das Schiff ${v} s schneller.`);
+  }
   else if (art === 'sturm') melde('Sturm kommt auf! Wer jetzt ablegt, braucht länger.');
   else if (art === 'ankunft') { if (!s.schiff.auto) { melde(`Das Schiff liegt vor ${INSELN[a].name}.`); spiel('glocke'); } }
   else if (art === 'lieferung') { if (a === ansicht && !blatt) spiel('ware'); }
@@ -49,20 +65,42 @@ function ereignis(art, a, b) {
 }
 
 // ---------- Anzeige ----------
-let W = SB, H = SH, faktor = 1, karteY = 0;
-const LEISTE = 132; // Höhe der Schiffsleiste auf der Seekarte
+let W = SB, H = SH, faktor = 1, lage = kartenlage(KB, KH), schub = 0, schubMax = 0; // faktor: CSS-Pixel je Szenenpixel
+const LEISTE = 82; // Höhe der Schiffsleiste auf der Seekarte
 const ctx = $('bild').getContext('2d');
+const TIPP = 1.3; // kleinster Faktor, bei dem ein Bauplatz (34 breit) noch 44 Pixel misst
 function masse() {
-  const r = $('sicht').getBoundingClientRect(), karte = ansicht === 'karte', frei = r.height - (karte ? LEISTE : 0);
-  if (frei <= 0) return;
-  faktor = Math.min(r.width / (karte ? KB : SB), frei / (karte ? KH : SH));
-  W = Math.round(r.width / faktor); H = Math.round(r.height / faktor); karteY = Math.round((frei / faktor - KH) / 2);
-  if ($('bild').width !== W || $('bild').height !== H) { $('bild').width = W; $('bild').height = H; ctx.imageSmoothingEnabled = false; }
+  const r = $('sicht').getBoundingClientRect(), karte = ansicht === 'karte', frei = r.height - (karte ? LEISTE : 0), dpr = window.devicePixelRatio || 1;
+  if (frei <= 0 || !r.width) return;
+  // Nur ganzzahlig vergrößern, gerechnet in echten Bildschirmpixeln: so ist jeder Szenenpixel gleich groß
+  const breit = Math.floor((r.width * dpr) / (karte ? KB : SB - 4)), hoch = Math.floor((frei * dpr) / (karte ? KH : SH));
+  const n = Math.max(1, karte ? Math.min(breit, hoch) : Math.max(Math.min(breit, hoch), Math.min(breit, Math.ceil(TIPP * dpr))));
+  faktor = n / dpr; W = Math.ceil(r.width / faktor); H = Math.ceil(r.height / faktor);
+  if (karte) lage = kartenlage(W, Math.floor(frei / faktor));
+  schubMax = karte || !s.inseln[ansicht].besiedelt ? 0 : Math.max(0, SH - H); schub = Math.min(schub, schubMax);
+  const c = $('bild'); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; ctx.imageSmoothingEnabled = false; }
+  c.style.width = `${W * faktor}px`; c.style.height = `${H * faktor}px`;
+  schiebe(schub);
+}
+function schiebe(v) { // Szene senkrecht schieben, wenn sie höher ist als der Bildschirm
+  schub = Math.max(0, Math.min(schubMax, v));
+  $('stellen').style.transform = schubMax ? `translateY(${Math.round(schub) * faktor}px)` : '';
+  const k = $('hoehe'); k.hidden = schubMax * faktor < 40; if (schubMax) { const oben = schub > schubMax / 2; k.textContent = oben ? '▼ Hafen' : '▲ Gipfel'; k.classList.toggle('unten', oben); }
 }
 function wechsle(ziel) {
   if (ziel === ansicht) return;
   const alle = [...INSEL_IDS, 'karte'], c = $('bild'), dir = alle.indexOf(ziel) > alle.indexOf(ansicht) ? 'links' : 'rechts';
-  ansicht = ziel; masse(); c.className = ''; void c.offsetWidth; c.className = dir; $('stellen')._h = null; anzeige();
+  ansicht = ziel; zielwahl = false; schub = 0; masse(); c.className = ''; void c.offsetWidth; c.className = dir; $('stellen')._h = null; anzeige(); if (blatt?.art === 'platz') zeigePlatz(blatt.n);
+}
+function zeigePlatz(n) { if (schubMax) schiebe(PLAETZE[n][0] >= 2 ? schubMax : 0); }
+const WARNTEXT = (w) => (w.art === 'still' ? `${w.anzahl} ${w.anzahl > 1 ? 'stehen' : 'steht'} still` : `${GUETER[w.gut].name} ${w.art}`);
+const warnbild = (w, gr) => zeichen(w.art === 'still' ? 'still' : w.gut, gr);
+const gemeldet = {}; // Mangel auf anderen Inseln einmal melden, frühestens nach zwei Minuten wieder
+function meldeMangel() {
+  for (const id of INSEL_IDS) for (const w of M.warnungen(s, id)) {
+    if (w.art !== 'fehlt') continue;
+    const k = id + w.gut; if (!(k in gemeldet) || s.t - gemeldet[k] > 120 || s.t < gemeldet[k]) { if (id !== ansicht && ansicht !== 'karte') melde(`Auf ${INSELN[id].name} fehlt ${GUETER[w.gut].name}.`); gemeldet[k] = s.t; } else gemeldet[k] = Math.max(gemeldet[k], s.t - 60);
+  }
 }
 const HALTTEXT = { voll: 'Lager voll', leute: 'keine Arbeitskräfte', winter: 'Winterruhe', korn: 'wartet auf Korn', holz: 'wartet auf Holz' };
 function anzeige() {
@@ -81,23 +119,36 @@ function anzeige() {
   }).join(''));
   const a = M.AUFTRAEGE[s.auftrag];
   setze($('auftrag'), a ? `<b>${a.titel}</b><span>Wie geht das?</span>` : '<b>Der Leuchtturm brennt. Alles Weitere ist Kür.</b>');
-  setze($('wahl'), [...INSEL_IDS, 'karte'].map((id) => `<button type="button" data-a="geh:${id}" aria-current="${id === ansicht}" class="${id !== 'karte' && !s.inseln[id].besiedelt ? 'fremd' : ''}">${id === 'karte' ? 'Seekarte' : INSELN[id].name}${s.schiff.ort === id ? '<i class="hierschiff" title="Schiff liegt hier"></i>' : ''}</button>`).join(''));
-  stellen(); if (blatt) blattNeu();
+  setze($('wahl'), [...INSEL_IDS, 'karte'].map((id) => `<button type="button" data-a="geh:${id}" aria-current="${id === ansicht}" class="${id !== 'karte' && !s.inseln[id].besiedelt ? 'fremd' : ''}">${id === 'karte' ? 'Seekarte' : INSELN[id].name}${id === 'karte' ? '' : `<span class="merker">${M.warnungen(s, id).slice(0, 2).map((w) => `<span class="${w.art}">${warnbild(w, 16)}<span class="nurvorlesen">${WARNTEXT(w)}</span></span>`).join('')}</span>`}${s.schiff.ort === id ? '<i class="hierschiff" title="Schiff liegt hier"></i>' : ''}</button>`).join(''));
+  stellen(); if (blatt) blattNeu(); meldeMangel();
 }
 function stellen() {
   const px = (n) => `${Math.round(n * faktor)}px`;
   if (ansicht === 'karte') {
-    const ox = Math.round((W - KB) / 2), oy = karteY - 8, sch = s.schiff;
-    const ladung = GUT_IDS.filter((g) => sch.ladung[g]);
-    const wo = sch.ziel ? `Nach ${INSELN[sch.ziel].name}, noch ${Math.ceil((1 - sch.p) * sch.dauer)} s` : `Liegt vor ${INSELN[sch.ort].name}`;
-    setze($('stellen'), INSEL_IDS.map((id) => { const [x, y] = INSELN[id].karte; return `<button type="button" class="karteninsel" data-a="insel:${id}" style="left:${px(ox + x)};top:${px(oy + y + 4)};width:${px(84)};height:${px(76)}"><span>${INSELN[id].name}</span></button>`; }).join('')
-      + `<div id="schiffleiste"><b>${wo}</b>${sch.auto ? ' (Fahrplan)' : ''}<br><span class="preis">${ladung.length ? ladung.map((g) => `<span>${zeichen(g, 20)} ${sch.ladung[g]}</span>`).join('') : 'Laderaum leer'}</span><div class="zwei">${knopf('ladeblatt', 'Beladen', { ok: true }, '', sch.ort && s.inseln[sch.ort].besiedelt ? '' : 'zwei')}${knopf('fahrplan', 'Fahrplan', { ok: true }, '', 'zwei')}</div></div>`);
+    const sch = s.schiff, wahl = zielwahl && sch.ort;
+    // Das Gerüst ändert sich selten. Alles, was jede Sekunde zählt, steht in eigenen Feldern.
+    setze($('stellen'), INSEL_IDS.map((id) => {
+      const [x, y] = lage[id], i = s.inseln[id], rechts = x > W / 2, f = wahl && id !== sch.ort ? M.fahrzeit(s, sch.ort, id) : null;
+      const kopfzeile = i.besiedelt ? `${zeichen(M.stimmungswort(M.stimmung(s, id)), 20)}<small>${M.lage(s, id).fischer + M.lage(s, id).meister}</small>` : '';
+      const w = wahl ? [] : M.warnungen(s, id).slice(0, 2);
+      return `<button type="button" class="karteninsel ${f ? 'ziel' : ''}" data-a="insel:${id}" aria-label="${INSELN[id].name}${i.besiedelt ? `, ${M.lage(s, id).fischer + M.lage(s, id).meister} Leute` : ', unbewohnt'}${f ? ', hierher segeln' : ''}" style="left:${px(x)};top:${px(y - 2)};width:${px(88)};height:${px(80)}"><span class="schild"><b>${INSELN[id].name}</b>${kopfzeile}${f ? `<em>${Math.round(f.sek)} s, ${windwort(f.mit)}</em>` : ''}</span></button>`
+        + (w.length ? `<div class="warnungen" style="${rechts ? `top:calc(${px(y + 38)} + 44px);right:6px` : `top:${px(y - 22)};left:${px(x + 40)}`}">${w.map((q) => `<button type="button" class="${q.art}" data-a="warnung:${id}:${q.art}:${q.art === 'still' ? q.platz : q.gut}">${warnbild(q, 24)}<span>${WARNTEXT(q)}</span></button>`).join('')}</div>` : '');
+    }).join('') + `<button type="button" id="schiffmarke" data-a="schiff" aria-label="Schiff auswählen"><span></span></button>`
+      + `<div id="schiffleiste"><p><b></b><span class="preis"></span></p><div></div></div>`);
+    const o = schiffsort(s, lage), marke = $('schiffmarke'), leiste = $('schiffleiste'), ladung = GUT_IDS.filter((g) => sch.ladung[g]), rest = Math.ceil((1 - sch.p) * sch.dauer);
+    marke.style.left = px(o.x); marke.style.top = px(o.y - 14); marke.classList.toggle('gewaehlt', !!wahl);
+    setze(marke.firstElementChild, `${sch.ziel ? `<b>${rest} s</b>` : ''}${ladung.slice(0, 4).map((g) => zeichen(g, 18)).join('')}`);
+    setze(leiste.querySelector('b'), wahl ? 'Wohin soll das Schiff?' : sch.ziel ? `Nach ${INSELN[sch.ziel].name}, noch ${rest} s` : `Liegt vor ${INSELN[sch.ort].name}`);
+    setze(leiste.querySelector('.preis'), wahl ? 'Tippe auf eine Insel.' : ladung.length ? ladung.map((g) => `<span>${zeichen(g, 18)} ${sch.ladung[g]}</span>`).join('') : sch.ruht ? 'Fahrplan ruht' : 'Laderaum leer');
+    const vorteil = sch.auto && M.besiedelt(s).length > 2 ? Math.round(M.rundzeit(s) - M.rundzeit(s, -sch.richtung)) : 0;
+    setze(leiste.lastElementChild, wahl ? knopf('schiff', 'Abbrechen', { ok: true }, '', 'zwei')
+      : (vorteil >= 5 ? knopf('wende', `Wenden<small>${vorteil} s kürzer</small>`) : sch.ort ? knopf('ladeblatt', 'Beladen', { ok: true }, '', s.inseln[sch.ort].besiedelt && !sch.auto ? '' : 'zwei') : '') + knopf('fahrplan', 'Fahrplan', { ok: true }, '', 'zwei'));
     return;
   }
-  const i = s.inseln[ansicht], ox = Math.round((W - SB) / 2), oy = H - SH;
+  const i = s.inseln[ansicht], ox = Math.round((W - SB) / 2), oy = H - SH; // den Schub macht schiebe()
   if (!i.besiedelt) {
     const hier = s.schiff.ort === ansicht, r = hier ? { ok: M.reicht(s.schiff.ladung, KOSTEN.siedeln), grund: `An Bord fehlen ${M.fehlt(s.schiff.ladung, KOSTEN.siedeln)}.` } : null;
-    setze($('stellen'), `<div class="unbewohnt"><h2>Noch unbewohnt</h2><p>${INSELN[ansicht].text}</p>${hier ? knopf('siedle', 'Kontor gründen', r, preis(KOSTEN.siedeln, s.schiff.ladung)) : knopf('geh:karte', 'Zur Seekarte')}</div>`);
+    setze($('stellen'), `<div class="unbewohnt"><h2>Noch unbewohnt</h2><p>${INSELN[ansicht].text}</p>${hier ? knopf('siedle', 'Kontor gründen', r, preis(KOSTEN.siedeln, s.schiff.ladung)) : s.schiff.ort ? knopf(`segle:${ansicht}`, 'Schiff hierher segeln', { ok: true }, `<span class="grund">${M.reicht(s.schiff.ladung, KOSTEN.siedeln) ? `${Math.round(M.fahrzeit(s, s.schiff.ort, ansicht).sek)} s, 10 Holz fürs Kontor sind an Bord` : `Für ein Kontor fehlen an Bord noch ${M.fehlt(s.schiff.ladung, KOSTEN.siedeln)}`}</span>`) : ''}${hier ? '' : knopf('geh:karte', 'Zur Seekarte', { ok: true }, '', 'zwei')}</div>`);
     return;
   }
   const stelle = (a, x, e, name, w = 34, h = 38) => `<button type="button" class="stelle" data-a="${a}" aria-label="${name}" style="left:${px(ox + x)};top:${px(oy + BODEN[e] + 7)};width:${px(w)};height:${px(h + 4)}"></button>`;
@@ -106,12 +157,26 @@ function stellen() {
 }
 
 // ---------- Blätter ----------
-let vorher = null;
+// Zurück-Taste: Ein offenes Blatt legt einen Eintrag in den Verlauf, Zurück schließt dann das Blatt statt des Spiels.
+let vorher = null, eigene = 0; // eigene: selbst ausgelöste Schritte zurück, deren popstate noch kommt
+const merke = () => { if (!history.state?.blatt) history.pushState({ blatt: 1 }, ''); };
+addEventListener('popstate', () => {
+  if (eigene) { eigene--; if (blatt) merke(); return; }
+  if (!blatt) return;
+  if (blatt.art === 'fremd') merke(); else zu(true);
+});
+if (history.state?.blatt) { eigene++; history.back(); } // Neuladen bei offenem Blatt
 function zeige(b) {
+  if (fremd && b.art !== 'fremd') return;
   if (!blatt) vorher = document.activeElement?.dataset?.a;
-  blatt = b; sicher = ''; const el = $('blatt'); el._h = null; el.hidden = false; $('schleier').hidden = false; blattNeu(); el.scrollTop = 0; el.focus({ preventScroll: true });
+  blatt = b; sicher = ''; zielwahl = false; const el = $('blatt'); el._h = null; el.hidden = false; $('schleier').hidden = false; druck = null; if (!eigene) merke(); blattNeu(); el.scrollTop = 0; el.focus({ preventScroll: true });
+  if (b.art === 'platz') zeigePlatz(b.n);
 }
-function zu() { if (!blatt) return; blatt = null; $('blatt').hidden = $('schleier').hidden = true; if (vorher) document.querySelector(`[data-a="${vorher}"]`)?.focus({ preventScroll: true }); }
+function zu(vonZurueck = false) {
+  if (!blatt || fremd) return; blatt = null; $('blatt').hidden = $('schleier').hidden = true; druck = null;
+  if (vonZurueck !== true && history.state?.blatt && !eigene) { eigene++; history.back(); }
+  if (vorher) document.querySelector(`[data-a="${vorher}"]`)?.focus({ preventScroll: true });
+}
 let gedrueckt = false;
 function blattNeu() {
   if (gedrueckt) return; // nie einen Knopf unter dem Finger austauschen
@@ -120,6 +185,13 @@ function blattNeu() {
   if (el._h === h) return;
   setze(el, h); if (fokus) el.querySelector(`[data-a="${fokus}"]`)?.focus({ preventScroll: true });
 }
+const prozent = (w) => `+${Math.round(w * 100)} %`;
+function platzwert(insel, n, t) { // Was dieser Bauplatz für diesen Betrieb bedeutet
+  const i = s.inseln[insel], g = GEBAEUDE[t], liste = M.boni(i, n, t).map((b) => `${prozent(b.plus)} ${b.text}`), regel = D.NACHBARN[t];
+  if (!liste.length && regel) liste.push(`Mag daneben: ${regel.mit === 'frei' ? 'freie Wiese' : GEBAEUDE[regel.mit].name}`);
+  const weide = M.nachbarn(n).filter((k) => D.NACHBARN[i.plaetze[k]?.typ]?.mit === 'frei').length;
+  return (g.zeit ? `<span class="wert">Weg zum Hafen ${Math.round(M.tragezeit(i, PLAETZE[n][0]))} s</span>` : '') + liste.map((x) => `<span class="wert ${x[0] === '+' ? 'gut' : ''}">${x}</span>`).join('') + (weide ? '<span class="wert schlecht">Nimmt den Schafen nebenan die Weide</span>' : '');
+}
 const abriss = (n, was) => knopf(`abriss:${n}`, sicher === `abriss:${n}` ? 'Ja, wirklich abreißen' : 'Abreißen', { ok: true }, sicher === `abriss:${n}` ? `<span class="grund">${was}</span>` : '', sicher === `abriss:${n}` ? 'warn' : 'zwei');
 
 const BLATT = {
@@ -127,7 +199,7 @@ const BLATT = {
     const i = s.inseln[insel], b = i.plaetze[n], e = PLAETZE[n][0], l = M.lage(s, insel);
     if (!b) {
       const liste = Object.entries(GEBAEUDE).filter(([, g]) => g.stufen.includes(e) && (!g.braucht || INSELN[insel].kann.includes(g.braucht)));
-      return kopf(`Bauplatz am ${D.STUFEN[e]}`) + `<p class="leise">Hier geht, was Höhe und Boden erlauben. Abreißen erstattet alles.</p>` + liste.map(([t, g]) => { const r = M.baubar(s, insel, n, t); return `<button type="button" class="bau" data-a="baue:${n}:${t}" aria-disabled="${!r.ok}"><b>${g.name}</b>${preis(g.kosten, i.lager)}<small>${g.text}${r.ok ? '' : ` <b class="grund">${r.grund}</b>`}</small></button>`; }).join('');
+      return kopf(`Bauplatz am ${D.STUFEN[e]}`) + `<p class="leise">Hier geht, was Höhe und Boden erlauben. Abreißen erstattet alles.</p>` + liste.map(([t, g]) => { const r = M.baubar(s, insel, n, t); return `<button type="button" class="bau" data-a="baue:${n}:${t}" aria-disabled="${!r.ok}"><b>${g.name}</b>${preis(g.kosten, i.lager)}<small>${g.text}${platzwert(insel, n, t)}${r.ok ? '' : ` <b class="grund">${r.grund}</b>`}</small></button>`; }).join('');
     }
     const g = GEBAEUDE[b.typ];
     if (b.typ === 'haus') {
@@ -137,14 +209,14 @@ const BLATT = {
     }
     if (b.typ === 'lager') return kopf(g.name) + `<p>${g.text}</p><p>Jetzt passen auf ${INSELN[insel].name} <b>${M.raum(i)}</b> von jeder Ware.</p>` + abriss(n, 'Das Material kommt zurück.');
     if (b.typ === 'leuchtturm') return kopf(g.name) + '<p>Man sieht ihn von allen drei Küsten. Gesche tut, als wäre er ihre Idee gewesen.</p>';
-    const da = g.meister ? l.dichteM : l.dichteF, laune = g.meister ? l.launeM : l.launeF, takt = g.zeit / Math.max(0.01, da * (0.6 + 0.5 * laune)) + M.tragezeit(i, e), ware = Object.keys(g.gibt)[0];
+    const da = g.meister ? l.dichteM : l.dichteF, laune = g.meister ? l.launeM : l.launeF, takt = M.proMinute(s, insel, n), ware = Object.keys(g.gibt)[0];
     const grund = { voll: 'Das Lager ist voll. Bring etwas weg oder bau ein Lagerhaus.', leute: g.meister ? 'Hier fehlen Handwerker. Werte ein volles Wohnhaus auf.' : 'Hier fehlen Fischerleute. Bau ein Wohnhaus.', winter: 'Winterruhe. Im Frühling geht es weiter.' }[b.halt] || (b.halt ? `Es fehlt ${GUETER[b.halt].name}.` : '');
     return kopf(g.name, zeichen(ware, 30)) + (grund ? `<p><b>${grund}</b></p>` : `<p>${b.phase === 'trage' ? 'Ware ist auf dem Weg zum Hafen.' : 'Hier wird gearbeitet.'}</p>${balken(b.p)}`)
-      + `<h3>Leistung</h3><p>${b.halt ? 'Steht gerade still.' : `Etwa <b>${zahl((g.gibt[ware] * 60) / takt)} ${GUETER[ware].name}</b> pro Minute.`}${g.nimmt ? ` Verbraucht je Durchgang ${Object.entries(g.nimmt).map(([x, m]) => `${m} ${GUETER[x].name}`).join(' und ')}.` : ''}</p><div class="zeilen"><div class="zl"><span>Leute</span>${balken(da, da < 1)}<span>${Math.round(da * 100)} %</span></div><div class="zl"><span>Stimmung</span>${balken(laune, laune < 0.6)}<span>${Math.round(laune * 100)} %</span></div></div><p class="leise" style="margin-top:8px">Weg zum Hafen: ${zahl(M.tragezeit(i, e))} s${e && !i.aufzug ? '. Ein Lastenaufzug verkürzt ihn (im Kontor).' : '.'}</p>` + abriss(n, 'Das Material kommt vollständig zurück.');
+      + `<h3>Leistung</h3><p>${b.halt ? 'Steht gerade still.' : `Etwa <b>${zahl(g.gibt[ware] * takt)} ${GUETER[ware].name}</b> pro Minute.`}${g.nimmt ? ` Verbraucht je Durchgang ${Object.entries(g.nimmt).map(([x, m]) => `${m} ${GUETER[x].name}`).join(' und ')}.` : ''}</p><div class="zeilen"><div class="zl"><span>Leute</span>${balken(da, da < 1)}<span>${Math.round(da * 100)} %</span></div><div class="zl"><span>Stimmung</span>${balken(laune, laune < 0.6)}<span>${Math.round(laune * 100)} %</span></div></div><p class="boni">${M.boni(i, n).map((q) => `<span class="wert gut">${prozent(q.plus)} ${q.text}</span>`).join('') || (D.NACHBARN[b.typ] ? `<span class="wert">Schneller neben: ${D.NACHBARN[b.typ].mit === 'frei' ? 'freier Wiese' : GEBAEUDE[D.NACHBARN[b.typ].mit].name}</span>` : '')}</p><p class="leise">Weg zum Hafen: ${zahl(M.tragezeit(i, e))} s${e && !i.aufzug ? '. Ein Lastenaufzug verkürzt ihn (im Kontor).' : '.'}</p>` + abriss(n, 'Das Material kommt vollständig zurück.');
   },
   kontor({ insel }) {
     const i = s.inseln[insel], l = M.lage(s, insel), z = (a, b, c) => `<div class="zl"><span>${a}</span>${balken(b ? Math.min(1, c / b) : 1, c < b)}<span>${c} da, ${b} gebraucht</span></div>`;
-    return kopf(`Kontor ${INSELN[insel].name}`) + `<p>${INSELN[insel].text}</p><h3>Arbeitskräfte</h3><div class="zeilen">${z('Fischer', l.wollenF, l.fischer)}${z('Handwerker', l.wollenM, l.meister)}</div>`
+    return kopf(`Kontor ${INSELN[insel].name}`) + `<p>${INSELN[insel].text}</p>${M.ruf(i) ? `<p><span class="wert gut">Bekannt als ${D.RUF.namen[M.ruf(i)]}: ${GEBAEUDE[M.ruf(i)].name} ${prozent(D.RUF.plus)}</span></p>` : `<p class="leise">Ab ${D.RUF.ab} gleichen Betrieben macht sich die Insel einen Namen, dann arbeiten diese ${prozent(D.RUF.plus)} schneller. Es zählt nur der häufigste.</p>`}<h3>Arbeitskräfte</h3><div class="zeilen">${z('Fischer', l.wollenF, l.fischer)}${z('Handwerker', l.wollenM, l.meister)}</div>`
       + `<h3>Ausbau</h3>` + (i.aufzug ? '<p>Der Lastenaufzug läuft.</p>' : knopf('aufzug', 'Lastenaufzug bauen', M.reicht(i.lager, KOSTEN.aufzug) ? { ok: true } : { ok: false, grund: `Es fehlen ${M.fehlt(i.lager, KOSTEN.aufzug)}.` }, preis(KOSTEN.aufzug, i.lager)))
       + (s.schiff.gross ? '<p style="margin-top:10px">Das Schiff ist ausgebaut und trägt 48.</p>' : knopf('schiffplus', 'Schiff vergrößern (24 auf 48)', s.schiff.ort !== insel ? { ok: false, grund: 'Dafür muss es hier im Hafen liegen.' } : M.reicht(i.lager, KOSTEN.schiff) ? { ok: true } : { ok: false, grund: `Es fehlen ${M.fehlt(i.lager, KOSTEN.schiff)}.` }, preis(KOSTEN.schiff, i.lager)));
   },
@@ -163,14 +235,10 @@ const BLATT = {
       + '<p class="leise" style="margin-top:8px">Jeder Tipp bewegt 5.</p>' + knopf('allesraus', 'Alles an Land', { ok: true }, '', 'zwei')
       + INSEL_IDS.filter((x) => x !== sch.ort).map((x) => { const f = M.fahrzeit(s, sch.ort, x); return knopf(`segle:${x}`, `Nach ${INSELN[x].name}`, { ok: true }, `<span class="grund">${Math.round(f.sek)} s, ${windwort(f.mit)}</span>`); }).join('');
   },
-  insel({ insel }) {
-    const sch = s.schiff, i = s.inseln[insel]; let k = '';
-    if (sch.ort && sch.ort !== insel) { const f = M.fahrzeit(s, sch.ort, insel); k = knopf(`segle:${insel}`, 'Schiff hierher segeln', { ok: true }, `<span class="grund">${Math.round(f.sek)} s, ${windwort(f.mit)}, ${M.geladen(s)} Waren an Bord</span>`); }
-    return kopf(INSELN[insel].name) + `<p class="leise">${INSELN[insel].art}</p><p>${INSELN[insel].text}</p>${i.besiedelt ? '' : `<p>Für ein Kontor brauchst du 10 Holz <b>an Bord</b>.</p>`}${k}${knopf(`geh:${insel}`, 'Insel ansehen', { ok: true }, '', 'zwei')}`;
-  },
   fahrplan() {
     const an = s.schiff.auto, r = M.besiedelt(s).length > 1 ? { ok: true } : { ok: false, grund: 'Dafür braucht es zwei besiedelte Inseln.' };
     return kopf('Fahrplan') + `<p>Das Schiff fährt im Kreis. <b>Holt</b> heißt: Hier wird geladen, 6 bleiben immer da. <b>Bringt</b> heißt: Hier wird abgeladen, aber nur so viel, wie gebraucht wird.</p><div class="plan"><b></b>${INSEL_IDS.map((id) => `<b>${INSELN[id].name}</b>`).join('')}${GUT_IDS.map((g) => `<span>${zeichen(g, 22)} ${GUETER[g].name}</span>` + INSEL_IDS.map((id) => { const w = s.fahrplan[id][g]; return `<button type="button" data-a="plan:${id}:${g}" class="${w || ''} ${s.inseln[id].besiedelt ? '' : 'fremd'}" aria-label="${GUETER[g].name} auf ${INSELN[id].name}: ${w || 'nichts'}">${w || '–'}</button>`; }).join('')).join('')}</div>`
+      + (M.besiedelt(s).length > 2 ? `<h3>Fahrtrichtung</h3><div class="richtung">${[1, -1].map((q) => `<button type="button" data-a="richtung:${q}" aria-pressed="${s.schiff.richtung === q}">${(q > 0 ? INSEL_IDS : [...INSEL_IDS].reverse()).map((id) => INSELN[id].name).join(' → ')}<b>${Math.round(M.rundzeit(s, q))} s</b></button>`).join('')}</div><p class="leise" style="margin-top:6px">Gegen den Wind muss das Schiff kreuzen. Dreht der Wind, kann die andere Richtung schneller sein.</p>` : '')
       + knopf('auto', an ? 'Fahrplan anhalten' : 'Fahrplan starten', r, '', an ? 'warn' : '') + knopf('planneu', 'Auf Vorschlag zurücksetzen', { ok: true }, '', 'zwei');
   },
   auftrag() { const a = M.AUFTRAEGE[s.auftrag]; return a ? kopf(a.titel) + `<p>${a.tipp}</p><p class="leise">Gesche, Hafenmeisterin. Auftrag ${s.auftrag + 1} von ${M.AUFTRAEGE.length}, und nein, es eilt nicht.</p>` : kopf('Alles erledigt') + '<p>Gesche sitzt am Kai und trinkt Tee. Du darfst weiterbauen.</p>'; },
@@ -178,6 +246,7 @@ const BLATT = {
     const sw = (a, t, an) => `<button type="button" class="schalter" data-a="${a}" aria-pressed="${an}">${t}<b>${an ? 'an' : 'aus'}</b></button>`;
     return kopf('Menü') + sw('klang', 'Klänge', ton.klang) + sw('musik', 'Musik', ton.musik) + `<h3>So geht es</h3><p>Keine Insel hat alles. Tippe auf freie Plätze zum Bauen, auf Waren oben für Engpässe und wische zur Seite für die nächste Insel. Verlieren kann man nicht, Mangel kostet nur Zeit.</p><p class="leise">Der Spielstand liegt nur in diesem Browser. Ist die Seite nicht im Bild, steht die Zeit still.</p>` + knopf('neu', sicher === 'neu' ? 'Ja, alles löschen und neu anfangen' : 'Neues Spiel', { ok: true }, '', sicher === 'neu' ? 'warn' : 'zwei');
   },
+  fremd: () => `<div class="titel"><h2 id="blatttitel">Woanders geöffnet</h2></div><p>Drei Küsten läuft schon in einem anderen Tab. Damit nichts überschrieben wird, ruht das Spiel hier.</p>` + knopf('hier', 'Hier weiterspielen'),
   start: () => kopf('Drei Küsten') + '<p>Drei steile Inseln, ein Schiff, und keine Insel hat alles. Tannhorn hat Holz und Fisch, aber keinen Stein. Den Rest findest du übers Wasser.</p><p>Lass dir Zeit. Hier geht niemand pleite.</p><p class="leise">Gesche, Hafenmeisterin</p>' + knopf('zu', 'Anfangen'),
   ende: () => kopf('Das Licht brennt') + `<p>Nach ${Math.round(s.gewonnen / 60)} Minuten Inselzeit steht der Leuchtturm. ${M.leuteGesamt(s)} Menschen wohnen an den drei Küsten, das Schiff ist ${s.fahrten} Mal eingelaufen.</p><p>Gesche hat kurz genickt. Mehr Lob gibt es bei ihr nicht.</p>` + knopf('zu', 'Weiterbauen'),
 };
@@ -186,8 +255,15 @@ const BLATT = {
 const pruef = (r, klang = 'bau', schliessen = true) => { if (r.ok) { spiel(klang); if (schliessen) zu(); sichern(); } else { spiel('nein'); melde(r.grund); } return r.ok; };
 const TAT = {
   zu, menue: () => zeige({ art: 'menue' }), auftrag: () => zeige({ art: 'auftrag' }), fahrplan: () => zeige({ art: 'fahrplan' }), ladeblatt: () => zeige({ art: 'laden' }),
+  hier: () => { uebernimm(); s = laden() || s; zu(); masse(); },
+  schiff: () => { if (!s.schiff.ort) { melde(s.schiff.auto ? 'Unterwegs nach Fahrplan. Halte ihn an, wenn du selbst steuern willst.' : 'Das Schiff ist unterwegs.'); return; } zielwahl = !zielwahl; },
+  insel: (id) => { if (zielwahl && s.schiff.ort && id !== s.schiff.ort) TAT.segle(id); else wechsle(id); },
+  warnung: (id, art, was) => { wechsle(id); if (art !== 'still') zeige({ art: 'gut', gut: was }); else if (s.inseln[id].plaetze[was]?.typ) { zeige({ art: 'platz', insel: id, n: +was }); } },
+  wende: () => { if (pruef(M.wende(s), 'glocke', false)) melde('Das Schiff fährt jetzt andersherum.'); },
+  richtung: (q) => { if (s.schiff.richtung !== +q) M.wende(s); },
+  hoehe: () => schiebe(schub > schubMax / 2 ? 0 : schubMax),
   tempo: () => { tempo = TEMPI[(TEMPI.indexOf(tempo) + 1) % 3]; },
-  gut: (gut) => zeige({ art: 'gut', gut }), kontor: () => zeige({ art: 'kontor', insel: ansicht }), insel: (insel) => zeige({ art: 'insel', insel }),
+  gut: (gut) => zeige({ art: 'gut', gut }), kontor: () => zeige({ art: 'kontor', insel: ansicht }),
   platz: (n) => zeige({ art: 'platz', insel: ansicht, n: +n }),
   geh: (z) => { zu(); wechsle(z); },
   baue: (n, t) => pruef(M.baue(s, blatt.insel, +n, t)),
@@ -197,33 +273,41 @@ const TAT = {
   siedle: () => pruef(M.siedle(s), 'fest'),
   lade: (g, n) => { if (!M.lade(s, g, +n)) { spiel('nein'); melde(+n > 0 ? 'Mehr passt nicht an Bord.' : 'Das Lager an Land ist voll.'); } },
   allesraus: () => { for (const g of GUT_IDS) M.lade(s, g, -999); },
-  segle: (z) => { if (pruef(M.segle(s, z), 'glocke')) wechsle('karte'); },
+  segle: (z) => { zielwahl = false; const r = M.segle(s, z); if (pruef(r, 'glocke')) { if (r.ruht) melde('Der Fahrplan ruht, bis du ihn wieder startest.'); wechsle('karte'); } },
   plan: (id, g) => { const f = [undefined, 'holt', 'bringt'], p = s.fahrplan[id]; p[g] = f[(f.indexOf(p[g]) + 1) % 3]; },
   planneu: () => { s.fahrplan = JSON.parse(JSON.stringify(D.FAHRPLAN_VORSCHLAG)); },
   auto: () => { const an = !s.schiff.auto; pruef(M.setzeAuto(s, an), 'glocke', an); },
   klang: () => { ton.klang = !ton.klang; }, musik: () => { ton.musik = !ton.musik; },
-  neu: () => { if (sicher !== 'neu') { sicher = 'neu'; return; } s = M.neu((Math.random() * 1e9) | 0); ansicht = 'tannhorn'; tempo = 1; masse(); zeige({ art: 'start' }); sichern(); },
+  neu: () => { if (sicher !== 'neu') { sicher = 'neu'; return; } s = M.neu((Math.random() * 1e9) | 0); ansicht = 'karte'; tempo = 1; masse(); zeige({ art: 'start' }); sichern(); },
 };
 $('spiel').addEventListener('click', (ev) => {
   if (wischte) return;
   const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;
-  wecke(); gedrueckt = false; const [a, ...r] = b.dataset.a.split(':');
-  if (!['abriss', 'neu'].includes(a)) sicher = '';
+  wecke(); gedrueckt = false; druck = null; const [a, ...r] = b.dataset.a.split(':');
+  if (!['abriss', 'neu'].includes(a)) sicher = ''; if (!['schiff', 'insel', 'segle'].includes(a)) zielwahl = false;
   if (!['baue', 'auf', 'siedle', 'segle', 'aufzug', 'schiffplus', 'auto'].includes(a)) spiel('tipp');
   TAT[a](...r); anzeige(); if (a === 'klang' || a === 'musik') sichern();
 });
-let start = null, wischte = false;
-addEventListener('pointerdown', (e) => { gedrueckt = !!e.target.closest?.('#blatt'); wischte = false; start = e.target.closest?.('#sicht') && !blatt ? [e.clientX, e.clientY] : null; }, true);
+let start = null, wischte = false, zieht = false, schub0 = 0, loslassen = 0;
+addEventListener('pointerdown', (e) => { if (!e.isPrimary) return; clearTimeout(loslassen); gedrueckt = !!e.target.closest?.('#blatt'); druck = e.target.closest?.('[data-a]') || null; wischte = zieht = false; schub0 = schub; start = e.target.closest?.('#sicht') && !blatt ? [e.clientX, e.clientY] : null; }, true);
+addEventListener('pointermove', (e) => {
+  if (!start || !schubMax || !e.isPrimary) return;
+  const dx = e.clientX - start[0], dy = e.clientY - start[1];
+  if (!zieht && Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) zieht = true;
+  if (zieht) schiebe(schub0 + dy / faktor);
+}, true);
+$('sicht').addEventListener('wheel', (e) => { if (schubMax) schiebe(schub - e.deltaY / faktor); }, { passive: true });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => {
-  setTimeout(() => { gedrueckt = false; }, 60);
+  if (!e.isPrimary) return; clearTimeout(loslassen); loslassen = setTimeout(() => { gedrueckt = false; druck = null; }, 60);
   if (!start || t === 'pointercancel') { start = null; return; }
   const dx = e.clientX - start[0], dy = e.clientY - start[1]; start = null;
+  if (zieht) { zieht = false; wischte = true; setTimeout(() => { wischte = false; }, 80); return; }
   if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
   wischte = true; setTimeout(() => { wischte = false; }, 80);
   const alle = [...INSEL_IDS, 'karte'], n = alle.indexOf(ansicht) + (dx < 0 ? 1 : -1); if (alle[n]) wechsle(alle[n]);
 }, true);
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') zu();
+  if (e.key === 'Escape') { if (blatt) zu(); else { zielwahl = false; anzeige(); } }
   if (e.key === 'Tab' && blatt) { // Fokus bleibt im offenen Blatt
     const f = [...$('blatt').querySelectorAll('button:not(:disabled)')], a = document.activeElement;
     if (e.shiftKey && (a === f[0] || a === $('blatt'))) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); }
@@ -231,21 +315,22 @@ addEventListener('keydown', (e) => {
 });
 
 // ---------- Schleife ----------
+const quer = matchMedia('(orientation: landscape) and (max-height: 480px)'); // Hinweis zum Drehen, siehe style.css
 let zuletzt = 0, rest = 0, uhrBild = 0, uhrText = 0, uhrSicher = 0, z = 0;
 function schleife(t) {
   requestAnimationFrame(schleife);
   if (t - uhrBild < 30) return; uhrBild = t;
   const dt = Math.min(0.25, (t - zuletzt) / 1000); zuletzt = t;
-  const laeuft = tempo && !['start', 'ende'].includes(blatt?.art);
+  const laeuft = tempo && !quer.matches && !['start', 'ende', 'fremd'].includes(blatt?.art);
   if (laeuft) { rest += dt * tempo; while (rest >= 0.1) { M.tick(s, 0.1, ereignis); rest -= 0.1; } }
   z += laeuft ? dt * (tempo > 1 ? 1.8 : 1) : 0;
-  if (ansicht === 'karte') zeichneKarte(ctx, W, H, s, z, { ruhig: ruhig.matches, oy: karteY }); else zeichneInsel(ctx, W, H, s, ansicht, z, { ruhig: ruhig.matches, wahl: blatt?.art === 'platz' ? blatt.n : -1 });
+  if (ansicht === 'karte') zeichneKarte(ctx, W, H, s, z, { ruhig: ruhig.matches, lage, zielwahl }); else zeichneInsel(ctx, W, H, s, ansicht, z, { ruhig: ruhig.matches, schub: Math.round(schub), wahl: blatt?.art === 'platz' ? blatt.n : -1 });
   if (t - uhrText > 250) { uhrText = t; anzeige(); }
   if (t - uhrSicher > 8000) { uhrSicher = t; sichern(); }
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { sichern(); schlafe(); } else { zuletzt = performance.now(); if (navigator.userActivation?.hasBeenActive) wecke(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { sichern(); schlafe(); } else { pruefeTab(); zuletzt = performance.now(); if (navigator.userActivation?.hasBeenActive) wecke(); } });
 addEventListener('pagehide', sichern);
 new ResizeObserver(() => { masse(); anzeige(); }).observe($('sicht'));
-masse(); anzeige(); if (!s.t) zeige({ art: 'start' });
+uebernimm(); masse(); anzeige(); if (!s.t) zeige({ art: 'start' });
 requestAnimationFrame((t) => { zuletzt = t; schleife(t); });
 window.dreiKuesten = { get s() { return s; }, set s(n) { s = n; }, tick: (sek) => { for (let k = 0; k < sek * 5; k++) M.tick(s, 0.2, ereignis); anzeige(); } }; // zum Ausprobieren in der Konsole
