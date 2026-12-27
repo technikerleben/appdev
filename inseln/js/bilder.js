@@ -4,7 +4,7 @@
 //
 //   baeckerei: { datei: 'bilder/baeckerei.png' },
 //
-// Ein Bildpixel ist ein Szenenpixel (mit fein: 2 ein halber), skaliert wird nie. Vorgaben: harte Kanten,
+// Zwei Bildpixel sind ein Szenenpixel (fein: 2, ohne diese Angabe einer), skaliert wird nie. Vorgaben: harte Kanten,
 // nur Farben aus werkzeug/palette.mjs, Hintergrund ganz durchsichtig.
 //
 // Schlüssel
@@ -17,7 +17,7 @@
 //   ware-fisch, …        12 × 12
 //
 // Weitere Angaben, alle freiwillig
-//   fein: 2              doppelte Auflösung: zwei Bildpixel je Szenenpixel (gemalt mit werkzeug/fein.mjs)
+//   fein: 2              doppelte Auflösung: zwei Bildpixel je Szenenpixel. Maße, licht und rauch zählen in Szenenpixeln
 //   bilder: 2            so viele Einzelbilder liegen in der Datei nebeneinander
 //   takt: 3              Einzelbilder pro Sekunde
 //   nurAktiv: true       bewegt sich nur, wenn der Betrieb arbeitet, sonst steht Einzelbild 0
@@ -36,40 +36,52 @@ const JAHR = {
   3: { '#4f7a36': '#e6ecee', '#446b2e': '#b9c8d0', '#6f9440': '#f6f8f9', '#93b45a': '#ffffff', '#375a29': '#9fb1bb', '#a8957a': '#cfd6d8', '#dcae3c': '#e6ecee', '#b3821f': '#b9c8d0', '#3f6b3a': '#4a6a5a', '#2c4f2d': '#36524a', '#1f3d2a': '#28403a', '#5a8648': '#e6ecee', '#b5492e': '#e6ecee', '#a58a4e': '#e6ecee' },
 };
 const FELDJAHR = { // junges Grün, reif, abgeerntet, verschneit
-  0: { '#b3821f': '#446b2e', '#dcae3c': '#6f9440', '#ffd36b': '#93b45a' },
-  2: { '#ffd36b': '#c79a3a', '#dcae3c': '#b3821f', '#b3821f': '#94691f' },
-  3: { '#ffd36b': '#ffffff', '#dcae3c': '#e6ecee', '#b3821f': '#7b5233', '#7b5233': '#cfd6d8' },
+  0: { '#8a6118': '#375a29', '#b3821f': '#446b2e', '#c89730': '#4f7a36', '#dcae3c': '#6f9440', '#edc151': '#82a44e', '#ffd36b': '#93b45a' },
+  2: { '#ffd36b': '#d0aa58', '#edc151': '#c79a3a', '#dcae3c': '#b3821f', '#c89730': '#a87a28', '#b3821f': '#94691f', '#8a6118': '#6b4f1c' },
+  3: { '#ffd36b': '#ffffff', '#edc151': '#f6f8f9', '#dcae3c': '#e6ecee', '#c89730': '#cfd6d8', '#b3821f': '#b9c8d0', '#8a6118': '#7b5233' },
 };
-const zwischen = (j, paare) => ({ ...JAHR[j], ...paare }); // feine Bilder haben mehr Grüntöne
-const FEINJAHR = {
+const zwischen = (j, paare) => ({ ...JAHR[j], ...paare });
+const INSELJAHR = { // die Bilder haben mehr Grün- und Korntöne als die Grundpalette
   0: zwischen(0, { '#5f8739': '#82a44e', '#82a44e': '#a5c46a', '#2c4a22': '#375a29' }),
   2: zwischen(2, { '#5f8739': '#b7913a', '#82a44e': '#d0aa58', '#2c4a22': '#54431f', '#355d34': '#4e5c30', '#4d7841': '#6b7538', '#6f9a55': '#94924a' }),
-  3: zwischen(3, { '#5f8739': '#eef2f4', '#82a44e': '#fafbfc', '#2c4a22': '#8399a5', '#355d34': '#40605a', '#4d7841': '#8fa9a6', '#6f9a55': '#ffffff', '#b5492e': '#b5492e', '#a58a4e': '#a58a4e' }),
+  3: zwischen(3, { '#5f8739': '#eef2f4', '#82a44e': '#fafbfc', '#2c4a22': '#8399a5', '#355d34': '#40605a', '#4d7841': '#8fa9a6', '#6f9a55': '#ffffff', '#b5492e': '#b5492e', '#a58a4e': '#a58a4e', '#8a6118': '#9fb1bb', '#c89730': '#cfd6d8', '#edc151': '#f6f8f9', '#ffd36b': '#ffffff' }),
 };
-const INSELJAHR = { ...JAHR, 3: { ...JAHR[3], '#dcae3c': '#ffffff', '#ffd36b': '#ffffff', '#7d6636': '#b9c8d0' } };
+const KARTENJAHR = { ...INSELJAHR, 3: { ...INSELJAHR[3], '#b5492e': '#cfd6d8', '#c35937': '#e6ecee', '#d0693f': '#f6f8f9', '#e08a58': '#ffffff', '#a58a4e': '#cfd6d8', '#b79b5b': '#e6ecee', '#c8ad69': '#f6f8f9', '#dcc588': '#ffffff' } }; // hier liegt Schnee auf den Dächern
 
 export const BILDER = {
-  kontor: { datei: 'bilder/fein/kontor.png', fein: 2, bilder: 2, takt: 3, licht: [[7, 32.5, 3.5, 4], [28, 32.5, 3.5, 4]] },
-  hafenmeisterei: { datei: 'bilder/hafenmeisterei.png', bilder: 2, takt: 2, licht: [[30, 34, 4, 4]] },
-  haus1: { datei: 'bilder/fein/haus1.png', fein: 2, licht: [[18, 19, 4, 3.5]], rauch: [22, 2] },
-  haus2: { datei: 'bilder/fein/haus2.png', fein: 2, licht: [[6, 27.5, 3.5, 4], [22.5, 27.5, 3.5, 4], [14, 17.5, 4, 4]], rauch: [24, 0] },
-  fischerei: { datei: 'bilder/fein/fischerei.png', fein: 2, bilder: 2, takt: 2, licht: [[16, 17, 3.5, 3.5]] },
-  holzfaeller: { datei: 'bilder/holzfaeller.png', bilder: 2, takt: 2.5, nurAktiv: true, licht: [[15, 17, 4, 4]] },
-  steinbruch: { datei: 'bilder/steinbruch.png', bilder: 4, takt: 1.5, nurAktiv: true },
-  schaeferei: { datei: 'bilder/schaeferei.png', bilder: 2, takt: 0.5 },
-  kornfeld: { datei: 'bilder/kornfeld.png', bilder: 2, takt: 1.2, jahr: FELDJAHR, schnee: false },
-  baeckerei: { datei: 'bilder/baeckerei.png', bilder: 3, takt: 5, ruhebild: true, rauch: [30, 0] },
-  lager: { datei: 'bilder/lager.png' },
-  leuchtturm: { datei: 'bilder/leuchtturm.png' },
-  schiff: { datei: 'bilder/schiff.png', bilder: 2, schnee: false },
-  'schiff-gross': { datei: 'bilder/schiff-gross.png', bilder: 2, schnee: false },
-  'schiff-dreimaster': { datei: 'bilder/schiff-dreimaster.png', bilder: 2, schnee: false },
-  'insel-tannhorn': { datei: 'bilder/fein/insel-tannhorn.png', fein: 2, jahr: FEINJAHR, schnee: false },
-  'insel-witthall': { datei: 'bilder/insel-witthall.png', jahr: INSELJAHR, schnee: false },
-  'insel-halmerau': { datei: 'bilder/insel-halmerau.png', jahr: INSELJAHR, schnee: false },
-  'karte-tannhorn': { datei: 'bilder/karte-tannhorn.png', bilder: 3, jahr: JAHR, schnee: false },
-  'karte-witthall': { datei: 'bilder/karte-witthall.png', bilder: 3, jahr: JAHR, schnee: false },
-  'karte-halmerau': { datei: 'bilder/karte-halmerau.png', bilder: 3, jahr: JAHR, schnee: false },
+  kontor: { datei: 'bilder/kontor.png', fein: 2, bilder: 2, takt: 3, licht: [[7, 32.5, 3.5, 4], [28, 32.5, 3.5, 4]] },
+  hafenmeisterei: { datei: 'bilder/hafenmeisterei.png', fein: 2, bilder: 2, takt: 2, licht: [[30, 34, 4, 4], [15.5, 34, 3, 4]] },
+  haus1: { datei: 'bilder/haus1.png', fein: 2, licht: [[18, 19, 4, 3.5]], rauch: [22, 2] },
+  haus2: { datei: 'bilder/haus2.png', fein: 2, licht: [[6, 27.5, 3.5, 4], [22.5, 27.5, 3.5, 4], [14, 17.5, 4, 4]], rauch: [24, 0] },
+  fischerei: { datei: 'bilder/fischerei.png', fein: 2, bilder: 2, takt: 2, licht: [[16, 17, 3.5, 3.5]] },
+  holzfaeller: { datei: 'bilder/holzfaeller.png', fein: 2, bilder: 2, takt: 2.5, nurAktiv: true, licht: [[14.5, 17, 3.5, 3.5]] },
+  steinbruch: { datei: 'bilder/steinbruch.png', fein: 2, bilder: 4, takt: 1.5, nurAktiv: true },
+  schaeferei: { datei: 'bilder/schaeferei.png', fein: 2, bilder: 2, takt: 0.5 },
+  kornfeld: { datei: 'bilder/kornfeld.png', fein: 2, bilder: 2, takt: 1.2, jahr: FELDJAHR, schnee: false },
+  baeckerei: { datei: 'bilder/baeckerei.png', fein: 2, bilder: 3, takt: 5, ruhebild: true, rauch: [30, 0] },
+  lager: { datei: 'bilder/lager.png', fein: 2 },
+  leuchtturm: { datei: 'bilder/leuchtturm.png', fein: 2, licht: [[13.5, 34, 2.5, 3.5], [13.5, 22, 2.5, 3.5]] },
+  schiff: { datei: 'bilder/schiff.png', fein: 2, bilder: 2, schnee: false },
+  'schiff-gross': { datei: 'bilder/schiff-gross.png', fein: 2, bilder: 2, schnee: false },
+  'schiff-dreimaster': { datei: 'bilder/schiff-dreimaster.png', fein: 2, bilder: 2, schnee: false },
+  'insel-tannhorn': { datei: 'bilder/insel-tannhorn.png', fein: 2, jahr: INSELJAHR, schnee: false },
+  'insel-witthall': { datei: 'bilder/insel-witthall.png', fein: 2, jahr: INSELJAHR, schnee: false },
+  'insel-halmerau': { datei: 'bilder/insel-halmerau.png', fein: 2, jahr: INSELJAHR, schnee: false },
+  'karte-tannhorn': { datei: 'bilder/karte-tannhorn.png', fein: 2, bilder: 3, jahr: KARTENJAHR, schnee: false },
+  'karte-witthall': { datei: 'bilder/karte-witthall.png', fein: 2, bilder: 3, jahr: KARTENJAHR, schnee: false },
+  'karte-halmerau': { datei: 'bilder/karte-halmerau.png', fein: 2, bilder: 3, jahr: KARTENJAHR, schnee: false },
+  'ware-fisch': { datei: 'bilder/ware-fisch.png', fein: 2, schnee: false },
+  'ware-holz': { datei: 'bilder/ware-holz.png', fein: 2, schnee: false },
+  'ware-stein': { datei: 'bilder/ware-stein.png', fein: 2, schnee: false },
+  'ware-korn': { datei: 'bilder/ware-korn.png', fein: 2, schnee: false },
+  'ware-brot': { datei: 'bilder/ware-brot.png', fein: 2, schnee: false },
+  'ware-wolle': { datei: 'bilder/ware-wolle.png', fein: 2, schnee: false },
+  'ware-schuessel': { datei: 'bilder/ware-schuessel.png', fein: 2, schnee: false },
+  'ware-froh': { datei: 'bilder/ware-froh.png', fein: 2, schnee: false },
+  'ware-maessig': { datei: 'bilder/ware-maessig.png', fein: 2, schnee: false },
+  'ware-traurig': { datei: 'bilder/ware-traurig.png', fein: 2, schnee: false },
+  'ware-still': { datei: 'bilder/ware-still.png', fein: 2, schnee: false },
+  'ware-leute': { datei: 'bilder/ware-leute.png', fein: 2, schnee: false },
 };
 
 const geladen = {};

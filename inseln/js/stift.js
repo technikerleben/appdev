@@ -4,7 +4,7 @@ export const FEIN = 2;
 // mit 2 werden Rundungen, Schrägen und Bewegungen doppelt so fein.
 export function stift(ctx, f = 1) {
   const R = (v) => Math.round(v * f) / f, d = 1 / f;
-  const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(R(x), R(y), Math.round(w), Math.round(h)); };
+  const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(R(x), R(y), R(w), R(h)); };
   function poly(p, c) {
     ctx.fillStyle = c;
     let y0 = Infinity, y1 = -Infinity;
@@ -35,7 +35,12 @@ export function stift(ctx, f = 1) {
     const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * f;
     for (let i = 0; i <= n; i++) ctx.fillRect(R(x0 + ((x1 - x0) * i) / n), R(y0 + ((y1 - y0) * i) / n), 1, 1);
   }
-  return { ctx, r, poly, kreis, raster, linie };
+  function feinlinie(x0, y0, x1, y1, c) { // so dünn, wie die Leinwand es hergibt
+    ctx.fillStyle = c;
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * f;
+    for (let i = 0; i <= n; i++) ctx.fillRect(R(x0 + ((x1 - x0) * i) / n), R(y0 + ((y1 - y0) * i) / n), d, d);
+  }
+  return { ctx, r, poly, kreis, raster, linie, feinlinie };
 }
 export function wuerfel(saat) {
   let a = saat | 0;
