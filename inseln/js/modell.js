@@ -20,6 +20,7 @@ export function neu(saat = 7) {
     schiff: { ort: 'tannhorn', von: null, ziel: null, p: 0, dauer: 0, ladung: leer(), gross: false, auto: false, ruht: false, richtung: 1, warte: 0 },
     fahrplan: JSON.parse(JSON.stringify(D.FAHRPLAN_VORSCHLAG)),
     auftrag: 0, gewonnen: 0, fahrten: 0,
+    lehre: { kapitel: 1, offen: false }, // Führung für den Anfang, siehe lehre.js. null = aus
   };
 }
 
@@ -38,6 +39,8 @@ export function wandle(alt) {
   const s = neu(1), num = (x, sonst) => (Number.isFinite(x) ? x : sonst), menge = (x) => Math.max(0, num(x, 0));
   for (const k of ['t', 'saat', 'wind', 'sturm', 'sturmPlan', 'gewonnen', 'fahrten']) s[k] = num(alt[k], s[k]);
   s.auftrag = Math.max(0, Math.min(AUFTRAEGE.length, Math.floor(num(alt.auftrag, 0))));
+  // Stände von vor der Führung bekommen sie nur, wenn noch kein Auftrag erledigt ist
+  s.lehre = alt.lehre === undefined ? (s.auftrag ? null : s.lehre) : alt.lehre && { kapitel: Math.max(1, Math.floor(num(alt.lehre.kapitel, 1))), offen: !!alt.lehre.offen };
   for (const id of INSEL_IDS) {
     const a = alt.inseln[id], i = s.inseln[id];
     if (!a) continue;
