@@ -212,6 +212,66 @@ function schiff(name, gross) { // Bug rechts. Einzelbild 0 mit gerefften Segeln,
   }
   B.sichern(name);
 }
+function hafenmeisterei() { // Kontor mit Signalturm, zwei Einzelbilder: Fahne und Signalflaggen wehen
+  const w = 38, h = 42, B = blatt(w * 2, h);
+  for (let f = 0; f < 2; f++) {
+    B.feld(f * w, w); const { S } = B, x = 24, y = h;
+    // Haupthaus mit Fachwerk
+    wand(S, x, y, 25, 15, P.putz, P.putzD, P.putzH); S.r(x - 12, y - 2, 25, 2, P.felsH); for (let k = -10; k < 13; k += 5) S.r(x + k, y - 2, 1, 2, P.felsD);
+    for (const d of [-4, 4, 12]) S.r(x + d, y - 15, 1, 13, P.holz); S.r(x - 12, y - 9, 25, 1, P.holz);
+    ziegeldach(S, x, y - 15, 27, 10, ZIEGEL);
+    tuer(S, x, y, 9); fenster(S, x + 8, y - 6);
+    S.r(x - 4, y - 13, 9, 3, P.umriss); S.r(x - 3, y - 12, 7, 1, P.licht); // Schild
+    // Signalturm: Steinsockel, Putz, Uhr, Ausguck mit Schieferhaube
+    S.r(1, y - 30, 13, 30, P.umriss); S.r(2, y - 30, 11, 30, P.putz); S.r(2, y - 30, 1, 30, P.putzH); S.r(10, y - 30, 3, 30, P.putzD);
+    S.r(2, y - 9, 11, 9, P.felsH); S.r(10, y - 9, 3, 9, P.fels); for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) S.r(3 + k * 4 - (j % 2), y - 2 - j * 3, 1, 1, P.felsD); S.r(2, y - 9, 11, 1, P.felsL);
+    S.r(5, y - 6, 4, 6, P.umriss); S.r(6, y - 5, 2, 5, P.holzD);
+    S.kreis(7.5, y - 15.5, 4, P.umriss); S.kreis(7.5, y - 15.5, 3, P.putzH); S.r(7, y - 18, 1, 3, P.umriss); S.r(7, y - 16, 3, 1, P.umriss); // Uhr
+    S.r(0, y - 23, 15, 2, P.umriss); S.r(1, y - 23, 13, 1, P.holzH); // Umgang
+    S.r(3, y - 29, 9, 6, P.umriss); S.r(4, y - 28, 7, 4, P.licht); S.r(7, y - 28, 1, 4, P.umriss); S.r(4, y - 28, 7, 1, P.holzL);
+    S.poly([[0, y - 28], [5, y - 34], [10, y - 34], [15, y - 28]], P.umriss); S.poly([[2, y - 29], [5, y - 33], [10, y - 33], [13, y - 29]], P.schiefer); S.r(9, y - 32, 2, 3, P.schieferD); S.r(4, y - 31, 3, 1, P.blau);
+    // Mast mit blauer Fahne, Leine mit Signalflaggen zum First
+    S.r(7, y - 42, 1, 9, P.umriss);
+    for (let k = 0; k < 8; k++) { const v = (k + f * 3) % 6 < 3 ? 0 : 1; S.r(8 + k, y - 42 + v, 1, 4, P.blauD); S.r(8 + k, y - 41 + v, 1, 1, P.putzH); }
+    S.linie(8, y - 35, 30, y - 25, P.umriss);
+    for (let k = 0; k < 4; k++) { const q = 15 + k * 4, v = y - 31 + Math.round(k * 1.8), s = (k + f) % 2; S.r(q, v, 3, 2, [P.rot, P.licht, P.blau, P.putzH][k]); S.r(q + s, v + 2, 2, 1, [P.rot, P.licht, P.blau, P.putzH][k]); }
+  }
+  B.sichern('hafenmeisterei.png');
+}
+function dreimaster() { // Bug rechts, wie schiff(): Einzelbild 0 gerefft, 1 unter Segeln
+  const w = 64, h = 62, B = blatt(w * 2, h);
+  for (let f = 0; f < 2; f++) {
+    B.feld(f * w, w); const { S } = B, x = 30, y = h - 3, L = 27; // y = Wasserlinie
+    const segel = (mx, o, b, t, streifen) => {
+      if (!f) { S.r(mx - b, o, b * 2 + 1, 3, P.umriss); S.r(mx - b + 1, o + 1, b * 2 - 1, 1, P.putz); for (let k = 2 - b; k < b; k += 4) S.r(mx + k, o + 1, 1, 1, P.holz); return; }
+      for (let j = 0; j < t; j++) {
+        const z = j / t, u = Math.round(Math.sin(z * Math.PI) * 2), c = streifen && z > 0.34 && z < 0.66;
+        S.r(mx - b - 1 + u, o + j, b * 2 + 3, 1, P.umriss); if (!j || j === t - 1) continue;
+        S.r(mx - b + u, o + j, b * 2 + 1, 1, c ? P.rot : P.putz); S.r(mx - b + u, o + j, 2, 1, c ? P.ziegelD : P.putzD); S.r(mx + b - 1 + u, o + j, 2, 1, c ? P.ziegelH : P.putzH);
+      }
+      S.r(mx - b - 1, o - 1, b * 2 + 3, 1, P.holzD);
+    };
+    const masten = [[x - 17, 40, 5], [x + 17, 45, 6], [x, 54, 8]]; // Besan, Fock, Großmast
+    S.linie(x, y - 52, x - L + 2, y - 13, P.holzTief); S.linie(x + 17, y - 44, x + L + 5, y - 13, P.holzTief); S.linie(x, y - 50, x + 17, y - 42, P.holzTief); S.linie(x - 17, y - 38, x, y - 46, P.holzTief);
+    if (f) { S.poly([[x + 24, y - 34], [x + L + 6, y - 12], [x + 24, y - 13]], P.umriss); S.poly([[x + 25, y - 30], [x + L + 4, y - 13], [x + 25, y - 14]], P.putz); } // Klüver
+    for (const [mx, hoch, b] of masten) {
+      S.r(mx - 1, y - hoch, 3, hoch - 6, P.umriss); S.r(mx, y - hoch, 1, hoch - 6, P.holzH);
+      const o = y - hoch + 5, unten = y - 13 - o, t = Math.round(unten * 0.4);
+      segel(mx, o, b - 2, t, false); segel(mx, o + t + 1, b, unten - t - 1, true);
+      S.r(mx + 1, y - hoch - 1, 6, 3, mx === x ? P.rot : P.blauD); S.r(mx + 1, y - hoch - 1, 6, 1, mx === x ? P.ziegelH : P.blau);
+    }
+    // Rumpf mit hohem Heck und Kanonendeck-Streifen
+    S.poly([[x - L - 2, y - 17], [x - L + 2, y + 3], [x + L - 6, y + 3], [x + L + 3, y - 11], [x + L - 3, y - 9], [x - L + 13, y - 8], [x - L + 13, y - 12], [x - L + 9, y - 17]], P.umriss);
+    S.poly([[x - L, y - 16], [x - L + 3, y + 2], [x + L - 7, y + 2], [x + L, y - 9], [x + L - 4, y - 8], [x - L + 12, y - 7], [x - L + 12, y - 11], [x - L + 8, y - 16]], P.holz);
+    for (let j = -6; j < 2; j += 2) S.r(x - L + 3, y + j, L * 2 - 9 - (j + 6) * 0.6, 1, j === -6 ? P.holzL : P.holzD);
+    S.r(x - L + 4, y - 3, L * 2 - 13, 1, P.putz); for (let k = x - L + 8; k < x + L - 10; k += 6) S.r(k, y - 4, 2, 2, P.umriss); // Luken
+    S.r(x - L + 1, y - 15, 7, 1, P.holzL); S.r(x - L + 1, y - 11, 10, 1, P.holzH); for (const k of [2, 5, 8]) S.r(x - L + k, y - 14 + (k > 7 ? 5 : 0), 2, 2, P.licht); // Heckfenster
+    S.r(x - L + 3, y + 1, L * 2 - 10, 1, P.ziegelD); S.linie(x + L, y - 11, x + L + 6, y - 15, P.holzD); // Bugspriet
+    S.r(x - L - 1, y - 20, 1, 4, P.umriss); S.r(x - L - 2, y - 22, 3, 3, P.umriss); S.r(x - L - 1, y - 21, 1, 1, P.licht); // Hecklaterne
+    for (const k of [-10, 5, 10]) { S.r(x + k, y - 11, 4, 4, P.umriss); S.r(x + k + 1, y - 10, 2, 3, P.holzL); }
+  }
+  B.sichern('schiff-dreimaster.png');
+}
 
 // ---------- Inseln ----------
 const BODEN = [282, 224, 166, 108], LINKS = [6, 10, 22, 34], RECHTS = [212, 211, 206, 201], TREPPE = [0, 26, 36, 48]; // wie in szene.js
@@ -376,5 +436,6 @@ function karteninsel(id, k) {
 mkdirSync(ZIEL, { recursive: true });
 kontor(); haus1(); haus2(); fischerei(); holzfaeller(); steinbruch(); schaeferei(); kornfeld(); baeckerei(); lager(); leuchtturm();
 schiff('schiff.png', false); schiff('schiff-gross.png', true);
+hafenmeisterei(); dreimaster();
 ['tannhorn', 'witthall', 'halmerau'].forEach(insel);
 ['tannhorn', 'witthall', 'halmerau'].forEach(karteninsel);

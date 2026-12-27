@@ -25,6 +25,10 @@ const M = {
     S.r(x, y - 38, 1, 13, K); const w = Math.sin(o.z * 4) > 0 ? 1 : 0;
     S.r(x + 1, y - 38, 9, 3, '#c4532f'); S.r(x + 1, y - 35 + w, 9, 2, '#f0e6cc');
   },
+  hafenmeisterei(S, x, y, o) { // Kontor mit Signalturm
+    M.kontor(S, x + 3, y, o); wand(S, x - 13, y, 9, 28, PUTZ, PUTZD); S.r(x - 17, y - 14, 9, 1, HOLZ);
+    dach(S, x - 13, y - 28, 13, 6, '#66727a', '#4a555c', o.winter); fenster(S, x - 13, y - 22, true);
+  },
   haus1(S, x, y, o) {
     wand(S, x, y, 20, 9, HOLZH, HOLZ); for (let i = -8; i < 9; i += 4) S.r(x + i, y - 9, 1, 9, HOLZ);
     dach(S, x, y - 9, 25, 10, REET, REETD, o.winter); tuer(S, x - 4, y); fenster(S, x + 5, y - 4, o.licht);
@@ -109,8 +113,8 @@ export function kette(S, x0, x1, y, z) {
 export function laterne(S, x, y, z) { S.r(x, y - 10, 1, 10, K); S.r(x - 1, y - 13, 3, 4, K); S.r(x, y - 12, 1, 2, Math.sin(z * 5 + x) > -0.7 ? LICHT : '#ff9a3c'); }
 
 export function schiff(S, x, y, o = {}) { // y = Wasserlinie
-  if (bild(S.ctx, o.gross ? 'schiff-gross' : 'schiff', x, y + 3, { stufe: o.segel ? 1 : 0, links: o.links })) return;
-  const f = o.links ? -1 : 1, X = (a) => x + a * f, g = o.gross ? 1.2 : 1;
+  if (bild(S.ctx, ['schiff', 'schiff-gross', 'schiff-dreimaster'][(o.ausbau || 1) - 1], x, y + 3, { stufe: o.segel ? 1 : 0, links: o.links })) return;
+  const f = o.links ? -1 : 1, X = (a) => x + a * f, g = [1, 1.2, 1.35][(o.ausbau || 1) - 1];
   const P = (p, c) => S.poly(p.map(([a, b]) => [X(a * g), y + b * g]), c);
   P([[-19, -8], [-15, 4], [13, 4], [21, -7]], K); P([[-17, -7], [-14, 3], [12, 3], [18, -6]], HOLZ); P([[-17, -7], [-16, -4], [16, -4], [18, -6]], HOLZH);
   P([[-19, -13], [-19, -7], [-10, -7], [-10, -13]], K); P([[-18, -12], [-18, -8], [-11, -8], [-11, -12]], HOLZH);

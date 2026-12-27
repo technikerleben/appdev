@@ -132,7 +132,7 @@ export const KAPITEL = {
       mehr: 'Auf der Seekarte tippst du erst das Schiff an, dann das Ziel. Am Ziel steht, wie lange es dauert und wie der Wind steht.' },
     { titel: 'Kontor gründen', fertig: (s) => s.inseln.witthall.besiedelt, zeig: (s, o) => gruende(s, o, 'witthall'),
       mehr: 'Eine neue Insel kostet 10 Holz von Bord. Der Rest der Ladung kommt gleich an Land.' },
-    bauschritt('steinbruch', 'Steinbruch bauen', 'Jede Insel gibt nur bestimmte Waren her. Stein gibt es auf Witthall, dafür kein Holz und keinen Fisch.'),
+    bauschritt('steinbruch', 'Steinbruch bauen', 'Jede Insel gibt nur bestimmte Waren her. Stein gibt es auf Witthall, dafür kein Holz.'),
     { titel: 'Heimfahren', fertig: (s) => s.schiff.ort === HEIMAT, zeig: (s, o) => fahre(s, o, HEIMAT, 'Jetzt heim, neues Holz holen. Tipp aufs Schiff.'),
       mehr: 'Gegen den Wind muss das Schiff kreuzen und braucht viel länger als mit ihm. Der Pfeil oben rechts zeigt, wohin der Wind weht.' },
   ], ende: { titel: 'Zwei Küsten', text: ['Hin mit dem Wind, zurück dagegen: Den Unterschied hast du gemerkt. Er entscheidet später, wie herum das Schiff am besten fährt.', 'Ab jetzt laufen die Jahreszeiten. Der Wind dreht, und irgendwann wird es Winter.'], weiter: 'Weiter zu Kapitel 3' } },

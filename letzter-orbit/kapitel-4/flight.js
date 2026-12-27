@@ -25,6 +25,8 @@ const notes={
  safe:'Enna ist auf der Krankenstation. Jona ist bei ihr.',
  traffic:'Alle anderen Kapseln sind an Bord. In der Liste fehlen noch die Besatzungen von 03 und 07.',
  roster:'Kapsel 03 · eine Person. Kapsel 07 · zwei Personen. Alle sind an Bord.',
+ night:'Die Kamera zeigt drei Lichtpulse in der Schlucht. Im vierten Takt blitzt es auf der Nachtseite von Kharon IV.',
+ tape:'Wir haben das Klopfen aus der Schlucht mitgenommen. Was dort nach dem Start leuchtete, wissen wir nicht.',
  coffee:'Jona nimmt seinen Kaffee schwarz. Enna hat noch nie einen Becher abgelehnt.',
  home:'Wir sind zu Hause.'
 };
@@ -223,6 +225,7 @@ function goBridge(){
  ],[],'Umsehen')
 }
 function rescueRadio(){
+ if(known('night')||known('tape'))return kharonCall();
  if(known('roster'))return say('Alle von der KEPLER sind an Bord. Ich könnte diesen Satz noch zwölfmal hören.');
  if(known('traffic'))return tally();
  mark('traffic');
@@ -233,17 +236,57 @@ function rescueRadio(){
   ['suit','Endlich mal eine Aufgabe aus meiner Ausbildung.']
  ],[['Liste öffnen',()=>tally()]],'Später')
 }
+function kharonCall(){
+ const night=known('night');
+ box(night?'MÖWE / Die letzte Aufnahme':'Anzug / Die Klopfprobe',night?[
+  ['enna','Siehst du das? Dreimal Licht in der Schlucht. Genau wie bei deinem Versuch.'],
+  ['radio','Halt das Bild an. Da hinten. Auf der Nachtseite.'],
+  ['suit','Noch ein Licht. Wie weit ist das weg?'],
+  ['ari','Viertausend Kilometer.'],
+  ['enna','Spiel es noch mal ab. Achte auf die Pause.']
+ ]:[
+  ['enna','Ich habe deine Aufnahme bestimmt zwanzigmal abgespielt.'],
+  ['radio','Ich weiß. Mein Bett steht neben deinem.'],
+  ['enna','Was die Pilze wohl machen, jetzt, wo keiner mehr klopft?'],
+  ['suit','Ich hab gerade die Bilder vom Start durchgesehen. Nur Sterne und Schrott.'],
+  ['radio','Ich weiß. Ich hab dich gebeten, die Kamera vorn zu lassen.']
+ ],[],'Heimkurs vorbereiten');
+ const strip=document.createElement('div');strip.className='nightRecord';
+ if(night){
+  strip.setAttribute('role','img');
+  strip.setAttribute('aria-label','In den ersten drei Takten leuchtet die Schlucht. Im vierten leuchtet die Nachtseite.');
+  for(const [label,pattern] of [['Schlucht',initialBeats],['Nachtseite',replyBeats(initialBeats)]]){
+   const row=document.createElement('div');row.className='beatRow';
+   const name=document.createElement('span');name.className='beatLabel';name.textContent=label;row.append(name);
+   for(const bit of pattern){
+    const light=document.createElement('span');light.className=bit==='1'?'lit':'';
+    light.textContent=bit==='1'?'Licht':'–';row.append(light)
+   }
+   strip.append(row)
+  }
+ }else{
+  strip.textContent='Aufnahme · Stille, Stille, Stille, ein Schlag auf Stein.';
+  globalThis.setTimeout?.(()=>{
+   if(dialog.open&&$('content').children[0]?.children[0]===strip)rockKnock()
+  },960)
+ }
+ $('content').children[0].append(strip)
+}
 function tally(note=''){
  function add(key){f[key]=(f[key]+1)%4;save();tally()}
  function confirm(){
   if(f.n3+f.n7!==3)return tally(prefs.hints?'Die Summe stimmt nicht. Wir waren zu dritt in der MÖWE.':'Die Summe stimmt nicht.');
   if(f.n3!==1)return tally(prefs.hints?'Das passt nicht zum Funkprotokoll. In Sieben waren Jona und Enna.':'Das passt nicht zum Funkprotokoll.');
+  // Commit the observation with the roster so a reload cannot lose the optional scene.
+  const report=seen('watch')?'night':seen('forward')?'tape':null;
+  if(report&&!known(report))f.log.push(report);
   mark('roster');refreshFlight();ping(940);
   box('Brücke / Empfang bestätigt',[
    ['ari','Alle von der KEPLER sind an Bord. Niemand ist mehr auf Kharon.'],
    ['suit','Kannst du das bitte wiederholen?'],
-   ['ari','Niemand ist mehr auf Kharon.']
-  ],[],'Heimkurs vorbereiten')
+   ['ari','Niemand ist mehr auf Kharon.'],
+   ...(report?[['enna',report==='night'?'Warte. Ich habe die Aufnahme vom Start.':'Hast du die Aufnahme vom Fels noch?']]:[])
+  ],report?[[report==='night'?'Aufnahme ansehen':'Aufnahme anhören',kharonCall]]:[],'Heimkurs vorbereiten')
  }
  box('Angekommen mit der MÖWE',note||'Wie viele Personen kamen aus welcher Kapsel? Tippe auf die Zeilen, um die Zahlen zu ändern.',[
   ['Kapsel 03 · '+f.n3,()=>add('n3')],['Kapsel 07 · '+f.n7,()=>add('n7')],

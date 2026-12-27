@@ -44,8 +44,9 @@ function chapterObjects(){
   obj('seven','Kapsel 07',[81,44,96,112],165,'use','Unten an der Luke blinkt der Funkhörer. Die Spuren zweier Menschen führen zum Steg. Eine Spur schleift.'),
   obj('tanks','Reserveflaschen',[47,98,34,52],78,'use','Zwei Sauerstoffflaschen und eine Ladebuchse. Mein Anzug hat denselben Anschluss.'),
   obj('river','Silberfluss',[217,75,111,75],263,'look','Das Wasser dampft. Wer den schmalen Wartungssteg da drüben gebaut hat, verdient eine Gehaltserhöhung.'),
-  obj('beacon','Flugschreiber',[335,104,64,49],339,s.unlocked&&!has('core')&&!s.installed?'take':'open',
-   s.unlocked?'Der Schreiber ist entriegelt.': 'Ein Ortungssender der KEPLER. Die Lampe blinkt dreimal, dann bleibt sie einen Takt dunkel.'),
+  ...(kharonReady()?[obj('caps','Schirmpilze',[295,137,40,34],316,'use',seen('silent')?'Die Lampe ist aus. Unter den Steinen leuchtet es weiter.':'Die Pilze neben dem Flugschreiber blinken mit der Lampe.')]:[]),
+  obj('beacon',seen('silent')?'Klopfprobe am Fels':kharonReady()?'Sender am Flugschreiber':'Flugschreiber',[335,104,64,49],339,s.unlocked&&!has('core')&&!s.installed?'take':'open',
+   seen('silent')?'Die orange Lampe ist aus. Unter den Steinen blitzt es weiter.':kharonReady()?'Unter dem leeren Steckplatz ist ein kleiner Ausschalter.':s.unlocked?'Der Schreiber ist entriegelt.': 'Ein Ortungssender der KEPLER. Die Lampe blinkt dreimal, dann bleibt sie einen Takt dunkel.'),
   obj('plate','Lose Abdeckung',[405,116,55,40],415,'look',has('cable')||s.grounded?'Nur noch verbogenes Blech.':'Unter der Abdeckung ist ein geflochtenes Kupferband verschraubt.'),
   ...(!seen('s4')?[obj('reserve','Notfach unter der Rampe',[125,134,41,27],192,'look','Ein Dreieck. Der elektrische Verschluss hat keinen Strom.')]:[]),
   obj('cross','Wracksteg',[442,155,38,38],454,'go','Hinter den Platten geht es zum Hangar. '+airMap(),'exit')];
@@ -105,7 +106,7 @@ function releaseRecorder(){
  s.unlocked=true;record('unlocked');tone(870,.2);ui();say('Das Schloss springt auf. Zwei Schrauben halten den Chip fest.')
 }
 function recorder(){
- if(s.installed||has('core'))return say('Der Steckplatz ist leer. Der Notsender läuft unabhängig weiter.');
+ if(kharonReady())return recorderSignal();
  if(s.unlocked)return say('Zwei winzige Schrauben halten den Chip fest. Gut, dass ich mein Multitool habe.');
  if(s.log.includes('warn'))return releaseRecorder();
  const known=prefs.hints&&(s.log.includes('wait')||s.log.includes('pulse'));
@@ -149,6 +150,11 @@ function terminal(){
 function secondAction(id,v,item){
  const o=nearby().find(o=>o.id===id);
  if(o.default==='go'&&(item||v!=='go'))return say(item?o.look:verbReply(o,v));
+ if(id==='caps'||(id==='beacon'&&seen('silent'))){
+  if(item&&item!=='tool'&&item!=='scanner')return say('Das hilft mir hier nicht.');
+  if(!item&&!['use','open','push'].includes(v))return say(verbReply(o,v));
+  return recorderSignal()
+ }
  if(item==='scanner')return survey();
  if(['side','service','airValve','platform','reserve'].includes(id))return say(item?'Das passt hier nicht.':o.look);
  if(id==='plate'&&item==='tool'){
@@ -160,7 +166,7 @@ function secondAction(id,v,item){
   return say('Beide Enden verschraubt. Der Stromverteiler lässt sich jetzt einschalten.')
  }
  if(id==='beacon'&&item==='tool'&&s.unlocked&&!has('core')&&!s.installed){
-  s.bag.push('core');record('core');tone(930);return say('Der Speicherchip ist frei. Jetzt brauche ich den Flugrechner der Fähre.')
+  s.bag.push('core');record('core');tone(930);return say('Der Chip ist frei. Der Sender blinkt weiter. Darunter ist ein kleiner Ausschalter.')
  }
  if(['cockpit','shuttle','terminal'].includes(id)&&item==='core'){
   if(!s.online)return say(prefs.hints?'Das Cockpit hat keinen Strom. Ich muss erst die Navigation einschalten.':'Das Cockpit hat keinen Strom.');

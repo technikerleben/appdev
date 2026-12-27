@@ -13,11 +13,11 @@ test('Inseln: Bilder halten Palette, Maße und harte Kanten ein', async () => {
   assert.ok(feine.size <= 80, `${feine.size} feine Farben`);
   const quelle = fs.readFileSync(path.join(WURZEL, 'js/bilder.js'), 'utf8').split('export const BILDER')[1];
   const eintraege = [...quelle.matchAll(/^ {2}'?([\w-]+)'?: \{ datei: '([^']+)'(?:, fein: (\d+))?(?:, bilder: (\d+))?/gm)];
-  assert.ok(eintraege.length >= 19);
+  assert.ok(eintraege.length >= 21);
   for (const [, name, datei, fein = 1, n = 1] of eintraege) {
     const { w, h, px } = lies(fs.readFileSync(path.join(WURZEL, datei)));
     assert.equal(w % n, 0, `${name}: Breite passt nicht zu ${n} Einzelbildern`);
-    const b = w / n, max = name.startsWith('insel-') ? [216, 330] : name.startsWith('karte-') ? [92, 76] : name === 'leuchtturm' ? [38, 58] : name.startsWith('ware-') ? [12, 12] : name.startsWith('schiff') ? [58, 58] : [38, 42], [bb, hh] = [b / fein, h / fein];
+    const b = w / n, max = name.startsWith('insel-') ? [216, 330] : name.startsWith('karte-') ? [92, 76] : name === 'leuchtturm' ? [38, 58] : name.startsWith('ware-') ? [12, 12] : name === 'schiff-dreimaster' ? [64, 62] : name.startsWith('schiff') ? [58, 58] : [38, 42], [bb, hh] = [b / fein, h / fein];
     assert.ok(bb <= max[0] && hh <= max[1], `${name}: ${bb} × ${hh} ist zu groß`);
     if (name.startsWith('insel-')) assert.deepEqual([bb, hh], max);
     for (let i = 0; i < px.length; i += 4) {

@@ -23,7 +23,8 @@ Aufruf: `/inseln/`. Kein Build, keine Bibliotheken.
 
 - 3 Inseln mit je 13 festen Bauplätzen auf vier Höhenstufen, 6 Waren, 9 Gebäude
 - Fischer und Handwerker mit eigenen Bedürfnissen
-- 1 Schiff, von Hand oder nach Fahrplan, abhängig vom Wind
+- 1 Schiff in drei Ausbaustufen (Kutter, Kogge, Dreimaster), von Hand oder nach Fahrplan, abhängig vom Wind
+- Hafenmeisterei: ein ausgebautes Kontor, das den Fahrplan nach Bedarf macht
 - Jahreszeiten, Herbststurm, 12 Aufträge bis zum Leuchtturm
 
 ## Regeln, die man nicht sofort sieht
@@ -31,6 +32,7 @@ Aufruf: `/inseln/`. Kein Build, keine Bibliotheken.
 - **Nachbarn helfen sich,** wenn sie auf derselben Höhe direkt nebeneinander stehen: Bäckerei neben Kornfeld, Schäferei neben freier Wiese, Kornfeld neben Wohnhaus, Fischerei neben Lagerhaus, zwei Holzfäller oder zwei Steinbrüche. Werte in `NACHBARN` in `daten.js`.
 - **Ruf der Insel:** Ab drei gleichen Betrieben arbeiten diese 20 % schneller, aber nur der häufigste zählt.
 - **Wind:** Genau gegen den Wind muss das Schiff kreuzen und verliert viel Zeit. Mit Fahrplan ist deshalb je nach Wind mal die eine, mal die andere Richtung schneller.
+- **Hafenmeisterei:** Eine genügt für alle Inseln. Sie lädt zuerst, was irgendwo in den nächsten 4 Minuten knapp wird, und füllt erst dann Vorräte auf. Dafür geben Inseln auch vom eigenen Vorrat ab. Dreht der Wind, wendet das Schiff von selbst. Im Fahrplan lässt sich auf die Tabelle von Hand zurückschalten. Regeln in `bedarf()` und `haltNachBedarf()` in `modell.js`, Werte in `MEISTEREI` und `SCHIFFE` in `daten.js`.
 - Eine Fahrt von Hand hält den Fahrplan an, bis man ihn wieder startet.
 - Je höher ein Betrieb steht, desto länger trägt man die Ware zum Hafen. Der Lastenaufzug verkürzt das.
 - Unzufriedene arbeiten langsamer (60 % statt 110 %), ziehen aber nie weg.
@@ -39,7 +41,7 @@ Aufruf: `/inseln/`. Kein Build, keine Bibliotheken.
 
 ## Spielstände
 
-`wandle()` in `modell.js` bringt alte Stände auf die heutige Fassung. Wer ein Gebäude umbenennt, trägt es dort in `UMBENANNT` ein. Es spielt immer nur der zuletzt geöffnete Tab.
+`wandle()` in `modell.js` bringt alte Stände auf die heutige Fassung. Seit Fassung 3 steht die Schiffsstufe in `schiff.ausbau` (vorher `gross`). Wer ein Gebäude umbenennt, trägt es dort in `UMBENANNT` ein. Es spielt immer nur der zuletzt geöffnete Tab.
 
 ## Führung für den Anfang
 

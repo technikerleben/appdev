@@ -329,7 +329,17 @@ function render(s,p,t){
    g.lineTo(480,157);g.lineTo(480,175);g.lineTo(445,178);g.closePath();g.clip();
    g.drawImage(ramp,230,260,100,50,430,153,50,25);g.restore()
   }
-  const beat=(a%11)/2.75,flash=beat<3&&beat%1<.16;
+  const beat=(a%11)/2.75;
+  const silent=s.log.includes('silent'),flash=!silent&&beat<3&&beat%1<.16;
+  const rhythm=silent&&typeof s.lastKnocks==='string'?replyBeats(s.lastKnocks):initialBeats;
+  if(silent||s.installed||s.bag.includes('core')){
+   const pulse=rhythm[Math.floor(beat)]==='1'?Math.max(0,1-(beat%1)*2.5):0;
+   for(const [x,y] of [[332,146],[324,151],[316,149],[308,154]]){
+    g.fillStyle='#192e43';g.fillRect(x-1,y,2,4);
+    g.fillStyle=pulse>.15?aqua:'#32717c';g.fillRect(x-3,y-1,6,2);g.fillRect(x-2,y-2,4,1);
+    glow(x,y,10,aqua,.15+.7*pulse)
+   }
+  }
   if(!flash){g.fillStyle='#622332dc';g.fillRect(377,109,9,8)}
   else glow(381,113,22,'#ffb73a',.95);
   for(const [x,y] of [[187,115],[195,127],[151,64],[452,62],[23,131]]){

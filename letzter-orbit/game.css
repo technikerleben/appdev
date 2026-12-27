@@ -83,7 +83,7 @@ dialog.conversation{width:min(94vw,670px);max-height:92dvh;font-size:clamp(16px,
  .conversation p{line-height:1.22;margin:.48em 0}
 }
 dialog button{width:100%;background:#272c47;border:1px solid #474f6c;text-align:left;padding:.45em .7em;margin-top:.38em}
-dialog:not(.display,.powerBoard) button:last-child{color:var(--cyan)}
+dialog:not(.display,.powerBoard,.beats) button:last-child{color:var(--cyan)}
 @media(orientation:portrait){
 #world:has(#obj-pump) #speech{max-width:95%;font-size:3.1cqw;line-height:1.2}
 #game{width:100%}header{height:11cqw;gap:2.2cqw}h1{font-size:3.7cqw;gap:1.2cqw}#logo{width:7cqw}#location{display:none}#stats{font-size:3cqw}#gauge b{width:.72cqw;height:2.35cqw}nav{font-size:4cqw;gap:1cqw}nav button,#detect{width:7cqw;height:8cqw}
@@ -537,4 +537,45 @@ dialog.airPlan{width:min(96vw,740px);max-height:94dvh;padding:1em;font-size:clam
  .airPlan .airIntro,.airRoute p{margin:.25em 0 .45em}
  .airRoute{padding:.5em}
  .airPlan button{margin-top:.35em}
+}
+
+/* Die Klopfprobe – jede Spalte ist ein Takt. */
+dialog.beats{width:min(96vw,740px);max-height:94dvh;padding:1em;background:linear-gradient(140deg,#1c3442,#111528 75%);border-color:#62989d;font-size:clamp(16px,2.4vh,20px)}
+.beatHeader{display:flex;align-items:center;justify-content:space-between;gap:.45em;min-height:4.6em;background:linear-gradient(90deg,#08101bf5,#111b3238 55%,#090f1bf5),url(art/canyon.webp) center 51%/cover;padding:.6em;border-bottom:2px solid #416977;text-shadow:1px 2px #0a1021}
+.beatHeader h2{margin:0}
+.beatHeader span{color:#c3dfec}
+.beatBoard{padding:.8em;background:#090f20;box-shadow:inset 0 0 0 1px #38566d;display:grid;gap:.55em}
+.beatRow{display:grid;grid-template-columns:1.15fr repeat(4,1fr);gap:.45em;align-items:center}
+.beatRow>*{text-align:center;min-width:0}
+.beatRow .beatLabel{text-align:left;color:#c3d6e7}
+.beatRow span:not(.beatLabel){color:#9baac0;padding:.24em 0;border-top:.25em solid #31435b}
+.beatRow span.lit{color:var(--cyan);border-color:currentColor;background:linear-gradient(#1a535b,#101a2b)}
+.beatRow button,.beatFoot button{margin:0;justify-content:center;text-align:center;padding:.5em .12em;min-height:46px}
+.beatRow button[aria-pressed=true]{color:#ffcb98;border-color:var(--orange);background:#4a302c}
+.beatRow button:disabled{cursor:default}
+.beatStatus{color:#ced9f3;min-height:2.8em}
+.beatFoot{display:flex;gap:.45em}
+.beatFoot button.beatTest{background:#15434e;color:var(--cyan);border-color:#4cb5ae;flex-grow:1}
+@media(max-width:580px){
+ .beatRow{grid-template-columns:repeat(4,1fr);gap:.25em}
+ .beatRow .beatLabel{grid-column:1/-1}
+ .beatBoard{padding:.5em}
+ dialog.beats{padding:.65em}
+ .beatHeader{min-height:3em}
+ .beatRow button{line-height:1.15}
+}
+@media(max-height:500px){
+ dialog.beats{padding:.52em;line-height:1.2}
+ .beatHeader{min-height:0;padding:.25em .6em}
+ .beats p{margin:.33em 0;min-height:0}
+ .beatBoard{gap:.3em;padding:.35em}
+}
+.nightRecord{display:grid;gap:.45em;background:#0b1123;padding:.65em;margin:.7em 0;font-size:.81em;color:var(--white)}
+.nightRecord .beatRow:last-child .lit{color:var(--orange);background:linear-gradient(#553633,#1b1b2b)}
+@media(prefers-reduced-motion:no-preference){
+ .nightRecord .lit{animation:lightPass 4.4s infinite}
+ .nightRecord .lit:nth-child(3){animation-delay:1.1s}
+ .nightRecord .lit:nth-child(4){animation-delay:2.2s}
+ .nightRecord .lit:nth-child(5){animation-delay:3.3s}
+ @keyframes lightPass{0%,21%{box-shadow:0 0 9px currentColor}25%,100%{box-shadow:none}}
 }

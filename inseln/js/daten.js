@@ -8,8 +8,8 @@ export const GUT_IDS = Object.keys(GUETER);
 export const INSELN = {
   tannhorn: { name: 'Tannhorn', art: 'Waldinsel', kann: ['fisch', 'holz'], karte: [58, 66],
     text: 'Dichter Wald und volle Netze. Kein Stein, kein Acker.' },
-  witthall: { name: 'Witthall', art: 'Kreideinsel', kann: ['stein', 'wolle'], karte: [160, 140],
-    text: 'Weißer Stein und gute Weiden. Kein Baum, und die Fische meiden die Klippen.' },
+  witthall: { name: 'Witthall', art: 'Kreideinsel', kann: ['stein', 'wolle', 'fisch'], karte: [160, 140],
+    text: 'Weißer Stein, gute Weiden und Fisch vor den Klippen. Aber kein Baum.' },
   halmerau: { name: 'Halmerau', art: 'Korninsel', kann: ['korn', 'fisch'], karte: [62, 218],
     text: 'Schwerer Boden, goldene Felder. Holz und Stein müssen übers Wasser.' },
 };
@@ -29,7 +29,7 @@ export const GEBAEUDE = {
   haus: { name: 'Wohnhaus', kosten: { holz: 6 }, stufen: [0, 1, 2, 3],
     text: 'Platz für 4 Fischerleute. Sie ziehen ein, solange es Fisch gibt.' },
   fischerei: { name: 'Fischerei', kosten: { holz: 6 }, stufen: [0], braucht: 'fisch',
-    zeit: 14, gibt: { fisch: 3 }, leute: 2, text: 'Fängt Fisch. Nur direkt am Wasser.' },
+    zeit: 14, gibt: { fisch: 3 }, leute: 2, text: 'Fängt Fisch, auf jeder Insel. Nur direkt am Wasser.' },
   holzfaeller: { name: 'Holzfäller', kosten: { holz: 4 }, stufen: [1, 2, 3], braucht: 'holz',
     zeit: 16, gibt: { holz: 3 }, leute: 2, text: 'Schlägt Holz und pflanzt nach.' },
   steinbruch: { name: 'Steinbruch', kosten: { holz: 8 }, stufen: [1, 2, 3], braucht: 'stein',
@@ -61,14 +61,22 @@ export const RUF = { ab: 3, plus: 0.2, namen: { holzfaeller: 'Holzhafen', steinb
 
 export const KOSTEN = {
   siedeln: { holz: 10 }, aufwerten: { holz: 4, stein: 6 },
-  aufzug: { holz: 10, stein: 12 }, schiff: { holz: 30, stein: 20 },
+  aufzug: { holz: 10, stein: 12 }, meisterei: { holz: 25, stein: 25 },
 };
 export const HAUS_PLATZ = { 1: 4, 2: 6 };
 export const KONTOR_LEUTE = 4;
 // Tragezeit zum Hafen in Sekunden: fester Teil, dazu je Höhenstufe zu Fuß oder mit Aufzug
 export const TRAGEN = { fest: 2, stufe: 5, aufzug: 1.2 };
 export const LAGER_BASIS = 40, LAGER_PLUS = 40;
-export const LADERAUM = 24, LADERAUM_GROSS = 48;
+// Ausbaustufen des Schiffs. tempo teilt die Fahrzeit, kosten = Preis für den Ausbau auf diese Stufe
+export const SCHIFFE = [
+  { name: 'Kutter', raum: 24, tempo: 1 },
+  { name: 'Kogge', raum: 48, tempo: 1, kosten: { holz: 30, stein: 20 } },
+  { name: 'Dreimaster', raum: 72, tempo: 1.25, kosten: { holz: 40, stein: 30, wolle: 20 } },
+];
+// Fahrplan der Hafenmeisterei: So viele Minuten soll der Vorrat jeder Insel mindestens reichen, das geht vor.
+// Ist eine andere Richtung um so viele Sekunden kürzer, wendet das Schiff.
+export const MEISTEREI = { minuten: 4, wendenAb: 5 };
 export const LEUCHTTURM_MEISTER = 18;
 
 // Verbrauch pro Kopf und Minute

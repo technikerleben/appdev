@@ -8,9 +8,9 @@
 // nur Farben aus werkzeug/palette.mjs, Hintergrund ganz durchsichtig.
 //
 // Schlüssel
-//   kontor, haus1, haus2, fischerei, holzfaeller, steinbruch, schaeferei,
+//   kontor, hafenmeisterei, haus1, haus2, fischerei, holzfaeller, steinbruch, schaeferei,
 //   kornfeld, baeckerei, lager, leuchtturm   höchstens 38 breit, Mitte = Bauplatz
-//   schiff, schiff-gross   Bug rechts, zwei Einzelbilder: Segel gerefft und gesetzt, 3 Pixel unter Wasser
+//   schiff, schiff-gross, schiff-dreimaster   Bug rechts, zwei Einzelbilder: Segel gerefft und gesetzt, 3 Pixel unter Wasser
 //   insel-tannhorn, insel-witthall, insel-halmerau   216 × 330, nur die Insel ohne Himmel und Meer
 //   karte-tannhorn, …    3 Einzelbilder nebeneinander: unbewohnt, Dorf, Stadt
 //   figur                4 × 8, zwei Einzelbilder für die Schritte
@@ -50,6 +50,7 @@ const INSELJAHR = { ...JAHR, 3: { ...JAHR[3], '#dcae3c': '#ffffff', '#ffd36b': '
 
 export const BILDER = {
   kontor: { datei: 'bilder/fein/kontor.png', fein: 2, bilder: 2, takt: 3, licht: [[7, 32.5, 3.5, 4], [28, 32.5, 3.5, 4]] },
+  hafenmeisterei: { datei: 'bilder/hafenmeisterei.png', bilder: 2, takt: 2, licht: [[30, 34, 4, 4]] },
   haus1: { datei: 'bilder/fein/haus1.png', fein: 2, licht: [[18, 19, 4, 3.5]], rauch: [22, 2] },
   haus2: { datei: 'bilder/fein/haus2.png', fein: 2, licht: [[6, 27.5, 3.5, 4], [22.5, 27.5, 3.5, 4], [14, 17.5, 4, 4]], rauch: [24, 0] },
   fischerei: { datei: 'bilder/fein/fischerei.png', fein: 2, bilder: 2, takt: 2, licht: [[16, 17, 3.5, 3.5]] },
@@ -62,6 +63,7 @@ export const BILDER = {
   leuchtturm: { datei: 'bilder/leuchtturm.png' },
   schiff: { datei: 'bilder/schiff.png', bilder: 2, schnee: false },
   'schiff-gross': { datei: 'bilder/schiff-gross.png', bilder: 2, schnee: false },
+  'schiff-dreimaster': { datei: 'bilder/schiff-dreimaster.png', bilder: 2, schnee: false },
   'insel-tannhorn': { datei: 'bilder/fein/insel-tannhorn.png', fein: 2, jahr: FEINJAHR, schnee: false },
   'insel-witthall': { datei: 'bilder/insel-witthall.png', jahr: INSELJAHR, schnee: false },
   'insel-halmerau': { datei: 'bilder/insel-halmerau.png', jahr: INSELJAHR, schnee: false },
