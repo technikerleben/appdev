@@ -1,6 +1,8 @@
 # Stoerrebrandt-Kampagne – Teil 3: Thorwal
 ## Arbeitsplanung für ein Spielleiter-Cockpit
 
+> **Hinweis:** Dies ist die ursprüngliche Planung. Maßgeblich ist das Cockpit (`thorwal/index.html`), vor allem für Daten, Namen, Kalender und Fallbacks.
+
 **Stand:** 30.08.2026 – mit historischem Kampagnenkontext abgeglichen  
 **Funktion:** Grundlage für ein späteres interaktives Spielleiter-Cockpit  
 **Status:** Arbeitsfassung – noch keine Vorlesetexte  

@@ -151,7 +151,7 @@ Dieses Bündel ist das zweitwichtigste Handout nach dem Vertrag. Es macht aus ei
 
 Die beiden Randnotizen tragen das Blatt. *„So nicht weiter."* ist der Anfang, *„Unsere Wege halten. Warum?"* ist der Moment, in dem jemand im Hause begriff, womit man sich eingelassen hatte, und nichts tat.
 
-Der Vermerk von 1039, **„Nach Rücksprache mit dem Hause. Einstimmig."**, ist moralisch der härteste Satz des Abenteuers. Er schließt die Ausrede aus, man sei von einer vergessenen Altlast überrollt worden.
+Der Vermerk von 1039, **„Nach Rücksprache mit dem Hause. Einstimmig."**, ist moralisch der härteste Satz des Abenteuers. Er schließt die Ausrede aus, man sei von einer vergessenen Altlast überrollt worden. Auch Arvid hat damals unterschrieben, ohne zu lesen, was es war (Knoten 7, Szene „Einstimmig“).
 
 Die fehlenden Seiten sind kein Zufall und keine Schlamperei. Sage es nicht, lass es die Spieler sagen.
 

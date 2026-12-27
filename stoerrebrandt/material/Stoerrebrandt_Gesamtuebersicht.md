@@ -17,8 +17,8 @@ Die Kampagne führt entlang der aventurischen Westküste:
 
 1. **Grangor** – Buchhaltung, Spurenlesen und Menschenkenntnis  
 2. **Havena** – Bedrohung, Gewalt und die Erkenntnis, was tatsächlich transportiert wird  
-3. **Thorwal / Olport** – Wettlauf gegen die nächste Lieferung  
-4. **Abgelegene Insel in der Bucht von Thorwal** – Befreiung der Gefangenen, Archiv und Finale
+3. **Thorwal** – Vertrauen, Ruf und die Enthüllung des Vertrags  
+4. **Tranhafen, eine Insel in den Schären bei Olport** – Befreiung der Gefangenen, Archiv und Finale
 
 ---
 
@@ -133,7 +133,7 @@ Dort wollen die Helden Elira Vardis finden – die einzige Person, die offenbar 
 
 # 3. Teil 2 – Havena
 
-**Status: ausgearbeitet / nächster Kampagnenteil**
+**Status: gespielt und abgeschlossen**
 
 ## Funktion innerhalb der Kampagne
 
@@ -373,56 +373,31 @@ Diese Fragen bilden den Kern des nächsten Kampagnenteils.
 
 ---
 
-# 4. Teil 3 – Thorwal / Olport
+# 4. Teil 3 – Thorwal
 
-**Status: Grundstruktur festgelegt, Detailausarbeitung noch offen**
+**Status: ausgearbeitet, spielbereit. Maßgeblich ist das Cockpit `thorwal/index.html`.**
 
 ## Funktion innerhalb der Kampagne
 
-Thorwal verändert die Rolle der Helden erneut.
+Thorwal ist das letzte reine Ermittlungsabenteuer. Die Frage lautet nicht, wer die Helden bedroht, sondern wie man beweist, dass ein beliebter und verlässlicher Mann seit Jahrzehnten ein verbrecherisches System verwaltet: **Leomar Stoerrebrandt**.
 
-In Grangor haben sie untersucht.
+Die Spur beginnt bei Asgrim Harkson, der nicht in Thorwal ist, und führt über Kontobücher, die Schule der Hellsicht und Arvids Archivbündel zum Vertrag mit Yol-Ghurmak.
 
-In Havena haben sie überlebt und verstanden.
+## Zeitachse 1047 BF
 
-In Thorwal müssen sie handeln.
-
-Die Helden wissen nun, dass eine weitere Lieferung junger magisch begabter Menschen vorbereitet wird.
-
-Zum ersten Mal besitzen sie die Möglichkeit, das System unmittelbar zu unterbrechen.
-
----
-
-## Olport als Ermittlungs-Thriller
-
-Olport bildet eine kompakte Kette von Ermittlungsstationen:
-
-**Stoerrebrandt-Kontor  
-→ lokaler Vermittler  
-→ Unterkunft der Jugendlichen  
-→ Kapitän  
-→ Transportschiff**
-
-Die Helden müssen innerhalb begrenzter Zeit herausfinden:
-
-- wer zur nächsten Lieferung gehört
-- wo die jungen Menschen untergebracht sind
-- wer den Transport organisiert
-- welches Schiff eingesetzt wird
-- wann es ablegt
-- wie der Weitertransport erfolgen soll
-
----
+| Datum | Ereignis |
+|---|---|
+| 22. Rondra | Finale in Havena |
+| 1. Efferd | Ankunft in Thorwal |
+| 18. Efferd | Arvid trifft ein |
+| 20. Efferd | Eine Kiste mit dem verschleppten Finn Maddoc kommt durch Thorwal |
+| 25. Efferd | letzter sicherer Abfahrtstag nach Norden |
+| 1.–5. Travia | der Begutachter trifft im Tranhafen ein |
+| 11. Travia | Ende der Frist |
 
 ## Der moralische Konflikt
 
-Ein ranghoher Vertreter des Handelshauses kann den Helden erstmals die historische Dimension erklären.
-
-Die heutigen Stoerrebrandts haben den ursprünglichen Vertrag nicht abgeschlossen.
-
-Sie profitieren jedoch von einem System, das ihre Vorgänger geschaffen haben, und führen dessen Verpflichtungen weiter.
-
-Dabei tritt die zentrale Erpressungsklausel ans Licht.
+Leomar hat das System nicht geschaffen, aber er kennt es und führt es weiter. Seine guten Taten in Thorwal sind echt. Arvid hat die Bestätigung von 1039 mit unterschrieben, ohne sie zu lesen.
 
 ---
 
@@ -430,31 +405,15 @@ Dabei tritt die zentrale Erpressungsklausel ans Licht.
 
 ## Ursprung
 
-Der Ursprung des Systems liegt in einem alten Vertrag aus dem Jahr **963 BF**.
+Es gibt keinen einzelnen Urvertrag. Der frühere Planungsstand mit einem Vertrag von 963 BF gilt nicht mehr.
 
-Ursprünglich regelte die Vereinbarung unter anderem:
-
-- Handelsrechte
-- Safran- und Kurkumgeschäfte
-- Wegerechte
-- Lagerrechte
-- Schutz
-- Zollprivilegien
-
-Mit der Zeit kamen weitere Verpflichtungen hinzu.
-
-Der Vertrag wurde über mehrere Generationen bestätigt oder ergänzt, unter anderem in den Jahren:
-
-- 998 BF
-- 1019/20 BF
-- 1022 BF
-- 1027 BF
-- 1029 BF
-- 1039 BF
-
-Aus einem Handelsabkommen entstand schrittweise ein System, in dem Stoerrebrandt schließlich auch Menschen liefern musste.
-
-Die Empfänger stehen in Verbindung mit borbaradianischen beziehungsweise dämonologischen Kreisen im Umfeld von **Yol-Ghurmak**.
+- **um 995 BF:** zwei getrennte geheime Pakte, einer über magomechanische Technik aus Leonardos Umfeld, einer über borbaradianische Schutzzeichen und verborgene Wege
+- **1010–1012 BF:** Einrichtung des **Tranhafens** bei Olport während des Orkensturms
+- **ab 1022 BF:** Zusammenführung beider Pakte in **Yol-Ghurmak**
+- **1027 BF:** Trennung von Beschaffung, Transport, Prüfung und Weiterleitung
+- **1029 BF:** Neufassung, Beginn der Lieferzählung
+- **1039 BF:** bewusste erneute Bestätigung durch das Haus
+- **1047 BF:** laufende Lieferung **H-17**
 
 ---
 
@@ -496,66 +455,27 @@ Sie müssen dafür sorgen, dass Stoerrebrandt eine vertraglich geschuldete Liefe
 
 # 7. Höhepunkt von Teil 3
 
-Die Helden finden die jungen Menschen, die für den nächsten Transport vorgesehen sind.
+Teil 3 endet nicht mit einem Kampf, sondern mit dem Vertrag, der Konfrontation mit Leomar und einer Entscheidung der Helden.
 
-Der finale Konflikt in Olport dreht sich darum:
-
-1. die Gefangenen zu finden
-2. ihre Bewachung zu überwinden
-3. den Transport zu verhindern
-4. möglichst Beweise zu sichern
-5. zu verhindern, dass kurzfristig Ersatz beschafft wird
-
-Der Erfolg der Helden löst eine Entwicklung aus, die sie zunächst möglicherweise noch gar nicht vollständig begreifen.
-
-Zum ersten Mal seit Generationen wird eine vertraglich geschuldete Lieferung nicht erbracht.
-
-Die Frist beginnt zu laufen.
+Die Frist läuft bereits, seit H-16 am 10. Travia 1046 BF bestätigt wurde. Scheitert H-17, endet das Schweigen. Abwarten genügt trotzdem nicht: Im Tranhafen sitzen drei Gefangene, die dann von Ware zu Zeugen werden.
 
 ---
 
 # 8. Übergang zum Finale
 
-Die Ereignisse in Olport führen die Helden zu einer abgelegenen Insel in der Bucht von Thorwal.
+Die Spur führt zum **Tranhafen**, einem alten Stützpunkt auf einer Insel in den Schären bei **Olport**. Die Fahrt von Thorwal dauert etwa eine Woche.
 
-Die Insel ist kein großer offizieller Stützpunkt.
-
-Gerade ihre Unscheinbarkeit macht sie wertvoll.
-
-Nach außen finden sich dort lediglich:
-
-- ein alter Anleger
-- Lager- oder Kontorgebäude
-- einige Wirtschaftsgebäude
-- eine kleine Besatzung
-
-Tatsächlich ist sie ein geheimer Sicherungs- und Umschlagort des Stoerrebrandt-Netzwerks.
-
-Vor allem befinden sich dort zwei Dinge:
-
-1. ein Gefangenenlager
-2. ein verborgenes Archiv
+Nach außen finden sich dort lediglich ein alter Anleger, Lager- und Wirtschaftsgebäude und eine kleine Besatzung. Tatsächlich ist er Prüf- und Auswahlstation, mit einem Gefangenenlager und einem verborgenen Archiv.
 
 ---
 
-# 9. Teil 4 – Die Insel in der Bucht von Thorwal
+# 9. Teil 4 – Der Tranhafen bei Olport
 
-**Status: als Kampagnenfinale festgelegt**
+**Status: als Kampagnenfinale festgelegt, genaue Lage und Ausgestaltung noch offen**
 
 ## Funktion innerhalb der Kampagne
 
-Die Insel verbindet den persönlichen und den politischen Abschluss der Geschichte.
-
-Die Helden können dort:
-
-- noch gefangene Menschen retten
-- das historische System vollständig verstehen
-- die Beweise sichern
-- und entscheiden, welche Informationen an die Öffentlichkeit gelangen
-
-Das Finale ist damit nicht nur ein Kampf.
-
-Es ist die physische Konfrontation mit der gesamten Geschichte des Handelshauses.
+Der Tranhafen verbindet den persönlichen und den politischen Abschluss der Geschichte. Die Helden können dort Gefangene retten, das System vollständig verstehen, Beweise sichern und entscheiden, was an die Öffentlichkeit gelangt.
 
 ---
 
@@ -582,9 +502,9 @@ Hier befinden sich Unterlagen, die nicht in normalen Kontoren aufbewahrt werden 
 
 Dazu gehören:
 
-### Der ursprüngliche Vertrag
+### Die beiden Pakte von 995
 
-Der Vertrag von **963 BF**, aus dem die späteren Verpflichtungen hervorgegangen sind.
+Die vollständigen Fassungen, von denen Arvids Bündel nur Bruchstücke enthält.
 
 ### Fortführungsvermerke
 
@@ -665,7 +585,7 @@ Der Sieg besteht darin, dass danach niemand mehr in der Lage ist, das System vol
 
 # 12. Die Kettenreaktion
 
-Durch die verhinderte Lieferung in Olport gerät Stoerrebrandt in Vertragsbruch.
+Durch die verhinderte Lieferung H-17 gerät Stoerrebrandt in Vertragsbruch.
 
 Die Erpressungsklausel beginnt zu wirken.
 
@@ -725,8 +645,8 @@ Die Untersuchung, die er selbst ausgelöst hat, trägt schließlich dazu bei, da
 |---|---|---|---|
 | 1 | Grangor | Rätsel, Buchhaltung, Misstrauen | Ermittler |
 | 2 | Havena | Bedrohung, Gewalt, moralischer Schock, Zeitdruck | Verfolgte Ermittler |
-| 3 | Thorwal / Olport | Zeitdruck, Rettung, Entscheidung | aktive Gegner des Systems |
-| 4 | Insel in der Bucht von Thorwal | Belagerung, Enthüllung, Befreiung | diejenigen, die das System endgültig offenlegen |
+| 3 | Thorwal | Vertrauen, Ruf, Enthüllung | Ermittler gegen eine geschützte Wahrheit |
+| 4 | Tranhafen bei Olport | Belagerung, Enthüllung, Befreiung | diejenigen, die das System endgültig offenlegen |
 
 ---
 
@@ -956,17 +876,14 @@ Ohne feste Priorität, aber sinnvoll: Hafenkarte mit Markierungen, Eliras Verbin
 
 Erst die Ermittlungslogik, dann der emotionale Druck, dann das Finale, zuletzt der Übergang nach Thorwal.
 
-## Grundsätzlich festgelegt
+## Spielbereit
 
-- **Teil 3: Thorwal / Olport**
-- nächste Menschenlieferung
-- Ermittlungs-Thriller
-- Verhinderung des Transports
-- Enthüllung der Erpressungsklausel
+- **Teil 3: Thorwal**
+- elf Knoten mit Vorlesetexten, Kalender, Fallbacks und neun Handouts im Cockpit
 
 ## Als Finale festgelegt
 
-- **Teil 4: Insel in der Bucht von Thorwal**
+- **Teil 4: Tranhafen bei Olport**
 - Gefangenenlager
 - Archiv
 - historische Verträge
