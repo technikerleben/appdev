@@ -499,3 +499,6 @@ dialog.cotBoard{width:min(97vw,1140px,max(320px,calc((100dvh - 166px)*2.45)));ma
   .cotTools .cotPart{display:flex;flex-direction:column;align-items:center}
  }
 }
+
+#saveNotice{width:min(100%,1040px);background:#352337;color:#fff4db;border-left:4px solid var(--orange);padding:.75em 1em;font:500 16px/1.35 system-ui,sans-serif}
+#saveNotice button{display:inline-flex;margin:.4em 0 0 .4em;border:1px solid var(--orange);padding:.5em .7em}

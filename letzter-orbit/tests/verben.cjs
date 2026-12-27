@@ -56,6 +56,14 @@ module.exports=function checkVerbs(context,doc){
     doc.points.children.find(x=>x.id==='obj-'+id).onclick();
     game.finish();
     pairs++;
+    if(id==='stern'&&v==='look'){
+     assert(game.current().log.includes('c2'),label);
+     assert.match(doc.speech.textContent,/Drei Striche/,label);
+     const previous=JSON.parse(before);
+     if(!previous.log.includes('c2')){previous.log.push('c2');previous.face=-1}
+     assert.deepEqual(JSON.parse(game.state()),previous,label);
+     continue
+    }
     if(v==='look'||!permitted){
      assert(!doc.dialog.open,label);
      assert.equal(game.state(),before,label);
@@ -153,7 +161,7 @@ module.exports=function checkVerbs(context,doc){
   ['b2','canyon',{spareOpen:true},'spare','take',/Nimm.*Ersatzflasche/],
   ['b4','hangar',{connected:true},'port','push',/Drücke.*Sauerstoffanschluss/],
   ['c1','engine',{},'pipes','use',/Benutze den Tankstand/],
-  ['c2','hangar',{},'stern','open',/Öffne die Tankklappe/],
+  ['c2','hangar',{},'stern','look',/Sieh dir.*Tankklappe/],
   ['c4','engine',{},'lever','pull',/Ziehe.*Hebel/],
   ['c4','engine',{pumping:true},'lever','push',/Drücke.*Hebel/]
  ]){

@@ -107,7 +107,7 @@ const plan = (() => {
   'Schalte den Leitungstest im Maschinenraum ein. Die Zeichen erscheinen auch am anderen Ende.');
  step('c2','Was am Heck ankommt','hangar',['s4'],
   'Hinter der Tankklappe am Heck der MÖWE sind zwei Anzeigen mit Richtungspfeilen. Eine zeigt zum Schiff, die andere vom Schiff weg. Die Lichter sind mit dem Tankstand verbunden.',
-  'Tankklappe öffnen oder den Scanner an die Klappe halten. Drei Striche zeigen in die Fähre, einer heraus. Die Pfeile landen automatisch im Logbuch.',
+  'Tankklappe ansehen, öffnen oder den Scanner an die Klappe halten. Drei Striche zeigen in die Fähre, einer heraus. Die Pfeile landen automatisch im Logbuch.',
   'Die beiden Pfeile mit ihren Strichen stehen im Logbuch. Dieser Fund ist vor oder nach dem Besuch im Maschinenraum möglich.',
   'Ein leerer Scannerakku blockiert nichts. Die Streifen sind auch im Sichtfenster der Tankklappe ablesbar.',
   'Achte auf die Pfeilspitzen an der Fähre. Welche Leitung führt hinein?');

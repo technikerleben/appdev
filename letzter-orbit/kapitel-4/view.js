@@ -135,7 +135,7 @@ function consolePanel(g,t,u){
  textAt(g,330,134,8,white,'03 / 03','right');
  r(145,137,186,1,'#244061');
  if(!active){
-  for(const [x,label,key] of [[146,'Bordfunk','seat'],[248,'Radar','course']]){
+  for(const [x,label,key] of [[146,'Radar','course'],[248,'Bordfunk','seat']]){
    const ok=known(key);
    r(x,143,5,5,ok?aqua:gold);
    textAt(g,x+9,149,9,white,label);

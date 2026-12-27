@@ -96,7 +96,7 @@ function rescueHint(id){
  if(id==='b3')return 'Benutze die Ersatzflasche mit dem Verteiler im Inventar.';
  if(id==='b4')return s.connected?'Drücke die Prüftaste am Sauerstoffanschluss unter dem Cockpit.':'Benutze das Sauerstoff-Set mit dem Sauerstoffanschluss unter dem Cockpit.';
  if(id==='c1')return 'Benutze den Tankstand im Maschinenraum.';
- if(id==='c2')return 'Öffne die Tankklappe links am Heck der MÖWE.';
+ if(id==='c2')return 'Sieh dir die Tankklappe links am Heck der MÖWE an.';
  if(id==='c3')return 'Benutze den Tankstand. Drei Striche zur Fähre, einer zurück. Dann „Test“.';
  if(id==='c4')return s.pumping?'Drücke den gelben Hebel im Maschinenraum zurück.':'Ziehe den gelben Hebel im Maschinenraum.';
  if(id==='e1')return 'Rede mit Enna auf der Plattform im Hangar. Sie gibt das Zeichen zum Einfahren.';
@@ -110,7 +110,7 @@ function rescueGoal(tip=false){
  }
  if(examining&&!seen('a0'))return tip?rescueHint('a0'):'Finde heraus, wie es Enna geht.';
  if(examining)return 'Ennas Bein ist versorgt. Geh zurück in die Schleuse.';
- if(seen('e2'))return 'Alle drei sind an Bord. Übernimm das Steuer der MÖWE.';
+ if(seen('e2'))return s.room==='pit'?'Alle drei sind an Bord. Übernimm das Steuer der MÖWE.':'Die Startfreigabe liegt vor. Kehre zum Cockpit der MÖWE im Hangar zurück.';
  if(s.room==='lock'&&ready('a0'))return tip?rescueHint('a0'):'Untersuche Ennas Bein, bevor ihr sie auf die Liege hebt.';
  const job=plan.nodes.find(n=>ready(n.id));
  if(tip)return rescueHint(job.id);
@@ -238,7 +238,7 @@ function gauge3(n,total){
  $('content').children[0].append(bar)
 }
 function stern(){
- if(!seen('c2'))complete('c2');
+ if(!seen('c2')&&!complete('c2'))return;
  say('Drei Striche zur MÖWE, einer zurück zum Tank. Die Pfeile stehen jetzt im Logbuch.')
 }
 function leverStatus(){
@@ -285,7 +285,7 @@ function seatPlan(note){
  gauge3(s.medSeat?3:2,3)
 }
 function flightOptions(){
- return seen('e2')?[['Ans Steuer',takeControls]]:[]
+ return seen('e2')&&s.room==='pit'?[['Ans Steuer',takeControls]]:[]
 }
 function finale(){
  popup('MÖWE / Startfreigabe',[

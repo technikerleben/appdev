@@ -1,14 +1,14 @@
 # Kepler 03
 
-Ein deutschsprachiges Point-and-Click-Adventure auf Kharon IV.
+Ein deutschsprachiges Point-and-Click-Adventure auf Kharon IV. Das [kritische Review](review.md) dokumentiert die ursprünglichen Befunde, Änderungen und offenen Aufgaben.
 
 Beim ersten Start kann das 68 Sekunden lange Intro abgespielt oder übersprungen werden. Bei vorhandenem Spielstand startet das Spiel direkt. Das Bordmenü bietet „Intro ansehen“ an. Der Film lädt erst nach Auswahl. Die eingeblendeten Dialoge spricht optional die Browserstimme.
 
 - Kapitel I „Fremder Boden“ beginnt nach der Notlandung und endet mit dem ersten Funkkontakt.
 - Kapitel II „Der vierte Takt“ beginnt rechts am Funkrelais auf der Hochebene. Seile dich zur Kapsel 07 ab, birg die Daten des Flugschreibers und folge dem ansteigenden Wracksteg zum offenen Hangartor. Bringe dort die Landefähre wieder ans Netz. Das Kapitel endet mit der Berechnung des Startfensters.
-- Kapitel III „Drei Plätze, zwei Anschlüsse“ beginnt am Handrad ganz rechts im Hangar, sobald die Startzeit berechnet ist. Finde Jona und Enna und bereite die MÖWE auf den Abflug vor. ARI kennt die offenen Aufgaben. Nach der Startfreigabe führt „Ans Steuer“ direkt ins Cockpit. Wenn du noch weiter erkunden möchtest, findest du die Schaltfläche später am Sitzplan und im Bordmenü.
-- Kapitel IV „Kurs nach Hause“ beginnt direkt in der MÖWE. Prüfe Ennas Gurte über den Bordfunk und wähle am Radar eine sichere Flugbahn. „Flug starten“ löst den Aufstieg aus der Cockpitperspektive aus. Das Cockpit vibriert, unterstützte Geräte geben zusätzlich kurze Impulse. „Überspringen“ führt direkt in den Orbit. Die Systemeinstellung für reduzierte Bewegung lässt die Sequenz aus.
-- Alle vier Kapitel verwenden dieselbe Seite und einen gemeinsamen Spielstand. Ein früherer Flug wird beim ersten Laden übernommen, wenn die Startfreigabe bereits vorliegt oder kein Spielstand am Boden vorhanden ist. Eine getrennte Vorschau überspringt keinen laufenden Spielstand am Boden. Das alte Lesezeichen führt ins Hauptspiel.
+- Kapitel III „Drei Plätze, zwei Anschlüsse“ beginnt am Handrad ganz rechts im Hangar, sobald die Startzeit berechnet ist. Finde Jona und Enna und bereite die MÖWE auf den Abflug vor. ARI kennt die offenen Aufgaben. Nach der Startfreigabe übernimmst du mit „Ans Steuer“ den Flug. Wenn du noch weiter erkunden möchtest, kehre dafür später ins Cockpit zurück.
+- Kapitel IV „Kurs nach Hause“ beginnt direkt in der MÖWE. Prüfe Ennas Gurte über den Bordfunk, lass Jona den offenen Verschluss sichern und wähle am Radar eine sichere Flugbahn. Auch die mittleren Beschriftungen „Radar“ und „Bordfunk“ lassen sich antippen. „Flug starten“ löst den Aufstieg aus der Cockpitperspektive aus. Das Cockpit vibriert, unterstützte Geräte geben zusätzlich kurze Impulse. „Überspringen“ führt direkt in den Orbit. Die Systemeinstellung für reduzierte Bewegung lässt die Sequenz aus.
+- Alle vier Kapitel verwenden dieselbe Seite und einen gemeinsamen Spielstand. Nur bei leerem Speicherplatz kann ein früherer Flug aus der separaten Vorschau übernommen werden. Ein gespeichertes Spiel am Boden hat immer Vorrang. Das alte Lesezeichen führt ins Hauptspiel.
 - Beim Öffnen der Seitentür entsteht ein Kontrollpunkt für Kapitel III. Mit „Kapitel neu starten“ kommst du zum Handrad zurück. Unterbrochene Fahrten der Liege beginnen am letzten sicheren Ort.
 - Die drei Zeitansagen von Jona folgen den erledigten Aufgaben für die Ladeplattform. Die Reihenfolge ist frei. Es gibt keinen Countdown und du kannst dir beim Spielen beliebig viel Zeit lassen.
 - Ein alter Spielstand bleibt gültig. Beim ersten Abstieg wird zusätzlich ein Kontrollpunkt für „Kapitel neu starten“ angelegt. „Ganzes Spiel neu starten“ löscht nach Bestätigung auch Kapitel I.
@@ -27,7 +27,7 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 - Eine neue Umgebungsmessung kostet 15 % Akku. Wiederholungen sind kostenlos. Kapsel 03 lädt den Akku beim Betreten. Die drei Messungen aus Kapitel I sind optional. Eine Warnung an Sieben oder die Aufzeichnung des Signals hilft beim Flugschreiber. In der Schlucht und im Hangar gibt es je eine weitere lokale Messung.
 - Der Aufstieg von der Absturzstelle kostet 8 % Sauerstoff, das Seil in die Silberschlucht 12 % und der Wracksteg zum Hangartor 6 % je vollständiger Überquerung. Reserveflaschen an Kapsel 07 füllen Luft und Akku auf. Es gibt keinen Echtzeit-Countdown.
 - Die Sprechblase oben aktiviert die deutsche Sprachausgabe des Browsers. Der Lautsprecher schaltet Umgebungsgeräusche und Effekte getrennt davon. Die Texte bleiben lesbar.
-- Im Bordmenü stehen Steuerung und Neustart. Der aktuelle Stand wird im lokalen Browserspeicher unter `letzter-orbit.1` gesichert.
+- Im Bordmenü stehen Steuerung und Neustart. Der aktuelle Stand wird im lokalen Browserspeicher unter `letzter-orbit.1` gesichert. Die vorherige Fassung liegt unter `letzter-orbit.1.backup`. Bei einem Konflikt mit einem anderen Tab stoppt das Speichern im älteren Tab. „Stand neu laden“ übernimmt den gespeicherten Stand. Bei einem beschädigten Stand bietet „Spielstand reparieren“ die Sicherung oder einen Neustart an. Erst nach Bestätigung wird das Original unter `letzter-orbit.1.damaged` abgelegt und der aktive Speicherplatz neu geschrieben.
 
 ## Aufbau
 

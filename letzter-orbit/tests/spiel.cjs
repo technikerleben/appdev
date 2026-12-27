@@ -13,7 +13,7 @@ function run(checkScene){
  animate(){}showModal(){this.open=true}close(){this.open=false}
  }
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
- const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],activeElement:{tagName:"BODY"},addEventListener(k,fn){if(k==="keydown")this.keydown=fn}},localStorage:{getItem:k=>k==='letzter-orbit.1'?state:settingsStore[k],setItem:(k,v)=>{if(k==='letzter-orbit.1')state=v;else settingsStore[k]=v}},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
+ const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],activeElement:{tagName:"BODY"},addEventListener(k,fn){if(k==="keydown")this.keydown=fn}},localStorage:{getItem:k=>k==='letzter-orbit.1'?(state||null):settingsStore[k],setItem:(k,v)=>{if(k==='letzter-orbit.1')state=v;else settingsStore[k]=v}},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
  context.location={assign(){assert.fail('Unexpected navigation')}};
  for(const script of ['terrain.js','graphics.js','equipment.js','settings.js','voice.js','systems.js','switchboard.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','cabinet.js','tankstand.js','liege.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  if(checkScene)return checkScene(context,doc);
@@ -437,3 +437,91 @@ assert(!click.doc.ari.hidden&&!click.doc.detect.hidden&&!click.doc.targets.hidde
 assert(click.doc.targets.children.length>0);
 click('ari');assert(click.doc.dialog.open);
 console.log('Board: disable while showing targets, Space, reload, scanner, log, crew and re-enable OK');
+
+// Review regressions. Use separate game contexts with the same browser storage.
+state=clearance;
+click=run();click('tohangar','leave','bank','climb','back','pod');
+assert.equal(click().room,'pod');
+run((context,doc)=>{
+ const ev=code=>vm.runInContext(code,context);
+ for(const path of ['menu()','jobHelp()','finale()']){
+  ev(path);
+  assert(!doc.content.children.some(b=>b.textContent==='Ans Steuer'));
+  doc.dialog.close()
+ }
+ ev('takeControls()');assert(!ev('flight||s.flight'));
+ assert.match(ev('rescueGoal()'),/Cockpit/)
+});
+click=run();click('out','ridge','down','cross','gate','cockpit','menu','Ans Steuer');
+assert.equal(click().flight.room,'pit');
+console.log('Startfreigabe: no remote boarding, return to cockpit OK');
+
+state=clearance;
+const firstTab=run(),secondTab=run();
+firstTab('menu','Ans Steuer');
+const inFlight=state;
+secondTab('tohangar');
+assert.equal(state,inFlight);
+assert.match(secondTab.doc.saveText.textContent,/anderer Tab/);
+assert.equal(secondTab.doc.reloadSave.hidden,false);
+assert.equal(secondTab.doc.recoverSave.hidden,true);
+
+const broken='{"room":"pit",';
+state=broken;
+settingsStore['letzter-orbit.1.backup']=clearance;
+run((context,doc)=>{
+ let reloaded=false;
+ context.location.reload=()=>{reloaded=true};
+ assert.equal(state,broken);
+ assert(!doc.recoverSave.hidden);
+ doc.recoverSave.onclick();doc.content.children.find(b=>b.textContent==='Abbrechen').onclick();
+ assert.equal(state,broken);assert(!reloaded);
+ doc.recoverSave.onclick();doc.content.children.find(b=>b.textContent==='Sicherung wiederherstellen').onclick();
+ assert(reloaded);assert.equal(state,clearance);
+ assert.equal(settingsStore['letzter-orbit.1.damaged'],broken)
+});
+delete settingsStore['letzter-orbit.1.backup'];
+state='{"room":"land","bag":[]}';
+run((context,doc)=>{
+ context.location.reload=()=>{};
+ doc.recoverSave.onclick();
+ assert(!doc.content.children.some(b=>b.textContent==='Sicherung wiederherstellen'));
+ doc.content.children.find(b=>b.textContent==='Neues Spiel anlegen').onclick();
+ assert.equal(JSON.parse(state).air,38)
+});
+console.log('Save conflict, damaged JSON, confirmation, recovery and missing backup OK');
+
+state=atStart;
+run((context,doc)=>{
+ const ev=code=>vm.runInContext(code,context);
+ ev("s.online=false;s.circuits=0;s.pressure=false;s.installed=false;s.bag.push('core');s.seven=true;s.plotted=false;prefs.hints=false;sevenRadio()");
+ doc.content.children.find(b=>b.textContent==='Was braucht die Fähre?').onclick();
+ assert.doesNotMatch(doc.content.children.map(x=>x.textContent).join(' '),/Schalte die Kühlung|Pumpe|Navigation/);
+ assert.doesNotMatch(ev("observation('bus')+observation('pressure')"),/Kühlung|Pumpe|Navigation/);
+ doc.dialog.close();ev("prefs.hints=true;sevenRadio()");
+ doc.content.children.find(b=>b.textContent==='Was braucht die Fähre?').onclick();
+ assert.match(doc.content.children.map(x=>x.textContent).join(' '),/Kühlung/)
+});
+console.log('Jona and scanner follow the hint setting OK');
+
+// Exercise the queued path independently of the synchronous fallback.
+async function locksTest(){
+ state=atStart;
+ const queue=[];
+ const tab=()=>run(ctx=>{
+  ctx.window.navigator={locks:{request(name,action){
+   assert.equal(name,'letzter-orbit.1');
+   return new Promise(resolve=>queue.push(()=>{action();resolve()}))
+  }}};
+  return code=>vm.runInContext(code,ctx)
+ });
+ const a=tab(),b=tab();
+ a('s.energy=72;save();s.energy=70;save()');b('s.energy=10;save()');
+ assert.equal(queue.length,2);
+ while(queue.length){queue.shift()();await new Promise(resolve=>setImmediate(resolve))}
+ assert.equal(JSON.parse(state).energy,70);
+ assert.equal(b('blocked'),'conflict');
+ assert.equal(JSON.parse(settingsStore['letzter-orbit.1.backup']).energy,72);
+ console.log('Concurrent writes with Web Locks and queued actions OK')
+}
+locksTest().catch(error=>{console.error(error);process.exitCode=1});
