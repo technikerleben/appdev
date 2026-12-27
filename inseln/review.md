@@ -8,7 +8,7 @@ Stand: 27.12.2026, Commit `e2a2be9`. Geprüft aus drei Blickwinkeln: **Spieler**
 
 Alle 10 Funde sind umgesetzt. Der Text darunter beschreibt den Stand **vor** der Überarbeitung.
 
-- [x] **1 Bilder:** Der Haken kann jetzt auch Inseln, Seekarte, Figuren und Waren, mehrere Einzelbilder und Jahreszeiten per Farbtausch. Schnee, Licht und Rauch liegen als eigene Schichten darüber. Das Probestück ist gemalt: Tannhorn, Kontor, beide Wohnhäuser, Fischerei, dazu die drei Karteninseln in drei Größen.
+- [x] **1 Bilder:** Der Haken kann jetzt auch Inseln, Seekarte, Figuren und Waren, mehrere Einzelbilder und Jahreszeiten per Farbtausch. Schnee, Licht und Rauch liegen als eigene Schichten darüber. Nach dem abgenommenen Probestück sind jetzt alle Gebäude, das Schiff, die drei Inseln und die Karteninseln in drei Größen gemalt.
 - [x] **2 Überblick:** Das Spiel startet auf der Seekarte. Sie zeigt je Insel bis zu zwei Warnungen, Einwohner und Stimmung, am Schiff Ladung und Restzeit. Warnungen führen zur Ursache und stehen klein auch an den Inselknöpfen.
 - [x] **3 Fahrplan:** Eine Fahrt von Hand hält ihn an, bis man ihn wieder startet.
 - [x] **4 Wind:** Gegen den Wind muss das Schiff kreuzen, und die Fahrtrichtung ist wählbar. Dreht der Wind, meldet das Spiel, wenn sich Wenden lohnt.
@@ -31,7 +31,6 @@ Alle 10 Funde sind umgesetzt. Der Text darunter beschreibt den Stand **vor** der
 
 **Noch offen**
 
-- Die übrigen Gebäude, das Schiff sowie Witthall und Halmerau zeichnet weiterhin der Code. Das Review wollte erst das Probestück beurteilen lassen.
 - Die blinden Flecken unten (Musik, Ziel nach dem Leuchtturm, Leerlauf) waren keine Funde und sind unverändert.
 - Getestet ist im simulierten Handybrowser, nicht auf einem echten Gerät.
 

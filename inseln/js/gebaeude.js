@@ -109,7 +109,7 @@ export function kette(S, x0, x1, y, z) {
 export function laterne(S, x, y, z) { S.r(x, y - 10, 1, 10, K); S.r(x - 1, y - 13, 3, 4, K); S.r(x, y - 12, 1, 2, Math.sin(z * 5 + x) > -0.7 ? LICHT : '#ff9a3c'); }
 
 export function schiff(S, x, y, o = {}) { // y = Wasserlinie
-  if (bild(S.ctx, 'schiff', x, y + 3, { stufe: o.segel ? 1 : 0 })) return;
+  if (bild(S.ctx, o.gross ? 'schiff-gross' : 'schiff', x, y + 3, { stufe: o.segel ? 1 : 0, links: o.links })) return;
   const f = o.links ? -1 : 1, X = (a) => x + a * f, g = o.gross ? 1.2 : 1;
   const P = (p, c) => S.poly(p.map(([a, b]) => [X(a * g), y + b * g]), c);
   P([[-19, -8], [-15, 4], [13, 4], [21, -7]], K); P([[-17, -7], [-14, 3], [12, 3], [18, -6]], HOLZ); P([[-17, -7], [-16, -4], [16, -4], [18, -6]], HOLZH);
