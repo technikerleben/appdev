@@ -239,7 +239,9 @@ function ui(){
  $('exam').dataset.done=String(seen('a0'));
  $('energy').textContent=s.energy+'%';
  $('place').textContent=repairing?'Sicherungskasten':examining?'Untersuchung':rooms[s.room];
- $('air').textContent=s.air+'%';$('stats').style.color=s.air<25?'#ff8b67':'';
+ $('stats').dataset.low=String(s.air<25);
+ $('stats').setAttribute('aria-label','Anzugdisplay öffnen · '+(s.air<25?'Achtung, wenig Luft. ':'')+'Sauerstoff '+s.air+' %, Energie '+s.energy+' %');
+ $('air').textContent=(s.air<25?'! ':'')+s.air+'%';$('stats').style.color=s.air<25?'#ff8b67':'';
  $('gauge').innerHTML=Array.from({length:16},(_,i)=>'<b class="'+(i<Math.round(s.air*.16)?'on':'')+'"></b>').join('');
  moreActions(false);
  $('items').replaceChildren();hover='';
@@ -419,10 +421,13 @@ function enter(room,x,face,firstLine='',ariVoice=false){
  // ui() records the visit. Check the existing journal before that happens.
  const firstVisit=!s.log.includes(room);
  s.room=room;if(room==='pod')s.energy=100;
+ const fillSuit=room==='lock'&&seen('supply')&&s.air<100;
+ if(fillSuit)s.air=100;
  Object.assign(person,{...onGround(room,x,174),scanAt:null,repairAt:-2000,face,stride:0,act:-1000,dest:null});reset();ui();center();adjustWind();tone(212,.18);
  // Keep the scroll container and all hit targets stable during transitions.
  $('canvas').animate([{opacity:.25},{opacity:1}],{duration:380});
- if(firstVisit&&firstLine){
+ if(fillSuit)say('Die Leitung vom Steg funktioniert. Mein Sauerstofftank ist wieder voll.');
+ else if(firstVisit&&firstLine){
   if(typeof firstLine==='function')firstLine();
   else say(firstLine,ariVoice)
  }

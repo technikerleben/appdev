@@ -60,14 +60,14 @@ function complete(id){
 }
 // Only a newly completed boarding requirement triggers a call. The saved log
 // already tells us which call comes next, even in saves from older versions.
-function jonaUpdate(status){
+function jonaUpdate(status,reply){
  const done=plan.byId.e1.need.filter(seen).length;
  const lines=[
   'Noch 31 Minuten. Enna sagt, das ist reichlich. Sie hat mich jetzt dreimal gefragt, wie spät es ist.',
   'Noch 18 Minuten. Ich versuche, nicht auf die Uhr zu schauen. Sie hängt direkt vor meiner Nase.',
   'Noch 6 Minuten. Drei? Ich würde jetzt wirklich gern nach Hause.'
  ];
- popup('Bordfunk / Startfenster',[['suit',status],['radio',lines[done-1]]],[],'Verstanden')
+ popup('Bordfunk / Startfenster',[['suit',status],['radio',lines[done-1]],...(reply?[['enna',reply]]:[])],[],'Verstanden')
 }
 function remember(key,value=true){s[key]=value;ui()}
 function restartRescue(){
@@ -181,7 +181,8 @@ function crewTalk(who){
  if(who==='enna')remember('metEnna');else remember('metJona');
  if(s.metEnna&&s.metJona)complete('s2');
  const lines=who==='enna'?[
-  ['enna',seen('enna')?'Du hast versprochen, mich abzuholen.':'Da bist du ja. Jona wollte mich schon tragen.'],
+  ['enna',seen('supply')?'Du hast da draußen das Ventil aufgedreht, oder? Ich hab endlich aufgehört, auf meine Anzeige zu starren.':
+   seen('enna')?'Du hast versprochen, mich abzuholen.':'Da bist du ja. Jona wollte mich schon tragen.'],
   ['suit','Ich sehe mir erst dein Bein an. Wie kriegen wir dich in die MÖWE, ohne dass du aufstehen musst?'],
   ['enna','Klapp den dritten Sitz um. Da passen die Kufen von deiner Liege rein. Den Griff findest du unterm Sitz.'],
   ['suit','Jona wollte da doch Gepäck unterbringen.'],['enna','Gut, dass ich nicht auf ihn gehört habe.']
@@ -222,7 +223,8 @@ function oxygen(item){
   remove(item);remember('connected');return say('Das Set sitzt. Die Prüftaste leuchtet gelb.')
  }
  if(!s.connected)return say('Der Zeiger rührt sich nicht. Am Anschluss fehlt die Luft für Enna.');
- if(complete('b4'))jonaUpdate('Der Zeiger bleibt im grünen Feld. Enna hat ihre eigene Luft.')
+ if(complete('b4'))jonaUpdate('Der Zeiger bleibt im grünen Feld. Enna hat ihre eigene Luft.',
+  seen('supply')?'Erst die Leitung zur Schleuse und jetzt eine Flasche für mich. Diesmal fliegt die Luft mit.':'Darf ich mal hören? … Ja. Das leise Zischen. Jetzt glaube ich dir, dass wir zu dritt fliegen.')
 }
 function spareBottle(item,v){
  if(seen('b2'))return say('Das Fach ist leer. Die großen Flaschen links bleiben hier.');

@@ -91,7 +91,9 @@ module.exports=function checkVerbs(context,doc){
     }else if(['cover','folded','spareOpen','pumping','a1','b2','b4','c2','c4'].includes(effect)){
      if(effect==='b4'||effect==='c4'){
       assert(doc.dialog.open&&doc.speech.hidden,label);
-      const [title,status,call,ack]=doc.content.children;
+      const [title,status,call,reply]=doc.content.children;
+      const ack=doc.content.children.at(-1);
+      if(effect==='b4')assert.equal(reply.children[0].className,'enna',label);
       assert.equal(title.textContent,'Bordfunk / Startfenster',label);
       assert.match(status.children[1],effect==='b4'?/eigene Luft/:/Schläuche ab/,label);
       assert.equal(call.children[0].className,'radio',label);

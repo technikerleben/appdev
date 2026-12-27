@@ -25,7 +25,8 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 - Im Cockpit und Orbit nehmen die Instrumente den Platz des Inventars ein. In Schleuse B und auf der Brücke funktionieren Ansehen, Ziele und Inventar wieder wie am Boden. Das Flugbuch öffnet sich über die Besatzungsanzeige.
 - Über die Sauerstoffanzeige oder die Taste A öffnet sich das Anzugdisplay. Die Karte wächst beim Erkunden. Das Logbuch merkt sich Entdeckungen, Reparaturen und Entscheidungen.
 - Eine neue Umgebungsmessung kostet 15 % Akku. Wiederholungen sind kostenlos. Kapsel 03 lädt den Akku beim Betreten. Die drei Messungen aus Kapitel I sind optional. Eine Warnung an Sieben oder die Aufzeichnung des Signals hilft beim Flugschreiber. In der Schlucht und im Hangar gibt es je eine weitere lokale Messung.
-- Der Aufstieg von der Absturzstelle kostet 8 % Sauerstoff, das Seil in die Silberschlucht 12 % und der Wracksteg zum Hangartor 6 % je vollständiger Überquerung. Reserveflaschen an Kapsel 07 füllen Luft und Akku auf. Es gibt keinen Echtzeit-Countdown.
+- Zur Hochebene brauchst du 8 % Sauerstoff, in die Silberschlucht weitere 12 %. Am Wracksteg siehst du vor dem Losgehen den Verbrauch und den Rest für die Rückkehr. Der direkte Weg kostet 22 % je Richtung. Der Umweg zum Ventil kostet auf dem Hinweg insgesamt 54 %. Er versorgt die Außenschleuse dauerhaft mit Luft. Beim Betreten füllt sich dort dein Tank. Für den Flug braucht Enna weiterhin ihre eigene Flasche.
+- Der Rückweg zu Kapsel 07 bleibt immer möglich. Dort laden die Reserveflaschen Sauerstoff und Akku auf. Auf dem Steg kannst du jederzeit umkehren. Erst beim Erreichen des anderen Ufers zählen die Kosten. Gespräche, Lesen und Rätsel kosten keine Luft. Auch ohne Tipps bleiben Warnungen aktiv.
 - Die Sprechblase oben aktiviert die deutsche Sprachausgabe des Browsers. Der Lautsprecher schaltet Umgebungsgeräusche und Effekte getrennt davon. Die Texte bleiben lesbar.
 - Im Bordmenü stehen Steuerung und Neustart. Der aktuelle Stand wird im lokalen Browserspeicher unter `letzter-orbit.1` gesichert. Die vorherige Fassung liegt unter `letzter-orbit.1.backup`. Bei einem Konflikt mit einem anderen Tab stoppt das Speichern im älteren Tab. „Stand neu laden“ übernimmt den gespeicherten Stand. Bei einem beschädigten Stand bietet „Spielstand reparieren“ die Sicherung oder einen Neustart an. Erst nach Bestätigung wird das Original unter `letzter-orbit.1.damaged` abgelegt und der aktive Speicherplatz neu geschrieben.
 
@@ -34,6 +35,7 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 - `controls.js` enthält die gemeinsamen Ziel- und Inventartasten sowie die Kameraführung aller Kapitel.
 - `game.js` verwaltet Fortschritt, Szenen, Laufziele, Interaktionen und Speicherung.
 - `settings.js` enthält das gemeinsame Bordmenü, die Einstellungen und die Geräuschsteuerung. Musiktitel können später als `<audio data-music>` eingebunden werden.
+- `oxygen.js` berechnet die Wege am Wracksteg. Alte Spielstände auf dem Steg oder im Wrack behalten den früheren Verbrauch von 6 % je Richtung bis zur Rückkehr an Kapsel 07.
 - `chapter.js` ergänzt die Schauplätze, den Funkverkehr und die Reparaturrätsel des zweiten Kapitels.
 - `rescue.js` steuert die Rettung, die Gespräche und den Sitzplan. `deck.js` zeichnet die Crew, die Liege und die beweglichen Teile im Schiff.
 - `systems.js` enthält Anzugdisplay, Umgebungsmessungen, Logbuch, Kartenansicht und Dialoge mit ARI.

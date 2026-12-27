@@ -15,7 +15,7 @@ function run(checkScene){
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
  const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],activeElement:{tagName:"BODY"},addEventListener(k,fn){if(k==="keydown")this.keydown=fn}},localStorage:{getItem:k=>k==='letzter-orbit.1'?(state||null):settingsStore[k],setItem:(k,v)=>{if(k==='letzter-orbit.1')state=v;else settingsStore[k]=v}},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
  context.location={assign(){assert.fail('Unexpected navigation')}};
- for(const script of ['terrain.js','graphics.js','equipment.js','settings.js','voice.js','systems.js','switchboard.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','cabinet.js','tankstand.js','liege.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ for(const script of ['terrain.js','graphics.js','equipment.js','settings.js','voice.js','systems.js','switchboard.js','oxygen.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','cabinet.js','tankstand.js','liege.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  if(checkScene)return checkScene(context,doc);
  const play=(...keys)=>{
  for(const id of keys){
@@ -61,7 +61,7 @@ click('out','ridge','relay','In die Silberschlucht absteigen','Seil aushaken','s
 assert(click().chapter2);assert.equal(click().air,80);
 click('beacon','Takt 4 · Pause','tool','beacon','tool','plate');
 assert(click().bag.includes('core')&&click().bag.includes('cable'));
-assert.equal(click('cross','gate','core','cockpit','power').room,'hangar');
+assert.equal(click('cross','Direkt zum Hangar','gate','core','cockpit','power').room,'hangar');
 assert(!click().installed&&!click.doc.dialog.open);
 click('cable','engine','power');
 const powerPart=cls=>click.doc.content.children.find(x=>x.className===cls);
@@ -105,28 +105,85 @@ click('ari','Was sagen die Messungen?','Warne Sieben vor dem Abstieg.','Funk bee
 assert(click().unlocked);
 state=JSON.stringify({...old,room:'ridge',air:31});click=run();assert.equal(click('down').room,'ridge');
 state=JSON.stringify({...old,room:'ridge',air:32});click=run();
-assert.equal(click('down','Seil aushaken','cross','gate','leave','bank','climb','cross').room,'canyon');
-assert.equal(click().air,8);
-assert.equal(click('tanks').air,100);
+assert.equal(click('down','Seil aushaken','cross').room,'canyon');
+assert.equal(click().air,20);
+assert.equal(click('Zu den Reserveflaschen').air,100);
 click('beacon','Takt 1');assert(!click().unlocked);
-click('beacon','Takt 4','tool','beacon','tool','plate','cross','gate','cable','engine','power','Kühlung','Druckpumpe','Druckpumpe','Navigation','Zum Hangar','core','shuttle','terminal','Startzeit berechnen');
+click('beacon','Takt 4','tool','beacon','tool','plate','cross','Direkt zum Hangar','gate','cable','engine','power','Kühlung','Druckpumpe','Druckpumpe','Navigation','Zum Hangar','core','shuttle','terminal','Startzeit berechnen');
 assert(click().plotted);assert.equal(click().bag.length,2);
 click('Weiter erkunden','leave','bank','scanner','beacon','climb','back','pod');
 assert(click().log.includes('pulse'));assert.equal(click().air,100);
 click('menu','Ganzes Spiel neu starten','Neu starten');assert(!click().done&&!click().checkpoint);
 console.log('Warning, 0 optional scans, O2 locks and recovery, backtracking and reset OK');
-state=savedWait;click=run();click('out','ridge','down','Seil aushaken','cross');
+state=savedWait;click=run();click('out','ridge','down','Seil aushaken','cross','Direkt zum Hangar');
 assert.equal(click().room,'bridge');let air=click().air;
 click=run();assert.equal(click('bank').air,air);
-click('cross','stats','Karte','Scanner','Umgebung scannen  ·  15 %');
-assert(click().log.includes('hull'));click=run();assert.equal(click('gate').air,air-6);
-assert.equal(click('leave','gate').air,air-6);
-click('leave');click=run();assert.equal(click('bank').air,air-12);
+click('cross','Direkt zum Hangar','stats','Karte','Scanner','Umgebung scannen  ·  15 %');
+assert(click().log.includes('hull'));click=run();assert.equal(click('gate').air,air-22);
+assert.equal(click('leave','gate').air,air-22);
+click('leave');click=run();assert.equal(click('bank').air,air-44);
 assert.equal(click('climb').room,'ridge');
-assert.equal(click('down').air,air-36);
+assert.equal(click('down').air,air-56);assert.equal(click().room,'ridge');
+assert.equal(click('back','pod','out','ridge','down').air,80);
 state=JSON.stringify({...old,room:'hangar',air:6,chapter2:true,log:['canyon','hangar']});
 click=run();assert.equal(click('leave','bank','tanks').air,100);
 console.log('Bridge: reserve, reversal, reload midway both ways, winch, old hangar save OK')
+// Cost is committed only at the opposite bank, including after a saved detour.
+state=savedWait;click=run();click('out','ridge','down','Seil aushaken','beacon','Takt 4 · Pause','tool','beacon','tool','plate');
+const atBridge=JSON.parse(state);
+run(context=>{
+ for(let tank=0;tank<=100;tank++)for(const detour of [false,true]){
+  const budget=vm.runInContext('airBudget('+tank+','+detour+')',context);
+  assert.equal(budget.margin>=0,tank>=(detour?76:44));
+  assert.equal(budget.left,tank-(detour?54:22));
+  if(budget.margin>=0)assert(budget.left>=22)
+ }
+});
+for(const air of [43,44,75,76]){
+ state=JSON.stringify({...atBridge,air});click=run();
+ click('cross');
+ const [direct,detour]=click.doc.content.children[2].children;
+ assert.equal(direct.children.at(-1).disabled,air<44);
+ assert.equal(detour.children.at(-1).disabled,air<76);
+ if(air===43||air===75){
+  click(air===43?'Direkt zum Hangar':'Leitung öffnen');
+  assert.equal(click().room,'canyon');assert.equal(click().air,air);
+  assert.equal(click('Zurück','cross','Zu den Reserveflaschen').air,100)
+ }else{
+  click(air===44?'Direkt zum Hangar':'Leitung öffnen','gate');
+  assert.equal(click().air,22);
+  assert.equal(click.doc.stats.dataset.low,'true');
+  assert.equal(click('leave','bank','tanks').air,100)
+ }
+}
+state=JSON.stringify(atBridge);click=run();
+click('menu','Mit Tipps','Weiterspielen','cross','Leitung öffnen');
+assert.equal(click().air,80);
+click=run();click('stats','Karte','Logbuch','×','bank');
+assert.equal(click().air,80);assert(!click().log.includes('supply'));
+click('cross','Leitung öffnen');click=run();click('gate');
+assert.equal(click().air,26);assert(click().log.includes('supply'));
+assert.deepEqual(click().bag,atBridge.bag);
+const viaValve=state;
+click('leave','gate','leave');click=run();click('bank');
+assert.equal(click().air,4);assert.match(click.doc.speech.textContent,/4 %.*auftanken/);
+assert.equal(click('cross','Zu den Reserveflaschen','cross','gate').air,78);
+assert.equal(click().log.filter(id=>id==='supply').length,1);
+state=viaValve;click=run();
+click('cable','engine','power','Kühlung','Druckpumpe','Druckpumpe','Navigation','Zum Hangar','core','shuttle','terminal','Startzeit berechnen','Weiter erkunden');
+assert.equal(click().air,26);
+click('wheel','Handrad drehen','patient');assert.equal(click().air,100);
+assert.match(click.doc.content.children[1].children[1],/Ventil/);
+assert(!click().log.includes('b2')&&!click().log.includes('b4'));
+click('Weiter','tohangar','leave','bank','cross','gate','wheel');assert.equal(click().air,100);
+click('menu','Kapitel neu starten','Neu starten');
+assert.equal(click().air,26);assert(click().log.includes('supply'));
+delete settingsStore['letzter-orbit.options.v1'];
+state=JSON.stringify({...atBridge,room:'bridge',bridgeFrom:'canyon',air:12});
+click=run();assert.equal(click('gate').air,6);
+click=run();assert.equal(click('leave','bank','tanks').air,100);
+click('cross','Direkt zum Hangar','gate');assert.equal(click().air,78);
+console.log('O2: both routes, all tank levels, no hints, reversal, reload, refill, dialogue, legacy bridge and restart OK');
 // An existing chapter II save predates the new compartment flag.
 const legacyStart=JSON.parse(atStart);delete legacyStart.spareOpen;
 state=JSON.stringify(legacyStart);click=run();assert.equal(click().spareOpen,false);
@@ -169,7 +226,7 @@ check('c2');check('a1');check('b1');check('a2');
 click('leave','bank','spare');assert(click().spareOpen&&!click().bag.includes('bottle'));
 click=run();click('take','spare','tanks');
 assert.equal(click().bag.length,6);
-click=run();click('bottle','reg','cross','gate','pack','port');assert(click().connected&&!click().bag.includes('pack'));
+click=run();click('bottle','reg','cross','Direkt zum Hangar','gate','pack','port');assert(click().connected&&!click().bag.includes('pack'));
 const beforeBranches=state;
 // The panel can also operate the same latch directly, including after reloads.
 click=run();click('wheel','tohall','toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zurück · –','Test');
@@ -251,7 +308,7 @@ click('cabExit','tool','belt','link','fuse','turnFuse','socket','checkPower','ca
 click('toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','Tankstand verlassen');
 assert(!click().log.includes('c3'));
 click('tohall','tolock','tohangar','scanner','stern','hold','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','bed','Beinschiene','Polster','Haltegriff','Fußende','Zur Schleuse schieben','patient','Gemeinsam zur MÖWE','Verstanden');
-check('a4');click('lift','Weiter','leave','bank','spare','spare','tanks','cross','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','Tankstand verlassen','lever','lever','Verstanden','tohall','tolock','tohangar','pack','port','port','Verstanden','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
+check('a4');click('lift','Weiter','leave','bank','spare','spare','tanks','cross','Direkt zum Hangar','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','Tankstand verlassen','lever','lever','Verstanden','tohall','tolock','tohangar','pack','port','port','Verstanden','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
 check('e2');console.log('Full Chapter III with compact actions, hints =',hints,'OK');
 click('Ans Steuer');assert.equal(click().flight.room,'pit');
 }
@@ -352,6 +409,11 @@ click=run();assert.equal(click().log.filter(id=>id==='a0').length,1);
 click('lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
 check('e2');
 console.log('Chapter III: examination, consent and migration before and after transfer OK');
+// The extra supply never replaces the bottle and changes Enna's reply.
+const supplied=JSON.parse(beforeBranches);supplied.log.push('supply');
+state=JSON.stringify(supplied);click=run();click('push','port');
+assert.match(click.doc.content.children[3].children[1],/Leitung zur Schleuse/);
+assert.equal(click().air,supplied.air);check('b4');
 // All three tasks can start in the hangar with the oxygen set already attached.
 const branches={
  a:['wheel','use','patient','Bein ansehen','bandage','toes','Ansehen','askEnna','tool','bandage','examExit','tohall','tomed','rail','bed','Fußende','Beinschiene','Polster','Zurück','push','bed','patient','Gemeinsam zur MÖWE'],
@@ -407,7 +469,7 @@ run((context,doc)=>{
 });
 
 state='';
-click=run();click('menu','Mit Tipps','Weiterspielen','tool','hose','pod','An die Arbeit','hose','pump','box','scanner','radar','out','cord','rod','@cord','ridge','boom','relay','relay','43,6 MHz','Weiter erkunden','down','Seil aushaken','beacon','Takt 4','tool','beacon','tool','plate','cross','gate','cable','engine','power');
+click=run();click('menu','Mit Tipps','Weiterspielen','tool','hose','pod','An die Arbeit','hose','pump','box','scanner','radar','out','cord','rod','@cord','ridge','boom','relay','relay','43,6 MHz','Weiter erkunden','down','Seil aushaken','beacon','Takt 4','tool','beacon','tool','plate','cross','Direkt zum Hangar','gate','cable','engine','power');
 assert(!powerPart('powerFoot').children.some(b=>b.textContent==='ARI fragen'));
 assert.doesNotMatch(powerMessage(),/Kühlung|Pumpe|Navigation/);
 click('Kühlung','Druckpumpe','Druckpumpe','Navigation','Zum Hangar','core','shuttle','terminal','Startzeit berechnen');
@@ -440,7 +502,7 @@ console.log('Board: disable while showing targets, Space, reload, scanner, log, 
 
 // Review regressions. Use separate game contexts with the same browser storage.
 state=clearance;
-click=run();click('tohangar','leave','bank','climb','back','pod');
+click=run();click('tohangar','leave','bank','tanks','climb','back','pod');
 assert.equal(click().room,'pod');
 run((context,doc)=>{
  const ev=code=>vm.runInContext(code,context);
@@ -452,7 +514,7 @@ run((context,doc)=>{
  ev('takeControls()');assert(!ev('flight||s.flight'));
  assert.match(ev('rescueGoal()'),/Cockpit/)
 });
-click=run();click('out','ridge','down','cross','gate','cockpit','menu','Ans Steuer');
+click=run();click('out','ridge','down','cross','Direkt zum Hangar','gate','cockpit','menu','Ans Steuer');
 assert.equal(click().flight.room,'pit');
 console.log('Startfreigabe: no remote boarding, return to cockpit OK');
 

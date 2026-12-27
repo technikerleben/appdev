@@ -31,7 +31,7 @@ Die Werte sind eine gestalterische Einschätzung vor den Überarbeitungen. Die a
 | Priorität | Ursprünglicher Befund | Stand in dieser Fassung |
 | --- | --- | --- |
 | Hoch | Ennas Verband ließ sich ohne ausreichende Untersuchung lösen. | **Umgesetzt.** Der Sanitäter untersucht die Befestigung des Verbands, prüft die Zehen durch Anschauen oder einen Drucktest und fragt Enna, was sie spürt. Das Logbuch merkt sich die Befunde. |
-| Hoch | Der eigene Sauerstoff beeinflusst den normalen Lösungsweg kaum. | **Offen.** Nach dem Auffüllen in Kapsel 03 bleiben auf dem direkten Weg zum Hangar 74 %. Ein weiterer Hin- und Rückweg über den Steg kostet zusammen 12 %. Selbst mit 62 % ist der Start möglich. Ennas Flasche ist ein separates Rätsel. |
+| Hoch | Der eigene Sauerstoff beeinflusst den normalen Lösungsweg kaum. | **Umgesetzt, Balance offen.** Früher blieben beim ersten Besuch im Hangar 74 % und bei der Startfreigabe noch 62 %. Jetzt zeigt die Wegwahl an Kapsel 07 den Verbrauch und sichert den Rückweg. Der Umweg zum Ventil öffnet eine weitere Sauerstoffquelle. Enna reagiert darauf. |
 | Hoch | Nach der Startfreigabe ließ sich das Cockpit von einem beliebigen Ort aus übernehmen. | **Umgesetzt.** „Ans Steuer“ setzt das Cockpit voraus. Auch ein wiederholter Abschlussdialog im Logbuch überspringt den Rückweg nicht mehr. |
 | Hoch | Ein älterer Tab konnte neuere Fortschritte überschreiben. Ein beschädigter Stand oder ein alter Vorschauflug konnte den Einstieg verändern. | **Umgesetzt.** Vor dem Speichern wird der zuletzt gelesene Stand verglichen. Bei Konflikten stoppt der Tab seine Schreibzugriffe. Beschädigte Daten bleiben bis zur Bestätigung erhalten. Eine alte Flugvorschau wird nur bei leerem Hauptspeicherplatz übernommen. |
 | Mittel | Im Modus „Ohne Tipps“ konnte Jona die Schaltfolge verraten. | **Umgesetzt.** Der Funkdialog berücksichtigt die Einstellung. Schalter, Leistungsanzeige und Druck geben weiterhin Rückmeldung über die eigenen Versuche. |
@@ -48,12 +48,24 @@ Die Werte sind eine gestalterische Einschätzung vor den Überarbeitungen. Die a
 - **Tankstand** verbindet die Pfeile am Heck mit zwei Ventilen. Die Lichtspur zeigt beim Test den Fehler. Erst nach dem Tanken werden die Schläuche gelöst.
 - **Rettungsliege** nimmt Griff und Schiene in beiden Reihenfolgen an. Das erste Teil bleibt montiert. Erst mit beiden Teilen lösen sich die Bremsen.
 
+### Sauerstoff am Wracksteg
+
+Bei der Ankunft an Kapsel 07 sind auf dem üblichen Weg 80 % im Tank. Wer vor dem Steg auffüllt, kann mit 100 % losgehen.
+
+| Weg mit 80 % | Verbrauch bis zum Hangar | Im Hangar | Zurück an Kapsel 07 |
+| --- | ---: | ---: | ---: |
+| Direkt | 22 % | 58 % | 36 % |
+| Ventil öffnen und sofort zurück | 54 % | 26 % | 4 % |
+| Ventil öffnen, in der Schleuse auffüllen und zurück | 54 % | 26 % | 78 % |
+
+Ohne Auffüllen reichen die 36 % nach dem direkten Weg für die nächste sichere Überquerung nicht mehr. Die Leitung füllt nur den Anzug. Ennas Flasche für den Flug bleibt eine eigene Aufgabe. Wer auf dem Steg umkehrt, verbraucht keine Luft und öffnet kein Ventil. Die Wahl bleibt auch beim Neuladen auf dem Steg erhalten.
+
 ## Was als Nächstes zählt
 
 Die folgenden Vorschläge sind noch nicht umgesetzt. Vor einem fünften Kapitel sollten die vier vorhandenen Kapitel im gesamten Ablauf überzeugen.
 
 1. **Rätsel im Zusammenhang testen.** Eine Person ohne Vorwissen spielt ohne Tipps. Bei jeder Sackgasse festhalten, was sie beobachtet hat, welche Schlussfolgerung sie gezogen hat und warum die Aktion scheiterte. Ein fehlender Hinweis und eine zu kleine Klickfläche brauchen unterschiedliche Korrekturen.
-2. **Sauerstoff und Sanitäterrolle aufwerten.** Als nächsten Entwurf eine Entscheidung an Kapsel 07 erproben, bei der ein geplanter Umweg oder eine zusätzliche Rettungsaufgabe die Reserve tatsächlich verändert. Vorher Kosten und einen sicheren Rückweg erkennbar machen. Lesen, Nachdenken und Gespräche sollen keine Luft kosten. Ennas Reaktion auf die Versorgung sollte im weiteren Verlauf noch einmal eine Rolle spielen.
+2. **Sauerstoff im Spieltest beobachten.** Verstehen Spieler vor dem Aufbruch, wie viel Luft für den Rückweg bleibt? Entscheiden sie sich bewusst für die Schleuse oder klicken sie routinemäßig auf die Reserveflaschen? Prüfen, ob Ennas Reaktion den Unterschied zwischen der Versorgung im Wrack und der Flasche für den Flug deutlich macht.
 3. **Kharon IV ein Geheimnis geben.** Die Leuchtpflanzen reagieren auf Schritte, die Pilze zeigen einen Takt. Was beobachten die drei, wenn der Sender längst abgeschaltet ist? Eine optionale Messung könnte eine spätere Szene auf der ALBATROS verändern.
 4. **Jona und Enna eigene Positionen geben.** Etwa Jona, der sofort abfliegen will, und Enna, die eine letzte Messung sichern möchte. Eine frühere Entscheidung sollte später in einem Gespräch oder im Flugbuch wiederkehren. Die Rettung muss auf beiden Wegen möglich bleiben.
 5. **Atmosphäre und Inszenierung abrunden.** Geräusche von Kapsel, Schlucht, Hangar und Krankenstation deutlicher unterscheiden. Musik gezielt einsetzen und Sprache verständlich halten. Bestehende Lautstärkeregler und überspringbare Sequenzen erhalten.
@@ -77,6 +89,7 @@ Der Rätselbaum prüft 404 Zustände mit 1.378 Übergängen und 3.437.280 mögli
 
 ### Noch manuell zu prüfen
 
+- [ ] Am Steg beide Wege mit und ohne Tipps ausprobieren. Unterwegs umkehren, neu laden und die Rückkehr mit knappem Vorrat prüfen. Sind die Wege und die Reserve auch im Hochformat lesbar?
 - [ ] Auf einem Smartphone im Quer- und Hochformat alle fünf Nahaufnahmen bedienen. Bei der Liege Tippen und Ziehen getrennt prüfen.
 - [ ] Im Browser einen Testspielstand in zwei Tabs öffnen. Im ersten weiterkommen und dann im zweiten handeln. Der zweite muss warnen. Nach dem Neuladen muss der neuere Stand erhalten sein.
 - [ ] Mit einem separaten Testprofil die Wiederherstellung aus einer Sicherung und den Abbruch des Dialogs prüfen.

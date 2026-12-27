@@ -113,7 +113,7 @@ function panel(tab='status'){
    const row=element('div',gauges,'report',name);element('span',row,ok?'ok':'fault',ok?a:b)
   }
   if(prefs.hints)note('Auftrag',objective());
-  note('Versorgung',s.chapter2?'Aufstieg zur Hochebene 12 %, weiter zur Absturzstelle 8 %. Der Steg zum Hangar kostet 6 % je Richtung. Vorräte an Kapsel 07 und in Kapsel 03.':'Der Weg zur Hochebene kostet je Richtung 8 % Sauerstoff. In Kapsel 03 lädt der Akku automatisch.'+(s.pump?' Dort füllt sich auch der Tank.':''))
+  note('Versorgung',s.chapter2?'Aufstieg zur Hochebene 12 %, weiter zur Absturzstelle 8 %. '+airMap()+' Vorräte an Kapsel 07 und in Kapsel 03.':'Der Weg zur Hochebene kostet je Richtung 8 % Sauerstoff. In Kapsel 03 lädt der Akku automatisch.'+(s.pump?' Dort füllt sich auch der Tank.':''))
  }else if(tab==='map'){
   const chart=element('canvas',body,'chart');chart.width=680;chart.height=235;
   drawMap(chart);
@@ -125,7 +125,7 @@ function panel(tab='status'){
   }
   if(s.done)note((s.room==='canyon'?'Hier · ':'')+'Silberschlucht','12 % vom Funkmast aus. Sauerstoff und Strom an Kapsel 07.');
   if(s.chapter2){
-   note((s.room==='bridge'?'Hier · ':'')+'Wracksteg','Von Kapsel 07 nach Osten, dann über dem Fluss bergauf. 6 % je Überquerung.');
+   note((s.room==='bridge'?'Hier · ':'')+'Wracksteg','Von Kapsel 07 nach Osten, dann über dem Fluss bergauf. '+airMap());
    note((s.room==='hangar'?'Hier · ':'')+'Hangar','Durch das offene Tor am oberen Ende des Stegs.')
   }
   if(s.plotted)note('Weg ins Wrack','Hangar rechts → Außenschleuse → Versorgungsflur. Links zur Krankenstation, rechts zum Maschinenraum. Aus dem Flur geht es unten zurück.');

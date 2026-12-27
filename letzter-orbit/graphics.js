@@ -307,7 +307,10 @@ function render(s,p,t){
  if(decks[room])drawDeck(g,s,p,t,glow,lamp);
  else if(room==='bridge'){
   for(const [x,y] of [[134,157],[184,149],[231,142],[274,136],[314,131],[354,125],[390,119]]){
-   glow(x,y,7,'#ff9126',.4+.22*Math.sin(3*a-x*.03))
+   const supply=s.log.includes('supply'),valve=s.bridgeRoute==='valve';
+   const color=supply?aqua:valve?'#ffe263':'#ff9126';
+   glow(x,y,valve?10:7,color,.4+.22*Math.sin(3*a-x*.03));
+   if(supply||valve){g.fillStyle=color;g.fillRect(x-1.5,y-1,3,2)}
   }
   for(const x of [394,426])glow(x,x===394?57:52,9,aqua,.38+.1*Math.cos(4*a));
   for(let i=0;i<21;i++){

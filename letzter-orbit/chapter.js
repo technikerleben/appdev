@@ -38,7 +38,7 @@ function chapterObjects(){
   obj('bank','Silberschlucht',[0,141,42,42],24,'go','Hier liegt das freie Ende des Ladestegs auf. Links geht es zurück zu Kapsel 07.','exit left'),
   obj('falls','Silberfluss',[106,59,142,58],177,'look','Von der Hochebene sah der Fluss so schmal aus. Jetzt spüre ich die Gischt am Visier.'),
   obj('hull','Hangar der KEPLER',[301,12,63,76],326,'look','Der Hangar steckt im Fels. Zum Glück reicht die Laderampe über den Fluss.'),
-  obj('gate','Hangartor',[370,44,80,61],420,'go','Durch das aufgerissene Frachttor sehe ich das Heck einer Landefähre.','exit gate')];
+  obj('gate',s.bridgeRoute==='valve'&&s.bridgeFrom==='canyon'?'Ventil öffnen und zum Hangar':'Hangartor',[370,44,80,61],420,'go','Durch das aufgerissene Frachttor sehe ich das Heck einer Landefähre.','exit gate')];
  if(s.room==='canyon')return [
   obj('climb','Hochebene',[0,8,42,158],32,'go','Ein Sicherungsseil mit automatischer Winde. Der Aufstieg kostet 12 % Sauerstoff.','exit up'),
   obj('seven','Kapsel 07',[81,44,96,112],165,'use','Unten an der Luke blinkt der Funkhörer. Die Spuren zweier Menschen führen zum Steg. Eine Spur schleift.'),
@@ -48,9 +48,9 @@ function chapterObjects(){
    s.unlocked?'Der Schreiber ist entriegelt.': 'Ein Ortungssender der KEPLER. Die Lampe blinkt dreimal, dann bleibt sie einen Takt dunkel.'),
   obj('plate','Lose Abdeckung',[405,116,55,40],415,'look',has('cable')||s.grounded?'Nur noch verbogenes Blech.':'Unter der Abdeckung ist ein geflochtenes Kupferband verschraubt.'),
   ...(!seen('s4')?[obj('reserve','Notfach unter der Rampe',[125,134,41,27],192,'look','Ein Dreieck. Der elektrische Verschluss hat keinen Strom.')]:[]),
-  obj('cross','Wracksteg',[442,155,38,38],454,'go','Hinter den Platten beginnt ein Metallsteg. Er führt über den Fluss.','exit')];
+  obj('cross','Wracksteg',[442,155,38,38],454,'go','Hinter den Platten geht es zum Hangar. '+airMap(),'exit')];
  return [
-  obj('leave','Wracksteg',[0,146,34,46],28,'go','Durch das offene Tor hinaus auf den Ladesteg.','exit left'),
+  obj('leave','Wracksteg',[0,146,34,46],28,'go','Über den Steg erreiche ich Kapsel 07. Das kostet '+bridgeCost()+' % Sauerstoff.','exit left'),
   obj('terminal','Hangarcomputer',[40,87,49,60],96,'use','Der grüne Bildschirm hat eine eigene Batterie.'),
   obj('engine','Triebwerk',[96,66,62,54],124,'look',s.grounded?'Das Kupferband sitzt fest.':'Zwischen den Schrauben sprühen Funken. Da hing mal ein Kupferband.'),
   obj('shuttle','Landefähre MÖWE',[159,86,188,51],212,'look','Enna hat einen kleinen Vogel auf die Tragfläche gemalt. Die MÖWE. Sie hat es tatsächlich geschafft.'),
@@ -74,19 +74,6 @@ function descend(){
  rideCable(false,()=>{
   if(first)popup(chapterTitle,'Silberschlucht · 180 Meter unter dem Funkmast|Das Seil schwingt noch. Vor der Kapsel liegen zwei Paar Fußspuren. Daneben im Staub eine Nachricht, mit einem Handschuh geschrieben.|„Drei, hör den Funk ab.“',[],'Seil aushaken')
  })
-}
-// Charge for a full crossing only. A detour back to the same bank is free.
-function approach(from){
- const uphill=from==='canyon';
- s.bridgeFrom=from;
- enter('bridge',uphill?40:405,uphill?1:-1,uphill?'Da oben steckt der Hangar im Fels. Über die Rampe komme ich direkt zum Tor.':'Die Rampe führt hinunter zu Kapsel 07.')
-}
-function finishBridge(to){
- const crossed=s.bridgeFrom!==to;
- if(crossed)s.air-=6;
- delete s.bridgeFrom;
- if(to==='canyon')return enter('canyon',428,-1);
- enter('hangar',39,1,'Die MÖWE! Ich erkenne den kleinen Vogel, den Enna auf die Tragfläche gemalt hat.')
 }
 function sevenRadio(){
  if(seen('s1'))return popup('Kapsel 07 / Funk',crewLocation(),crewHelpOptions(),'Funk beenden');
@@ -186,10 +173,7 @@ function secondAction(id,v,item){
   if(s.air<20)return say(prefs.hints?'Für den Weg zurück zu Kapsel 03 brauchst du 20 %. Fülle den Tank an Kapsel 07.':'Der Rückweg kostet 20 % Sauerstoff.',prefs.hints);
   person.face=1;
   return rideCable(true,()=>{s.air-=12;enter('ridge',440,-1)})}
- if(id==='cross'){
-  if(s.air<12)return say(prefs.hints?'Ich brauche 12 % für den Hin- und Rückweg. An Kapsel 07 hängen Reserveflaschen.':'Ich brauche 12 % für den Hin- und Rückweg.',prefs.hints);
-  return approach('canyon')
- }
+ if(id==='cross')return planCrossing();
  if(id==='leave')return approach('hangar');
  if(id==='gate')return finishBridge('hangar');
  if(id==='bank')return finishBridge('canyon');
