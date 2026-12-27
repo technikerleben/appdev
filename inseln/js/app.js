@@ -1,6 +1,7 @@
 import * as D from './daten.js';
 import * as M from './modell.js';
 import { lehre, KAPITEL } from './lehre.js';
+import { TIPPS, tippMit, faellig, merke as merkeTipp, nachlesbar, nochOffen } from './tipps.js';
 import { zeichneInsel, zeichneKarte, kartenlage, schiffsort, SB, SH, BODEN, KB, KH } from './szene.js';
 import { zeichen, uebernehme } from './zeichen.js';
 import { bereit } from './bilder.js';
@@ -61,7 +62,7 @@ function schaueZu(l) {
 function fuehre() { // setzt den Rahmen um die nächste Stelle, nach jedem Neuzeichnen
   if (ansicht === 'tannhorn' && s.lehre) s.lehre.offen = true;
   let l = lehrstand(); schaueZu(l);
-  if (l?.fertig) { if (!blatt) { const k = s.lehre.kapitel; s.lehre = KAPITEL[k + 1] ? { kapitel: k + 1, offen: true } : null; spiel('fest'); zeige({ art: 'kapitel', k }); sichern(); } l = null; }
+  if (l?.fertig) { if (!blatt) { const k = s.lehre.kapitel; s.lehre = KAPITEL[k + 1] ? { kapitel: k + 1, offen: true } : null; if (!s.lehre) s.tipps.naechster = s.t + 20; spiel('fest'); zeige({ art: 'kapitel', k }); sichern(); } l = null; }
   let el = l?.ziel ? (blatt ? $('blatt') : $('spiel')).querySelector(`[data-a="${l.ziel}"]`) : null;
   if (el?.classList.contains('stelle') && !$('hoehe').hidden) { // Bauplatz weggeschoben: erst zurückschieben
     const a = el.getBoundingClientRect(), b = $('sicht').getBoundingClientRect();
@@ -72,6 +73,17 @@ function fuehre() { // setzt den Rahmen um die nächste Stelle, nach jedem Neuze
   const neu = l ? `${blatt?.art}|${l.ziel}` : '';
   if (neu !== lehrziel) { lehrziel = neu; if (blatt) el?.scrollIntoView({ block: 'nearest' }); $('ansage').textContent = l?.satz || ''; }
 }
+
+// Tipps bei Gelegenheit: stehen eine Weile in der Auftragsleiste, danach im Menü unter Nachschlagen
+let tippJetzt = null, tippBis = 0;
+const TIPP_DAUER = 45000;
+function pruefeTipps() {
+  if (tippJetzt && performance.now() > tippBis) tippJetzt = null;
+  if (tippJetzt || blatt || !tempo) return;
+  const t = faellig(s); if (!t) return;
+  merkeTipp(s, t.id); tippJetzt = t; tippBis = performance.now() + TIPP_DAUER; $('ansage').textContent = `Tipp von Gesche: ${t.titel}`; sichern();
+}
+const absaetze = (t) => (t.stichpunkte ? `<p>${t.text[0]}</p><ul>${t.text.slice(1).map((x) => `<li>${x}</li>`).join('')}</ul>` : t.text.map((x) => `<p>${x}</p>`).join(''));
 
 let meldeUhr = 0; const schlange = [];
 function melde(text) { if (schlange.length < 3 && schlange.at(-1) !== text) schlange.push(text); if (!meldeUhr) naechsteMeldung(); }
@@ -147,8 +159,8 @@ function anzeige() {
     return `<button type="button" class="ware ${k}" data-a="gut:${g}" aria-label="${GUETER[g].name}: ${n} ${t}">${zeichen(g, 24)}${n}</button>`;
   }).join(''));
   const a = M.AUFTRAEGE[s.auftrag];
-  const l = lehrstand(), fuehrt = !!l && !l.fertig; $('auftrag').classList.toggle('lehrt', fuehrt);
-  setze($('auftrag'), fuehrt ? `<span>Kapitel ${l.kapitel}, Schritt ${l.nr} von ${l.von}</span><b>${l.satz || l.titel}</b>` : a ? `<b>${a.titel}</b><span>Wie geht das?</span>` : '<b>Der Leuchtturm brennt. Alles Weitere ist Kür.</b>');
+  const l = lehrstand(), fuehrt = !!l && !l.fertig; $('auftrag').classList.toggle('lehrt', fuehrt); pruefeTipps(); $('auftrag').classList.toggle('tipp', !fuehrt && !!tippJetzt);
+  setze($('auftrag'), fuehrt ? `<span>Kapitel ${l.kapitel}, Schritt ${l.nr} von ${l.von}</span><b>${l.satz || l.titel}</b>` : tippJetzt ? `<b>${tippJetzt.titel}</b><span>Gesches Tipp</span>` : a ? `<b>${a.titel}</b><span>Wie geht das?</span>` : '<b>Der Leuchtturm brennt. Alles Weitere ist Kür.</b>');
   setze($('wahl'), [...INSEL_IDS, 'karte'].map((id) => `<button type="button" data-a="geh:${id}" aria-current="${id === ansicht}" class="${id !== 'karte' && !s.inseln[id].besiedelt ? 'fremd' : ''}">${id === 'karte' ? 'Seekarte' : INSELN[id].name}${id === 'karte' ? '' : `<span class="merker">${M.warnungen(s, id).slice(0, 2).map((w) => `<span class="${w.art}">${warnbild(w, 16)}<span class="nurvorlesen">${WARNTEXT(w)}</span></span>`).join('')}</span>`}${s.schiff.ort === id ? '<i class="hierschiff" title="Schiff liegt hier"></i>' : ''}</button>`).join(''));
   stellen(); if (blatt) blattNeu(); fuehre(); meldeMangel();
 }
@@ -275,10 +287,16 @@ const BLATT = {
     const a = M.AUFTRAEGE[s.auftrag]; return a ? kopf(a.titel) + `<p>${a.tipp}</p><p class="leise">Gesche, Hafenmeisterin. Auftrag ${s.auftrag + 1} von ${M.AUFTRAEGE.length}, und nein, es eilt nicht.</p>` : kopf('Alles erledigt') + '<p>Gesche sitzt am Kai und trinkt Tee. Du darfst weiterbauen.</p>'; },
   menue() {
     const sw = (a, t, an) => `<button type="button" class="schalter" data-a="${a}" aria-pressed="${an}">${t}<b>${an ? 'an' : 'aus'}</b></button>`;
-    return kopf('Menü') + sw('klang', 'Klänge', ton.klang) + sw('musik', 'Musik', ton.musik) + `<h3>So geht es</h3><p>Keine Insel hat alles. Tippe auf freie Plätze zum Bauen, auf Waren oben für Engpässe und wische zur Seite für die nächste Insel. Verlieren kann man nicht, Mangel kostet nur Zeit.</p><p class="leise">Der Spielstand liegt nur in diesem Browser. Ist die Seite nicht im Bild, steht die Zeit still.</p>` + (lehrstand() ? knopf('lehreaus', 'Führung beenden', { ok: true }, '', 'zwei') : '') + knopf('neu', sicher === 'neu' ? 'Ja, alles löschen und neu anfangen' : 'Neues Spiel', { ok: true }, '', sicher === 'neu' ? 'warn' : 'zwei');
+    return kopf('Menü') + sw('klang', 'Klänge', ton.klang) + sw('musik', 'Musik', ton.musik) + sw('tipps', 'Gesches Tipps', s.tipps.an) + `<h3>So geht es</h3><p>Keine Insel hat alles. Tippe auf freie Plätze zum Bauen, auf Waren oben für Engpässe und wische zur Seite für die nächste Insel. Verlieren kann man nicht, Mangel kostet nur Zeit.</p><p class="leise">Der Spielstand liegt nur in diesem Browser. Ist die Seite nicht im Bild, steht die Zeit still.</p>` + knopf('buch', 'Nachschlagen', { ok: true }, '', 'zwei') + (lehrstand() ? knopf('lehreaus', 'Führung beenden', { ok: true }, '', 'zwei') : '') + knopf('neu', sicher === 'neu' ? 'Ja, alles löschen und neu anfangen' : 'Neues Spiel', { ok: true }, '', sicher === 'neu' ? 'warn' : 'zwei');
   },
   fremd: () => `<div class="titel"><h2 id="blatttitel">Woanders geöffnet</h2></div><p>Drei Küsten läuft schon in einem anderen Tab. Damit nichts überschrieben wird, ruht das Spiel hier.</p>` + knopf('hier', 'Hier weiterspielen'),
   start: () => kopf('Drei Küsten') + '<p>Drei steile Inseln, ein Schiff, und keine Insel hat alles. Tannhorn hat Holz und Fisch, aber keinen Stein. Den Rest findest du übers Wasser.</p><p>Lass dir Zeit. Hier geht niemand pleite.</p><p class="leise">Gesche, Hafenmeisterin</p>' + knopf('lehrean', 'Zeig mir alles', { ok: true }, '<span class="grund">Ich führe dich durch die ersten Schritte.</span>') + knopf('lehreaus', 'Ich kenne mich aus', { ok: true }, '', 'zwei'),
+  tipp({ id }) { const t = tippMit(id), wo = t.wo(s); return kopf(t.titel) + absaetze(t) + '<p class="leise">Gesche, Hafenmeisterin. Nachlesen kannst du das im Menü.</p>' + (wo ? knopf(wo, 'Hinsehen') : '') + knopf('zu', 'Danke', { ok: true }, '', wo ? 'zwei' : ''); },
+  buch() {
+    const eintrag = (titel, html) => `<details><summary>${titel}</summary>${html}</details>`, bis = s.lehre ? s.lehre.kapitel : Infinity, offen = nochOffen(s);
+    return kopf('Nachschlagen') + Object.entries(KAPITEL).filter(([k]) => k <= bis).map(([k, x]) => `<h3>Kapitel ${k}</h3>` + x.schritte.map((q) => eintrag(q.titel, `<p>${q.mehr}</p>`)).join('')).join('')
+      + `<h3>Gesches Tipps</h3>` + nachlesbar(s).map((t) => eintrag(t.titel, absaetze(t))).join('') + (offen ? `<p class="leise">${offen === TIPPS.length ? 'Noch keine.' : `Noch ${offen} offen.`} Sie kommen, wenn es so weit ist.</p>` : '');
+  },
   kapitel({ k }) { const e = KAPITEL[k].ende; return kopf(e.titel) + e.text.map((x) => `<p>${x}</p>`).join('') + '<p class="leise">Gesche, Hafenmeisterin</p>' + knopf('zu', e.weiter) + (s.lehre ? knopf('lehreaus', 'Ab hier allein', { ok: true }, '', 'zwei') : ''); },
   ende: () => kopf('Das Licht brennt') + `<p>Nach ${Math.round(s.gewonnen / 60)} Minuten Inselzeit steht der Leuchtturm. ${M.leuteGesamt(s)} Menschen wohnen an den drei Küsten, das Schiff ist ${s.fahrten} Mal eingelaufen.</p><p>Gesche hat kurz genickt. Mehr Lob gibt es bei ihr nicht.</p>` + knopf('zu', 'Weiterbauen'),
 };
@@ -286,7 +304,9 @@ const BLATT = {
 // ---------- Eingabe ----------
 const pruef = (r, klang = 'bau', schliessen = true) => { if (r.ok) { spiel(klang); if (schliessen) zu(); sichern(); } else { spiel('nein'); melde(r.grund); } return r.ok; };
 const TAT = {
-  zu, menue: () => zeige({ art: 'menue' }), auftrag: () => zeige({ art: 'auftrag' }), fahrplan: () => zeige({ art: 'fahrplan' }), ladeblatt: () => zeige({ art: 'laden' }),
+  zu, menue: () => zeige({ art: 'menue' }), auftrag: () => { const t = !s.lehre && tippJetzt; tippJetzt = null; zeige(t ? { art: 'tipp', id: t.id } : { art: 'auftrag' }); }, buch: () => zeige({ art: 'buch' }),
+  sieh: (id, n) => { wechsle(id); zeige({ art: 'platz', insel: id, n: +n }); }, tipps: () => { s.tipps.an = !s.tipps.an; tippJetzt = null; sichern(); },
+  fahrplan: () => zeige({ art: 'fahrplan' }), ladeblatt: () => zeige({ art: 'laden' }),
   hier: () => { uebernimm(); s = laden() || s; zu(); masse(); },
   schiff: () => { if (!s.schiff.ort) { melde(s.schiff.auto ? 'Unterwegs nach Fahrplan. Halte ihn an, wenn du selbst steuern willst.' : 'Das Schiff ist unterwegs.'); return; } zielwahl = !zielwahl; },
   insel: (id) => { if (zielwahl && s.schiff.ort && id !== s.schiff.ort) TAT.segle(id); else wechsle(id); },
@@ -309,10 +329,10 @@ const TAT = {
   plan: (id, g) => { const f = [undefined, 'holt', 'bringt'], p = s.fahrplan[id]; p[g] = f[(f.indexOf(p[g]) + 1) % 3]; },
   planneu: () => { s.fahrplan = JSON.parse(JSON.stringify(D.FAHRPLAN_VORSCHLAG)); },
   auto: () => { const an = !s.schiff.auto; pruef(M.setzeAuto(s, an), 'glocke', an); },
-  lehrean: () => { s.lehre = { ...M.LEHRE_ANFANG }; zu(); sichern(); },
-  lehreaus: () => { s.lehre = null; zu(); sichern(); },
+  lehrean: () => { s.lehre = { ...M.LEHRE_ANFANG }; s.tipps.an = true; zu(); sichern(); },
+  lehreaus: () => { if (blatt?.art === 'start') s.tipps.an = false; s.tipps.naechster = s.t + 20; s.lehre = null; zu(); sichern(); },
   klang: () => { ton.klang = !ton.klang; }, musik: () => { ton.musik = !ton.musik; },
-  neu: () => { if (sicher !== 'neu') { sicher = 'neu'; return; } s = M.neu((Math.random() * 1e9) | 0, true); ansicht = 'karte'; tempo = 1; masse(); zeige({ art: 'start' }); sichern(); },
+  neu: () => { if (sicher !== 'neu') { sicher = 'neu'; return; } s = M.neu((Math.random() * 1e9) | 0, true); tippJetzt = null; ansicht = 'karte'; tempo = 1; masse(); zeige({ art: 'start' }); sichern(); },
 };
 $('spiel').addEventListener('click', (ev) => {
   if (wischte) return;
@@ -343,7 +363,7 @@ for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => {
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (blatt) zu(); else { zielwahl = false; anzeige(); } }
   if (e.key === 'Tab' && blatt) { // Fokus bleibt im offenen Blatt
-    const f = [...$('blatt').querySelectorAll('button:not(:disabled)')], a = document.activeElement;
+    const f = [...$('blatt').querySelectorAll('button:not(:disabled), summary')], a = document.activeElement;
     if (e.shiftKey && (a === f[0] || a === $('blatt'))) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && a === f.at(-1)) { e.preventDefault(); f[0].focus(); }
   }
 });

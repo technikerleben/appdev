@@ -22,6 +22,7 @@ export function neu(saat = 7, mitLehre = false) {
     fahrplan: JSON.parse(JSON.stringify(D.FAHRPLAN_VORSCHLAG)),
     auftrag: 0, gewonnen: 0, fahrten: 0,
     lehre: mitLehre ? { ...LEHRE_ANFANG } : null,
+    tipps: { an: mitLehre, gesehen: [], naechster: 0 }, // siehe tipps.js
   };
 }
 
@@ -43,6 +44,9 @@ export function wandle(alt) {
   // Stände von vor der Führung bekommen sie nur, wenn noch kein Auftrag erledigt ist
   if (alt.lehre === undefined) s.lehre = s.auftrag ? null : { ...LEHRE_ANFANG };
   else if (alt.lehre && s.auftrag <= 8) s.lehre = { kapitel: Math.max(1, Math.floor(num(alt.lehre.kapitel, 1))), offen: !!alt.lehre.offen }; // ab dem Fahrplan gibt es nichts mehr zu zeigen
+  // Ältere Stände: Tipps nur, wenn auch die Führung noch läuft. Einschalten geht im Menü
+  const tp = alt.tipps || { an: !!s.lehre };
+  s.tipps = { an: !!tp.an, gesehen: Array.isArray(tp.gesehen) ? [...new Set(tp.gesehen.filter((x) => typeof x === 'string'))] : [], naechster: menge(tp.naechster) };
   for (const id of INSEL_IDS) {
     const a = alt.inseln[id], i = s.inseln[id];
     if (!a) continue;
