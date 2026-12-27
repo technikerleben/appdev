@@ -1,5 +1,6 @@
 // Alle Gebäude aus Code. x = Mitte, y = Bodenlinie, z = Laufzeit in Sekunden.
 import { bild } from './bilder.js';
+import { leinwand } from './stift.js';
 const K = '#2a1f1a', HOLZ = '#7b5233', HOLZD = '#553620', HOLZH = '#a5754a', PUTZ = '#e9dcbd', PUTZD = '#c9b78f', REET = '#a58a4e', REETD = '#7d6636', ZIEGEL = '#b5492e', ZIEGELD = '#85301f', LICHT = '#ffd36b', GLAS = '#3d5565';
 
 function dach(S, x, y, w, h, c, d, schnee) {
@@ -12,7 +13,7 @@ function wand(S, x, y, w, h, c, d) { S.r(x - w / 2 - 1, y - h, w + 2, h, K); S.r
 function fenster(S, x, y, an) { S.r(x - 2, y - 2, 4, 5, K); S.r(x - 1, y - 1, 2, 3, an ? LICHT : GLAS); }
 const tuer = (S, x, y) => { S.r(x - 3, y - 8, 6, 8, K); S.r(x - 2, y - 7, 4, 7, HOLZD); };
 function rauch(S, x, y, z) {
-  for (let i = 0; i < 4; i++) { const t = (z * 0.35 + i / 4) % 1; S.kreis(x + Math.sin(t * 5 + i) * 2 + t * 5, y - t * 18, 1 + t * 2.2, t < 0.55 ? '#e8e4dc' : '#cfd3d4'); }
+  for (let i = 0; i < 4; i++) { const t = (z * 0.35 + i / 4) % 1; const a = x + Math.sin(t * 5 + i) * 2 + t * 5, b = y - t * 18, r = 1 + t * 2.2; S.kreis(a, b, r, t < 0.55 ? '#d6d2ca' : '#bcc2c4'); S.kreis(a - 0.5, b - 0.5, r - 0.5, t < 0.55 ? '#efece4' : '#d8dbdb'); }
 }
 function schaf(S, x, y, links) { S.r(x - 3, y - 5, 7, 4, '#f6f1e6'); S.r(x - 2, y - 6, 5, 1, '#fff'); S.r(x + (links ? -5 : 4), y - 5, 2, 3, K); S.r(x - 2, y - 1, 1, 1, K); S.r(x + 2, y - 1, 1, 1, K); }
 
@@ -94,23 +95,37 @@ const M = {
     S.r(x - 8, y - 44, 16, 2, K); S.r(x - 5, y - 51, 10, 7, K); S.r(x - 4, y - 50, 8, 6, LICHT); S.poly([[x - 6, y - 51], [x, y - 57], [x + 6, y - 51]], ZIEGELD); tuer(S, x, y);
   },
 };
-export function figur(S, x, y, farbe, schritt, last, muede) { // muede: Kopf gesenkt, Schultern hängen
-  if (bild(S.ctx, 'figur', x, y, { stufe: schritt % 1 > 0.5 ? 1 : 0 })) { if (last) S.ctx.drawImage(last, 0, 0, 12, 12, Math.round(x) - 3, Math.round(y) - 14, 7, 7); return; }
-  if (muede) { S.r(x - 2, y - 6, 2, 2, '#e8b98c'); S.r(x - 2, y - 7, 2, 1, HOLZD); S.r(x - 1, y - 5, 2, 3, farbe); S.r(x - 2, y - 4, 1, 3, farbe); S.r(x - 1, y - 2, 1, 2, K); S.r(x, y - 2, 1, 2, K); return; }
-  S.r(x - 1, y - 7, 2, 2, '#e8b98c'); S.r(x - 1, y - 8, 2, 1, HOLZD); S.r(x - 1, y - 5, 2, 3, farbe);
-  const w = schritt % 1 > 0.5; S.r(x - 1, y - 2, 1, w ? 2 : 1, K); S.r(x, y - 2, 1, w ? 1 : 2, K);
-  if (last) S.ctx.drawImage(last, 0, 0, 12, 12, Math.round(x) - 3, Math.round(y) - 14, 7, 7);
+// Figuren, 8 × 16 halbe Szenenpixel: h Haar, s Haut, l f d Jacke hell bis dunkel, b Hose, k Schuh
+const KOPF = ['..hhhh..', '..hhhh..', '..hssS..', '..sssS..', '...sS...'], RUMPF = ['..lffd..', '.lfffdd.', '.lfffdd.', '.sfffds.', '..fffd..', '..bbbb..'];
+const BEINE = [['.bbbbb..', '.bb..bb.', 'bb....b.', 'kk....b.', '......kk'], ['..bbbb..', '...bb...', '...bb...', '...bb...', '...kkk..']];
+const figuren = {};
+function figurbild(farbe, schritt, muede) {
+  return (figuren[farbe + schritt + !!muede] ??= (() => {
+    const c = leinwand(8, 16), x = c.getContext('2d'), n = [1, 3, 5].map((k) => parseInt(farbe.slice(k, k + 2), 16)), ton = (f) => `rgb(${n.map((v) => Math.min(255, Math.round(v * f)))})`;
+    const T = { h: HOLZD, s: '#e8b98c', S: '#c98f66', l: ton(1.22), f: farbe, d: ton(0.72), b: '#3a434a', k: K };
+    const zeile = (t, dx, y) => [...t].forEach((p, i) => { if (T[p]) { x.fillStyle = T[p]; x.fillRect(i + dx, y, 1, 1); } });
+    [...RUMPF, ...BEINE[schritt]].forEach((t, j) => zeile(t, 0, j + 5)); KOPF.forEach((t, j) => zeile(t, muede ? -1 : 0, j + (muede ? 1 : 0)));
+    return c;
+  })());
+}
+export function figur(S, x, y, farbe, schritt, last, muede) { // muede: Kopf gesenkt
+  const a = Math.round(x * 2) / 2, b = Math.round(y * 2) / 2;
+  if (!bild(S.ctx, 'figur', x, y, { stufe: schritt % 1 > 0.5 ? 1 : 0 })) S.ctx.drawImage(figurbild(farbe, schritt % 1 > 0.5 ? 1 : 0, muede), a - 2, b - 8, 4, 8);
+  if (last) { const g = S.ctx.imageSmoothingEnabled; S.ctx.imageSmoothingEnabled = true; S.ctx.drawImage(last, a - 3.5, b - 14.5, 7, 7); S.ctx.imageSmoothingEnabled = g; }
 }
 export function gebaeude(S, art, x, y, o) { if (!bild(S.ctx, art, x, y, { ...o, rauch: (a, b) => rauch(S, a, b, o.z) })) M[art](S, x, y, o); }
 
 // Wimpelkette und Laternen, wenn es allen gut geht
 export function kette(S, x0, x1, y, z) {
   const n = Math.round((x1 - x0) / 7), Y = (t) => y + Math.sin(t * Math.PI) * 5;
-  S.r(x0, y - 2, 1, 35, HOLZD); S.r(x1, y - 2, 1, 35, HOLZD);
-  for (let k = 0; k <= x1 - x0; k++) S.r(x0 + k, Y(k / (x1 - x0)), 1, 1, K);
-  for (let k = 1; k < n; k++) { const x = x0 + ((x1 - x0) * k) / n, h = Y(k / n) + 1, w = Math.sin(z * 3 + k) > 0.3 ? 1 : 0; S.r(x - 1, h, 3, 1, ['#c4532f', '#f0e6cc', '#245a78', LICHT][k % 4]); S.r(x + w - 0.5, h + 1, 2, 2, ['#c4532f', '#f0e6cc', '#245a78', LICHT][k % 4]); }
+  for (const x of [x0, x1]) { S.r(x - 0.5, y - 2, 1.5, 35, K); S.r(x, y - 1.5, 0.5, 34.5, HOLZ); }
+  for (let k = 0; k <= x1 - x0; k += 0.5) S.r(x0 + k, Y(k / (x1 - x0)), 0.5, 0.5, K);
+  for (let k = 1; k < n; k++) { const x = x0 + ((x1 - x0) * k) / n, h = Y(k / n) + 0.5, w = Math.sin(z * 3 + k) * 0.8, c = ['#c4532f', '#f0e6cc', '#245a78', LICHT][k % 4]; S.poly([[x - 2, h], [x + 2, h], [x + w, h + 4.5]], c); S.r(x - 1.5, h, 3, 0.5, K); }
 }
-export function laterne(S, x, y, z) { S.r(x, y - 10, 1, 10, K); S.r(x - 1, y - 13, 3, 4, K); S.r(x, y - 12, 1, 2, Math.sin(z * 5 + x) > -0.7 ? LICHT : '#ff9a3c'); }
+export function laterne(S, x, y, z) {
+  S.r(x, y - 10, 1, 10, K); S.r(x, y - 9, 0.5, 9, '#66727a'); S.r(x - 0.5, y - 0.5, 2, 0.5, K);
+  S.r(x - 1.5, y - 13.5, 4, 4.5, K); S.r(x - 0.5, y - 14.5, 2, 1, K); S.r(x - 1, y - 13, 3, 3.5, LICHT); S.r(x, y - 12, 1, 2, Math.sin(z * 5 + x) > -0.7 ? '#fffdf6' : '#ff9a3c');
+}
 
 export function schiff(S, x, y, o = {}) { // y = Wasserlinie
   if (bild(S.ctx, ['schiff', 'schiff-gross', 'schiff-dreimaster'][(o.ausbau || 1) - 1], x, y + 3, { stufe: o.segel ? 1 : 0, links: o.links })) return;

@@ -14,8 +14,8 @@ Aufruf: `/inseln/`. Kein Build, keine Bibliotheken.
 | `js/szene.js` | zeichnet Steilküsten, Wetter und Seekarte |
 | `js/gebaeude.js` | zeichnet Häuser, Leute und Schiff aus Code |
 | `js/bilder.js` | **Hier kommen Pixelbilder hinein**: Gebäude, Inseln, Seekarte, Figuren, Waren. Ohne Eintrag zeichnet der Code |
-| `bilder/` | die Pixelbilder: alle Gebäude, Schiff, Inseln und die Seekarte |
-| `werkzeug/` | `male.mjs` malt diese Bilder, `palette.mjs` enthält die 47 gemeinsamen Farben. Nur zum Entwickeln, nicht im Spiel |
+| `bilder/` | die Pixelbilder in doppelter Auflösung: Gebäude, Schiffe, Inseln, Seekarte und Warenzeichen |
+| `werkzeug/` | `male.mjs` malt diese Bilder (`gebaeude`, `schiffe`, `inseln`, `karte`, `waren`), `stoffe.mjs` enthält Leinwand und Werkstoffe, `palette.mjs` die gemeinsamen Farben. Nur zum Entwickeln, nicht im Spiel |
 | `js/zeichen.js` | Warenzeichen als Pixelbilder |
 | `js/ton.js` | Klänge und Melodie (Web Audio) |
 | `js/app.js` | Oberfläche, Eingabe, Speichern (localStorage) |

@@ -6,6 +6,7 @@ import { TIPPS, tippMit, faellig, merke as merkeTipp, nachlesbar, nochOffen } fr
 import { zeichneInsel, zeichneKarte, kartenlage, schiffsort, SB, SH, BODEN, KB, KH } from './szene.js';
 import { zeichen, uebernehme } from './zeichen.js';
 import { bereit } from './bilder.js';
+import { FEIN } from './stift.js';
 import { ton, spiel, wecke, schlafe } from './ton.js';
 
 const $ = (id) => document.getElementById(id);
@@ -122,7 +123,8 @@ function masse() {
   faktor = n / dpr; W = Math.ceil(r.width / faktor); H = Math.ceil(r.height / faktor);
   if (karte) lage = kartenlage(W, Math.floor(frei / faktor));
   schubMax = karte || !s.inseln[ansicht].besiedelt ? 0 : Math.max(0, SH - H); schub = Math.min(schub, schubMax);
-  const c = $('bild'); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; ctx.imageSmoothingEnabled = false; }
+  const c = $('bild'); if (c.width !== W * FEIN || c.height !== H * FEIN) { c.width = W * FEIN; c.height = H * FEIN; ctx.imageSmoothingEnabled = false; }
+  c.style.imageRendering = n % FEIN ? 'auto' : ''; // geht es nicht glatt auf, lieber weich als ungleich breite Pixel
   c.style.width = `${W * faktor}px`; c.style.height = `${H * faktor}px`;
   schiebe(schub);
 }
