@@ -75,6 +75,19 @@ Die Pilze leuchten in den Pausen. Wer nur im vierten Takt klopft, erzeugt die dr
 
 </details>
 
+### Atmosphäre und Akustik
+
+**Umgesetzt, Hörtest auf Geräten offen.** Vier eigene Aufnahmen unterscheiden die zentralen Orte. Beim Wechsel zwischen Schlucht und Steg läuft das Wasser weiter, wird aber leiser. Schritte auf Fels, Gitterrost und Bodenplatten klingen unterschiedlich. Die Kamera und die Klickflächen bleiben unverändert.
+
+| Ort | Geräusch | Bewegung |
+| --- | --- | --- |
+| Kapsel 03 | Lüftung und leise mechanische Schläge | Ein feiner Luftstrahl am defekten Schlauch verschwindet nach der Reparatur. |
+| Silberschlucht | Fließendes Wasser und Wind | Dunst steigt über dem Fluss auf. |
+| Hangar | Hall und arbeitendes Metall | Staub im Gegenlicht und Spiegelungen am Boden reagieren auf die Beleuchtung. |
+| Krankenstation | Luftfilter und gedämpfte Geräte | Eine Lichtspur läuft über den Monitor. |
+
+Die Klopfprobe erhält erst nach der Lösung Musik. Ein zweites Stück begleitet den Heimflug. Beim Überspringen endet die Musik. Während der Browser spricht, werden die Hintergrundgeräusche und die Musik leiser. Beim Tabwechsel pausiert der Spielton. Die neuen Bildeffekte respektieren die Systemeinstellung für reduzierte Bewegung.
+
 ## Was als Nächstes zählt
 
 Die folgenden Vorschläge sind noch nicht umgesetzt. Vor einem fünften Kapitel sollten die vier vorhandenen Kapitel im gesamten Ablauf überzeugen.
@@ -83,7 +96,7 @@ Die folgenden Vorschläge sind noch nicht umgesetzt. Vor einem fünften Kapitel 
 2. **Sauerstoff im Spieltest beobachten.** Verstehen Spieler vor dem Aufbruch, wie viel Luft für den Rückweg bleibt? Entscheiden sie sich bewusst für die Schleuse oder klicken sie routinemäßig auf die Reserveflaschen? Prüfen, ob Ennas Reaktion den Unterschied zwischen der Versorgung im Wrack und der Flasche für den Flug deutlich macht.
 3. **Die Klopfprobe ohne Vorwissen prüfen.** Fallen die Pilze am Ufer auf? Verstehen Spieler den Zusammenhang zwischen Pause und Licht, wenn der Ton ausgeschaltet ist?
 4. **Die Kamerawahl auswerten.** Ist nachvollziehbar, wofür sich Jona und Enna einsetzen? Erinnern sich Spieler auf der Brücke noch an ihre Entscheidung? Beobachten, ob sie den Mitschnitt nach dem Schließen wiederfinden.
-5. **Atmosphäre und Inszenierung abrunden.** Geräusche von Kapsel, Schlucht, Hangar und Krankenstation deutlicher unterscheiden. Musik gezielt einsetzen und Sprache verständlich halten. Bestehende Lautstärkeregler und überspringbare Sequenzen erhalten.
+5. **Mischung im Spiel prüfen.** Sind die Schritte auf einem Handy hörbar, ohne die Stimmen zu überdecken? Lenken die Schleifen bei längeren Rätseln ab? Prüfen, ob Musik und Stille zu den beiden Szenen passen.
 6. **Gesamtdurchlauf wiederholen.** Erst nach den Praxistests neu bewerten, insbesondere Entscheidungsfreiheit, Überlebensmechaniken und Wiederspielwert.
 
 ## Abnahme
@@ -96,6 +109,7 @@ Aus dem Verzeichnis `letzter-orbit` ausführen.
 node tests/spiel.cjs
 node tests/intro.cjs
 node tests/ton.cjs
+node tests/klang.cjs
 node kapitel-3/pruefen.cjs
 node kapitel-4/pruefen.cjs
 ```
@@ -104,6 +118,7 @@ Der Rätselbaum prüft 404 Zustände mit 1.378 Übergängen und 3.437.280 mögli
 
 ### Noch manuell zu prüfen
 
+- [ ] Im Bordmenü die drei Tonregler einzeln testen. Während eines Gesprächs den Tab wechseln. Danach die Klopfprobe lösen und den Heimflug einmal überspringen, einmal durchlaufen lassen. Mit Kopfhörern und Handylautsprecher vergleichen.
 - [ ] Die Klopfprobe mit und ohne Tipps, mit ausgeschaltetem Ton und reduzierter Bewegung ausprobieren. Auf der Brücke den Bericht schließen, neu laden und über das Funkgerät erneut öffnen.
 - [ ] Am Steg beide Wege mit und ohne Tipps ausprobieren. Unterwegs umkehren, neu laden und die Rückkehr mit knappem Vorrat prüfen. Sind die Wege und die Reserve auch im Hochformat lesbar?
 - [ ] Auf einem Smartphone im Quer- und Hochformat alle fünf Nahaufnahmen bedienen. Bei der Liege Tippen und Ziehen getrennt prüfen.

@@ -17,7 +17,7 @@ for(const returning of [false,true]){
  const panel=new Element(),dialog=new Element(),document=new EventTarget(),spoken=[];
  document.createElement=k=>new Element(k);
  const speech={supported:true,enabled:false,set(v){this.enabled=v},speak(...cue){if(this.enabled)spoken.push(cue)},stop(){}};
- const context=vm.createContext({document,dialog,$:()=>panel,returning,effects:{setWind(){}},prefs:{effectsLevel:80,effects:false},adjustWind(){},quiet(){},center(){},speech});
+ const context=vm.createContext({document,dialog,$:()=>panel,returning,effects:{scene(){}},prefs:{effectsLevel:80,effects:false},roomSound(){},quiet(){},center(){},speech});
  vm.runInContext(script,context);
  const click=name=>panel.children[2].children.find(b=>b.textContent===name).onclick();
  if(!returning){

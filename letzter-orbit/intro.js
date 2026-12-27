@@ -43,7 +43,7 @@ function openIntro(replay=false){
   if(dialog.open)dialog.close();
   dialog.className='';
   panel.replaceChildren();
-  adjustWind();
+  roomSound();
   center()
  }
  function fail(){
@@ -92,7 +92,7 @@ function openIntro(replay=false){
  video.onended=finish;
  dialog.addEventListener('cancel',finish);
  document.addEventListener('visibilitychange',background);
- effects.setWind(0);
+ effects.scene('');
  if(!dialog.open)dialog.showModal();
  if(replay)playFilm()
 }

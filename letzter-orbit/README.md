@@ -23,7 +23,7 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 - Tippe zum Kombinieren zuerst auf ein Inventarteil und danach auf das zweite Teil oder ein Ziel. Ein erneuter Tipp auf denselben Gegenstand oder Escape hebt die Auswahl auf.
 - Im Bordmenü oben rechts kannst du jederzeit zwischen „Mit Tipps“ (Standard) und „Ohne Tipps“ wechseln. Beim ersten Start findest du diese Auswahl unter „Ton & Tipps“.
 - Mit Tipps zeigen „Ziele“ oder die Leertaste erreichbare Objekte. ARI bietet gestufte Hinweise. Ohne Tipps entfallen die Markierungen, die Zielliste und ARIs Rätselhilfe auch im Scanner und in Untermenüs. Storydialoge, eigene Untersuchungen und Gespräche mit der Crew bleiben erhalten. Seitliche Pfeile und Wischgesten verschieben die Landschaft.
-- Geräusche, Musik und Sprachausgabe haben eigene Schalter und Lautstärkeregler. Musik ist für später vorgesehen. Die Einstellungen gelten für alle vier Kapitel und bleiben im Browser unabhängig vom Spielstand gespeichert.
+- Geräusche, Musik und Sprachausgabe haben eigene Schalter und Lautstärkeregler. Die Geräusche sind beim ersten Besuch aus. Mit dem Lautsprecher schaltest du Schritte und Raumklang ein. Beim Sprechen senkt das Spiel Musik, Wind und Raumklang ab. Nach der Klopfprobe und beim Heimflug erklingen kurze Musikstücke. Die Einstellungen gelten für alle vier Kapitel und bleiben im Browser unabhängig vom Spielstand gespeichert.
 - Im Cockpit und Orbit nehmen die Instrumente den Platz des Inventars ein. In Schleuse B und auf der Brücke funktionieren Ansehen, Ziele und Inventar wieder wie am Boden. Das Flugbuch öffnet sich über die Besatzungsanzeige.
 - Über die Sauerstoffanzeige oder die Taste A öffnet sich das Anzugdisplay. Die Karte wächst beim Erkunden. Das Logbuch merkt sich Entdeckungen, Reparaturen und Entscheidungen.
 - Eine neue Umgebungsmessung kostet 15 % Akku. Wiederholungen sind kostenlos. Kapsel 03 lädt den Akku beim Betreten. Die drei Messungen aus Kapitel I sind optional. Eine Warnung an Sieben oder die Aufzeichnung des Signals hilft beim Flugschreiber. In der Schlucht und im Hangar gibt es je eine weitere lokale Messung.
@@ -36,7 +36,8 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 
 - `controls.js` enthält die gemeinsamen Ziel- und Inventartasten sowie die Kameraführung aller Kapitel.
 - `game.js` verwaltet Fortschritt, Szenen, Laufziele, Interaktionen und Speicherung.
-- `settings.js` enthält das gemeinsame Bordmenü, die Einstellungen und die Geräuschsteuerung. Musiktitel können später als `<audio data-music>` eingebunden werden.
+- `settings.js` enthält das gemeinsame Bordmenü, die Einstellungen und die Geräuschsteuerung. Das Intro behält seinen eigenen Filmton.
+- `klang.js` lädt die sechs MP3-Dateien in `klang/` bei Bedarf und nutzt denselben Audiokontext wie die Schritte und Triebwerke. Beim Raumwechsel blenden die Umgebungen ineinander über. `spur.mp3` und `heim.mp3` sind die beiden musikalischen Einsätze. Die übrigen vier Dateien sind Schleifen. Alle sechs Aufnahmen wurden für Kepler 03 erzeugt.
 - `oxygen.js` berechnet die Wege am Wracksteg. Alte Spielstände auf dem Steg oder im Wrack behalten den früheren Verbrauch von 6 % je Richtung bis zur Rückkehr an Kapsel 07.
 - `kharon.js` steuert den Sender, die Klopfprobe und die Kamerawahl. Das Ergebnis wird zusammen mit der Besatzungsmeldung in `kapitel-4/flight.js` ausgewertet.
 - `chapter.js` ergänzt die Schauplätze, den Funkverkehr und die Reparaturrätsel des zweiten Kapitels.
@@ -65,5 +66,7 @@ Mit `node kapitel-3/pruefen.cjs` lassen sich alle erreichbaren Kombinationen abg
 `node tests/spiel.cjs` spielt die drei Kapitel mit simulierten Klicks und vereinfachter Browserumgebung durch. Es prüft auch alternative Reihenfolgen, Neustarts und das Laden unterbrochener Fahrten. Die Darstellung und die Gerätestimmen müssen separat im Browser geprüft werden.
 
 `node tests/ton.cjs` prüft die drei unabhängigen Tonregler, die Vorschau und gespeicherte Einstellungen mit simulierten Audiogeräten.
+
+`node tests/klang.cjs` simuliert den Audiokontext, verzögerte Antworten, Raumwechsel, fehlende Dateien, die Absenkung bei Sprache, das Pausieren und Abbrechen von Musik. Außerdem prüft der Test die sechs Dateipfade.
 
 `node kapitel-4/pruefen.cjs` prüft den Wechsel aus Kapitel III, die Übernahme älterer Spielstände, den Start, die Heimreise und beide Neustartoptionen.

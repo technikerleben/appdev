@@ -5,6 +5,7 @@ function validFlight(f){
  return !!f&&Object.hasOwn(flightRooms,f.room)&&Array.isArray(f.log)
 }
 function createFlight(f,initial){
+effects.scene(f.room);
 const speaker={ari:'ARI',suit:'Ich',radio:'Jona',enna:'Enna'};
 let show=false,selected='',walkTo=null,sceneTime=0,previousFrame,film=null,until=0;
 const actor={player:true,x:f.x,y:174,face:f.face,phase:0,act:-1200,stride:0};
@@ -84,7 +85,7 @@ function box(title,lines,options=[],back='Zurück'){
 }
 function confirmRestart(){
  box('Neustart','Zum Cockpit vor dem Abflug zurückkehren? Dein Fortschritt bis zur Startfreigabe bleibt erhalten.',[
-  ['Neu starten',()=>{Object.assign(f,freshFlight());arrive('pit')}]
+  ['Neu starten',()=>{effects.stopMusic();Object.assign(f,freshFlight());arrive('pit')}]
  ],'Abbrechen')
 }
 function flightBook(){
@@ -105,7 +106,7 @@ function menuFlight(){
  ],()=>{show=false;refreshFlight()})
 }
 function arrive(room,x=60,face=1){
- show=false;f.room=room;f.x=x;f.face=face;walkTo=null;selected='';
+ effects.scene(room);show=false;f.room=room;f.x=x;f.face=face;walkTo=null;selected='';
  Object.assign(actor,{x,face,stride:0,act:-2000});
  save();refreshFlight();trackActor(actor.x,true);quietFlight()
 }
@@ -320,6 +321,7 @@ function startFilm(kind){
  const len={launch:15800,dock:3700,transfer:4300,home:9800}[kind];
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  film={kind,start:sceneTime,len};
+ if(kind==='home')effects.cue('heim');
  if(reduced)return endFilm();
  if(kind==='launch'){
   film.engine=effects.ignition();
@@ -478,7 +480,9 @@ function frameFlight(time){
   if(film&&sceneTime-film.start>=film.len)endFilm();
   if(walkTo){
    const dx=walkTo.x-actor.x,step=Math.min(Math.abs(dx),.112*dt);
+   const before=actor.phase;
    actor.stride=Math.min(1,actor.stride+dt/115);actor.phase+=step*Math.PI*suitUnits/(stepLength*59);
+   if(Math.floor(before/Math.PI)!==Math.floor(actor.phase/Math.PI))effects.step();
    actor.face=Math.sign(dx)||actor.face;actor.x+=step*actor.face;
    trackActor(actor.x);
    if(Math.abs(dx)<=step){
@@ -498,7 +502,7 @@ $('canvas').onclick=e=>{
  const b=$('canvas').getBoundingClientRect(),x=Math.max(22,Math.min(458,(e.clientX-b.left)*480/b.width));
  walkTo={x,mid:x+actor.face,run(){}}
 };
-$('skip').onclick=endFilm;
+$('skip').onclick=()=>{if(film?.kind==='home')effects.stopMusic();endFilm()};
 $('ari').onclick=help;$('flightStats').onclick=flightBook;$('menu').onclick=menuFlight;
 $('detect').onclick=()=>{
  if(!prefs.hints||f.room==='home')return;

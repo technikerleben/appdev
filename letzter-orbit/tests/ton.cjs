@@ -32,7 +32,7 @@ function open(supported=true){
   window:{AudioContext,addEventListener(){},SpeechSynthesisUtterance:class {},speechSynthesis:supported?{getVoices:()=>[],speak:line=>spoken.push(line),cancel(){}}:null},
   $:k=>doc[k],dialog:doc.dialog,icon:()=>'',say(){}
  });
- for(const script of ['settings.js','voice.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ for(const script of ['klang.js','settings.js','voice.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  doc.engine=()=>vm.runInContext('effects.ignition()',context);
  context.openBoard('Test','',[],()=>{});
  const channels=doc.content.children[1].children.filter(b=>b.className==='channel');

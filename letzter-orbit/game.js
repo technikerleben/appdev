@@ -103,8 +103,7 @@ function save(){
  if(!blocked)writeSnapshot(JSON.stringify(s))
 }
 const tone=effects.tone;
-function adjustWind(){effects.setWind(s.room==='pod' ? .045 : .14)}
-adjustWind();
+function roomSound(){effects.scene(s.room)}
 function say(msg,ai=false){
  if(flight)return flight.say(msg,ai);
  if(examining||repairing)return examLines([[ai?'ari':'suit',msg]]);
@@ -423,7 +422,7 @@ function enter(room,x,face,firstLine='',ariVoice=false){
  s.room=room;if(room==='pod')s.energy=100;
  const fillSuit=room==='lock'&&seen('supply')&&s.air<100;
  if(fillSuit)s.air=100;
- Object.assign(person,{...onGround(room,x,174),scanAt:null,repairAt:-2000,face,stride:0,act:-1000,dest:null});reset();ui();center();adjustWind();tone(212,.18);
+ Object.assign(person,{...onGround(room,x,174),scanAt:null,repairAt:-2000,face,stride:0,act:-1000,dest:null});reset();ui();center();roomSound();tone(212,.18);
  // Keep the scroll container and all hit targets stable during transitions.
  $('canvas').animate([{opacity:.25},{opacity:1}],{duration:380});
  if(fillSuit)say('Die Leitung vom Steg funktioniert. Mein Sauerstofftank ist wieder voll.');
@@ -556,7 +555,7 @@ function advance(dt){
    if(d.action)d.action();else save()
   }
  }
- if(Math.floor(before/Math.PI)!==Math.floor(person.phase/Math.PI))tone(92,.11,.056);
+ if(Math.floor(before/Math.PI)!==Math.floor(person.phase/Math.PI))effects.step();
  if(world.scrollWidth>world.clientWidth)follow()
 }
 document.addEventListener('visibilitychange',()=>{previous=0;flight?.visibility()});
@@ -612,17 +611,17 @@ function takeControls(){
  if(flight||(!s.flight&&(!seen('e2')||s.room!=='pit')))return;
  const initial=!s.flight;
  person.dest=null;reset();switchDeck(true);
- effects.setWind(0);
+ effects.stopMusic();
  s.flight??=freshFlight();save();
  flight=createFlight(s.flight,initial)
 }
 function restartCampaign(){
- flight=null;s=fresh();previous=0;
+ effects.stopMusic();flight=null;s=fresh();previous=0;
  sharedInputs.forEach((id,i)=>$(id).onclick=groundInputs[i]);
  $('flightStats').onclick=$('skip').onclick=null;
  switchDeck(false);enter('land',182,1);quiet();globalThis.openIntro?.()
 }
 window.addEventListener('resize',()=>flight?flight.center():center());
 Object.assign(person,onGround(s.room,person.x,person.y));
-if(s.flight)takeControls();else{ui();center()}
+if(s.flight)takeControls();else{ui();center();roomSound()}
 requestAnimationFrame(frame)

@@ -292,6 +292,18 @@ for(const name of ['land','pod','ridge','canyon','bridge','hangar','lock','hall'
  };
  img.src='/letzter-orbit/art/'+name+'.webp';backgrounds[name]=img;
 }
+// Small reflected lights anchored to the painted floor, not the player.
+const calmScenery=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+function reflection(g,a,x,y,width,color){
+ for(let j=0;j<12;j++){
+  const z=j/12;
+  const w=width*(.32+.25*Math.sin(j*19+a*1.6)+z*.43);
+  g.globalAlpha=(1-z)*(.18+.07*Math.cos(j*.8+a*2));
+  g.fillStyle=color;
+  g.fillRect(x-w/2+Math.sin(j*7+a)*2,y+j*1.7,w,.75)
+ }
+ g.globalAlpha=1
+}
 function render(s,p,t){
  const g=ctx,room=s.room,img=backgrounds[room],a=t/1000;
  if(!img.width&&!img.naturalWidth)return;
@@ -321,6 +333,13 @@ function render(s,p,t){
   glow(25,118,14,aqua,.18+.12*Math.cos(3*a));
   if(s.online)glow(418,86,9,aqua,.65);
  }else if(room==='canyon'){
+  if(!calmScenery?.matches){
+   // Mist rises above the bends of the river.
+   for(let i=0;i<11;i++){
+    const u=(a*.079+i*.29)%1;
+    glow(236+i*6+Math.sin(a*.5+i)*6,114-i*1.5-u*13,14,'#abf7ff',Math.sin(u*Math.PI)*.14)
+   }
+  }
   // The cut edge of the landing ramp continues in the next scene.
   shadowUnder(g,461,176,26,3);
   const ramp=backgrounds.bridge;
@@ -360,6 +379,14 @@ function render(s,p,t){
    }else gear(g,'flap',364,125,28,19)
   }
  }else if(room==='hangar'){
+  if(!calmScenery?.matches){
+   reflection(g,a,64,155,25,aqua);
+   reflection(g,a,419,153,43,s.online?aqua:'#ffab42');
+   for(let j=0;j<22;j++){
+    const u=(a*(.025+.003*(j%3))+j*.17)%1;
+    g.fillStyle='#ffe2a681';g.fillRect(298+u*71,48+(j*19)%37+Math.sin(7*u+j)*6,1,.65)
+   }
+  }
   for(let i=0;i<3;i++){
    // Each painted tube slopes slightly upward to the right.
    const y=84.25+14.4*i,on=!!(activeCircuits()&1<<i);
@@ -393,6 +420,13 @@ function render(s,p,t){
   if(s.installed)lamp(268,106,true)
  }else if(room==='pod'){
   lamp(89,64,s.pump);
+  if(!calmScenery?.matches){
+   reflection(g,a,413,159,40,'#68eaff');
+   if(!s.pump)for(let i=0;i<8;i++){
+    const u=(a*.76+i/8)%1;
+    glow(99+u*14,145-u*12+Math.sin(9*u)*1.5,2+u*7,'#c7ebff',.26*(1-u))
+   }
+  }
   if(s.caseOpen)prop(g,'box',303,94,38,33);
   if(s.tuned)glow(216,99,9,aqua,.38+.2*Math.cos(a*4));
   glow(205,102,7,aqua,echo(a,.3));
