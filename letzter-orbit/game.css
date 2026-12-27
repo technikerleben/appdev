@@ -395,3 +395,56 @@ dialog.board{width:min(94vw,800px);max-height:92dvh;padding:0;border-color:#5160
  .board .hintRow{grid-template-columns:1fr;gap:6px}
  .boardHead span{font-size:.77em}
 }
+
+/* Fuel panel. The window shows the entire assembly even on short landscape screens. */
+dialog.tankBoard{padding:0;width:min(97vw,1140px,max(400px,calc((100dvh - 132px)*2.45)));max-width:99vw;max-height:98dvh;border-color:#635c74;background:#101224}
+.tankBoard #content{container-type:inline-size;display:grid;grid-template-columns:1fr auto auto auto;align-items:center}
+.tankTitle,.tankGauge{grid-row:1;margin:0;padding:.6em .8em;font-size:clamp(14px,2.1cqw,22px)}
+.tankTitle{grid-column:1/5;background:linear-gradient(#20243c,#121527)}
+.tankGauge{grid-column:1/5;justify-self:end;position:relative;width:28%;padding:.17em;margin-right:.8em;border:1px solid #474f6c;background:#0a0c1a;text-align:center;color:#fff}
+.tankGauge span{position:relative}
+.tankGauge i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,#176660 0 9%,#0a0c1a 9% 10%)}
+.tankPlate{width:100%;grid-row:2;grid-column:1/-1;position:relative;aspect-ratio:1962/801;background:#111429 url(art/tankstand.webp) center/100% 100%}
+.tankPlate canvas{position:absolute;image-rendering:auto;pointer-events:none}
+.tankGlass{width:29.562%;left:35.219%;top:11.86%}
+dialog.tankBoard .tankValve{position:absolute;top:14%;left:4%;width:30%;height:80%;background:none;border:none;padding:0;margin:0;justify-content:center;align-items:flex-end}
+dialog.tankBoard .tankValve:last-child{left:66%}
+.tankWheel{width:71.36%;top:11.25%;left:14.32%;transition:transform .32s cubic-bezier(.15,.7,.35,1.18)}
+.tankValve span{display:block;background:linear-gradient(#21243c,#0c1022);border:1px solid #676685;box-shadow:0 2px 0 #070813;padding:.2em .25em;text-align:center;color:#76ffec;width:94%;font:700 clamp(12px,2.3cqw,28px)/1.16 system-ui,sans-serif}
+.tankValve:last-child span{color:#ffbd66}
+.tankValve:disabled{opacity:1;cursor:default}
+.tankValve:enabled:hover .tankWheel{filter:brightness(1.18)}
+.tankValve:enabled:hover span{border-color:currentColor}
+.tankBoard .tankReport{grid-row:3;grid-column:1;min-width:0;margin:0;padding:.5em .8em;font-size:clamp(15px,1.85cqw,21px);line-height:1.24;min-height:4.7em;display:flex;align-items:center}
+.tankReport[data-role=ari]{color:var(--cyan)}
+.tankReport[data-role=fault]{color:#ff986c}
+.tankBoard #content>button{width:auto;min-height:44px;justify-content:center;margin:0 .55em 0 0;padding:.45em .65em;white-space:nowrap;font-size:clamp(14px,1.8cqw,20px)}
+.tankBoard .tankAction{background:#154044;border-color:#55edda;color:#9effed}
+.tankBoard .tankAction[data-phase=lever]{background:#ffbb56;color:#22152b;border-color:#ffdc95}
+.tankBoard #content>button:hover{border-color:#fff}
+@container(max-width:850px){
+ .tankBoard .tankReport,.tankBoard #content>button,.tankTitle,.tankGauge{font:500 clamp(13px,3.55cqw,17px)/1.22 system-ui,sans-serif}
+ .tankBoard .tankReport{grid-column:1/-1;min-height:3.4em}
+ .tankBoard #content>button{grid-row:4;margin:0 0 .55em .45em;padding:.35em}
+ .tankBoard #content>button:last-child{margin-right:.45em}
+ .tankBoard .tankAction{min-width:4em}
+ .tankGauge{width:30%}
+}
+@container(max-width:480px){
+ .tankValve span{width:110%;flex-shrink:0;font-size:3.45cqw;white-space:nowrap}
+ .tankBoard .tankGauge{font-size:3.45cqw}
+ .tankBoard #content>button{font-size:3.45cqw;margin-left:.25em;padding:.3em}
+}
+@media(orientation:landscape) and (max-height:525px){
+ dialog.tankBoard{width:min(97vw,max(310px,calc((100dvh - 117px)*2.45)))}
+ .tankTitle,.tankGauge,.tankBoard .tankReport,.tankBoard #content>button{font:500 14px/1.2 system-ui,sans-serif}
+ .tankTitle{padding:.35em .65em}
+ .tankBoard .tankReport{grid-column:1;min-height:4.3em;padding:.35em .55em}
+ .tankBoard #content>button{grid-row:3;margin:0 .4em 0 0;padding:.25em .4em}
+ @container(max-width:600px){
+  .tankBoard .tankReport{grid-column:1/-1;padding:.15em .5em;min-height:2.6em}
+  .tankBoard #content>button{grid-row:4;min-height:36px;margin:0 .3em .2em .3em;font-size:13px}
+  .tankTitle{padding:.2em .5em}
+ }
+}
+@media(prefers-reduced-motion:reduce){.tankWheel{transition:none}}

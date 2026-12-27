@@ -129,8 +129,8 @@ module.exports=function checkVerbs(context,doc){
  scene('lock',bed,{bedOut:true},{patient:unexamined,jona:consent});
  scene('lock',[...bed,'a0'],{bedOut:true},{patient:consent,jona:consent});
  scene('engine',lit,{}, {lever:['pull','pull use','blocked']});
- scene('engine',fuel,{}, {pipes:['use','use','blocked']});
- scene('engine',fuel,{pumping:true},{pipes:['use','use','blocked'],lever:['push','push use','c4']});
+ scene('engine',fuel);
+ scene('engine',fuel,{pumping:true},{lever:['push','push use','c4']});
  scene('hangar',air,{connected:true},{wheel:exit('lock')});
  const waiting=['talk','talk','Ladeplattform / Noch offen'];
  scene('hangar',[...bed,'a0','a4'],{folded:true,bedOut:true},{wheel:exit('lock'),hold:['open','open use take pull','blocked'],port:['look','use push','blocked'],patient:waiting,jona:waiting});

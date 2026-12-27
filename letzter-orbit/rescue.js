@@ -249,35 +249,18 @@ function stern(){
  if(!seen('c2'))complete('c2');
  say('Drei Striche zur MÖWE, einer zurück zum Tank. Die Pfeile stehen jetzt im Logbuch.')
 }
-function pumpStation(msg=''){
- if(seen('c3'))return say(leverStatus());
- if(!seen('c1'))complete('c1');
- const marks=n=>['–','I','II','III'][n||0];
- function turn(k){remember(k,(s[k]||0)%3+1);pumpStation()}
- function test(){
-  if(!s.send||!s.backflow)return pumpStation('Wähle für beide Richtungen ein Rohr.');
-  if(s.send===2||s.backflow===2)return pumpStation('Die Spur endet am Riss im mittleren Rohr.');
-  if(s.send===s.backflow)return pumpStation('Zwei Richtungen brauchen zwei verschiedene Rohre.');
-  if(!seen('c2'))return pumpStation('Am Heck der MÖWE muss ich noch die Pfeile prüfen.');
-  if(s.send!==3)return pumpStation('Die Spur läuft rückwärts. Ich habe die Leitungen vertauscht.');
-  complete('c3');say(leverStatus())
- }
- const status='Die Lampen blinken einmal, zweimal und dreimal. Das mittlere Rohr ist gerissen.';
- const direction=seen('c2')?'':'|Die Pfeile am Heck der MÖWE zeigen die Richtung.';
- popup('Tankstand / Leitungstest',msg||status+direction,[
-  ['Zum Schiff · '+marks(s.send),()=>turn('send')],['Zurück · '+marks(s.backflow),()=>turn('backflow')],['Test',test]
- ],'Tankstand verlassen')
-}
 function leverStatus(){
  if(seen('c4'))return 'Tank voll, Schläuche ab. Kein Tropfen auf den Schuhen.';
  if(s.pumping)return 'Die Tanks sind voll. Die Schläuche hängen noch am Heck.';
  if(seen('c3'))return 'Die Sperre ist weg. Der gelbe Hebel ist frei.';
  return 'Der Hebel ist gesperrt. Die Lampe am Tankstand blinkt.'
 }
-function lever(){
+function lever(inPanel=false){
  if(!seen('c3')||seen('c4'))return say(leverStatus());
  if(!s.pumping){
-  remember('pumping');tone(160,.35);return say(leverStatus())
+  remember('pumping');tone(160,.35);
+  if(inPanel!==true)say(leverStatus());
+  return
  }
  s.pumping=false;
  if(complete('c4'))jonaUpdate(leverStatus())
@@ -422,8 +405,8 @@ function rescueObjects(){
  ];
  if(s.room==='engine')return [
   door('hall',[5,55,77,91],66,397,-1,'','exit left'),
-  spot('pipes','Tankstand',[153,44,149,94],211,'use','Drei Leitungen. Die mittlere ist gesperrt.',()=>pumpStation()),
-  spot('lever','Gelber Hebel',[302,66,56,73],291,s.pumping?'push':'pull',leverStatus(),lever),
+  spot('pipes','Tankstand',[153,44,149,94],211,'use',seen('c3')?leverStatus():'Drei Leitungen. Die mittlere ist gesperrt.',pumpStation),
+  spot('lever','Gelber Hebel',[302,66,56,73],291,s.pumping?'push':'pull',leverStatus(),()=>lever()),
   spot('tank','Vorratstank',[380,20,90,121],358,'look','Genug Treibstoff für die MÖWE. Jetzt muss er nur noch in die richtigen Rohre.')
  ];
  if(s.room==='pit')return [

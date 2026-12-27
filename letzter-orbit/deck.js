@@ -107,10 +107,14 @@ function drawDeck(g,s,p,t,glow,lamp){
   }
  }else if(room==='engine'){
   for(let n=1;n<=3;n++){
-   const x=137+n*49;
    if(seen('c1')||seen('c2')){
-    for(let i=0;i<n;i++)r(x-2*n+4*i,106,2,6,n===2?orange:aqua);
-    if(Math.floor(a*3)%10<n*2&&Math.floor(a*3)%2===0)glow(x,66,21,n===2?orange:aqua,.8)
+    const x=184+(n-1)*51,dir=tubeDirection(n),color=n===2?orange:dir<0?gold:aqua;
+    for(let i=0;i<n;i++)r(x-2*n+4*i,105,2,5,color);
+    if(!seen('c4')&&tubePulse(n,t))glow(188+(n-1)*49,64,15,color,.78);
+    if(dir){
+     const y=107+dir*(s.pumping?2-(a*5%4):0);
+     l(x+6,y+dir,x+8,y-dir,1,color);l(x+8,y-dir,x+10,y+dir,1,color)
+    }
    }
   }
   pumpLever(g,!!s.pumping,t);

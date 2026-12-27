@@ -15,11 +15,11 @@ function run(checkScene){
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
  const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],activeElement:{tagName:"BODY"},addEventListener(k,fn){if(k==="keydown")this.keydown=fn}},localStorage:{getItem:k=>k==='letzter-orbit.1'?state:settingsStore[k],setItem:(k,v)=>{if(k==='letzter-orbit.1')state=v;else settingsStore[k]=v}},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
  context.location={assign(){assert.fail('Unexpected navigation')}};
- for(const script of ['terrain.js','graphics.js','equipment.js','settings.js','voice.js','systems.js','switchboard.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','cabinet.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ for(const script of ['terrain.js','graphics.js','equipment.js','settings.js','voice.js','systems.js','switchboard.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','cabinet.js','tankstand.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  if(checkScene)return checkScene(context,doc);
  const play=(...keys)=>{
  for(const id of keys){
- function find(n){return n.tagName==='button'&&n.textContent===id?n:(n.children||[]).map(find).find(Boolean)} let b=doc.dialog.open?find(doc.content):doc.points.children.find(x=>x.id==='obj-'+id)||doc.items.children.find(x=>x.dataset.item===id.replace('@',''))||doc.verbs.children.find(x=>x.id===id)||(!doc.targets.hidden&&doc.targets.children.find(x=>x.textContent===id))||doc[id];
+ function find(n){return n.tagName==='button'&&(n.textContent===id||n.className==='tankValve'&&n.children[1].textContent===id)?n:(n.children||[]).map(find).find(Boolean)} let b=doc.dialog.open?find(doc.content):doc.points.children.find(x=>x.id==='obj-'+id)||doc.items.children.find(x=>x.dataset.item===id.replace('@',''))||doc.verbs.children.find(x=>x.id===id)||(!doc.targets.hidden&&doc.targets.children.find(x=>x.textContent===id))||doc[id];
  assert(b?.onclick,'Missing '+id+' '+state);b.onclick();for(let j=0;j<ticks;j++)raf(ts+=400)
  }
  return JSON.parse(state)
@@ -157,7 +157,22 @@ click=run();click('take','spare','tanks');
 assert.equal(click().bag.length,6);
 click=run();click('bottle','reg','cross','gate','pack','port');assert(click().connected&&!click().bag.includes('pack'));
 const beforeBranches=state;
-click=run();click('look','port','port','Verstanden','wheel','tohall','toengine','lever','pipes','Zum Schiff · –','Zurück · –','Test','Zum Schiff · I','Test','Zum Schiff · II','Test');
+// The panel can also operate the same latch directly, including after reloads.
+click=run();click('wheel','tohall','toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zurück · –','Test');
+const tankPart=cls=>click.doc.content.children.find(x=>x.className===cls);
+assert.match(tankPart('tankReport').textContent,/Riss/);
+click=run();click('pipes');assert.equal(click().send,2);assert.equal(click().backflow,1);
+click('Zum Schiff · II','Test');check('c3');
+assert(tankPart('tankPlate').children[1].disabled);
+assert.equal(tankPart('tankGauge').children[1].textContent,'MÖWE · 0%');
+click('Hebel ziehen');assert(click().pumping);
+assert.equal(tankPart('tankGauge').children[1].textContent,'MÖWE · 100%');
+click=run();click('pipes','Hebel zurück','Verstanden','pipes');check('c4');
+assert(!click().pumping&&tankPart('tankAction').hidden);
+assert.equal(click().log.filter(id=>id==='c4').length,1);
+console.log('Tankstand: valve settings, interlock, filling, reload and hose release OK');
+state=beforeBranches;
+click=run();click('look','port','port','Verstanden','wheel','tohall','toengine','lever','pipes','Zum Schiff · –','Zurück · –','Test','Zum Schiff · I','Test','Zum Schiff · II','Test','Tankstand verlassen');
 const free=state;
 click('push','lever');assert.equal(state,free);
 click('pull','lever');
@@ -220,7 +235,7 @@ click('cabExit','tool','belt','link','fuse','turnFuse','socket','checkPower','ca
 click('toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','Tankstand verlassen');
 assert(!click().log.includes('c3'));
 click('tohall','tolock','tohangar','scanner','stern','hold','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','splint','bed','rail','bed','bed','patient','Gemeinsam zur MÖWE','Verstanden');
-check('a4');click('lift','Weiter','leave','bank','spare','spare','tanks','cross','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','lever','lever','Verstanden','tohall','tolock','tohangar','pack','port','port','Verstanden','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
+check('a4');click('lift','Weiter','leave','bank','spare','spare','tanks','cross','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','Tankstand verlassen','lever','lever','Verstanden','tohall','tolock','tohangar','pack','port','port','Verstanden','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
 check('e2');console.log('Full Chapter III with compact actions, hints =',hints,'OK');
 click('Ans Steuer');assert.equal(click().flight.room,'pit');
 }
@@ -325,7 +340,7 @@ console.log('Chapter III: examination, consent and migration before and after tr
 const branches={
  a:['wheel','use','patient','Bein ansehen','bandage','toes','Ansehen','askEnna','tool','bandage','examExit','tohall','tomed','rail','bed','splint','bed','push','bed','patient','Gemeinsam zur MÖWE'],
  b:['push','port'],
- c:['wheel','tohall','toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','pull','lever','push','lever']
+ c:['wheel','tohall','toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','Tankstand verlassen','pull','lever','push','lever']
 };
 for(const order of ['abc','acb','bac','bca','cab','cba']){
  state=beforeBranches;click=run();
