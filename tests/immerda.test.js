@@ -121,3 +121,13 @@ test('Immerda: Beschädigte Spielstände werden verworfen, gute bleiben', async 
   const S = L.neu(); S.inv.push('kurbel');
   assert.deepEqual(L.lade(JSON.stringify(S)), S);
 });
+
+test('Immerda: Gerda verrät sich anfangs nicht, jede Antwort wird notiert', async () => {
+  const { L, T } = await lade(), S = L.neu();
+  L.reise(S, 'kueche'); S.gefragt.push('g4', 'u5');
+  const sicht = () => T.GESPRAECH.gerda.themen.filter(t => !t.wenn || t.wenn(S));
+  const text = () => sicht().flatMap(t => t.zeilen.map(z => z[1])).join(' ');
+  assert.doesNotMatch(text(), /Standuhr|dreizehn|Bart|erwachsen|Montag/i);
+  S.getroffen = ['gerda', 'leopold', 'uwe', 'lola', 'nils']; assert.match(text(), /Standuhr/);
+  for (const g of Object.values(T.GESPRAECH)) for (const t of g.themen) if (t.zeilen.length) assert.ok(L.gemerkt(t.zeilen).length, t.id);
+});

@@ -71,3 +71,5 @@ table { border-collapse: collapse; width: 100%; } th, td { border: 2px solid var
 
 .ich { pointer-events: none; }
 #rede img { object-fit: contain; }
+.notiz [aria-pressed=true] { background: var(--gelb); }
+#blatt h3 { margin-top: 14px; } details summary { cursor: pointer; min-height: 44px; } details summary h3 { display: inline; }

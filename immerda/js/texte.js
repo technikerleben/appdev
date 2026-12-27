@@ -19,11 +19,13 @@ const T = (id, frage, zeilen, wenn) => ({ id, frage, zeilen, wenn });
 export const GESPRAECH = {
   gerda: { gruss: ['gerda', 'Ach, die Dame mit den Staubsaugern! Kommen Sie rein, ich habe Pudding.'], themen: [
     T('g1', 'Ich bin nicht vom Staubsauger. Ich bin Jetzt.', [['jetzt', 'Kommissarin Jetzt.'], ['gerda', 'Jetzt schon? Na, Sie haben es aber eilig.']]),
-    T('g2', 'Es gab einen Vorfall im Haus.', [['jetzt', 'Es gab einen Vorfall. Mehr kann ich nicht sagen.'], ['gerda', '*Der arme Herr Kork. Und ausgerechnet vor der Standuhr.'], ['gerda', 'Noch etwas Pudding?']]),
-    T('g3', 'Wo waren Sie um dreizehn Uhr?', [['gerda', '*Um dreizehn Uhr? Da habe ich die Kartoffeln abgegossen. Wie jeden Sonntag.'], ['gerda', 'Die Uhr hat sich verzählt, nicht wahr? Dreizehn!']]),
-    T('g4', 'Wer war Herr Kork für Sie?', [['gerda', 'Der Gasmann. Ein Pedant. Alles musste immer bleiben, wie es ist.'], ['gerda', 'Fragen Sie doch mal den Herrn mit dem Bart. Der hatte Streit mit ihm.']]),
+    T('g2', 'Es gab einen Vorfall im Haus.', [['jetzt', 'Es gab einen Vorfall. Mehr kann ich nicht sagen.'], ['gerda', 'Ach du liebe Zeit. Ist wieder die Sicherung raus?'], ['gerda', 'Noch etwas Pudding?']]),
+    T('g3', 'Wo waren Sie um dreizehn Uhr?', [['gerda', '*Um eins? Da habe ich die Kartoffeln abgegossen. Wie jeden Sonntag.']]),
+    T('g4', 'Kennen Sie Herrn Kork?', [['gerda', '*Den Gasmann? Der liest den Zähler ab und putzt sich die Schuhe ab. Ein ordentlicher Mensch.']]),
     T('g5', 'Wo ist Ihr Mann?', [['gerda', '*Mein Horst kommt gleich nach Hause. Er kommt schon den ganzen Tag gleich nach Hause.'], ['gerda', 'Und Uwe spielt draußen. Er ist sechs.']]),
-    T('g6', 'Woher kennen Sie den Herrn mit dem Bart?', [['jetzt', 'Woher kennen Sie einen Herrn mit Bart? Der wohnt neunzehn Jahre weiter.'], ['gerda', '*Bart? Habe ich Bart gesagt? Ich meinte … Braten.']], S => S.gefragt.includes('g4') && S.getroffen.includes('uwe')),
+    // Ihre Versprecher kommen erst, wenn der Fall schon läuft
+    T('g6', 'Herr Kork ist gestürzt.', [['gerda', '*Ach, der Arme. So eine Standuhr hat aber auch scharfe Ecken.'], ['gerda', 'Möchten Sie den Pudding mit Haut oder ohne?']], S => S.gefragt.includes('g4') && S.getroffen.length >= 5),
+    T('g8', 'Wer bügelt eigentlich Uwes Socken?', [['gerda', '*Na, ich. Auch ein erwachsener Mann braucht eine ordentliche Falte.'], ['jetzt', 'Ihr Uwe ist sechs.'], ['gerda', 'Sie werden so schnell groß.']], S => S.gefragt.includes('u5') && S.getroffen.length >= 5),
     T('g7', 'Was ist mit dem Koffer?', [['gerda', 'Welcher Koffer?'], ['', '*Ihre Hand greift nach der Goldmark an ihrem Hals.']], S => S.f.koffer),
   ] },
   leopold: { gruss: ['leopold', 'Sie müssen die neue Gouvernante sein. Kinder habe ich noch keine, aber ich plane voraus.'], themen: [
@@ -36,7 +38,7 @@ export const GESPRAECH = {
   ] },
   uwe: { gruss: ['uwe', 'Hey. Du bist die Neue aus der Göttinger WG, oder? Setz dich. Der Boden gehört allen.'], themen: [
     T('u1', 'Ich bin von der Polizei.', [['uwe', 'Wow. Starke Verkleidung.']]),
-    T('u2', 'Wo waren Sie um dreizehn Uhr?', [['uwe', 'Zeit ist ein Konstrukt. Hier. Ich war hier. Ich find ja auch nie die Tür.'], ['uwe', '*Dreizehn Schläge waren’s. Und dann hab ich eine Frau mit riesigen roten Händen in die Wand gehen sehen. Waren wohl die Pilze.']]),
+    T('u2', 'Wo waren Sie um dreizehn Uhr?', [['uwe', 'Zeit ist ein Konstrukt. Hier. Ich war hier. Ich find ja auch nie die Tür.'], ['uwe', '*Dreizehn Schläge waren’s. Und dann ist was Rotes durch die Wand gegangen. Waren wohl die Pilze.']]),
     T('u3', 'Hatten Sie Streit mit Herrn Kork?', [['uwe', 'Dem Vermieter? Der hat uns gekündigt. „Das Haus wird geschlossen“, hat er gesagt. Für immer.']]),
     T('u4', 'Warum ist Ihr Mantel nass?', [['uwe', 'Ziegenfell, Mann. Das atmet. Und schwitzt.']]),
     T('u5', 'Wer bügelt Ihre Socken?', [['uwe', '*Das Haus. Ich leg sie abends hin, morgens sind sie gebügelt. Ich stell keine Fragen.']]),

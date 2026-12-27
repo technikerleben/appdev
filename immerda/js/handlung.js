@@ -53,7 +53,7 @@ export const AKTION = {
     nehmen: (S, z) => hat(S, 'kartoffel') ? z.ich('Eine rohe Kartoffel genügt mir.') : z.nimm('kartoffel').sag('gerda', 'Nur zu! Es sind gleich wieder so viele drin wie vorher. Komisch, nicht?') },
   haken: { ansehen: (S, z) => S.f.handschuh ? z.ich('Jetzt hängen wieder zwei da. Einer davon tropft.') : z.sag('', 'Zwei Haken für Topfhandschuhe. An einem hängt ein roter. Der andere ist leer.', true) },
   muehle: { ansehen: (S, z) => z.ich('Eine Kaffeemühle mit einer verschnörkelten Kurbel. Die Kurbel ist nur aufgesteckt.'),
-    nehmen: (S, z) => S.f.kurbel ? z.ich('Die Mühle ohne Kurbel nützt mir nichts.') : (S.f.kurbel = true, z.nimm('kurbel').sag('gerda', 'Nehmen Sie die Kurbel ruhig mit. Ich brauche sie erst am Montag wieder.').sag('gerda', 'Ach. Montag.')) },
+    nehmen: (S, z) => S.f.kurbel ? z.ich('Die Mühle ohne Kurbel nützt mir nichts.') : (S.f.kurbel = true, z.nimm('kurbel').sag('gerda', 'Nehmen Sie die Kurbel ruhig mit. Gemahlen wird erst morgen wieder.')) },
   pudding: { ansehen: (S, z) => z.ich('Vanillepudding. Auf der Packung: „Mit Detektivscheibe für schlaue Kinder!“'),
     nehmen: (S, z) => hat(S, 'scheibe') || offen(S, 'kind') ? z.ich('Die Scheibe habe ich. Den Pudding lasse ich hier.') : z.nimm('scheibe').ich('Eine Drehscheibe mit zwei Alphabeten. Genau meine Altersklasse.') },
   glas: { ansehen: (S, z) => z.ich('Ein ausgespültes Puddingglas. Blitzblank.'),

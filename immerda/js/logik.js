@@ -12,6 +12,8 @@ export const fragen = S => [
   S.f.wasser,
   true,
 ].flatMap((da, i) => da ? [i] : []);
+// Aus jeder Antwort landet etwas im Notizbuch, auch Belangloses: die mit * markierten Sätze, sonst der erste.
+export const gemerkt = zeilen => { const m = zeilen.filter(z => z[1][0] === '*'); return m.length ? m : zeilen.filter(z => z[0] !== 'jetzt').slice(0, 1); };
 export const TAETERIN = 'gerda';
 
 export const geheim = (t, n = VERSATZ) => [...t].map(c => String.fromCharCode((c.charCodeAt(0) - 65 + n + 26) % 26 + 65)).join('');
