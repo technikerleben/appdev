@@ -15,7 +15,7 @@ function run(checkScene){
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
  const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],activeElement:{tagName:"BODY"},addEventListener(k,fn){if(k==="keydown")this.keydown=fn}},localStorage:{getItem:k=>k==='letzter-orbit.1'?(state||null):settingsStore[k],setItem:(k,v)=>{if(k==='letzter-orbit.1')state=v;else settingsStore[k]=v}},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
  context.location={assign(){assert.fail('Unexpected navigation')}};
- for(const script of ['terrain.js','graphics.js','equipment.js','settings.js','voice.js','systems.js','switchboard.js','oxygen.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','cabinet.js','tankstand.js','liege.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ for(const script of ['terrain.js','graphics.js','equipment.js','settings.js','voice.js','systems.js','switchboard.js','oxygen.js','kharon.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','cabinet.js','tankstand.js','liege.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  if(checkScene)return checkScene(context,doc);
  const play=(...keys)=>{
  for(const id of keys){
@@ -184,6 +184,43 @@ click=run();assert.equal(click('gate').air,6);
 click=run();assert.equal(click('leave','bank','tanks').air,100);
 click('cross','Direkt zum Hangar','gate');assert.equal(click().air,78);
 console.log('O2: both routes, all tank levels, no hints, reversal, reload, refill, dialogue, legacy bridge and restart OK');
+// The experiment remains optional even with an empty battery. No attempt costs air.
+state=JSON.stringify({...atBridge,energy:14});click=run();
+click('beacon','Weitergehen');assert(!click().log.includes('silent'));
+click('stats','Scanner','Sender untersuchen','Sender abschalten','scanner','caps');
+assert.equal(click().energy,14);
+assert(!click.doc.content.children.some(b=>b.textContent==='Messung starten · 15 % Akku'));
+assert.equal(click('Später','cross','Direkt zum Hangar','gate').room,'hangar');
+for(const hints of [true,false]){
+ state=JSON.stringify({...atBridge,energy:15});
+ click=run();if(!hints)click('menu','Mit Tipps','Weiterspielen');
+ click('beacon','Sender abschalten');assert(click().log.includes('silent'));
+ click=run();click('caps','Messung starten · 15 % Akku');
+ assert.equal(click().energy,0);
+ assert.equal(click.doc.content.children.at(-1).children.some(e=>e.textContent==='ARI fragen'),hints);
+ click('Klopfen');
+ const readings=()=>click.doc.content.children[2].children[2].children.slice(1).map(l=>l.textContent);
+ assert.deepEqual(readings(),['Dunkel','Dunkel','Dunkel','Licht']);
+ click('1 · Klopf');assert(readings().every(l=>l==='–'));
+ click=run();click('tool','beacon','2 · Klopf','3 · Klopf','Klopfen');
+ assert(!click().log.includes('counterbeat'));assert.equal(click().knocks,'0000');
+ click('4 · Pause','Klopfen');assert(click().log.includes('counterbeat'));
+ assert.deepEqual(readings(),['Licht','Licht','Licht','Dunkel']);
+ click('Crew anfunken','Später entscheiden');
+ assert(!click().log.includes('watch')&&!click().log.includes('forward'));
+ click=run();click('scanner','caps',hints?'Enna · Die Schlucht filmen':'Jona · Nach vorn schauen','Zur Schlucht');
+ assert.equal(click().log.includes('watch'),hints);
+ assert.equal(click().log.includes('forward'),!hints);
+ assert.equal(click().energy,0);assert.equal(click().air,atBridge.air);
+ assert.deepEqual(click().bag,atBridge.bag);
+ click=run();click('beacon','Zur Schlucht','stats','Logbuch','×');
+ assert.equal(click().log.filter(id=>id==='trial').length,1);
+ assert.equal(click('cross','Direkt zum Hangar','gate').room,'hangar');
+ delete settingsStore['letzter-orbit.options.v1']
+}
+state=atStart;click=run();click('leave','bank','beacon','Sender abschalten','caps','Später');
+assert(click().installed&&click().log.includes('silent'));
+console.log('Kharon: charged once, hints, saved draft, light pattern, both choices and late discovery OK');
 // An existing chapter II save predates the new compartment flag.
 const legacyStart=JSON.parse(atStart);delete legacyStart.spareOpen;
 state=JSON.stringify(legacyStart);click=run();assert.equal(click().spareOpen,false);

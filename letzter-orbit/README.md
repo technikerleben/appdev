@@ -6,6 +6,8 @@ Beim ersten Start kann das 68 Sekunden lange Intro abgespielt oder übersprungen
 
 - Kapitel I „Fremder Boden“ beginnt nach der Notlandung und endet mit dem ersten Funkkontakt.
 - Kapitel II „Der vierte Takt“ beginnt rechts am Funkrelais auf der Hochebene. Seile dich zur Kapsel 07 ab, birg die Daten des Flugschreibers und folge dem ansteigenden Wracksteg zum offenen Hangartor. Bringe dort die Landefähre wieder ans Netz. Das Kapitel endet mit der Berechnung des Startfensters.
+- Nach der Bergung des Speicherchips kannst du den Sender am Flugschreiber abschalten und die Schirmpilze am Ufer untersuchen. Für die Klopfprobe braucht der Scanner einmalig 15 % Akku. Stelle die vier Takte ein und vergleiche das Licht mit dem Ziel. Du kannst später wiederkommen. Der Versuch kostet keinen Sauerstoff.
+- Enna und Jona haben unterschiedliche Pläne für die Außenkamera. Wenn du dich entscheidest, findest du nach der Besatzungsmeldung auf der ALBATROS eine zusätzliche Szene am Funkgerät und einen Eintrag im Flugbuch. Die Rückkehr ist auf jedem Weg möglich.
 - Kapitel III „Drei Plätze, zwei Anschlüsse“ beginnt am Handrad ganz rechts im Hangar, sobald die Startzeit berechnet ist. Finde Jona und Enna und bereite die MÖWE auf den Abflug vor. ARI kennt die offenen Aufgaben. Nach der Startfreigabe übernimmst du mit „Ans Steuer“ den Flug. Wenn du noch weiter erkunden möchtest, kehre dafür später ins Cockpit zurück.
 - Kapitel IV „Kurs nach Hause“ beginnt direkt in der MÖWE. Prüfe Ennas Gurte über den Bordfunk, lass Jona den offenen Verschluss sichern und wähle am Radar eine sichere Flugbahn. Auch die mittleren Beschriftungen „Radar“ und „Bordfunk“ lassen sich antippen. „Flug starten“ löst den Aufstieg aus der Cockpitperspektive aus. Das Cockpit vibriert, unterstützte Geräte geben zusätzlich kurze Impulse. „Überspringen“ führt direkt in den Orbit. Die Systemeinstellung für reduzierte Bewegung lässt die Sequenz aus.
 - Alle vier Kapitel verwenden dieselbe Seite und einen gemeinsamen Spielstand. Nur bei leerem Speicherplatz kann ein früherer Flug aus der separaten Vorschau übernommen werden. Ein gespeichertes Spiel am Boden hat immer Vorrang. Das alte Lesezeichen führt ins Hauptspiel.
@@ -36,6 +38,7 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 - `game.js` verwaltet Fortschritt, Szenen, Laufziele, Interaktionen und Speicherung.
 - `settings.js` enthält das gemeinsame Bordmenü, die Einstellungen und die Geräuschsteuerung. Musiktitel können später als `<audio data-music>` eingebunden werden.
 - `oxygen.js` berechnet die Wege am Wracksteg. Alte Spielstände auf dem Steg oder im Wrack behalten den früheren Verbrauch von 6 % je Richtung bis zur Rückkehr an Kapsel 07.
+- `kharon.js` steuert den Sender, die Klopfprobe und die Kamerawahl. Das Ergebnis wird zusammen mit der Besatzungsmeldung in `kapitel-4/flight.js` ausgewertet.
 - `chapter.js` ergänzt die Schauplätze, den Funkverkehr und die Reparaturrätsel des zweiten Kapitels.
 - `rescue.js` steuert die Rettung, die Gespräche und den Sitzplan. `deck.js` zeichnet die Crew, die Liege und die beweglichen Teile im Schiff.
 - `systems.js` enthält Anzugdisplay, Umgebungsmessungen, Logbuch, Kartenansicht und Dialoge mit ARI.

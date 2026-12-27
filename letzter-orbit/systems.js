@@ -15,7 +15,7 @@ const records={
  rotor:['Schubdüse','Alle elf Sekunden blinkt ein Licht an der Düse auf. Irgendwo da draußen sendet jemand ein Signal.'],
  growth:['Schirmpilze','Die Pilze leuchten alle elf Sekunden auf, selbst wenn ich stillstehe. Der Boden vibriert kurz zuvor.'],
  radar:['Radaraufzeichnung','Das Radar hat ein Echo aus dem Boden aufgezeichnet. Es kommt immer im gleichen Abstand.'],
- trace:['In der Schlucht','ARI hat die drei Messungen verglichen. Ein Sender in der Schlucht bringt die Pilze zum Leuchten.'],
+ trace:['In der Schlucht','ARI hat die drei Messungen verglichen. Ein Sender in der Schlucht blinkt im Takt der Pilze.'],
  warn:['Nachricht an Sieben','Ich habe die Position durchgegeben. Jona hat das Schloss am Sender für mich geöffnet.'],
  wait:['Beobachtung','Ich habe ARI gebeten, die Impulse weiter aufzuzeichnen. Das Signal setzt jeden vierten Takt aus.']
 };
@@ -48,6 +48,7 @@ const scans=()=>Object.values(sites).filter(id=>s.log.includes(id));
 const activeSite=()=>secondSites[s.room]||sites[s.room];
 const scanName=()=>records[activeSite()][0];
 function observation(id){
+ if(id==='pulse'&&seen('silent'))return 'Die Lampe am Flugschreiber bleibt dunkel. Die Pilze am Ufer leuchten weiter.';
  if(prefs.hints)return records[id][1];
  return ({
   pulse:'Der Sender blinkt in einem regelmäßigen Muster.',
@@ -144,6 +145,7 @@ function panel(tab='status'){
    if(s.room==='pod')btn(body,'Akku am Bordnetz laden',()=>{s.energy=100;ui();panel('scan')});
    else note('Akku leer','Lade in Kapsel 03 oder an den Reserveflaschen bei Kapsel 07.')
   }else btn(body,known?'Messung wiederholen':'Umgebung scannen  ·  15 %',()=>{dialog.close();survey()},'primary');
+  if(s.room==='canyon'&&kharonReady())btn(body,seen('silent')?'Klopfprobe am Fels':'Sender untersuchen',()=>{dialog.close();visit(nearby().find(o=>o.id==='beacon'))});
   if(prefs.hints&&found.length===3)btn(body,'Messungen mit ARI vergleichen',()=>{dialog.close();signalTalk()});
   else if(prefs.hints&&found.length)note('Offene Messorte',Object.keys(sites).filter(id=>!found.includes(sites[id])).map(id=>s.log.includes(id)?rooms[id]:'Unbesuchter Ort').join(' · '))
  }else{
@@ -210,6 +212,7 @@ function flightTalk(){
 }
 function signalTalk(){
  if(!prefs.hints)return;
+ if(seen('silent'))return popup('ARI / Silberschlucht',records[seen('counterbeat')?'counterbeat':'silent'][1],[['Zurück zum Funk',ari]],'Funk beenden');
  if(s.unlocked)return popup('ARI / Flugschreiber','Der zweite Sender gehört zur KEPLER. Beim vierten Takt hört er zu. Und ich hatte mich schon auf außerirdisches Radio gefreut.',[['Zurück zum Funk',ari]],'Funk beenden');
  const found=scans();
  if(found.length<3){

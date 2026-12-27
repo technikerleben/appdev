@@ -60,14 +60,29 @@ Bei der Ankunft an Kapsel 07 sind auf dem üblichen Weg 80 % im Tank. Wer vor de
 
 Ohne Auffüllen reichen die 36 % nach dem direkten Weg für die nächste sichere Überquerung nicht mehr. Die Leitung füllt nur den Anzug. Ennas Flasche für den Flug bleibt eine eigene Aufgabe. Wer auf dem Steg umkehrt, verbraucht keine Luft und öffnet kein Ventil. Die Wahl bleibt auch beim Neuladen auf dem Steg erhalten.
 
+### Kharon IV und die Außenkamera
+
+**Umgesetzt.** Nach der Bergung des Chips lässt sich der Sender des Flugschreibers abschalten. Der Funk der Kapsel bleibt erreichbar. Die Pilze am Ufer leuchten weiter. Die erste Messung kostet 15 % Akku. Wer nach einem Fehlversuch weggeht, kann mit demselben Muster weitermachen.
+
+<details>
+<summary>Lösung und Folgen der Entscheidung</summary>
+
+Die Pilze leuchten in den Pausen. Wer nur im vierten Takt klopft, erzeugt die drei Lichtimpulse des Senders. Enna möchte beim Start die Schlucht aufnehmen. Jona möchte die Trümmer vor der MÖWE im Blick behalten.
+
+- **Ennas Vorschlag** führt nach der Besatzungsmeldung zu einer Aufnahme. Dreimal leuchtet die Schlucht. Im vierten Takt leuchtet ein Ort auf der Nachtseite, 4.000 Kilometer entfernt. Die Ursache bleibt offen.
+- **Jonas Vorschlag** lässt der Crew die Tonaufnahme vom Fels. Jona und Enna sprechen darüber, was sie vielleicht verpasst haben.
+- **Ohne Entscheidung** bleibt der ursprüngliche Abschluss erhalten. Der Heimkurs ist in allen drei Fällen verfügbar.
+
+</details>
+
 ## Was als Nächstes zählt
 
 Die folgenden Vorschläge sind noch nicht umgesetzt. Vor einem fünften Kapitel sollten die vier vorhandenen Kapitel im gesamten Ablauf überzeugen.
 
 1. **Rätsel im Zusammenhang testen.** Eine Person ohne Vorwissen spielt ohne Tipps. Bei jeder Sackgasse festhalten, was sie beobachtet hat, welche Schlussfolgerung sie gezogen hat und warum die Aktion scheiterte. Ein fehlender Hinweis und eine zu kleine Klickfläche brauchen unterschiedliche Korrekturen.
 2. **Sauerstoff im Spieltest beobachten.** Verstehen Spieler vor dem Aufbruch, wie viel Luft für den Rückweg bleibt? Entscheiden sie sich bewusst für die Schleuse oder klicken sie routinemäßig auf die Reserveflaschen? Prüfen, ob Ennas Reaktion den Unterschied zwischen der Versorgung im Wrack und der Flasche für den Flug deutlich macht.
-3. **Kharon IV ein Geheimnis geben.** Die Leuchtpflanzen reagieren auf Schritte, die Pilze zeigen einen Takt. Was beobachten die drei, wenn der Sender längst abgeschaltet ist? Eine optionale Messung könnte eine spätere Szene auf der ALBATROS verändern.
-4. **Jona und Enna eigene Positionen geben.** Etwa Jona, der sofort abfliegen will, und Enna, die eine letzte Messung sichern möchte. Eine frühere Entscheidung sollte später in einem Gespräch oder im Flugbuch wiederkehren. Die Rettung muss auf beiden Wegen möglich bleiben.
+3. **Die Klopfprobe ohne Vorwissen prüfen.** Fallen die Pilze am Ufer auf? Verstehen Spieler den Zusammenhang zwischen Pause und Licht, wenn der Ton ausgeschaltet ist?
+4. **Die Kamerawahl auswerten.** Ist nachvollziehbar, wofür sich Jona und Enna einsetzen? Erinnern sich Spieler auf der Brücke noch an ihre Entscheidung? Beobachten, ob sie den Mitschnitt nach dem Schließen wiederfinden.
 5. **Atmosphäre und Inszenierung abrunden.** Geräusche von Kapsel, Schlucht, Hangar und Krankenstation deutlicher unterscheiden. Musik gezielt einsetzen und Sprache verständlich halten. Bestehende Lautstärkeregler und überspringbare Sequenzen erhalten.
 6. **Gesamtdurchlauf wiederholen.** Erst nach den Praxistests neu bewerten, insbesondere Entscheidungsfreiheit, Überlebensmechaniken und Wiederspielwert.
 
@@ -89,6 +104,7 @@ Der Rätselbaum prüft 404 Zustände mit 1.378 Übergängen und 3.437.280 mögli
 
 ### Noch manuell zu prüfen
 
+- [ ] Die Klopfprobe mit und ohne Tipps, mit ausgeschaltetem Ton und reduzierter Bewegung ausprobieren. Auf der Brücke den Bericht schließen, neu laden und über das Funkgerät erneut öffnen.
 - [ ] Am Steg beide Wege mit und ohne Tipps ausprobieren. Unterwegs umkehren, neu laden und die Rückkehr mit knappem Vorrat prüfen. Sind die Wege und die Reserve auch im Hochformat lesbar?
 - [ ] Auf einem Smartphone im Quer- und Hochformat alle fünf Nahaufnahmen bedienen. Bei der Liege Tippen und Ziehen getrennt prüfen.
 - [ ] Im Browser einen Testspielstand in zwei Tabs öffnen. Im ersten weiterkommen und dann im zweiten handeln. Der zweite muss warnen. Nach dem Neuladen muss der neuere Stand erhalten sein.

@@ -110,3 +110,30 @@ store[main]=JSON.stringify({...checkpoint,log:['land'],room:'land'});
 load();assert(run('!flight && !s.flight'));
 console.log('Cockpit: both central labels, cancelled and completed strap checks, speech timing OK');
 console.log('Legacy migration, no re-import after restart, ground saves, reduced motion and hints OK');
+// Both observations are optional. The radio can replay a missed report after reload.
+for(const [choice,report,action,phrase] of [
+ ['watch','night','Aufnahme ansehen','Nachtseite'],
+ ['forward','tape','Aufnahme anhören','Klopfen'],
+ [null,null,null,null]
+]){
+ const log=['e2','silent','trial','counterbeat'];
+ if(choice)log.push(choice);
+ store[main]=JSON.stringify({...checkpoint,log,flight:{...start,room:'helm',log:['safe','helm','traffic'],n3:1,n7:2}});
+ load(true);play('Funkgerät','Meldung senden');
+ assert(run('s.flight.log.includes("roster")'));
+ if(report){
+  assert(run('s.flight.log.includes("'+report+'")'));
+  play(action);
+  const strip=run('$("content").children[0].children[0]');
+  if(report==='night')assert.deepEqual(Array.from(strip.children,row=>Array.from(row.children).slice(1).map(cell=>cell.textContent).join(' ')),['Licht Licht Licht –','– – – Licht']);
+  else assert.match(strip.textContent,/Schlag auf Stein/);
+  play('Heimkurs vorbereiten');load();play('Funkgerät','Heimkurs vorbereiten','flightStats');
+  assert(run('$("content").children.some(e=>e.textContent.includes("'+phrase+'"))'));
+  play('Schließen')
+ }else{
+  assert(!run('s.flight.log.includes("night")||s.flight.log.includes("tape")'));
+  play('Heimkurs vorbereiten')
+ }
+ play('Heimkurs','Heimflug beginnen');tick(65);assert.equal(run('s.flight.room'),'home')
+}
+console.log('Kharon: two reports, replay, flight log and safe trip home without a decision OK');
