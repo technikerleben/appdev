@@ -25,13 +25,26 @@ h1, h2 { font-family: "Grenze Gotisch", serif; font-weight: 700; line-height: 1;
 .ware::after { content: ""; position: absolute; bottom: 2px; left: 50%; margin-left: -4px; border: 4px solid transparent; }
 .ware.auf::after { border-bottom-color: #a9c46c; border-top-width: 0; } .ware.ab::after { border-top-color: #e58a6c; border-bottom-width: 0; }
 
-#sicht { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: pan-y; background: #2f85a0; }
-#bild { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+#sicht { position: relative; isolation: isolate; flex: 1; min-height: 0; overflow: hidden; touch-action: none; background: #2f85a0; }
+#sicht button { touch-action: none; }
+#bild { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
 #bild.links { animation: li .22s ease-out; } #bild.rechts { animation: re .22s ease-out; }
 @keyframes li { from { transform: translateX(45%); opacity: .3; } } @keyframes re { from { transform: translateX(-45%); opacity: .3; } }
 #stellen button.stelle { position: absolute; transform: translate(-50%, -100%); }
-.karteninsel { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: flex-end; justify-content: center; }
-.karteninsel span { background: var(--perg); border: 2px solid var(--holz); padding: 1px 8px 3px; font: 700 20px/1.1 "Grenze Gotisch", serif; white-space: nowrap; }
+#stellen { position: absolute; inset: 0; pointer-events: none; } #stellen > * { pointer-events: auto; }
+#hoehe { position: absolute; right: 8px; top: 8px; height: 44px; padding: 0 12px; background: var(--perg); border: 2px solid var(--holz); font-size: 15px; font-weight: 800; } #hoehe.unten { top: auto; bottom: 8px; }
+.karteninsel { position: absolute; transform: translate(-50%, -50%); }
+.schild { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 45%); display: grid; grid-template-columns: auto auto auto; align-items: center; gap: 0 5px; background: var(--perg); border: 2px solid var(--holz); padding: 1px 7px 2px; white-space: nowrap; }
+.schild b { font: 700 19px/1.15 "Grenze Gotisch", serif; } .schild small { font-size: 15px; font-weight: 800; } .schild em { grid-column: 1 / -1; font: 800 14px/1.1 "Alegreya Sans", sans-serif; color: var(--blau); }
+.karteninsel.ziel .schild { border-color: var(--gold); box-shadow: 0 0 0 2px var(--holz); }
+.warnungen { position: absolute; display: flex; gap: 5px; transform: translateY(-50%); z-index: 2; }
+.warnungen button { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 7px 0 5px; background: var(--perg); border: 2px solid var(--holz); border-left: 5px solid var(--rot); font-size: 14px; line-height: 1.05; font-weight: 800; text-align: left; } .warnungen .knapp { border-left-color: #d8942c; }
+.warnungen span { max-width: 58px; }
+#schiffmarke { position: absolute; width: 52px; height: 52px; transform: translate(-50%, -50%); z-index: 1; } #schiffmarke.gewaehlt { outline: 3px solid var(--gold); }
+#schiffmarke > span { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); display: flex; align-items: center; gap: 1px; background: rgba(29, 21, 17, .82); color: var(--perg); font-size: 14px; padding: 0 4px; white-space: nowrap; } #schiffmarke b { font-weight: 800; padding-right: 3px; }
+#drehen { display: none; position: absolute; inset: 0; z-index: 9; place-content: center; text-align: center; background: var(--holz); color: var(--perg); font-size: 20px; }
+@media (orientation: landscape) and (max-height: 480px) { #drehen { display: grid; } }
+.nurvorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .unbewohnt { position: absolute; left: 14px; right: 14px; bottom: 18%; background: var(--perg); border: 3px solid var(--holz); padding: 14px; text-align: center; }
 .unbewohnt h2 { font-size: 26px; } .unbewohnt p { margin: 4px 0 10px; }
 #meldung { position: absolute; left: 10px; right: 10px; top: 10px; background: var(--perg); border: 2px solid var(--holz); padding: 7px 12px; text-align: center; opacity: 0; transform: translateY(-8px); transition: .2s; pointer-events: none; }
@@ -44,6 +57,8 @@ h1, h2 { font-family: "Grenze Gotisch", serif; font-weight: 700; line-height: 1;
 #wahl button { height: 50px; color: #d9c79d; background: var(--holz2); border: 2px solid var(--kante); font-size: 16px; font-weight: 800; position: relative; padding: 0 2px; }
 #wahl button[aria-current="true"] { background: var(--perg); color: var(--tinte); border-color: var(--gold); }
 #wahl button.fremd:not([aria-current="true"]) { opacity: .72; font-weight: 500; }
+#wahl .merker { position: absolute; left: 0; right: 0; bottom: 1px; display: flex; justify-content: center; gap: 3px; } #wahl .merker > span { line-height: 0; border-bottom: 2px solid #e0593a; } #wahl .merker > .knapp { border-color: #d8942c; } #wahl .merker .z { vertical-align: top; }
+#wahl button:has(.merker > span) { padding-bottom: 14px; }
 #wahl .hierschiff { position: absolute; top: 3px; right: 4px; width: 9px; height: 9px; background: var(--gold); border: 2px solid var(--holz); }
 
 #schleier { position: absolute; inset: 0; background: rgba(20, 13, 9, .45); }
@@ -70,6 +85,10 @@ h1, h2 { font-family: "Grenze Gotisch", serif; font-weight: 700; line-height: 1;
 .plan button { height: 46px; background: #f8f0d9; border: 2px solid #b99f6c; font-size: 15px; font-weight: 800; }
 .plan .holt { background: var(--gruen); color: #fff; border-color: #33491c; } .plan .bringt { background: var(--blau); color: #fff; border-color: #163c52; } .plan .fremd { opacity: .55; }
 .schalter { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; border-bottom: 1px solid #cdb98c; text-align: left; } .schalter b { font-weight: 800; color: var(--blau); }
-#schiffleiste { position: absolute; left: 8px; right: 8px; bottom: 8px; background: var(--perg); border: 3px solid var(--holz); padding: 8px 10px; }
-#schiffleiste .preis { min-height: 24px; } #schiffleiste div.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } #schiffleiste .knopf { margin-top: 6px; }
+#schiffleiste { position: absolute; left: 6px; right: 6px; bottom: 6px; min-height: 70px; display: flex; align-items: center; gap: 8px; background: var(--perg); border: 3px solid var(--holz); padding: 6px 8px; z-index: 2; }
+#schiffleiste p { flex: 1; min-width: 0; line-height: 1.15; } #schiffleiste p b { display: block; font-weight: 800; }
+#schiffleiste p .preis { gap: 0 7px; font-size: 15px; }
+#schiffleiste > div { display: flex; gap: 6px; } #schiffleiste .knopf { margin: 0; width: auto; padding: 4px 10px; font-size: 16px; line-height: 1.05; } #schiffleiste .knopf small { display: block; font-size: 13px; font-weight: 500; }
+.wert { display: block; font-weight: 500; color: var(--leise); } .wert.gut { color: #3d5a20; font-weight: 800; } .wert.schlecht { color: var(--rot); font-weight: 800; } .boni { font-size: 16px; }
+.richtung { display: grid; gap: 6px; } .richtung button { display: flex; justify-content: space-between; min-height: 46px; align-items: center; padding: 4px 10px; background: #f8f0d9; border: 2px solid #b99f6c; font-size: 15.5px; } .richtung b { font-weight: 800; } .richtung [aria-pressed="true"] { background: var(--blau); color: #fff; border-color: #163c52; }
 @media (prefers-reduced-motion: reduce) { #bild, #blatt { animation: none !important; } #meldung { transition: none; } }

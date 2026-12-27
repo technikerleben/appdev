@@ -1,8 +1,38 @@
 # Kritisches Review: Drei Küsten
 
-Stand: 27.12.2026, Commit `e2a2be9`. Geprüft aus drei Blickwinkeln: **Spieler** am Handy, **Fehlerjäger** im Code, **Grafik** mit Blick auf echte Bilder. Alle Funde sind am laufenden Spiel oder am Spielkern nachgestellt, sofern nicht „unsicher“ dabeisteht. Getestet im simulierten Handybrowser, nicht auf einem echten Gerät. Behoben ist noch nichts.
+Stand: 27.12.2026, Commit `e2a2be9`. Geprüft aus drei Blickwinkeln: **Spieler** am Handy, **Fehlerjäger** im Code, **Grafik** mit Blick auf echte Bilder. Alle Funde sind am laufenden Spiel oder am Spielkern nachgestellt, sofern nicht „unsicher“ dabeisteht. Getestet im simulierten Handybrowser, nicht auf einem echten Gerät.
 
 **Entscheidung vom 27.12.2026:** Der Grafikstil ist **Pixelkunst**. Fund 1 verliert dadurch an Gewicht, der große Umbau der Zeichenfläche entfällt.
+
+## Stand der Umsetzung
+
+Alle 10 Funde sind umgesetzt. Der Text darunter beschreibt den Stand **vor** der Überarbeitung.
+
+- [x] **1 Bilder:** Der Haken kann jetzt auch Inseln, Seekarte, Figuren und Waren, mehrere Einzelbilder und Jahreszeiten per Farbtausch. Schnee, Licht und Rauch liegen als eigene Schichten darüber. Nach dem abgenommenen Probestück sind jetzt alle Gebäude, das Schiff, die drei Inseln und die Karteninseln in drei Größen gemalt.
+- [x] **2 Überblick:** Das Spiel startet auf der Seekarte. Sie zeigt je Insel bis zu zwei Warnungen, Einwohner und Stimmung, am Schiff Ladung und Restzeit. Warnungen führen zur Ursache und stehen klein auch an den Inselknöpfen.
+- [x] **3 Fahrplan:** Eine Fahrt von Hand hält ihn an, bis man ihn wieder startet.
+- [x] **4 Wind:** Gegen den Wind muss das Schiff kreuzen, und die Fahrtrichtung ist wählbar. Dreht der Wind, meldet das Spiel, wenn sich Wenden lohnt.
+- [x] **5 Mangel sichtbar:** leere Schüssel über dem Haus, hängende Schultern, kalter Kamin. Geht es allen gut, gibt es Laternen und Wimpel. Die Strafe ist nicht härter geworden.
+- [x] **6 Bauplätze:** Nachbarn helfen sich, und eine Insel macht sich mit dem häufigsten Betrieb einen Namen. Beides sieht man im Bild. Höhe und Aufzug zählen mehr.
+- [x] **7 Tippflächen:** Bauplätze messen auf den sieben geprüften Bildschirmgrößen mindestens 45 × 56 Pixel. Passt die Insel nicht ganz ins Bild, schiebt man sie senkrecht. Quer erscheint ein Hinweis zum Drehen.
+- [x] **8 Zurück-Taste:** schließt erst das Fenster.
+- [x] **9 Verlorene Tipps:** Ein Knopf unter dem Finger wird nie ausgetauscht. Gemessen: 60 von 60 Tipps kamen an.
+- [x] **10 Spielstand:** Alte Stände werden umgewandelt, Unlesbares wird aufgehoben, und nur der zuletzt geöffnete Tab speichert.
+
+**Getroffene Entscheidungen, leicht zu ändern**
+
+| Entscheidung | Wo |
+|---|---|
+| Rückenwind bringt höchstens 25 %, genau gegen den Wind dauert es 2,3-mal so lang. Im besten Fall ist eine Richtung rund 20 % schneller | `WIND` in `daten.js` |
+| Nachbarn bringen 15 bis 25 %, Schafe wollen freie Wiese statt eines Gebäudes | `NACHBARN` in `daten.js` |
+| Ruf ab drei gleichen Betrieben, plus 20 %, bei Gleichstand keiner | `RUF` in `daten.js` |
+| Vom Unterhang zum Gipfel verliert ein Holzfäller jetzt rund ein Drittel statt 24 % | `TRAGEN` in `daten.js` |
+| Eine Insel gilt ab 7 Gebäuden als Stadt | `ortsstufe` in `szene.js` |
+
+**Noch offen**
+
+- Die blinden Flecken unten (Musik, Ziel nach dem Leuchtturm, Leerlauf) waren keine Funde und sind unverändert.
+- Getestet ist im simulierten Handybrowser, nicht auf einem echten Gerät.
 
 ## Kurzurteil
 

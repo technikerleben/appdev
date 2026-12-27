@@ -47,12 +47,26 @@ export const GEBAEUDE = {
     text: 'Das große Ziel. Braucht 18 Handwerker auf allen Inseln zusammen.' },
 };
 
+// Nachbarn: Was auf derselben Höhe direkt daneben steht, hilft. 'frei' = unbebauter Platz
+export const NACHBARN = {
+  fischerei: { mit: 'lager', plus: 0.25, text: 'Räucherboden im Lagerhaus' },
+  holzfaeller: { mit: 'holzfaeller', plus: 0.15, text: 'gemeinsamer Sägeplatz' },
+  steinbruch: { mit: 'steinbruch', plus: 0.15, text: 'gemeinsamer Kran' },
+  schaeferei: { mit: 'frei', plus: 0.2, text: 'freie Wiese als Weide' },
+  kornfeld: { mit: 'haus', plus: 0.15, text: 'Erntehelfer von nebenan' },
+  baeckerei: { mit: 'kornfeld', plus: 0.25, text: 'Korn frisch vom Feld' },
+};
+// Ruf der Insel: Der häufigste Betrieb gibt ihn, ab drei Stück und nur mit Vorsprung
+export const RUF = { ab: 3, plus: 0.2, namen: { holzfaeller: 'Holzhafen', steinbruch: 'Steinhafen', schaeferei: 'Wollhafen', kornfeld: 'Kornkammer', baeckerei: 'Backstube' } };
+
 export const KOSTEN = {
   siedeln: { holz: 10 }, aufwerten: { holz: 4, stein: 6 },
   aufzug: { holz: 10, stein: 12 }, schiff: { holz: 30, stein: 20 },
 };
 export const HAUS_PLATZ = { 1: 4, 2: 6 };
 export const KONTOR_LEUTE = 4;
+// Tragezeit zum Hafen in Sekunden: fester Teil, dazu je Höhenstufe zu Fuß oder mit Aufzug
+export const TRAGEN = { fest: 2, stufe: 5, aufzug: 1.2 };
 export const LAGER_BASIS = 40, LAGER_PLUS = 40;
 export const LADERAUM = 24, LADERAUM_GROSS = 48;
 export const LEUCHTTURM_MEISTER = 18;
@@ -67,6 +81,10 @@ export const BEDARF = {
 export const JAHRESZEITEN = ['Frühling', 'Sommer', 'Herbst', 'Winter'];
 export const JAHRESZEIT_DAUER = 75;
 export const WIND_BASIS = [0.4, 1.7, 3.3, 4.9]; // Richtung, in die der Wind weht
+
+// Rückenwind schiebt etwas, genau gegen den Wind muss das Schiff kreuzen und verliert viel mehr.
+// Dadurch ist eine Runde je nach Wind in der einen Richtung schneller als in der anderen.
+export const WIND = { schub: 0.25, kreuzen: 1.3 };
 
 export const FAHRPLAN_VORSCHLAG = {
   tannhorn: { fisch: 'holt', holz: 'holt', stein: 'bringt', wolle: 'bringt', brot: 'bringt' },
