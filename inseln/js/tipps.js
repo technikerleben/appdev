@@ -22,8 +22,13 @@ export const TIPPS = [
     text: ['Hat eine Insel ein Problem, steht es auf der Seekarte neben ihr. Tippst du die Warnung an, landest du direkt dort.', 'Mangel kostet nur Zeit. Weg zieht hier niemand.'] },
   { id: 'voll', titel: 'Das Lager ist voll', wo: (s) => suche(s, (i, n) => i.plaetze[n]?.halt === 'voll'),
     text: [`Ohne Lagerhaus passen ${D.LAGER_BASIS} von jeder Ware auf eine Insel. Ist es voll, steht der Betrieb still.`, 'Bring etwas mit dem Schiff weg oder bau ein Lagerhaus am Hafen oder Unterhang.'] },
-  { id: 'wind', titel: 'Der Wind hat gedreht', wo: (s) => (s.schiff.auto && M.besiedelt(s).length > 2 && M.rundzeit(s) - M.rundzeit(s, -s.schiff.richtung) >= 5 ? 'fahrplan' : null),
+  { id: 'wind', titel: 'Der Wind hat gedreht', wo: (s) => (s.schiff.auto && !s.nachBedarf && M.besiedelt(s).length > 2 && M.rundzeit(s) - M.rundzeit(s, -s.schiff.richtung) >= 5 ? 'fahrplan' : null),
     text: ['Gegen den Wind muss das Schiff kreuzen. Deshalb ist je nach Wind mal die eine, mal die andere Runde kürzer.', 'Die Fahrtrichtung wählst du im Fahrplan, auf der Seekarte geht es auch über „Wenden“.'] },
+  { id: 'meisterei', titel: 'Ein Fahrplan, der mitdenkt', wo: (s) => { // Mangel trotz Fahrplan, und das Material liegt irgendwo bereit
+    if (!s.schiff.auto || s.meisterei || !M.besiedelt(s).some((id) => M.warnungen(s, id).some((w) => w.art !== 'still'))) return null;
+    const id = M.besiedelt(s).find((x) => M.meistereiBaubar(s, x).ok); return id ? `kontor:${id}` : null;
+  },
+  text: ['Das Schiff fährt nach Plan, und trotzdem fehlt irgendwo etwas? Bau ein Kontor zur Hafenmeisterei aus.', 'Dann schaue ich in alle Lager und lade, was am dringendsten gebraucht wird. Dreht der Wind, lasse ich wenden.'] },
   { id: 'handwerker', titel: 'Handwerker anlocken', wo: (s) => suche(s, (i, n) => i.plaetze[n]?.typ === 'haus' && i.plaetze[n].stufe === 1 && i.plaetze[n].leute >= D.HAUS_PLATZ[1] && i.lager.wolle >= 2),
     text: [`Ein volles Fischerhaus kannst du zum Handwerkerhaus ausbauen. Dann wohnen dort ${D.HAUS_PLATZ[2]} Handwerker, und die können backen.`, 'Dafür fischen und fällen sie nicht mehr. Außerdem wollen sie neben Fisch auch Wolle und Brot.'] },
   { id: 'ruf', titel: 'Deine Insel hat einen Ruf', wo: (s) => suche(s, (i, n) => M.ruf(i) && i.plaetze[n]?.typ === M.ruf(i)),

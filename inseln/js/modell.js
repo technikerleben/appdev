@@ -2,7 +2,7 @@
 import * as D from './daten.js';
 const { GUT_IDS, INSEL_IDS, GEBAEUDE, PLAETZE, KOSTEN } = D;
 
-export const STAND = 2; // Fassung des Spielstands, siehe wandle()
+export const STAND = 3; // Fassung des Spielstands, siehe wandle()
 const leer = () => Object.fromEntries(GUT_IDS.map((g) => [g, 0]));
 const ja = { ok: true };
 const nein = (grund) => ({ ok: false, grund });
@@ -18,8 +18,9 @@ export function neu(saat = 7, mitLehre = false) {
   Object.assign(inseln.tannhorn.lager, { holz: 28, fisch: 14 });
   return {
     v: STAND, t: 0, saat, wind: D.WIND_BASIS[0], sturm: 0, sturmPlan: 0, inseln,
-    schiff: { ort: 'tannhorn', von: null, ziel: null, p: 0, dauer: 0, ladung: leer(), gross: false, auto: false, ruht: false, richtung: 1, warte: 0 },
+    schiff: { ort: 'tannhorn', von: null, ziel: null, p: 0, dauer: 0, ladung: leer(), ausbau: 1, auto: false, ruht: false, richtung: 1, warte: 0 },
     fahrplan: JSON.parse(JSON.stringify(D.FAHRPLAN_VORSCHLAG)),
+    meisterei: null, nachBedarf: false, // Insel mit der Hafenmeisterei, und ob sie den Fahrplan macht
     auftrag: 0, gewonnen: 0, fahrten: 0,
     lehre: mitLehre ? { ...LEHRE_ANFANG } : null,
     tipps: { an: mitLehre, gesehen: [], naechster: 0 }, // siehe tipps.js
@@ -62,9 +63,10 @@ export function wandle(alt) {
   }
   const z = alt.schiff, sch = s.schiff, insel = (x) => (INSEL_IDS.includes(x) ? x : null);
   for (const g of GUT_IDS) sch.ladung[g] = menge(z.ladung?.[g]);
-  Object.assign(sch, { gross: !!z.gross, auto: !!z.auto, ruht: !!z.ruht, richtung: z.richtung === -1 ? -1 : 1, warte: menge(z.warte), dauer: menge(z.dauer) });
+  Object.assign(sch, { ausbau: Math.max(1, Math.min(D.SCHIFFE.length, Math.floor(num(z.ausbau, z.gross ? 2 : 1)))), auto: !!z.auto, ruht: !!z.ruht, richtung: z.richtung === -1 ? -1 : 1, warte: menge(z.warte), dauer: menge(z.dauer) });
   if (insel(z.von) && insel(z.ziel) && z.dauer > 0) Object.assign(sch, { ort: null, von: z.von, ziel: z.ziel, p: Math.min(1, menge(z.p)), dauer: z.dauer });
   else sch.ort = insel(z.ort) || 'tannhorn';
+  if (insel(alt.meisterei) && s.inseln[alt.meisterei].besiedelt) { s.meisterei = alt.meisterei; s.nachBedarf = !!alt.nachBedarf; }
   for (const id of INSEL_IDS) if (alt.fahrplan?.[id]) {
     s.fahrplan[id] = Object.fromEntries(GUT_IDS.filter((g) => ['holt', 'bringt'].includes(alt.fahrplan[id][g])).map((g) => [g, alt.fahrplan[id][g]]));
   }
@@ -74,7 +76,8 @@ export function wandle(alt) {
 export const jahreszeit = (s) => Math.floor(s.t / D.JAHRESZEIT_DAUER) % 4;
 export const jahr = (s) => Math.floor(s.t / (D.JAHRESZEIT_DAUER * 4)) + 1;
 export const raum = (i) => D.LAGER_BASIS + D.LAGER_PLUS * i.plaetze.filter((b) => b?.typ === 'lager').length;
-export const laderaum = (s) => (s.schiff.gross ? D.LADERAUM_GROSS : D.LADERAUM);
+export const laderaum = (s) => D.SCHIFFE[s.schiff.ausbau - 1].raum;
+export const naechstesSchiff = (s) => D.SCHIFFE[s.schiff.ausbau]; // undefined, wenn es nicht größer geht
 export const geladen = (s) => GUT_IDS.reduce((n, g) => n + s.schiff.ladung[g], 0);
 
 export function reicht(lager, kosten) {
@@ -239,11 +242,24 @@ export function baueAufzug(s, id) {
   return ja;
 }
 export function vergroessereSchiff(s) {
-  const o = s.schiff.ort;
-  if (s.schiff.gross) return nein('Größer wird sie nicht.');
+  const o = s.schiff.ort, neues = naechstesSchiff(s);
+  if (!neues) return nein('Größer wird sie nicht.');
   if (!o || !s.inseln[o].besiedelt) return nein('Das Schiff muss im Hafen liegen.');
-  if (!reicht(s.inseln[o].lager, KOSTEN.schiff)) return nein(`Es fehlen ${fehlt(s.inseln[o].lager, KOSTEN.schiff)}.`);
-  zahle(s.inseln[o].lager, KOSTEN.schiff); s.schiff.gross = true;
+  if (!reicht(s.inseln[o].lager, neues.kosten)) return nein(`Es fehlen ${fehlt(s.inseln[o].lager, neues.kosten)}.`);
+  zahle(s.inseln[o].lager, neues.kosten); s.schiff.ausbau++;
+  return ja;
+}
+export function meistereiBaubar(s, id) {
+  const { lager } = s.inseln[id];
+  if (s.meisterei) return nein(s.meisterei === id ? 'Die Hafenmeisterei steht schon.' : `Eine genügt, sie steht auf ${D.INSELN[s.meisterei].name}.`);
+  if (besiedelt(s).length < 2) return nein('Lohnt sich erst ab zwei besiedelten Inseln.');
+  if (!reicht(lager, KOSTEN.meisterei)) return nein(`Es fehlen ${fehlt(lager, KOSTEN.meisterei)}.`);
+  return ja;
+}
+export function baueMeisterei(s, id) { // übernimmt den Fahrplan gleich, von Hand geht es weiter über den Schalter
+  const r = meistereiBaubar(s, id);
+  if (!r.ok) return r;
+  zahle(s.inseln[id].lager, KOSTEN.meisterei); s.meisterei = id; s.nachBedarf = true;
   return ja;
 }
 
@@ -261,7 +277,7 @@ export function lade(s, gut, n) { // n > 0 an Bord, n < 0 an Land
 export function fahrzeit(s, a, b) {
   const [ax, ay] = D.INSELN[a].karte, [bx, by] = D.INSELN[b].karte;
   const mit = Math.cos(Math.atan2(by - ay, bx - ax) - s.wind); // 1 = Rückenwind
-  return { sek: Math.hypot(bx - ax, by - ay) * 0.15 * (mit > 0 ? 1 - D.WIND.schub * mit : 1 + D.WIND.kreuzen * mit * mit) * (s.sturm > 0 ? 1.6 : 1), mit };
+  return { sek: Math.hypot(bx - ax, by - ay) * 0.15 / D.SCHIFFE[s.schiff.ausbau - 1].tempo * (mit > 0 ? 1 - D.WIND.schub * mit : 1 + D.WIND.kreuzen * mit * mit) * (s.sturm > 0 ? 1.6 : 1), mit };
 }
 export function segle(s, ziel) { // von Hand: der Fahrplan ruht, bis man ihn wieder startet
   const r = legeAb(s, ziel), sch = s.schiff;
@@ -300,7 +316,55 @@ export function wende(s) {
   return ja;
 }
 const wunsch = (i) => raum(i) * 0.75;
+
+// ---------- Fahrplan nach Bedarf (Hafenmeisterei) ----------
+// Waren, die jede Insel auf Vorrat gebrauchen kann: zum Bauen oder für die Bewohner. Korn braucht nur, wer es verarbeitet.
+const VORRATSWAREN = new Set([...Object.values(GEBAEUDE).map((g) => g.kosten), ...Object.values(KOSTEN), D.BEDARF.fischer, D.BEDARF.meister].flatMap(Object.keys));
+// Was eine Insel von einer Ware will: not = bis der Vorrat die nächsten Minuten reicht, vorrat = darüber hinaus bis zum üblichen Lagerstand.
+// ueber = so viel kann sie von sich aus abgeben, notfalls = so viel, wenn anderswo Not ist: Dann zählt der eigene Vorrat nicht.
+export function bedarf(s, id, gut) {
+  const i = s.inseln[id];
+  let netto = verbrauch(s, id, gut), stelltHer = false, verarbeitet = false;
+  i.plaetze.forEach((b, n) => {
+    const g = b && GEBAEUDE[b.typ];
+    if (!g?.zeit) return;
+    if (g.nimmt?.[gut]) { verarbeitet = true; netto += g.nimmt[gut] * proMinute(s, id, n); } // auch wenn der Betrieb gerade darauf wartet
+    if (g.gibt[gut]) { stelltHer = true; if (!b.halt || b.halt === 'voll') netto -= g.gibt[gut] * proMinute(s, id, n); }
+  });
+  const da = i.lager[gut], mindest = Math.min(raum(i) * 0.9, Math.max(0, netto) * D.MEISTEREI.minuten);
+  const ziel = !stelltHer && (verarbeitet || VORRATSWAREN.has(gut)) ? Math.max(mindest, wunsch(i)) : mindest;
+  return { netto, not: Math.max(0, mindest - da), vorrat: Math.max(0, ziel - Math.max(da, mindest)), ueber: Math.max(0, Math.floor(da - Math.max(6, ziel))), notfalls: Math.max(0, Math.floor(da - Math.max(6, mindest))) };
+}
+function haltNachBedarf(s) {
+  const o = s.schiff.ort, sch = s.schiff, andere = besiedelt(s).filter((x) => x !== o), not = {}, vorrat = {};
+  for (const g of GUT_IDS) {
+    const hier = bedarf(s, o, g), dort = andere.map((x) => bedarf(s, x, g)), l = sch.ladung[g];
+    not[g] = dort.reduce((n, b) => n + b.not, 0); vorrat[g] = dort.reduce((n, b) => n + b.vorrat, 0);
+    // abladen: erst teilen sich alle Inseln in Not die Ladung, dann geht der Rest anteilig in die Vorräte. Was keiner will, kommt an Land
+    const alleNot = hier.not + not[g], alleVorrat = hier.vorrat + vorrat[g], rest = l - alleNot;
+    const anteil = rest <= 0 ? (l * hier.not) / (alleNot || 1) : hier.not + (rest >= alleVorrat ? rest - vorrat[g] : (rest * hier.vorrat) / alleVorrat);
+    lade(s, g, -Math.min(l, Math.ceil(anteil - 1e-6)));
+  }
+  // laden: immer die Ware, von der im Verhältnis am meisten fehlt. Erst gegen die Not, dann für die Vorräte
+  const fuelle = (ziel, art, platz) => {
+    const frei = Object.fromEntries(GUT_IDS.map((g) => [g, bedarf(s, o, g)[art]]));
+    const offen = (g) => (frei[g] > 0 && sch.ladung[g] < ziel[g] ? 1 - sch.ladung[g] / ziel[g] : 0);
+    for (;;) {
+      const g = GUT_IDS.reduce((a, b) => (offen(b) > offen(a) ? b : a));
+      if (!offen(g)) return;
+      if (geladen(s) >= laderaum(s) && !platz()) return;
+      if (!lade(s, g, 1)) return;
+      frei[g]--;
+    }
+  };
+  fuelle(not, 'notfalls', () => { // voll: Vorräte müssen der Not weichen
+    const g = GUT_IDS.reduce((a, b) => (sch.ladung[b] - not[b] > sch.ladung[a] - not[a] ? b : a));
+    return sch.ladung[g] - not[g] >= 1 && lade(s, g, -1) < 0;
+  });
+  fuelle(Object.fromEntries(GUT_IDS.map((g) => [g, not[g] + vorrat[g]])), 'ueber', () => false);
+}
 function fahrplanHalt(s) {
+  if (s.nachBedarf) return haltNachBedarf(s);
   const o = s.schiff.ort, i = s.inseln[o], plan = s.fahrplan, alle = besiedelt(s);
   const andere = alle.filter((x) => x !== o);
   for (const g of GUT_IDS) { // abladen: gerecht auf die kommenden Abnehmer verteilt
@@ -333,6 +397,7 @@ function schiffTick(s, dt, melde) {
   } else if (sch.auto) {
     sch.warte -= dt;
     if (sch.warte > 0) return;
+    if (s.nachBedarf && besiedelt(s).length > 2 && rundzeit(s) - rundzeit(s, -sch.richtung) >= D.MEISTEREI.wendenAb) wende(s);
     const alle = runde(s, sch.richtung);
     if (alle.length < 2) { sch.auto = false; return; }
     if (s.inseln[sch.ort].besiedelt) fahrplanHalt(s);

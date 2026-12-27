@@ -144,7 +144,7 @@ export function zeichneInsel(ctx, W, H, s, id, z, opt = {}) {
         S.ctx.drawImage(BILD_VON[Object.keys(GEBAEUDE[b.typ].gibt)[0]], m - 5, y - 7, 10, 10);
       }
     });
-    gebaeude(S, 'kontor', KONTOR_X, BODEN[0], o);
+    gebaeude(S, s.meisterei === id ? 'hafenmeisterei' : 'kontor', KONTOR_X, BODEN[0], o);
     const ruhm = ruf(i);
     if (ruhm) { // Ruf der Insel: Schild und Stapel am Kai
       const w = BILD_VON[Object.keys(GEBAEUDE[ruhm].gibt)[0]], y = BODEN[0];
@@ -165,7 +165,7 @@ export function zeichneInsel(ctx, W, H, s, id, z, opt = {}) {
   if (sch.ort === id) sx = 0; else if (sch.von === id && sch.p < 0.3) sx = (sch.p / 0.3) ** 1.5 * 150; else if (sch.ziel === id && sch.p > 0.7) sx = ((1 - sch.p) / 0.3) ** 1.5 * 150;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   wellen(S, W, 292 + oy, H, jz, z, s.sturm > 0);
-  if (sx !== null) { const y = 303 + oy + Math.round(Math.sin(z * 1.4) * 1.2); schiff(S, ox + 186 + sx, y, { segel: !sch.ort, gross: sch.gross, links: sch.ziel === id }); S.r(ox + 164 + sx, y + 5, 44, 1, MEER[jz][2]); }
+  if (sx !== null) { const y = 303 + oy + Math.round(Math.sin(z * 1.4) * 1.2); schiff(S, ox + 186 + sx, y, { segel: !sch.ort, ausbau: sch.ausbau, links: sch.ziel === id }); S.r(ox + 164 + sx, y + 5, 44, 1, MEER[jz][2]); }
   i.plaetze.forEach((b, n) => { // Leuchtfeuer
     if (b?.typ !== 'leuchtturm') return;
     const x = ox + PLAETZE[n][1], y = BODEN[3] - 47 + oy, a = z * 0.9, l = Math.cos(a) * 140;
@@ -217,7 +217,7 @@ export function zeichneKarte(ctx, W, H, s, z, opt = {}) {
     if (i.plaetze.some((b) => b?.typ === 'leuchtturm')) { S.r(x - 3, y - 43, 7, 19, '#2a1f1a'); S.r(x - 2, y - 42, 5, 17, '#f6f1e6'); S.r(x - 2, y - 38, 5, 3, '#b5492e'); S.r(x - 2, y - 32, 5, 3, '#b5492e'); S.kreis(x + 0.5, y - 45, 3 + Math.sin(z * 3), '#ffd36b'); }
   }
   const o = schiffsort(s, lage), y = o.y + Math.round(Math.sin(z * 1.6));
-  S.r(o.x - 16, y + 4, 32, 1, MEER[jz][2]); schiff(S, o.x, y, { segel: !!sch.ziel, gross: sch.gross, links: o.links });
+  S.r(o.x - 16, y + 4, 32, 1, MEER[jz][2]); schiff(S, o.x, y, { segel: !!sch.ziel, ausbau: sch.ausbau, links: o.links });
   wetter(S, W, H, jz, z, s.sturm > 0, opt.ruhig);
 }
 function inselAusCode(S, id, x, y, jz, bewohnt) {

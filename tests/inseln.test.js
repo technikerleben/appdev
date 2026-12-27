@@ -107,8 +107,86 @@ test('Inseln, Fund 10: alte und kaputte Spielstände werden gerettet', async () 
   assert.deepEqual(ohneSteht(M.wandle(JSON.parse(JSON.stringify(mitten)))), ohneSteht(mitten), 'ein heutiger Stand bleibt unverändert');
 });
 
+test('Inseln: die Fischerei geht auf jeder Insel und bringt dort Fisch', async () => {
+  const M = await lade();
+  for (const id of ['tannhorn', 'witthall', 'halmerau']) {
+    const s = alleBesiedelt(M.neu()); s.inseln[id].lager.fisch = 5;
+    assert.equal(M.baue(s, id, 0, 'fischerei').ok, true, id);
+    laeuft(M, s, 120);
+    assert.ok(s.inseln[id].lager.fisch > 12, `${id}: ${s.inseln[id].lager.fisch}`);
+    assert.equal(M.baubar(s, id, 2, 'fischerei').ok, false, 'nur am Hafen');
+  }
+});
+
+test('Inseln: das Schiff hat drei Stufen, die letzte trägt mehr und ist schneller', async () => {
+  const M = await lade(), s = alleBesiedelt(M.neu()), l = s.inseln.tannhorn.lager;
+  const dauer = () => M.fahrzeit(s, 'tannhorn', 'witthall').sek, vorher = dauer();
+  assert.equal(M.laderaum(s), 24);
+  assert.equal(M.vergroessereSchiff(s).ok, true); assert.equal(M.laderaum(s), 48); assert.equal(dauer(), vorher);
+  assert.equal(M.vergroessereSchiff(s).ok, false, 'Material fehlt');
+  Object.assign(l, { holz: 40, stein: 40, wolle: 20 });
+  assert.equal(M.vergroessereSchiff(s).ok, true); assert.equal(M.laderaum(s), 72); assert.ok(dauer() < vorher);
+  assert.deepEqual([l.holz, l.stein, l.wolle], [0, 10, 0]);
+  assert.equal(M.vergroessereSchiff(s).ok, false); assert.equal(M.naechstesSchiff(s), undefined);
+  const alt = JSON.parse(JSON.stringify(s)); delete alt.schiff.ausbau; alt.schiff.gross = true;
+  assert.equal(M.wandle(alt).schiff.ausbau, 2, 'das große Schiff aus alten Ständen bleibt groß');
+});
+
+test('Inseln: eine Hafenmeisterei fürs ganze Reich, der Spielstand merkt sie sich', async () => {
+  const M = await lade(), s = M.neu(); Object.assign(s.inseln.tannhorn.lager, { holz: 40, stein: 40 });
+  assert.equal(M.baueMeisterei(s, 'tannhorn').ok, false, 'erst ab zwei Inseln');
+  alleBesiedelt(s); assert.equal(M.baueMeisterei(s, 'witthall').ok, true);
+  assert.ok(s.nachBedarf); assert.equal(M.baueMeisterei(s, 'tannhorn').ok, false);
+  const neu = M.wandle(JSON.parse(JSON.stringify(s))); assert.equal(neu.meisterei, 'witthall'); assert.equal(neu.nachBedarf, true);
+  delete neu.meisterei; assert.equal(M.wandle(neu).nachBedarf, false);
+});
+
+test('Inseln: nach Bedarf kommt zuerst an Bord, was anderswo knapp wird', async () => {
+  const M = await lade(), s = alleBesiedelt(M.neu()), w = s.inseln.witthall;
+  M.baue(s, 'tannhorn', 0, 'fischerei'); M.baue(s, 'tannhorn', 2, 'holzfaeller');
+  for (const n of [2, 3, 4]) w.plaetze[n] = { typ: 'haus', stufe: 1, leute: 4, p: 0 };
+  w.lager.fisch = 0; w.lager.holz = 0; s.inseln.tannhorn.lager.fisch = 40; s.inseln.tannhorn.lager.holz = 40;
+  s.meisterei = 'tannhorn'; s.nachBedarf = true; M.setzeAuto(s, true); laeuft(M, s, 1);
+  assert.equal(M.geladen(s), 24, 'das Schiff fährt voll');
+  assert.equal(s.schiff.ladung.fisch, 24, '16 Leute ohne Fisch gehen vor Holz auf Vorrat');
+  s.schiff.ladung.fisch = 0; s.schiff.ladung.holz = 24; Object.assign(s.schiff, { ort: 'tannhorn', ziel: null, von: null, warte: 0 }); Object.assign(s.inseln.tannhorn.lager, { fisch: 40, holz: 10 });
+  laeuft(M, s, 0.2);
+  assert.ok(s.schiff.ladung.fisch >= 20, 'ein voller Laderaum macht dem Fisch Platz');
+  s.inseln.tannhorn.plaetze[0] = null; s.inseln.tannhorn.lager.fisch = 25; // kein Fischer mehr, der Vorrat dort hilft trotzdem
+  const b = M.bedarf(s, 'tannhorn', 'fisch'); assert.equal(b.ueber, 0); assert.ok(b.notfalls > 10);
+});
+
+test('Inseln: mit Hafenmeisterei fehlt weniger, und unterwegs geht nichts verloren', async () => {
+  const M = await lade();
+  const mangel = (nachBedarf) => {
+    const s = alleBesiedelt(M.neu(1)), haus = (stufe) => ({ typ: 'haus', stufe, leute: stufe === 2 ? 6 : 4, p: 0 });
+    const setze = (id, liste) => liste.forEach((x, n) => { s.inseln[id].plaetze[n] = typeof x === 'number' ? haus(x) : x && betrieb(x); });
+    setze('tannhorn', ['fischerei', 'fischerei', 'holzfaeller', 'holzfaeller', 1, 'lager', 1, 1, 2, 2]);
+    setze('witthall', [null, null, 'steinbruch', 1, 1, null, 'schaeferei', null, 'schaeferei', 2]);
+    setze('halmerau', ['fischerei', null, 'kornfeld', 'kornfeld', 2, 2, 'baeckerei', 1, 'kornfeld']);
+    for (const i of Object.values(s.inseln)) for (const g in i.lager) i.lager[g] = 12;
+    s.meisterei = 'tannhorn'; s.nachBedarf = nachBedarf; M.setzeAuto(s, true);
+    let n = 0;
+    for (let k = 0; k < 360; k++) { laeuft(M, s, 5); for (const id in s.inseln) n += M.warnungen(s, id).filter((w) => w.art === 'fehlt').length; assert.ok(M.geladen(s) <= M.laderaum(s)); }
+    return n;
+  };
+  const tabelle = mangel(false), bedarf = mangel(true);
+  assert.ok(bedarf < tabelle / 2, `${bedarf} gegen ${tabelle}`);
+
+  const s = alleBesiedelt(M.neu()); s.meisterei = 'tannhorn'; s.nachBedarf = true; M.baue(s, 'witthall', 2, 'steinbruch');
+  s.inseln.witthall.lager.stein = 39; s.inseln.tannhorn.lager.stein = 0; M.setzeAuto(s, true);
+  const summe = () => Object.values(s.inseln).reduce((n, i) => n + i.lager.wolle + i.lager.korn, 0) + s.schiff.ladung.wolle + s.schiff.ladung.korn, vorher = summe();
+  laeuft(M, s, 200); assert.ok(Math.abs(summe() - vorher) < 1e-6);
+});
+
+test('Inseln: die Hafenmeisterei wendet das Schiff, wenn der Wind dreht', async () => {
+  const M = await lade(), s = alleBesiedelt(M.neu()); s.meisterei = 'tannhorn'; s.nachBedarf = true; M.setzeAuto(s, true);
+  s.wind = Array.from({ length: 24 }, (_, k) => (k * Math.PI) / 12).reduce((a, b) => { const v = (w) => { s.wind = w; return M.rundzeit(s, 1) - M.rundzeit(s, -1); }; return v(b) > v(a) ? b : a; });
+  laeuft(M, s, 1); assert.equal(s.schiff.richtung, -1); assert.equal(s.schiff.ziel, 'halmerau');
+});
+
 // Ein geduldiger Bot spielt bis zum Leuchtturm
-async function spiele(saat, protokoll) {
+async function spiele(saat, protokoll, meisterei) {
   const M = await lade(), s = M.neu(saat);
   const plan = [
     ['tannhorn', 0, 'fischerei'], ['tannhorn', 2, 'holzfaeller'], ['tannhorn', 3, 'haus'], ['tannhorn', 4, 'holzfaeller'],
@@ -119,12 +197,14 @@ async function spiele(saat, protokoll) {
     ['witthall', 7, 'schaeferei'], ['tannhorn', 6, 'holzfaeller'], ['tannhorn', 7, 'haus'], ['auf', 'halmerau', 3], ['halmerau', 7, 'haus'], ['auf', 'tannhorn', 7],
     ['tannhorn', 8, 'haus'], ['halmerau', 8, 'baeckerei'], ['halmerau', 9, 'kornfeld'], ['schiff'], ['tannhorn', 12, 'haus'], ['tannhorn', 11, 'leuchtturm'],
   ];
+  if (meisterei) plan.splice(plan.findIndex((p) => p[0] === 'tannhorn' && p[2] === 'lager') + 1, 0, ['meisterei', 'tannhorn']);
   const marken = [];
   let k = 0;
   while (k < plan.length && s.t < 7200) {
     const [a, b, c] = plan[k];
     let fertig = false;
     if (a === 'schiff') fertig = M.vergroessereSchiff(s).ok;
+    else if (a === 'meisterei') fertig = M.baueMeisterei(s, b).ok;
     else if (a === 'auto') fertig = M.setzeAuto(s, true).ok;
     else if (a === 'auf') fertig = M.werteAuf(s, b, c).ok;
     else if (a === 'siedle') {
@@ -145,8 +225,9 @@ async function spiele(saat, protokoll) {
   return s;
 }
 test('Inseln: der Leuchtturm ist in vernünftiger Zeit erreichbar', async () => {
-  for (const saat of [1, 7, 42]) {
-    const s = await spiele(saat, !!process.env.INSELN_PROTOKOLL && saat === 1);
+  for (const [saat, meisterei] of [[1], [7], [42], [1, true], [7, true], [42, true]]) {
+    const s = await spiele(saat, !!process.env.INSELN_PROTOKOLL && saat === 1, meisterei);
+    if (process.env.INSELN_PROTOKOLL) console.log(`Saat ${saat}${meisterei ? ' mit Hafenmeisterei' : ''}: ${(s.gewonnen / 60).toFixed(1)} min`);
     assert.ok(s.gewonnen, 'nicht gewonnen');
     assert.ok(s.gewonnen > 10 * 60 && s.gewonnen < 50 * 60, `Dauer ${s.gewonnen / 60} min`);
     for (const i of Object.values(s.inseln)) for (const n of Object.values(i.lager)) assert.ok(n >= 0 && Number.isFinite(n));
