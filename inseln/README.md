@@ -8,6 +8,7 @@ Aufruf: `/inseln/`. Kein Build, keine Bibliotheken.
 |---|---|
 | `js/daten.js` | Inseln, Waren, Gebäude, Kosten, Verbrauch. **Hier kann man am leichtesten eingreifen.** |
 | `js/modell.js` | Spielkern ohne Oberfläche: Zeit, Produktion, Bewohner, Schiff, Fahrplan, Aufträge |
+| `js/runden.js` | **Prototyp:** was Runden unterscheidet (Eigenheiten der Inseln, Besuch am Kai, großes Ziel). Aus, solange die Adresse kein `?variante=` hat |
 | `js/lehre.js` | Führung für den Anfang: Schritte, Texte und welche Stelle den Rahmen bekommt |
 | `js/tipps.js` | Gesches Tipps: Texte und wann sie passen. Jeder kommt einmal, höchstens einer pro Minute |
 | `js/szene.js` | zeichnet Steilküsten, Wetter und Seekarte |
@@ -33,11 +34,16 @@ Aufruf: `/inseln/`. Kein Build, keine Bibliotheken.
 - **Ruf der Insel:** Ab drei gleichen Betrieben arbeiten diese 20 % schneller, aber nur der häufigste zählt.
 - **Wind:** Genau gegen den Wind muss das Schiff kreuzen und verliert viel Zeit. Mit Fahrplan ist deshalb je nach Wind mal die eine, mal die andere Richtung schneller.
 - **Hafenmeisterei:** Eine genügt für alle Inseln. Sie lädt zuerst, was irgendwo in den nächsten 4 Minuten knapp wird, und füllt erst dann Vorräte auf. Dafür geben Inseln auch vom eigenen Vorrat ab. Dreht der Wind, wendet das Schiff von selbst. Im Fahrplan lässt sich auf die Tabelle von Hand zurückschalten. Regeln in `bedarf()` und `haltNachBedarf()` in `modell.js`, Werte in `MEISTEREI` und `SCHIFFE` in `daten.js`.
+- **Zutaten:** Korn bringt der Fahrplan nur auf Inseln, auf denen eine Bäckerei steht.
 - Eine Fahrt von Hand hält den Fahrplan an, bis man ihn wieder startet.
 - Je höher ein Betrieb steht, desto länger trägt man die Ware zum Hafen. Der Lastenaufzug verkürzt das.
 - Unzufriedene arbeiten langsamer (60 % statt 110 %), ziehen aber nie weg.
 - Hat eine Insel weniger als 8 Holz, wird Treibholz angeschwemmt. So kann man sich nicht festbauen.
 - Abreißen erstattet alles.
+
+## Runden, die anders laufen (Prototyp)
+
+`varianten.html` verlinkt die Fassungen zum Vergleichen. `?variante=` schaltet Bausteine ein, einzeln oder zusammen (`abc`): **a** gibt jeder Insel eine von drei Eigenheiten, **b** bringt alle zwei bis drei Minuten Besuch mit einem Handel, **c** lässt nach dem Fahrplan zwischen zwei großen Zielen wählen. Jede Fassung hat einen eigenen Spielstand. Ohne `?variante=` ist `s.runde` leer.
 
 ## Spielstände
 
@@ -51,4 +57,4 @@ Nach der Führung melden sich Tipps in der Auftragsleiste, sobald sie passen (`T
 
 ## Testen
 
-`node --test tests/inseln.test.js tests/inseln-bilder.test.js tests/inseln-lehre.test.js tests/inseln-tipps.test.js`. Der zweite Test prüft Maße, Palette und harte Kanten der Bilder. Ein Bot spielt dabei bis zum Leuchtturm. Mit `INSELN_PROTOKOLL=1` zeigt er, wann er was gebaut hat (hilfreich beim Balancieren).
+`node --test tests/inseln.test.js tests/inseln-bilder.test.js tests/inseln-lehre.test.js tests/inseln-tipps.test.js tests/inseln-runden.test.js`. Der zweite Test prüft Maße, Palette und harte Kanten der Bilder. Ein Bot spielt dabei bis zum Leuchtturm. Mit `INSELN_PROTOKOLL=1` zeigt er, wann er was gebaut hat (hilfreich beim Balancieren).

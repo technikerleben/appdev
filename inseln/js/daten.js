@@ -94,8 +94,9 @@ export const WIND_BASIS = [0.4, 1.7, 3.3, 4.9]; // Richtung, in die der Wind weh
 // Dadurch ist eine Runde je nach Wind in der einen Richtung schneller als in der anderen.
 export const WIND = { schub: 0.25, kreuzen: 1.3 };
 
+// Korn kommt nur dorthin, wo eine Bäckerei steht (siehe abnahme() in modell.js)
 export const FAHRPLAN_VORSCHLAG = {
-  tannhorn: { fisch: 'holt', holz: 'holt', stein: 'bringt', wolle: 'bringt', brot: 'bringt' },
-  witthall: { fisch: 'bringt', holz: 'bringt', stein: 'holt', wolle: 'holt', brot: 'bringt' },
-  halmerau: { holz: 'bringt', stein: 'bringt', wolle: 'bringt', brot: 'holt' },
+  tannhorn: { fisch: 'holt', holz: 'holt', stein: 'bringt', korn: 'bringt', brot: 'bringt', wolle: 'bringt' },
+  witthall: { fisch: 'bringt', holz: 'bringt', stein: 'holt', korn: 'bringt', brot: 'bringt', wolle: 'holt' },
+  halmerau: { fisch: 'bringt', holz: 'bringt', stein: 'bringt', korn: 'holt', brot: 'holt', wolle: 'bringt' },
 };

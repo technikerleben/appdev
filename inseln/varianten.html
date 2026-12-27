@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <base href="/inseln/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Drei Küsten: Varianten zum Ausprobieren</title>
+  <style>
+    @font-face { font-family: Grenze; src: url(fonts/grenze-gotisch-latin-700-normal.woff2); font-weight: 700; }
+    @font-face { font-family: Alegreya; src: url(fonts/alegreya-sans-latin-500-normal.woff2); font-weight: 500; }
+    @font-face { font-family: Alegreya; src: url(fonts/alegreya-sans-latin-800-normal.woff2); font-weight: 800; }
+    body { margin: 0; background: #33241b; color: #33241b; font: 500 18px/1.4 Alegreya, sans-serif; }
+    main { max-width: 480px; margin: auto; padding: 20px 14px 40px; }
+    h1 { color: #f0e6cc; font: 700 34px/1.1 Grenze, serif; margin: 0 0 6px; }
+    main > p { color: #f0e6cc; margin: 0 0 18px; }
+    a { display: block; margin: 0 0 12px; padding: 14px 16px; background: #f0e6cc; border: 2px solid #1d1410; color: inherit; text-decoration: none; }
+    a b { display: block; font-weight: 800; font-size: 21px; }
+    a:focus-visible { outline: 4px solid #e8b84a; }
+    a.tipp { background: #215a7d; color: #fff; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Welche Runde gefällt dir?</h1>
+    <p>Jede Fassung hat einen eigenen Spielstand. Mit „Neues Spiel“ im Menü wird neu gewürfelt.</p>
+    <a class="tipp" href="?variante=abc"><b>Alles zusammen</b>Eigenheiten, Besuch und Zielwahl</a>
+    <a href="?variante=a"><b>A: Jede Insel hat eine Eigenheit</b>Mal ein Heringsjahr, mal ein Sonnenhang. Du baust anders, je nachdem, was die Inseln hergeben.</a>
+    <a href="?variante=b"><b>B: Besuch am Kai</b>Alle zwei bis drei Minuten legt jemand an und bietet einen Handel an.</a>
+    <a href="?variante=c"><b>C: Großes Ziel zur Wahl</b>Leuchtturm, Inselfest oder weite Fahrt. Zwei davon stehen zur Wahl.</a>
+    <a href="./"><b>Wie bisher</b>Zum Vergleich, ohne Varianten</a>
+  </main>
+</body>
+</html>
