@@ -84,7 +84,7 @@ function drawDeck(g,s,p,t,glow,lamp){
   if(s.bedOut&&!seen('a4')&&!move)bed(151,159);
   if(mode===true){
    const x=transportX(mode,f);
-   bed(x,154,true);crew(x-52,158,'jona',1,-1);crew(x+54,160,'player',1,-1)
+   bed(x,154,true);crew(x-52,158,'player',1,1);crew(x+54,160,'jona',1,-1)
   }
   lamp(388,91,seen('s2'))
  }else if(room==='hall'){

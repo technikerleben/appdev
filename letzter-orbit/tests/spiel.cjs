@@ -15,7 +15,7 @@ function run(checkScene){
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
  const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],activeElement:{tagName:"BODY"},addEventListener(k,fn){if(k==="keydown")this.keydown=fn}},localStorage:{getItem:k=>k==='letzter-orbit.1'?state:settingsStore[k],setItem:(k,v)=>{if(k==='letzter-orbit.1')state=v;else settingsStore[k]=v}},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
  context.location={assign(){assert.fail('Unexpected navigation')}};
- for(const script of ['terrain.js','graphics.js','equipment.js','settings.js','voice.js','systems.js','switchboard.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','cabinet.js','tankstand.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ for(const script of ['terrain.js','graphics.js','equipment.js','settings.js','voice.js','systems.js','switchboard.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','cabinet.js','tankstand.js','liege.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  if(checkScene)return checkScene(context,doc);
  const play=(...keys)=>{
  for(const id of keys){
@@ -150,6 +150,20 @@ assert.equal(click().log.filter(x=>x==='s4').length,1);
 assert(click.doc.fuseArt.hidden&&!click.doc.canvas.hidden);
 console.log('Cabinet: incorrect fits, turn, reload, insert, retest and return OK');
 const lit=state;
+click('tomed','bed','Haltegriff','Beinschiene');
+assert(!click().fitFirst&&!click().log.includes('a3'));
+const cotNode=cls=>click.doc.content.children.find(n=>n.className===cls);
+assert(cotNode('cotTools').children.find(n=>n.className==='cotGo').hidden);
+click('ARI fragen');assert.match(cotNode('cotReport').textContent,/Schrank/);
+click('Zurück','locker','Kurze Beinschiene nehmen','bed','Beinschiene','Fußende');
+assert(click().bag.includes('splint'));assert.match(cotNode('cotReport').textContent,/Auflage/);
+click('Polster','Zurück','tohall','tomed','bed','ARI fragen');
+assert.match(cotNode('cotReport').textContent,/Serviceklappe/);
+assert.equal(click().fitFirst,'splint');assert(!click().bag.includes('splint'));
+assert(cotNode('cotTools').children[0].disabled);
+assert(!click().bedOut&&!click().log.includes('a3'));
+console.log('Rettungsliege: missing parts, incorrect socket, hint, room change and brake interlock OK');
+state=lit;click=run();
 click('tomed','locker','Lange Schiene nehmen','locker','Kurze Beinschiene nehmen','tool','cart','tohall','tolock','tohangar','hold','pull','hold','stern');
 check('c2');check('a1');check('b1');check('a2');
 click('leave','bank','spare');assert(click().spareOpen&&!click().bag.includes('bottle'));
@@ -181,9 +195,11 @@ check('b4');check('c3');assert(click().pumping);
 const pumping=JSON.parse(state);delete pumping.spareOpen;
 state=JSON.stringify(pumping);click=run();
 assert(click().pumping);click('look','lever');assert(click().pumping);
-click('push','lever','Verstanden','tohall','tomed','rail','bed');
+click('push','lever','Verstanden','tohall','tomed','rail','bed','Polster');
+assert(!click().fitFirst&&click().bag.includes('rail'));
+click('Fußende');
 assert.equal(click().fitFirst,'rail');assert(!click().bag.includes('rail'));
-click=run();click('splint','bed','look','bed');assert.equal(click().room,'med');
+click=run();click('splint','bed','Polster','Zurück','look','bed');assert.equal(click().room,'med');
 click('push','bed');
 check('a3');check('c4');assert.equal(click().room,'lock');assert(click().bedOut);
 const waitingForExam=state;
@@ -234,7 +250,7 @@ assert(!click().log.includes('s4'));assert.equal(click.doc.detect.hidden,!hints)
 click('cabExit','tool','belt','link','fuse','turnFuse','socket','checkPower','cabExit');check('s4');
 click('toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','Tankstand verlassen');
 assert(!click().log.includes('c3'));
-click('tohall','tolock','tohangar','scanner','stern','hold','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','splint','bed','rail','bed','bed','patient','Gemeinsam zur MÖWE','Verstanden');
+click('tohall','tolock','tohangar','scanner','stern','hold','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','bed','Beinschiene','Polster','Haltegriff','Fußende','Zur Schleuse schieben','patient','Gemeinsam zur MÖWE','Verstanden');
 check('a4');click('lift','Weiter','leave','bank','spare','spare','tanks','cross','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','Tankstand verlassen','lever','lever','Verstanden','tohall','tolock','tohangar','pack','port','port','Verstanden','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
 check('e2');console.log('Full Chapter III with compact actions, hints =',hints,'OK');
 click('Ans Steuer');assert.equal(click().flight.room,'pit');
@@ -243,9 +259,9 @@ delete settingsStore['letzter-orbit.options.v1'];
 console.log('III → IV: immediate departure, free exploration, menu, cockpit, radio and logbook OK');
 state=JSON.stringify({...JSON.parse(atStart),energy:0,log:JSON.parse(atStart).log.filter(id=>id!=='enna')});
 click=run();click('terminal','Dem Klopfen rechts folgen','Handrad drehen','patient','Weiter','jona','Weiter','tohall','belt','tool','belt','link','fuse','socket','turnFuse','fitFuse','checkPower','cabExit');
-click('ari','Aufgaben der Crew','Luft für drei','Was genau soll ich tun?','Funk beenden','tomed','locker','Kurze Beinschiene nehmen','splint','bed');
+click('ari','Aufgaben der Crew','Luft für drei','Was genau soll ich tun?','Funk beenden','tomed','locker','Kurze Beinschiene nehmen','splint','bed','Polster','Zurück');
 assert.equal(click().fitFirst,'splint');assert(!click().bag.includes('splint'));
-click=run();click('tohall','tolock','tohangar','hold','take','hold','wheel','tohall','tomed','rail','bed');check('a3');
+click=run();click('tohall','tolock','tohangar','hold','take','hold','wheel','tohall','tomed','rail','bed','Fußende','Zurück');check('a3');
 ticks=1;click('use','bed');ticks=24;click=run();
 assert.equal(click().room,'med');assert(!click().bedOut);
 click('use','bed','use','patient','Bein ansehen','bandage','toes','Ansehen','askEnna','tool','bandage','examExit','patient');ticks=1;click('Gemeinsam zur MÖWE');ticks=24;
@@ -257,7 +273,7 @@ const oldFuse=JSON.parse(linked);oldFuse.bag.push('link');oldFuse.log=oldFuse.lo
 click=run();assert(!click().bag.includes('link'));click('use','fuse','checkPower','cabExit');check('s4');
 const oldBed={...JSON.parse(lit),room:'med',fitFirst:'rail',bag:['tool','scanner','rail','splint']};
 oldBed.log.push('a1','a2');state=JSON.stringify(oldBed);click=run();
-assert(!click().bag.includes('rail'));click('splint','bed');check('a3');
+assert(!click().bag.includes('rail'));click('splint','bed','Polster');check('a3');
 const oldPort={...JSON.parse(lit),room:'hangar',connected:true,bag:['tool','scanner','pack']};
 oldPort.log.push('b1','b2','b3');state=JSON.stringify(oldPort);click=run();
 assert(!click().bag.includes('pack'));click('use','port','Verstanden');check('b4');
@@ -338,7 +354,7 @@ check('e2');
 console.log('Chapter III: examination, consent and migration before and after transfer OK');
 // All three tasks can start in the hangar with the oxygen set already attached.
 const branches={
- a:['wheel','use','patient','Bein ansehen','bandage','toes','Ansehen','askEnna','tool','bandage','examExit','tohall','tomed','rail','bed','splint','bed','push','bed','patient','Gemeinsam zur MÖWE'],
+ a:['wheel','use','patient','Bein ansehen','bandage','toes','Ansehen','askEnna','tool','bandage','examExit','tohall','tomed','rail','bed','Fußende','Beinschiene','Polster','Zurück','push','bed','patient','Gemeinsam zur MÖWE'],
  b:['push','port'],
  c:['wheel','tohall','toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','Tankstand verlassen','pull','lever','push','lever']
 };

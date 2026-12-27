@@ -448,3 +448,54 @@ dialog.tankBoard .tankValve:last-child{left:66%}
  }
 }
 @media(prefers-reduced-motion:reduce){.tankWheel{transition:none}}
+
+/* Chapter III · Rettungsliege */
+dialog.cotBoard{width:min(97vw,1140px,max(320px,calc((100dvh - 166px)*2.45)));max-width:99vw;max-height:98dvh;margin:auto;padding:0;background:#101425;border-color:#65617c}
+.cotBoard #content{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.cotBoard .cotHeading,.cotLock{grid-row:1;white-space:nowrap;font-size:clamp(14px,2.1cqw,22px);margin:0;padding:.48em .8em}
+.cotLock{color:#ffac74}
+.cotLock[data-ready=true]{color:var(--cyan)}
+.cotScene{position:relative;grid-column:1/-1;min-width:0;width:100%;aspect-ratio:1962/801;background:#19243a url(art/liege.webp) center/100% 100%}
+.cotScene canvas{width:100%;height:auto;pointer-events:none;image-rendering:auto}
+.cotBoard .cotSocket{font-size:0;position:absolute;margin:0;padding:0;background:none;border:0;inset:10% 18% 52% 56%;width:auto;min-height:44px}
+.cotBoard .cotSocket[data-socket=rail]{inset:10% 0 42% 82%}
+.cotSocket:enabled:hover,.cotSocket:focus-visible,.cotSocket:enabled[data-active=true]{outline:2px dashed #ffe6aa;outline-offset:-3px;background:#ffca5114}
+.cotSocket:disabled{cursor:default}
+.cotScene .cotDrag{position:absolute;width:clamp(56px,12%,110px);transform:translate(-50%,-55%);z-index:2;filter:drop-shadow(0 3px 4px #0e1028)}
+.cotBoard .cotReport{grid-column:1/-1;font:clamp(14px,1.93cqw,21px)/1.25 Orbit,monospace;min-height:3.1em;margin:0;padding:.25em .85em;display:flex;align-items:center}
+.cotReport[data-role=ari]{color:var(--cyan)}
+.cotReport[data-role=fault]{color:#ffad7f}
+.cotTools{grid-column:1/-1;display:flex;align-items:stretch;gap:.45em;padding:0 .7em .6em;font:600 clamp(13px,1.8cqw,18px)/1.12 system-ui,sans-serif}
+.cotTools button{width:auto;margin:0;justify-content:center;min-height:44px;padding:.4em .75em;white-space:nowrap;user-select:none}
+.cotTools .cotPart{flex:1;display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto;gap:.15em .55em;touch-action:none}
+.cotTools .cotPart canvas{grid-area:1/1/3/2;width:2.5em;height:2.5em;pointer-events:none;image-rendering:auto}
+.cotPart:after{grid-column:2;content:attr(data-state);font-size:.82em;font-weight:400;color:#bed0e6}
+.cotPart:disabled{opacity:1;color:#83dfcf;background:#122834}
+.cotPart[data-state=Fehlt] canvas{filter:grayscale(1);opacity:.5}
+.cotPart[data-state=Fehlt]:after{color:#ffba90}
+.cotTools .cotGo{background:var(--orange);color:#17162a;border-color:#ffe6ac}
+.cotTools button:enabled:hover{border-color:var(--cyan)}
+@container(max-width:700px){
+ .cotBoard .cotReport{font:500 clamp(13px,3.55cqw,16px)/1.22 system-ui,sans-serif}
+ .cotBoard .cotHeading,.cotLock{font-size:clamp(13px,3.7cqw,18px);padding:.38em .6em}
+ .cotTools{flex-wrap:wrap;gap:.35em;padding:0 .45em .45em}
+ .cotTools button{padding:.32em .45em;flex:1}
+ .cotTools .cotPart{gap:.1em .3em}
+ .cotTools .cotPart canvas{width:2em;height:2em}
+}
+@container(max-width:530px){
+ .cotTools .cotPart{flex:1 1 46%}
+ .cotBoard .cotHeading,.cotLock{font:600 clamp(12px,3.8cqw,17px)/1.3 system-ui,sans-serif}
+}
+@media(orientation:landscape) and (max-height:525px){
+ dialog.cotBoard{width:min(97vw,max(310px,calc((100dvh - 134px)*2.45)))}
+ .cotBoard .cotHeading,.cotLock{font-size:14px;padding:.25em .6em}
+ .cotBoard .cotReport{font:500 14px/1.2 system-ui,sans-serif;min-height:2.8em;padding:.2em .6em}
+ .cotTools{flex-wrap:nowrap;font-size:13px;padding:0 .4em .4em;gap:.3em}
+ .cotTools button,.cotTools .cotPart{flex:1;padding:.28em .42em}
+ @container(max-width:550px){
+  .cotTools .cotPart:disabled{display:none}
+  .cotTools .cotPart canvas{display:none}
+  .cotTools .cotPart{display:flex;flex-direction:column;align-items:center}
+ }
+}
