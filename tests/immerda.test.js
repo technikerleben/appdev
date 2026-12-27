@@ -101,12 +101,18 @@ test('Immerda: Buchchiffre, Parole und Texte passen zusammen', async () => {
 
 test('Immerda: Platzhalter lassen sich einzeln durch Bilder ersetzen', async () => {
   const { L, K, B } = await lade(), S = L.neu(), male = () => K.szene('kueche', S, (i, n, a) => `<i id="${i}">${a}</i>`);
+  const vorher = { ...B.BILDER };
+  for (const k of Object.keys(B.BILDER)) delete B.BILDER[k];
   Object.assign(B.BILDER, { 'raum/kueche': 'bilder/k.webp', 'figur/gerda': 'bilder/g.webp', 'ding/herd': '' });
   const s = male();
   assert.match(s, /href="bilder\/k.webp"/); assert.match(s, /href="bilder\/g.webp"/);
   assert.match(s, /id="herd"><g[^>]*><rect class="feld"/);
   for (const k of Object.keys(B.BILDER)) delete B.BILDER[k];
   assert.ok(!male().includes('<image'));
+  Object.assign(B.BILDER, vorher);
+  const { existsSync } = require('node:fs');
+  for (const [k, d] of Object.entries(B.BILDER)) assert.ok(d === '' || existsSync(__dirname + '/../immerda/' + d), k);
+  assert.ok(!male().includes('handschuh.webp')); S.f.handschuh = true; assert.ok(male().includes('handschuh.webp'));
 });
 
 test('Immerda: Beschädigte Spielstände werden verworfen, gute bleiben', async () => {

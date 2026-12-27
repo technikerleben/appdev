@@ -68,3 +68,6 @@ table { border-collapse: collapse; width: 100%; } th, td { border: 2px solid var
 @media (max-width: 600px) { #ort { font-size: 1.35rem; } nav { width: 100%; } nav { flex-wrap: nowrap; gap: 4px; } nav button { flex: 1 1 auto; padding: 2px 3px; font-size: .84rem; border-width: 2px; } #rede { font-size: 1rem; } #rede svg, #rede img { width: 58px; height: 74px; } dialog { padding: 13px; } th, td { font-size: .85rem; } .zug { width: 46px; } }
 @media (max-height: 480px) { #tasche { min-height: 62px; padding: 4px 8px; } #inventar button { width: 48px; height: 48px; min-height: 48px; } #inventar p { margin: 8px 6px; } #kopf { padding: 3px 8px; } #ort { font-size: 1.25rem; } #tasche:has(#aktiv:not(:empty)) { display: flex; gap: 10px; align-items: center; } #tasche:has(#aktiv:not(:empty)) #inventar { flex: 1; } #aktiv:not(:empty) { margin: 0; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.ich { pointer-events: none; }
+#rede img { object-fit: contain; }

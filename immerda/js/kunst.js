@@ -183,18 +183,27 @@ function tischkante(x, y, b, f) { return kasten(x, y, b, 18, f, 0, 4); }
 const FIGUREN = ['gerda', 'leopold', 'uwe', 'lola', 'nils', 'ilvy'];
 const bild = (k, b, h) => BILDER[k] ? `<image href="${BILDER[k]}" width="${b}" height="${h}" preserveAspectRatio="xMidYMax meet"/>` : '';
 
+// Was das Spiel selbst auf fertige Raumbilder zeichnet: Schrift und alles, was sich ändert
+const AUFDRUCK = {
+  kalender: () => wort(29, 74, '14', 27, TUSCHE, 3) + wort(30, 88, 'SONNTAG', 10, '#a8322a', 3),
+  pudding: () => wort(17, 40, 'PUD-', 10, '#a8322a') + wort(17, 50, 'DING', 10, '#a8322a'),
+  zettel: () => ['Milch', 'Mehl', 'Mut'].map((t, i) => wort(26, 21 + i * 10, t, 10, '#345', 2)).join(''),
+  haken: S => S.f.handschuh ? (BILDER['icon/handschuh'] ? `<image href="${BILDER['icon/handschuh']}" x="68" y="20" width="49" height="70"/>` : handschuh(90, 20)) : '',
+};
+
 export function szene(raum, S, knopf) {
   const R = RAEUME[raum], eigen = BILDER['raum/' + raum];
   saat = 4711 + raum.length * 97;
-  let g = eigen ? `<image href="${eigen}" width="${R.breite}" height="600" preserveAspectRatio="xMidYMid slice"/>` : GRUND[raum]();
+  let g = eigen ? `<image href="${eigen}" width="${R.breite}" height="600" preserveAspectRatio="xMidYMid slice"/>` : GRUND[raum](), ich = '';
+  if (R.ich && BILDER['figur/jetzt']) { const [x, y, b, h] = R.ich; ich = `<g class="ich" transform="translate(${x} ${y})"><ellipse cx="${b / 2}" cy="${h - 10}" rx="${b * .46}" ry="11" fill="${TUSCHE}" opacity=".3"/>${bild('figur/jetzt', b, h)}</g>`; }
   for (const [id, name, x, y, b, h, da] of R.dinge) {
     if (da && !da(S)) continue;
     saat = 1000 + [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 99991;
-    const k = FIGUREN.includes(id) ? 'figur/' + id : 'ding/' + id;
-    const art = BILDER[k] === '' ? '' : bild(k, b, h) || (FIGUREN.includes(id) ? figur(id)(b, h) : DING[id](b, h, S));
+    const eigenes = raum + '/' + id, k = eigenes in BILDER ? eigenes : FIGUREN.includes(id) ? 'figur/' + id : 'ding/' + id;
+    const art = BILDER[k] === '' ? AUFDRUCK[id]?.(S) || '' : bild(k, b, h) || (FIGUREN.includes(id) ? figur(id)(b, h) : DING[id](b, h, S));
     g += knopf(id, typeof name === 'function' ? name(S) : name, `<g transform="translate(${x} ${y})">${art}<rect class="feld" x="-4" y="-4" width="${b + 8}" height="${h + 8}"/></g>`);
   }
-  return `<svg id="szene" viewBox="0 0 ${R.breite} 600" data-breite="${R.breite}" role="group" aria-label="Raum">${DEFS}${g}</svg>`;
+  return `<svg id="szene" viewBox="0 0 ${R.breite} 600" data-breite="${R.breite}" role="group" aria-label="Raum">${DEFS}${g}${ich}</svg>`;
 }
 
 // Kleine Bilder für das Inventar

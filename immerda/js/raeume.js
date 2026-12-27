@@ -8,10 +8,11 @@ export const RAEUME = {
     ['t_musik', 'Tür mit Klingelzügen', 1470, 120, 260, 340], ['t_kind', 'Tür mit Aufklebern', 1780, 150, 170, 310],
     ['ahnen', 'Sechs Bilderrahmen', 1980, 150, 210, 230], ['t_labor', 'Tür ohne Griff', 2220, 120, 170, 340], ['t_kammer', 'Kleine Tür', 2430, 240, 130, 220],
   ] },
-  kueche: { breite: 1000, dinge: [
-    ['t_flur', 'Zum Flur', 20, 150, 130, 330], ['kalender', 'Kalender', 175, 120, 80, 100], ['kuehl', 'Kühlschrank', 170, 260, 120, 230], ['hochzeit', 'Hochzeitsfoto', 290, 110, 80, 90],
-    ['haken', 'Haken', 395, 130, 130, 110], ['herd', 'Topf auf dem Herd', 380, 260, 160, 230], ['gerda', 'Gerda', 560, 170, 170, 370],
-    ['muehle', 'Kaffeemühle', 745, 240, 80, 100], ['pudding', 'Puddingpackung', 830, 250, 65, 90], ['glas', 'Puddingglas', 905, 270, 55, 70, S => !S.f.glas], ['zettel', 'Einkaufszettel', 780, 365, 80, 80],
+  // Nach bilder/kueche.webp ausgerichtet. ich: Platz der Kommissarin, sobald ihr Bild eingetragen ist
+  kueche: { breite: 1000, ich: [488, 190, 136, 390], dinge: [
+    ['t_flur', 'Zum Flur', 34, 100, 155, 485], ['kalender', 'Kalender', 196, 220, 56, 102], ['kuehl', 'Kühlschrank', 206, 346, 124, 196], ['hochzeit', 'Hochzeitsfoto', 280, 172, 90, 122],
+    ['haken', 'Haken', 386, 221, 122, 92], ['herd', 'Topf auf dem Herd', 366, 322, 134, 218], ['gerda', 'Gerda', 616, 170, 145, 370],
+    ['muehle', 'Kaffeemühle', 890, 332, 80, 100], ['pudding', 'Puddingpackung', 763, 318, 46, 66], ['glas', 'Puddingglas', 824, 345, 55, 70, S => !S.f.glas], ['zettel', 'Einkaufszettel', 884, 428, 54, 50],
   ] },
   herren: { breite: 1000, dinge: [
     ['t_flur', 'Zum Flur', 20, 140, 130, 340], ['visite', 'Visitenkarten', 165, 380, 85, 60], ['spieluhr', 'Spieluhr', 170, 270, 100, 100],

@@ -8,6 +8,9 @@ Jedes Bild lässt sich einzeln tauschen. Was nicht eingetragen ist, bleibt Platz
 - **Raumbilder** füllen die ganze Bühne. Position ist der Abstand von links und oben in denselben Pixeln. Für scharfe Bilder in doppelter Größe erzeugen.
 - **Figuren und Dinge** brauchen einen durchsichtigen Hintergrund. Sie werden in ihr Feld eingepasst und stehen unten mittig.
 - **Schon auf dem Raumbild zu sehen?** Dann beim Ding `''` eintragen. Es bleibt anklickbar, wird aber nicht noch einmal gezeichnet. Was verschwinden oder sich verändern kann, braucht ein eigenes Bild oder bleibt Platzhalter.
+- **Nur für ein Zimmer?** Schlüssel mit dem Zimmer davor, zum Beispiel `kueche/t_flur`. Er gilt vor `ding/t_flur`.
+- **Flächen für Schrift** (Kalender, Zettel, Packungen) im Bild leer lassen. Das Spiel beschriftet sie (`AUFDRUCK` in `../js/kunst.js`).
+- **Kommissarin** heißt `figur/jetzt`. Sie steht in Zimmern mit einem Platz `ich` in `../js/raeume.js`.
 - **Köpfe** für Sprechblasen heißen `kopf/name` (Hochformat 3:4): jetzt, kuckuck, mammut, gerda, leopold, uwe, lola, nils, ilvy.
 - **Gegenstände** in der Tasche heißen `icon/name` (quadratisch): kurbel (Kurbel), scheibe (Detektivscheibe), kartoffel (Rohe Kartoffel), klinke (Kalte Türklinke), muesli (Kommunenmüsli), glas (Puddingglas), probe (Glas mit Pfützenwasser), eis_k (Eis aus der Küche), eis_h (Eis aus dem Herrenzimmer), eis_d (Eis von draußen), zeiger (Brieföffner), pendel (Pendel), schluessel (Aufziehschlüssel), skizze_o (Skizze: obere Hälften), skizze_u (Skizze: untere Hälften), stab (Triangelstab), fackel (Bühnenfackel), platte (Probeplatte), glocke (Glocke ohne Klöppel), glocke_ok (Korks Dienstglocke), flieger (Papierflieger), ball (Nils’ Ball), handschuh (Roter Topfhandschuh), ideenbrief (Brief der Muse), brief (Brief „Für Uwe“).
 - **Stil:** Comic, dicke Tuschelinien, Rasterpunkte im Schatten, alles krumm und windschief.
@@ -39,17 +42,17 @@ Raumbild `raum/kueche`, 1000 × 600
 
 | Schlüssel | Inhalt | Position | Größe |
 | --- | --- | --- | --- |
-| `ding/t_flur` | Zum Flur | 20, 150 | 130 × 330 |
-| `ding/kalender` | Kalender | 175, 120 | 80 × 100 |
-| `ding/kuehl` | Kühlschrank | 170, 260 | 120 × 230 |
-| `ding/hochzeit` | Hochzeitsfoto | 290, 110 | 80 × 90 |
-| `ding/haken` | Haken | 395, 130 | 130 × 110 |
-| `ding/herd` | Topf auf dem Herd | 380, 260 | 160 × 230 |
-| `figur/gerda` | Gerda | 560, 170 | 170 × 370 |
-| `ding/muehle` | Kaffeemühle | 745, 240 | 80 × 100 |
-| `ding/pudding` | Puddingpackung | 830, 250 | 65 × 90 |
-| `ding/glas` | Puddingglas | 905, 270 | 55 × 70 |
-| `ding/zettel` | Einkaufszettel | 780, 365 | 80 × 80 |
+| `ding/t_flur` | Zum Flur | 34, 100 | 155 × 485 |
+| `ding/kalender` | Kalender | 196, 220 | 56 × 102 |
+| `ding/kuehl` | Kühlschrank | 206, 346 | 124 × 196 |
+| `ding/hochzeit` | Hochzeitsfoto | 280, 172 | 90 × 122 |
+| `ding/haken` | Haken | 386, 221 | 122 × 92 |
+| `ding/herd` | Topf auf dem Herd | 366, 322 | 134 × 218 |
+| `figur/gerda` | Gerda | 616, 170 | 145 × 370 |
+| `ding/muehle` | Kaffeemühle | 890, 332 | 80 × 100 |
+| `ding/pudding` | Puddingpackung | 763, 318 | 46 × 66 |
+| `ding/glas` | Puddingglas | 824, 345 | 55 × 70 |
+| `ding/zettel` | Einkaufszettel | 884, 428 | 54 × 50 |
 
 ## Herrenzimmer (1893)
 
