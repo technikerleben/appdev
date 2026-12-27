@@ -29,6 +29,9 @@ test('Tipps: jeder passt genau dann, wenn seine Lage eintritt', async () => {
   s = frisch(); for (const i of Object.values(s.inseln)) i.besiedelt = true;
   M.setzeAuto(s, true); if (M.rundzeit(s) < M.rundzeit(s, -1)) M.wende(s);
   assert.equal(wo('wind', s), 'fahrplan'); M.wende(s); assert.equal(wo('wind', s), null);
+  assert.equal(wo('meisterei', s), null, 'kein Material');
+  Object.assign(s.inseln.witthall.lager, { holz: 30, stein: 30 }); assert.equal(wo('meisterei', s), 'kontor:witthall');
+  M.baueMeisterei(s, 'witthall'); M.wende(s); assert.equal(wo('meisterei', s), null); assert.equal(wo('wind', s), null, 'gewendet wird jetzt von selbst');
 });
 
 test('Tipps: einmal, höchstens einer pro Minute, nicht während der Führung', async () => {

@@ -91,6 +91,8 @@ details { border-bottom: 1px solid #cdb98c; } summary { min-height: 44px; paddin
 .plan { display: grid; grid-template-columns: 74px repeat(3, 1fr); gap: 4px; align-items: center; } .plan > b { font-weight: 800; font-size: 15px; text-align: center; }
 .plan button { height: 46px; background: #f8f0d9; border: 2px solid #b99f6c; font-size: 15px; font-weight: 800; }
 .plan .holt { background: var(--gruen); color: #fff; border-color: #33491c; } .plan .bringt { background: var(--blau); color: #fff; border-color: #163c52; } .plan .fremd { opacity: .55; }
+.plan .feld { min-height: 34px; display: grid; place-items: center; text-align: center; font-size: 14.5px; font-weight: 800; color: var(--leise); border: 2px solid transparent; }
+.plan .not { background: var(--rot); color: #fff; } .plan .gibt { background: var(--gruen); color: #fff; } .plan .will { color: var(--blau); border-color: var(--blau); }
 .schalter { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; border-bottom: 1px solid #cdb98c; text-align: left; } .schalter b { font-weight: 800; color: var(--blau); }
 #schiffleiste { position: absolute; left: 6px; right: 6px; bottom: 6px; min-height: 70px; display: flex; align-items: center; gap: 8px; background: var(--perg); border: 3px solid var(--holz); padding: 6px 8px; z-index: 2; }
 #schiffleiste p { flex: 1; min-width: 0; line-height: 1.15; } #schiffleiste p b { display: block; font-weight: 800; }

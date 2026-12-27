@@ -96,7 +96,7 @@ function naechsteMeldung() {
 const SAISON = ['Frühling. Das Korn wächst wieder.', 'Sommer. Lange Tage, volle Netze.', 'Herbst. Jetzt Vorräte anlegen, und Obacht vor Sturm.', 'Winter. Die Felder ruhen, die Öfen wollen Holz.'];
 function ereignis(art, a, b) {
   if (art === 'jahreszeit') {
-    melde(SAISON[a]); const v = s.schiff.auto && M.besiedelt(s).length > 2 ? Math.round(M.rundzeit(s) - M.rundzeit(s, -s.schiff.richtung)) : 0;
+    melde(SAISON[a]); const v = s.schiff.auto && !s.nachBedarf && M.besiedelt(s).length > 2 ? Math.round(M.rundzeit(s) - M.rundzeit(s, -s.schiff.richtung)) : 0;
     if (v >= 5) melde(`Der Wind hat gedreht. Andersherum wäre das Schiff ${v} s schneller.`);
   }
   else if (art === 'sturm') melde('Sturm kommt auf! Wer jetzt ablegt, braucht länger.');
@@ -182,7 +182,7 @@ function stellen() {
     setze(marke.firstElementChild, `${sch.ziel ? `<b>${rest} s</b>` : ''}${ladung.slice(0, 4).map((g) => zeichen(g, 18)).join('')}`);
     setze(leiste.querySelector('b'), wahl ? 'Wohin soll das Schiff?' : sch.ziel ? `Nach ${INSELN[sch.ziel].name}, noch ${rest} s` : `Liegt vor ${INSELN[sch.ort].name}`);
     setze(leiste.querySelector('.preis'), wahl ? 'Tippe auf eine Insel.' : ladung.length ? ladung.map((g) => `<span>${zeichen(g, 18)} ${sch.ladung[g]}</span>`).join('') : sch.ruht ? 'Fahrplan ruht' : 'Laderaum leer');
-    const vorteil = sch.auto && M.besiedelt(s).length > 2 ? Math.round(M.rundzeit(s) - M.rundzeit(s, -sch.richtung)) : 0;
+    const vorteil = sch.auto && !s.nachBedarf && M.besiedelt(s).length > 2 ? Math.round(M.rundzeit(s) - M.rundzeit(s, -sch.richtung)) : 0;
     setze(leiste.lastElementChild, wahl ? knopf('schiff', 'Abbrechen', { ok: true }, '', 'zwei')
       : (vorteil >= 5 ? knopf('wende', `Wenden<small>${vorteil} s kürzer</small>`) : sch.ort ? knopf('ladeblatt', 'Beladen', { ok: true }, '', s.inseln[sch.ort].besiedelt && !sch.auto ? '' : 'zwei') : '') + knopf('fahrplan', 'Fahrplan', { ok: true }, '', 'zwei'));
     return;
@@ -194,7 +194,7 @@ function stellen() {
     return;
   }
   const stelle = (a, x, e, name, w = 34, h = 38) => `<button type="button" class="stelle" data-a="${a}" aria-label="${name}" style="left:${px(ox + x)};top:${px(oy + BODEN[e] + 7)};width:${px(w)};height:${px(h + 4)}"></button>`;
-  setze($('stellen'), stelle('kontor', 52, 0, 'Kontor') + PLAETZE.map(([e, x], n) => { const b = i.plaetze[n]; return stelle(`platz:${n}`, x, e, `${b ? GEBAEUDE[b.typ].name + (b.halt ? ', ' + (HALTTEXT[b.halt] || b.halt) : '') : 'Freier Bauplatz'}, ${D.STUFEN[e]}`); }).join('')
+  setze($('stellen'), stelle('kontor', 52, 0, s.meisterei === ansicht ? 'Hafenmeisterei' : 'Kontor') + PLAETZE.map(([e, x], n) => { const b = i.plaetze[n]; return stelle(`platz:${n}`, x, e, `${b ? GEBAEUDE[b.typ].name + (b.halt ? ', ' + (HALTTEXT[b.halt] || b.halt) : '') : 'Freier Bauplatz'}, ${D.STUFEN[e]}`); }).join('')
     + (s.schiff.ort === ansicht ? stelle('ladeblatt', 192, 0, 'Schiff beladen', 40, 30) : ''));
 }
 
@@ -236,6 +236,15 @@ function platzwert(insel, n, t) { // Was dieser Bauplatz für diesen Betrieb bed
 }
 const abriss = (n, was) => knopf(`abriss:${n}`, sicher === `abriss:${n}` ? 'Ja, wirklich abreißen' : 'Abreißen', { ok: true }, sicher === `abriss:${n}` ? `<span class="grund">${was}</span>` : '', sicher === `abriss:${n}` ? 'warn' : 'zwei');
 
+// Fahrplan der Hafenmeisterei: was jede Insel gerade braucht oder abgeben kann
+function bedarfstafel() {
+  const wort = (id, g) => {
+    if (!s.inseln[id].besiedelt) return ['', '–'];
+    const b = M.bedarf(s, id, g), n = Math.ceil(b.not), v = Math.floor(b.vorrat);
+    return n ? ['not', `braucht ${n}`] : b.ueber ? ['gibt', `gibt ${b.ueber}`] : v ? ['will', `nimmt ${v}`] : ['', '–'];
+  };
+  return `<p>Gesche schaut in alle Lager. Was in den nächsten ${D.MEISTEREI.minuten} Minuten knapp wird, kommt zuerst an Bord. Bleibt Platz, füllt das Schiff die Vorräte auf.</p><div class="plan"><b></b>${INSEL_IDS.map((id) => `<b>${INSELN[id].name}</b>`).join('')}${GUT_IDS.map((g) => `<span>${zeichen(g, 22)} ${GUETER[g].name}</span>` + INSEL_IDS.map((id) => { const [k, t] = wort(id, g); return `<span class="feld ${k}">${t}</span>`; }).join('')).join('')}</div><p class="leise" style="margin-top:6px">Rot ist dringend, Blau füllt nur auf, Grün gibt ab.${M.besiedelt(s).length > 2 ? ' Dreht der Wind, wendet das Schiff von selbst.' : ''}</p>`;
+}
 const BLATT = {
   platz({ insel, n }) {
     const i = s.inseln[insel], b = i.plaetze[n], e = PLAETZE[n][0], l = M.lage(s, insel);
@@ -258,9 +267,13 @@ const BLATT = {
   },
   kontor({ insel }) {
     const i = s.inseln[insel], l = M.lage(s, insel), z = (a, b, c) => `<div class="zl"><span>${a}</span>${balken(b ? Math.min(1, c / b) : 1, c < b)}<span>${c} da, ${b} gebraucht</span></div>`;
-    return kopf(`Kontor ${INSELN[insel].name}`) + `<p>${INSELN[insel].text}</p>${M.ruf(i) ? `<p><span class="wert gut">Bekannt als ${D.RUF.namen[M.ruf(i)]}: ${GEBAEUDE[M.ruf(i)].name} ${prozent(D.RUF.plus)}</span></p>` : `<p class="leise">Ab ${D.RUF.ab} gleichen Betrieben macht sich die Insel einen Namen, dann arbeiten diese ${prozent(D.RUF.plus)} schneller. Es zählt nur der häufigste.</p>`}<h3>Arbeitskräfte</h3><div class="zeilen">${z('Fischer', l.wollenF, l.fischer)}${z('Handwerker', l.wollenM, l.meister)}</div>`
+    const neues = M.naechstesSchiff(s), jetzt = D.SCHIFFE[s.schiff.ausbau - 1], meister = s.meisterei === insel;
+    return kopf(`${meister ? 'Hafenmeisterei' : 'Kontor'} ${INSELN[insel].name}`) + `<p>${INSELN[insel].text}</p>${M.ruf(i) ? `<p><span class="wert gut">Bekannt als ${D.RUF.namen[M.ruf(i)]}: ${GEBAEUDE[M.ruf(i)].name} ${prozent(D.RUF.plus)}</span></p>` : `<p class="leise">Ab ${D.RUF.ab} gleichen Betrieben macht sich die Insel einen Namen, dann arbeiten diese ${prozent(D.RUF.plus)} schneller. Es zählt nur der häufigste.</p>`}<h3>Arbeitskräfte</h3><div class="zeilen">${z('Fischer', l.wollenF, l.fischer)}${z('Handwerker', l.wollenM, l.meister)}</div>`
       + `<h3>Ausbau</h3>` + (i.aufzug ? '<p>Der Lastenaufzug läuft.</p>' : knopf('aufzug', 'Lastenaufzug bauen', M.reicht(i.lager, KOSTEN.aufzug) ? { ok: true } : { ok: false, grund: `Es fehlen ${M.fehlt(i.lager, KOSTEN.aufzug)}.` }, preis(KOSTEN.aufzug, i.lager)))
-      + (s.schiff.gross ? '<p style="margin-top:10px">Das Schiff ist ausgebaut und trägt 48.</p>' : knopf('schiffplus', 'Schiff vergrößern (24 auf 48)', s.schiff.ort !== insel ? { ok: false, grund: 'Dafür muss es hier im Hafen liegen.' } : M.reicht(i.lager, KOSTEN.schiff) ? { ok: true } : { ok: false, grund: `Es fehlen ${M.fehlt(i.lager, KOSTEN.schiff)}.` }, preis(KOSTEN.schiff, i.lager)));
+      + (meister ? '<p style="margin-top:10px">Gesche führt hier Buch über alle Lager.</p>' + knopf('fahrplan', 'Fahrplan ansehen', { ok: true }, '', 'zwei')
+        : s.meisterei ? `<p class="leise" style="margin-top:10px">Die Hafenmeisterei steht auf ${INSELN[s.meisterei].name}. Eine genügt.</p>`
+          : knopf('meisterei', 'Zur Hafenmeisterei ausbauen', M.meistereiBaubar(s, insel), preis(KOSTEN.meisterei, i.lager)) + '<p class="leise" style="margin-top:6px">Dann richtet sich der Fahrplan nach dem Bedarf: Was irgendwo knapp wird, kommt zuerst an Bord. Eine Hafenmeisterei genügt für alle Inseln.</p>')
+      + (neues ? knopf('schiffplus', `Schiff ${neues.name === 'Kogge' ? 'zur' : 'zum'} ${neues.name} ausbauen`, s.schiff.ort !== insel ? { ok: false, grund: 'Dafür muss es hier im Hafen liegen.' } : M.reicht(i.lager, neues.kosten) ? { ok: true } : { ok: false, grund: `Es fehlen ${M.fehlt(i.lager, neues.kosten)}.` }, preis(neues.kosten, i.lager)) + `<p class="leise" style="margin-top:6px">Trägt dann ${neues.raum} statt ${jetzt.raum}${neues.tempo > jetzt.tempo ? ' und ist auf jeder Fahrt schneller' : ''}.</p>` : `<p style="margin-top:10px">Das Schiff ist ein ${jetzt.name} und trägt ${jetzt.raum}. Größer wird es nicht.</p>`);
   },
   gut({ gut }) {
     const wer = Object.values(GEBAEUDE).find((g) => g.gibt?.[gut]), wo = INSEL_IDS.filter((id) => (wer.braucht ? INSELN[id].kann.includes(gut) : true));
@@ -279,9 +292,12 @@ const BLATT = {
   },
   fahrplan() {
     const an = s.schiff.auto, r = M.besiedelt(s).length > 1 ? { ok: true } : { ok: false, grund: 'Dafür braucht es zwei besiedelte Inseln.' };
-    return kopf('Fahrplan') + `<p>Das Schiff fährt im Kreis. <b>Holt</b> heißt: Hier wird geladen, 6 bleiben immer da. <b>Bringt</b> heißt: Hier wird abgeladen, aber nur so viel, wie gebraucht wird.</p><div class="plan"><b></b>${INSEL_IDS.map((id) => `<b>${INSELN[id].name}</b>`).join('')}${GUT_IDS.map((g) => `<span>${zeichen(g, 22)} ${GUETER[g].name}</span>` + INSEL_IDS.map((id) => { const w = s.fahrplan[id][g]; return `<button type="button" data-a="plan:${id}:${g}" class="${w || ''} ${s.inseln[id].besiedelt ? '' : 'fremd'}" aria-label="${GUETER[g].name} auf ${INSELN[id].name}: ${w || 'nichts'}">${w || '–'}</button>`; }).join('')).join('')}</div>`
+    const start = knopf('auto', an ? 'Fahrplan anhalten' : 'Fahrplan starten', r, '', an ? 'warn' : '');
+    const wer = s.meisterei ? `<button type="button" class="schalter" data-a="nachbedarf" aria-pressed="${s.nachBedarf}">Nach Bedarf fahren<b>${s.nachBedarf ? 'an' : 'aus'}</b></button>` : '';
+    if (s.nachBedarf) return kopf('Fahrplan') + wer + bedarfstafel() + start;
+    return kopf('Fahrplan') + wer + `<p>Das Schiff fährt im Kreis. <b>Holt</b> heißt: Hier wird geladen, 6 bleiben immer da. <b>Bringt</b> heißt: Hier wird abgeladen, aber nur so viel, wie gebraucht wird.</p><div class="plan"><b></b>${INSEL_IDS.map((id) => `<b>${INSELN[id].name}</b>`).join('')}${GUT_IDS.map((g) => `<span>${zeichen(g, 22)} ${GUETER[g].name}</span>` + INSEL_IDS.map((id) => { const w = s.fahrplan[id][g]; return `<button type="button" data-a="plan:${id}:${g}" class="${w || ''} ${s.inseln[id].besiedelt ? '' : 'fremd'}" aria-label="${GUETER[g].name} auf ${INSELN[id].name}: ${w || 'nichts'}">${w || '–'}</button>`; }).join('')).join('')}</div>`
       + (M.besiedelt(s).length > 2 ? `<h3>Fahrtrichtung</h3><div class="richtung">${[1, -1].map((q) => `<button type="button" data-a="richtung:${q}" aria-pressed="${s.schiff.richtung === q}">${(q > 0 ? INSEL_IDS : [...INSEL_IDS].reverse()).map((id) => INSELN[id].name).join(' → ')}<b>${Math.round(M.rundzeit(s, q))} s</b></button>`).join('')}</div><p class="leise" style="margin-top:6px">Gegen den Wind muss das Schiff kreuzen. Dreht der Wind, kann die andere Richtung schneller sein.</p>` : '')
-      + knopf('auto', an ? 'Fahrplan anhalten' : 'Fahrplan starten', r, '', an ? 'warn' : '') + knopf('planneu', 'Auf Vorschlag zurücksetzen', { ok: true }, '', 'zwei');
+      + (s.meisterei ? '' : '<p class="leise">Eine Hafenmeisterei plant das von allein nach Bedarf. Ausbauen kannst du sie in jedem Kontor.</p>') + start + knopf('planneu', 'Auf Vorschlag zurücksetzen', { ok: true }, '', 'zwei');
   },
   auftrag() { const l = lehrstand(); if (l && !l.fertig) return kopf(l.titel) + `<p>${l.mehr}</p><p class="leise">Gesche, Hafenmeisterin. Kapitel ${l.kapitel}, Schritt ${l.nr} von ${l.von}.</p>` + knopf('lehreaus', 'Führung beenden', { ok: true }, '', 'zwei');
     const a = M.AUFTRAEGE[s.auftrag]; return a ? kopf(a.titel) + `<p>${a.tipp}</p><p class="leise">Gesche, Hafenmeisterin. Auftrag ${s.auftrag + 1} von ${M.AUFTRAEGE.length}, und nein, es eilt nicht.</p>` : kopf('Alles erledigt') + '<p>Gesche sitzt am Kai und trinkt Tee. Du darfst weiterbauen.</p>'; },
@@ -315,13 +331,14 @@ const TAT = {
   richtung: (q) => { if (s.schiff.richtung !== +q) M.wende(s); },
   hoehe: () => schiebe(schub > schubMax / 2 ? 0 : schubMax),
   tempo: () => { tempo = TEMPI[(TEMPI.indexOf(tempo) + 1) % 3]; },
-  gut: (gut) => zeige({ art: 'gut', gut }), kontor: () => zeige({ art: 'kontor', insel: ansicht }),
+  gut: (gut) => zeige({ art: 'gut', gut }), kontor: (id) => { if (id) wechsle(id); zeige({ art: 'kontor', insel: ansicht }); },
   platz: (n) => zeige({ art: 'platz', insel: ansicht, n: +n }),
   geh: (z) => { zu(); wechsle(z); },
   baue: (n, t) => pruef(M.baue(s, blatt.insel, +n, t)),
   auf: (n) => pruef(M.werteAuf(s, blatt.insel, +n), 'fest'),
   abriss: (n) => { if (sicher !== `abriss:${n}`) sicher = `abriss:${n}`; else pruef(M.reisseAb(s, blatt.insel, +n)); },
   aufzug: () => pruef(M.baueAufzug(s, blatt.insel)), schiffplus: () => pruef(M.vergroessereSchiff(s)),
+  meisterei: () => { if (pruef(M.baueMeisterei(s, blatt.insel), 'fest')) melde('Gesche plant den Fahrplan jetzt nach Bedarf.'); }, nachbedarf: () => { s.nachBedarf = !!s.meisterei && !s.nachBedarf; sichern(); },
   siedle: () => pruef(M.siedle(s), 'fest'),
   lade: (g, n) => { if (!M.lade(s, g, +n)) { spiel('nein'); melde(+n > 0 ? 'Mehr passt nicht an Bord.' : 'Das Lager an Land ist voll.'); } },
   allesraus: () => { for (const g of GUT_IDS) M.lade(s, g, -999); },
@@ -339,7 +356,7 @@ $('spiel').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;
   wecke(); ruhe = 0; gedrueckt = false; druck = null; const [a, ...r] = b.dataset.a.split(':');
   if (!['abriss', 'neu'].includes(a)) sicher = ''; if (!['schiff', 'insel', 'segle'].includes(a)) zielwahl = false;
-  if (!['baue', 'auf', 'siedle', 'segle', 'aufzug', 'schiffplus', 'auto'].includes(a)) spiel('tipp');
+  if (!['baue', 'auf', 'siedle', 'segle', 'aufzug', 'schiffplus', 'meisterei', 'auto'].includes(a)) spiel('tipp');
   TAT[a](...r); anzeige(); if (a === 'klang' || a === 'musik') sichern();
 });
 let start = null, wischte = false, zieht = false, schub0 = 0, loslassen = 0;
