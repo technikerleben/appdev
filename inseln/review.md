@@ -2,11 +2,13 @@
 
 Stand: 27.12.2026, Commit `e2a2be9`. Geprüft aus drei Blickwinkeln: **Spieler** am Handy, **Fehlerjäger** im Code, **Grafik** mit Blick auf echte Bilder. Alle Funde sind am laufenden Spiel oder am Spielkern nachgestellt, sofern nicht „unsicher“ dabeisteht. Getestet im simulierten Handybrowser, nicht auf einem echten Gerät. Behoben ist noch nichts.
 
+**Entscheidung vom 27.12.2026:** Der Grafikstil ist **Pixelkunst**. Fund 1 verliert dadurch an Gewicht, der große Umbau der Zeichenfläche entfällt.
+
 ## Kurzurteil
 
 Der Kern trägt: Mangel per Schiff auszugleichen funktioniert, und das Spiel ist bis zum Leuchtturm durchspielbar. Drei Dinge sollten aber vor den Bildern passieren:
 
-1. **Die Zeichenfläche ist für echte Bilder zu grob** (Fund 1).
+1. **Der Bilderhaken muss mehr können** als einzelne Gebäude (Fund 1). Die Auflösung reicht für Pixelkunst.
 2. **Es fehlt der Überblick über das ganze Reich.** Deine Idee mit der Übersichtskarte trifft die größte Lücke im Spielablauf (Fund 2).
 3. **Mit dem Fahrplan endet das eigentliche Spiel zu früh** (Funde 3 und 4).
 
@@ -14,7 +16,7 @@ Der Kern trägt: Mangel per Schiff auszugleichen funktioniert, und das Spiel ist
 
 ### Wichtig
 
-**1. Echte Bilder werden zu Pixelbrei**
+**1. Gemalte Bilder würden zu Pixelbrei, Pixelkunst passt**
 `js/app.js:55` (`masse`), `js/bilder.js:20`, `js/gebaeude.js:98`
 
 Die Szene wird auf einer sehr kleinen Leinwand gezeichnet und dann vergrößert. Auf einem Handy mit 1170 echten Pixeln Breite war sie im Test nur 270 Pixel breit, ein Haus bekommt davon 34.
@@ -23,7 +25,7 @@ Die Szene wird auf einer sehr kleinen Leinwand gezeichnet und dann vergrößert.
 
 Außerdem deckt der Haken nur Gebäude und Schiff ab. Klippen, Himmel, Seekarte, Figuren und Warenzeichen lassen sich nicht ersetzen. Ein eingesetztes Bild kennt weder Winter noch Licht noch „arbeitet gerade“, Schnee und Rauch fallen weg.
 
-*Vorschlag:* siehe „Weg zu echten Bildern“.
+*Vorschlag:* Pixelkunst verwenden und den Haken erweitern, siehe „Weg zu echten Bildern“.
 
 **2. Es gibt keinen Überblick**
 `js/szene.js:161` (`zeichneKarte`), `js/app.js:93`
@@ -117,16 +119,30 @@ Der Countdown des Schiffs baut jede Sekunde alle Kartenknöpfe neu. Fällt das i
 - Schiff antippen, Ziel antippen, los
 - Das Spiel startet hier, mit einem Bild, das Lust macht
 
-**Und grafisch:** Die Karte ist der beste Ort für das erste echte Bild. Ein einziges gemaltes Motiv mit drei Inseln bestimmt den Stil für alles Weitere. Die Inseln sollten dabei sichtbar mitwachsen, etwa in drei Stufen: unbewohnt, Dorf, Stadt.
+**Und grafisch:** Die Karte ist der beste Ort für das erste echte Bild. Ein einziges Pixelbild mit drei Inseln bestimmt den Stil für alles Weitere. Die Inseln sollten dabei sichtbar mitwachsen, etwa in drei Stufen: unbewohnt, Dorf, Stadt.
 
-## Weg zu echten Bildern
+## Weg zu echten Bildern: Pixelkunst
 
-1. **Stil festlegen.** Die Grundfrage zuerst: gemalt wie ein altes Spielhandbuch oder feine Pixelkunst? Pixelkunst passt fast ohne Umbau, Gemaltes braucht Schritt 2.
-2. **Zeichenfläche auf volle Auflösung umstellen.** Die Maße der Szene (216 breit) bleiben als Rechengröße, gezeichnet wird mehrfach so fein. Danach muss die Leistung auf einem älteren Handy geprüft werden.
-3. **Bilderhaken erweitern** um Hintergrund je Insel und Jahreszeit, Karte, Figuren, Waren sowie Zustände je Gebäude (normal, Winter, bei der Arbeit).
-4. **Ein Probestück:** nur Tannhorn mit Hintergrund, Kontor, Fischerei und Wohnhaus. Erst wenn das zusammen gut aussieht, folgt der Rest.
+Pixelkunst passt zum jetzigen Aufbau und zum Vorbild der 90er. Die Szene behält ihr Raster von 216 Pixeln Breite.
 
-**Umfang, damit es keine Überraschung gibt:** 12 Motive (Kontor, 2 Wohnhäuser, 8 weitere Gebäude, Schiff), 3 Inselhintergründe, 1 Karte. Mit eigenen Winterbildern verdoppelt sich das auf 32. Sparsamer ist Schnee als Ebene darüber. Gemischte Stile fallen sofort auf, deshalb alle Bilder mit derselben Vorgabe erzeugen: gleicher Lichteinfall, gleiche Blickrichtung (genau von vorn), gleiche Farbpalette, transparenter Hintergrund.
+**Vorgaben für alle Bilder**
+
+- **Größe 1:1 zeichnen.** Ein Bildpixel ist ein Szenenpixel. `breite` in `bilder.js` entspricht der echten Breite der Datei, sonst verzerrt das Raster.
+- **Maße:** Gebäude höchstens 34 breit und etwa 34 hoch, der Leuchtturm bis 58 hoch, Warenzeichen 12 × 12, Figuren etwa 4 × 8.
+- **Eine gemeinsame Palette** von etwa 32 bis 48 Farben. Ausgangspunkt sind die Farben aus `gebaeude.js` und `szene.js`.
+- **Harte Kanten:** keine Weichzeichnung, keine halbdurchsichtigen Ränder, Hintergrund ganz transparent.
+- **Gleiche Sicht:** genau von vorn, Licht von links, dunkle Umrisslinie wie bisher.
+
+**Vorsicht bei KI-Bildern:** Bildgeneratoren liefern meist nur Bilder, die nach Pixelkunst *aussehen*. Ihre „Pixel“ sind ungleich groß und haben hunderte Farbtöne. Jedes Bild muss deshalb aufs Raster verkleinert, auf die Palette gebracht und von Hand geprüft werden. Bei 34 Pixeln Breite geht dabei viel verloren, einfache Formen gewinnen.
+
+**Schritte**
+
+1. **Vergrößerung glätten.** Die Szene wird derzeit krumm vergrößert (im Test 4,33-fach), dadurch sind manche Pixel breiter als andere. Bei feiner Pixelkunst fällt das auf. Besser ist eine ganze Zahl, der Rest wird Himmel und Meer.
+2. **Bilderhaken erweitern** um Hintergrund je Insel und Jahreszeit, Karte, Figuren und Waren, dazu mehrere Einzelbilder je Gebäude für Bewegung.
+3. **Schnee, Rauch und Licht als eigene Ebenen** über das Gebäude legen. So braucht nicht jedes Haus ein Winterbild.
+4. **Probestück:** nur Tannhorn mit Hintergrund, Kontor, Fischerei und Wohnhaus. Erst wenn das zusammen gut aussieht, folgt der Rest.
+
+**Umfang:** 12 Motive (Kontor, 2 Wohnhäuser, 8 weitere Gebäude, Schiff), 3 Inselhintergründe, 1 Karte. Die Jahreszeiten der Hintergründe lassen sich durch Tausch der Palettenfarben erzeugen, wie in den Spielen von damals.
 
 ## Blinde Flecken
 
@@ -146,4 +162,4 @@ Der Countdown des Schiffs baut jede Sekunde alle Kartenknöpfe neu. Fällt das i
 1. Kleine Fehler: Funde 3, 8, 9, 10
 2. Übersichtskarte mit Warnungen: Fund 2, dabei Fund 5 sichtbar machen
 3. Wind und Bauplätze interessanter machen: Funde 4 und 6
-4. Zeichenfläche umstellen, dabei Fund 7 lösen, dann das Probestück mit echten Bildern: Fund 1
+4. Ganzzahlig vergrößern und dabei Fund 7 lösen, Bilderhaken erweitern, dann das Probestück in Pixelkunst: Fund 1
