@@ -4,7 +4,7 @@
 //
 //   baeckerei: { datei: 'bilder/baeckerei.png' },
 //
-// Ein Bildpixel ist ein Szenenpixel, skaliert wird nie. Vorgaben: harte Kanten,
+// Ein Bildpixel ist ein Szenenpixel (mit fein: 2 ein halber), skaliert wird nie. Vorgaben: harte Kanten,
 // nur Farben aus werkzeug/palette.mjs, Hintergrund ganz durchsichtig.
 //
 // Schlüssel
@@ -17,6 +17,7 @@
 //   ware-fisch, …        12 × 12
 //
 // Weitere Angaben, alle freiwillig
+//   fein: 2              doppelte Auflösung: zwei Bildpixel je Szenenpixel (gemalt mit werkzeug/fein.mjs)
 //   bilder: 2            so viele Einzelbilder liegen in der Datei nebeneinander
 //   takt: 3              Einzelbilder pro Sekunde
 //   nurAktiv: true       bewegt sich nur, wenn der Betrieb arbeitet, sonst steht Einzelbild 0
@@ -39,13 +40,19 @@ const FELDJAHR = { // junges Grün, reif, abgeerntet, verschneit
   2: { '#ffd36b': '#c79a3a', '#dcae3c': '#b3821f', '#b3821f': '#94691f' },
   3: { '#ffd36b': '#ffffff', '#dcae3c': '#e6ecee', '#b3821f': '#7b5233', '#7b5233': '#cfd6d8' },
 };
+const zwischen = (j, paare) => ({ ...JAHR[j], ...paare }); // feine Bilder haben mehr Grüntöne
+const FEINJAHR = {
+  0: zwischen(0, { '#5f8739': '#82a44e', '#82a44e': '#a5c46a', '#2c4a22': '#375a29' }),
+  2: zwischen(2, { '#5f8739': '#b7913a', '#82a44e': '#d0aa58', '#2c4a22': '#54431f', '#355d34': '#4e5c30', '#4d7841': '#6b7538', '#6f9a55': '#94924a' }),
+  3: zwischen(3, { '#5f8739': '#eef2f4', '#82a44e': '#fafbfc', '#2c4a22': '#8399a5', '#355d34': '#40605a', '#4d7841': '#8fa9a6', '#6f9a55': '#ffffff', '#b5492e': '#b5492e', '#a58a4e': '#a58a4e' }),
+};
 const INSELJAHR = { ...JAHR, 3: { ...JAHR[3], '#dcae3c': '#ffffff', '#ffd36b': '#ffffff', '#7d6636': '#b9c8d0' } };
 
 export const BILDER = {
-  kontor: { datei: 'bilder/kontor.png', bilder: 2, takt: 3, licht: [[6, 33, 4, 4], [27, 33, 4, 4], [18, 23, 2, 2]] },
-  haus1: { datei: 'bilder/haus1.png', licht: [[18, 19, 4, 4]], rauch: [22, 2] },
-  haus2: { datei: 'bilder/haus2.png', licht: [[6, 27, 4, 4], [22, 27, 4, 4], [14, 18, 4, 4]], rauch: [24, 0] },
-  fischerei: { datei: 'bilder/fischerei.png', bilder: 2, takt: 2, licht: [[16, 18, 4, 4]] },
+  kontor: { datei: 'bilder/fein/kontor.png', fein: 2, bilder: 2, takt: 3, licht: [[7, 32.5, 3.5, 4], [28, 32.5, 3.5, 4]] },
+  haus1: { datei: 'bilder/fein/haus1.png', fein: 2, licht: [[18, 19, 4, 3.5]], rauch: [22, 2] },
+  haus2: { datei: 'bilder/fein/haus2.png', fein: 2, licht: [[6, 27.5, 3.5, 4], [22.5, 27.5, 3.5, 4], [14, 17.5, 4, 4]], rauch: [24, 0] },
+  fischerei: { datei: 'bilder/fein/fischerei.png', fein: 2, bilder: 2, takt: 2, licht: [[16, 17, 3.5, 3.5]] },
   holzfaeller: { datei: 'bilder/holzfaeller.png', bilder: 2, takt: 2.5, nurAktiv: true, licht: [[15, 17, 4, 4]] },
   steinbruch: { datei: 'bilder/steinbruch.png', bilder: 4, takt: 1.5, nurAktiv: true },
   schaeferei: { datei: 'bilder/schaeferei.png', bilder: 2, takt: 0.5 },
@@ -55,7 +62,7 @@ export const BILDER = {
   leuchtturm: { datei: 'bilder/leuchtturm.png' },
   schiff: { datei: 'bilder/schiff.png', bilder: 2, schnee: false },
   'schiff-gross': { datei: 'bilder/schiff-gross.png', bilder: 2, schnee: false },
-  'insel-tannhorn': { datei: 'bilder/insel-tannhorn.png', jahr: INSELJAHR, schnee: false },
+  'insel-tannhorn': { datei: 'bilder/fein/insel-tannhorn.png', fein: 2, jahr: FEINJAHR, schnee: false },
   'insel-witthall': { datei: 'bilder/insel-witthall.png', jahr: INSELJAHR, schnee: false },
   'insel-halmerau': { datei: 'bilder/insel-halmerau.png', jahr: INSELJAHR, schnee: false },
   'karte-tannhorn': { datei: 'bilder/karte-tannhorn.png', bilder: 3, jahr: JAHR, schnee: false },
@@ -72,20 +79,20 @@ function getauscht(img, karte) {
   for (let i = 0; i < p.length; i += 4) { const n = p[i + 3] && neu.get((p[i] << 16) | (p[i + 1] << 8) | p[i + 2]); if (n) [p[i], p[i + 1], p[i + 2]] = n; }
   x.putImageData(d, 0, 0); return c;
 }
-function schneeschicht(img, n) { // Schnee liegt auf der obersten Kante, im unteren Drittel bleibt es frei
+function schneeschicht(img, f = 1) { // Schnee liegt auf der obersten Kante, im unteren Drittel bleibt es frei
   const c = leinwand(img.width, img.height), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
   const p = x.getImageData(0, 0, c.width, c.height).data, w = c.width, h = c.height; x.clearRect(0, 0, w, h);
   const oben = (i) => { for (let y = 0; y < h; y++) if (p[(y * w + i) * 4 + 3]) return y; return h; }, dick = (i, y) => { let k = 0; while (y + k < h && p[((y + k) * w + i) * 4 + 3]) k++; return k; };
   for (let i = 0; i < w; i++) {
-    const y = oben(i); if (y > h * 0.68 || dick(i, y) < 6) continue; // dünne Stangen und Fahnen bleiben frei
-    x.fillStyle = '#f6f8f9'; x.fillRect(i, y, 1, 4 + ((i * 7) % 3)); x.fillStyle = '#b9c8d0'; x.fillRect(i, y + 4 + ((i * 7) % 3), 1, 1);
+    const y = oben(i); if (y > h * 0.68 || dick(i, y) < 6 * f) continue; // dünne Stangen und Fahnen bleiben frei
+    const t = f * 4 + (f > 1 ? Math.round(Math.sin(i * 0.7) * 1.5 + Math.sin(i * 0.29) * 2) : (i * 7) % 3); x.fillStyle = '#f6f8f9'; x.fillRect(i, y, 1, t); x.fillStyle = '#b9c8d0'; x.fillRect(i, y + t, 1, 1);
   }
   return c;
 }
 function lade([k, b]) {
   return new Promise((fertig) => {
     const img = new Image();
-    img.onload = () => { try { geladen[k] = { ...b, n: b.bilder || 1, b: img.width / (b.bilder || 1), h: img.height, jz: [0, 1, 2, 3].map((j) => getauscht(img, b.jahr?.[j])), weiss: b.schnee === false ? null : schneeschicht(img) }; } catch { /* dann zeichnet der Code */ } fertig(); };
+    img.onload = () => { try { geladen[k] = { ...b, n: b.bilder || 1, f: b.fein || 1, b: img.width / (b.bilder || 1) / (b.fein || 1), h: img.height / (b.fein || 1), jz: [0, 1, 2, 3].map((j) => getauscht(img, b.jahr?.[j])), weiss: b.schnee === false ? null : schneeschicht(img, b.fein) }; } catch { /* dann zeichnet der Code */ } fertig(); };
     img.onerror = fertig; img.src = b.datei;
   });
 }
@@ -99,8 +106,8 @@ export function bild(ctx, k, x, y, o = {}) {
   if (!B) return false;
   const lebt = o.b?.typ === 'haus' ? o.b.leute > 0 : o.aktiv;
   const lauf = Math.floor((o.z || 0) * (B.takt || 0)), n = o.stufe ?? (!B.takt ? 0 : B.ruhebild ? (o.aktiv ? 1 + (lauf % (B.n - 1)) : 0) : o.aktiv || !B.nurAktiv ? lauf % B.n : 0), l = Math.round(x - B.b / 2), t = Math.round(y - B.h);
-  const teil = (q) => ctx.drawImage(q, n * B.b, 0, B.b, B.h, l, t, B.b, B.h);
-  if (o.links) { ctx.save(); ctx.translate(l + B.b, 0); ctx.scale(-1, 1); ctx.drawImage(B.jz[o.jz ?? 1], n * B.b, 0, B.b, B.h, 0, t, B.b, B.h); ctx.restore(); return true; } // gespiegelt, für das Schiff
+  const teil = (q) => ctx.drawImage(q, n * B.b * B.f, 0, B.b * B.f, B.h * B.f, l, t, B.b, B.h);
+  if (o.links) { ctx.save(); ctx.translate(l + B.b, 0); ctx.scale(-1, 1); ctx.drawImage(B.jz[o.jz ?? 1], n * B.b * B.f, 0, B.b * B.f, B.h * B.f, 0, t, B.b, B.h); ctx.restore(); return true; } // gespiegelt, für das Schiff
   teil(B.jz[o.jz ?? 1]);
   if (o.licht && B.licht) for (const [a, c, w, h] of B.licht) { ctx.fillStyle = '#ffd36b'; ctx.fillRect(l + a, t + c, w, h); }
   if (o.jz === 3 && B.weiss) teil(B.weiss);

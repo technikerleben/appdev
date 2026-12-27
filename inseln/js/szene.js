@@ -1,7 +1,7 @@
 // Steilküste einer Insel und die Seekarte
 import { PLAETZE, INSELN, INSEL_IDS, GEBAEUDE, NACHBARN } from './daten.js';
 import { jahreszeit, tragezeit, helfer, ruf, stimmung, besiedelt } from './modell.js';
-import { stift, wuerfel, leinwand } from './stift.js';
+import { stift, wuerfel, leinwand, FEIN } from './stift.js';
 import { gebaeude, figur, schiff, kette, laterne } from './gebaeude.js';
 import { bild, hat } from './bilder.js';
 import { BILD_VON } from './zeichen.js';
@@ -25,8 +25,9 @@ function baum(S, x, y, h, jz, rnd) {
   if (jz === 3) { S.r(x - 1, y - 2 - h, 2, 2, '#fff'); S.r(x - 2, y - h + 3, 2, 1, '#fff'); if (rnd() > 0.4) S.r(x - 3, y - h + 8, 3, 1, '#fff'); }
 }
 function gelaende(id, jz, W, H) {
-  const c = leinwand(W, H), S = stift(c.getContext('2d')), P = FARBEN[id], rnd = wuerfel(INSEL_IDS.indexOf(id) * 91 + 5);
+  const c = leinwand(W * FEIN, H * FEIN), S = stift(c.getContext('2d'), FEIN), P = FARBEN[id], rnd = wuerfel(INSEL_IDS.indexOf(id) * 91 + 5);
   const ox = Math.round((W - SB) / 2), oy = H - SH;
+  S.ctx.imageSmoothingEnabled = false; S.ctx.scale(FEIN, FEIN);
   const [h0, h1, h2] = HIMMEL[jz], meer = 286 + oy;
   S.r(0, 0, W, H, h0); const m = Math.round(meer * 0.42), u = Math.round(meer * 0.75);
   S.raster(0, m - 14, W, 7, h1, 4); S.raster(0, m - 7, W, 7, h1, 2); S.r(0, m, W, meer - m, h1);
@@ -106,10 +107,10 @@ function punkt(p, t) {
 const HALT = { voll: null, leute: 'leute', winter: null };
 
 export function zeichneInsel(ctx, W, H, s, id, z, opt = {}) {
-  const S = stift(ctx), i = s.inseln[id], jz = jahreszeit(s), ox = Math.round((W - SB) / 2), oy = H - SH + (opt.schub || 0); // schub: so weit ist die Szene nach unten geschoben
+  const S = stift(ctx, FEIN), i = s.inseln[id], jz = jahreszeit(s), ox = Math.round((W - SB) / 2), oy = H - SH + (opt.schub || 0); // schub: so weit ist die Szene nach unten geschoben
   const laune = stimmung(s, id), muede = laune < 0.5, koepfe = i.plaetze.reduce((m, b) => m + (b?.leute || 0), 4), fest = laune > 0.85 && koepfe >= 8;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(hintergrund(id, jz, W, H), 0, Math.min(0, H - SH) + (opt.schub || 0));
+  ctx.setTransform(FEIN, 0, 0, FEIN, 0, 0);
+  ctx.drawImage(hintergrund(id, jz, W, H), 0, Math.min(0, H - SH) + (opt.schub || 0), W, Math.max(H, SH));
   // Wolken und Möwen
   for (let k = 0; k < 3; k++) { const x = ((k * 97 + z * (2 + k)) % (W + 70)) - 35, y = 16 + k * 19 + Math.max(0, oy * 0.4); S.kreis(x, y, 13, '#f5f3ea', 4); S.kreis(x + 9, y - 2, 9, '#f5f3ea', 5); S.kreis(x - 8, y + 1, 8, '#e4e6e0', 3); }
   if (!opt.ruhig) for (let k = 0; k < 3; k++) { const x = ((k * 71 + z * 9) % (W + 30)) - 15, y = 46 + k * 13 + Math.sin(z * 0.8 + k) * 6 + Math.max(0, oy * 0.6), f = Math.sin(z * 7 + k) > 0 ? 1 : 0; S.r(x - 3, y - f, 3, 1, '#fff'); S.r(x + 1, y - f, 3, 1, '#fff'); S.r(x, y, 1, 1, '#5a6066'); }
@@ -163,7 +164,7 @@ export function zeichneInsel(ctx, W, H, s, id, z, opt = {}) {
   // Schiff am Anleger, beim Ab- und Anlegen gleitet es aus dem Bild
   const sch = s.schiff; let sx = null;
   if (sch.ort === id) sx = 0; else if (sch.von === id && sch.p < 0.3) sx = (sch.p / 0.3) ** 1.5 * 150; else if (sch.ziel === id && sch.p > 0.7) sx = ((1 - sch.p) / 0.3) ** 1.5 * 150;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(FEIN, 0, 0, FEIN, 0, 0);
   wellen(S, W, 292 + oy, H, jz, z, s.sturm > 0);
   if (sx !== null) { const y = 303 + oy + Math.round(Math.sin(z * 1.4) * 1.2); schiff(S, ox + 186 + sx, y, { segel: !sch.ort, gross: sch.gross, links: sch.ziel === id }); S.r(ox + 164 + sx, y + 5, 44, 1, MEER[jz][2]); }
   i.plaetze.forEach((b, n) => { // Leuchtfeuer
@@ -196,10 +197,15 @@ export function schiffsort(s, lage) { // Mitte des Schiffs auf der Karte
   return { x: ax + (bx - ax) * t, y: ay + (by - ay) * t + 8, links: bx < ax };
 }
 export const ortsstufe = (i) => (!i.besiedelt ? 0 : i.plaetze.filter(Boolean).length >= 7 ? 2 : 1); // unbewohnt, Dorf, Stadt
+let meer = null, meerart = '';
+function meerbild(jz, W, H) { // das Punktmuster nur einmal zeichnen
+  if (meerart !== `${jz} ${W} ${H}`) { meerart = `${jz} ${W} ${H}`; meer = leinwand(W * FEIN, H * FEIN); const c = meer.getContext('2d'); c.scale(FEIN, FEIN); const S = stift(c, FEIN); S.r(0, 0, W, H, MEER[jz][1]); S.raster(0, 0, W, H, MEER[jz][0], 4); }
+  return meer;
+}
 export function zeichneKarte(ctx, W, H, s, z, opt = {}) {
-  const S = stift(ctx), jz = jahreszeit(s), lage = opt.lage;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  S.r(0, 0, W, H, MEER[jz][1]); S.raster(0, 0, W, H, MEER[jz][0], 4);
+  const S = stift(ctx, FEIN), jz = jahreszeit(s), lage = opt.lage;
+  ctx.setTransform(FEIN, 0, 0, FEIN, 0, 0);
+  ctx.drawImage(meerbild(jz, W, H), 0, 0, W, H);
   wellen(S, W, 0, H, jz, z, s.sturm > 0);
   if (!opt.ruhig) for (let k = 0; k < 16; k++) { // Windstriche
     const t = (z * (s.sturm > 0 ? 0.5 : 0.2) + k * 0.37) % 1, q = wuerfel(k + 1), a = s.wind, L = 12 * Math.sin(t * Math.PI);

@@ -1,35 +1,39 @@
-// Pixelstift: zeichnet ohne Kantenglättung auf eine kleine Leinwand
-export function stift(ctx) {
-  const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+// So viele Leinwandpixel je Szenenpixel. Feine Bilder nutzen sie aus, alles Übrige bleibt im groben Raster.
+export const FEIN = 2;
+// Pixelstift: zeichnet ohne Kantenglättung auf eine kleine Leinwand. f = Schritte je Szenenpixel,
+// mit 2 werden Rundungen, Schrägen und Bewegungen doppelt so fein.
+export function stift(ctx, f = 1) {
+  const R = (v) => Math.round(v * f) / f, d = 1 / f;
+  const r = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(R(x), R(y), Math.round(w), Math.round(h)); };
   function poly(p, c) {
     ctx.fillStyle = c;
     let y0 = Infinity, y1 = -Infinity;
     for (const [, y] of p) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    for (let y = Math.round(y0); y < Math.round(y1); y++) {
-      const m = y + 0.5, xs = [];
+    for (let y = R(y0); y < R(y1); y += d) {
+      const m = y + d / 2, xs = [];
       for (let i = 0; i < p.length; i++) {
         const [ax, ay] = p[i], [bx, by] = p[(i + 1) % p.length];
         if ((ay <= m && by > m) || (by <= m && ay > m)) xs.push(ax + ((m - ay) / (by - ay)) * (bx - ax));
       }
       xs.sort((a, b) => a - b);
-      for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]); ctx.fillRect(a, y, Math.round(xs[i + 1]) - a, 1); }
+      for (let i = 0; i + 1 < xs.length; i += 2) { const a = R(xs[i]); ctx.fillRect(a, y, R(xs[i + 1]) - a, d); }
     }
   }
   function kreis(cx, cy, rad, c, ry = rad) {
     ctx.fillStyle = c;
-    for (let y = -Math.ceil(ry); y < ry; y++) {
-      const t = 1 - ((y + 0.5) / ry) ** 2;
-      if (t > 0) { const w = Math.round(rad * Math.sqrt(t)); if (w) ctx.fillRect(Math.round(cx) - w, Math.round(cy) + y, w * 2, 1); }
+    for (let y = -Math.ceil(ry); y < ry; y += d) {
+      const t = 1 - ((y + d / 2) / ry) ** 2;
+      if (t > 0) { const w = R(rad * Math.sqrt(t)); if (w) ctx.fillRect(R(cx) - w, R(cy) + y, w * 2, d); }
     }
   }
   function raster(x, y, w, h, c, dicht = 2) { // Punktmuster für weiche Übergänge
-    ctx.fillStyle = c; x = Math.round(x); y = Math.round(y);
-    for (let j = 0; j < h; j++) for (let i = (j % 2) * (dicht >> 1); i < w; i += dicht) ctx.fillRect(x + i, y + j, 1, 1);
+    ctx.fillStyle = c; x = R(x); y = R(y);
+    for (let j = 0; j < h * f; j++) for (let i = (j % 2) * (dicht >> 1); i < w * f; i += dicht) ctx.fillRect(x + i * d, y + j * d, d, d);
   }
   function linie(x0, y0, x1, y1, c) {
     ctx.fillStyle = c;
-    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
-    for (let i = 0; i <= n; i++) ctx.fillRect(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), 1, 1);
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * f;
+    for (let i = 0; i <= n; i++) ctx.fillRect(R(x0 + ((x1 - x0) * i) / n), R(y0 + ((y1 - y0) * i) / n), 1, 1);
   }
   return { ctx, r, poly, kreis, raster, linie };
 }
