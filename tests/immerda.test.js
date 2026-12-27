@@ -64,6 +64,16 @@ test('Immerda: Ohne laufende Uhr gibt es nicht das beste Ende', async () => {
   assert.equal(L.beschuldige(S, 'gerda').art, 'geloest');
 });
 
+test('Immerda: Verdachtstafel nennt Fragen erst nach dem passenden Hinweis', async () => {
+  const { L } = await lade(), S = L.neu(), namen = () => L.fragen(S).map(i => L.FRAGEN[i]);
+  assert.deepEqual(namen(), ['Hatte ein Motiv']);
+  assert.deepEqual(S.getroffen, []);
+  L.tu(S, 'tagebuch', 'ansehen');
+  assert.deepEqual(namen(), ['Sieht die Türen', 'Hatte ein Motiv']);
+  S.f.laborprobe = ['probe', 'eis_d']; L.RAETSEL.probe(S, 'eis_d');
+  assert.deepEqual(namen(), L.FRAGEN);
+});
+
 test('Immerda: Falsche Eingaben öffnen nichts', async () => {
   const { L } = await lade(), S = L.neu(), vorher = JSON.stringify(S);
   for (const [n, w] of [['klingel', [1, 2, 3, 4, 5]], ['parole', 'KATZE'], ['tapete', 1], ['ahnen', ['uwe', 'nils', 'lola', 'horst', 'leopold']], ['kammer', '0000'], ['koffer', '149'], ['platte', 33], ['spiegel', 11], ['probe', 'eis_h'], ['idee', 'telefon']]) assert.equal(L.RAETSEL[n](S, w).ok, false, n);

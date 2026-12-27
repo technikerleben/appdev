@@ -31,7 +31,7 @@ const FENSTER = { desktop: { viewport: { width: 1280, height: 720 } }, hoch: { v
   await p.goto(`http://localhost:${server.address().port}/immerda?debug`); await foto('01-titel');
   await p.click('#neu'); await lesen(); await tu('kork'); await foto('02-flur');
   await tu('standuhr'); await tu('pfuetze', 'ansehen'); await tu('t_kueche');
-  await tu('muehle', 'nehmen'); await tu('pudding', 'nehmen'); await tu('herd', 'nehmen'); await tu('glas', 'nehmen'); await tu('kuehl', 'nehmen'); await tu('hochzeit', 'nehmen'); await frage('gerda', 'g2', 'g3'); await foto('03-kueche');
+  await tu('muehle', 'nehmen'); await tu('pudding', 'nehmen'); await tu('herd', 'nehmen'); await tu('glas', 'nehmen'); await tu('kuehl', 'nehmen'); await tu('hochzeit', 'nehmen'); await frage('gerda', 'g2', 'g3'); await p.click('[data-a=buch]'); await p.click('[data-k=tafel]'); assert.doesNotMatch(await p.textContent('#blatt'), /Eis|Türen|Lola|Ilvy/); await foto('03-tafel'); await zu(); await foto('03-kueche');
   await geh('herren'); await gib('kurbel', 'spieluhr'); await p.click('#kurbeln'); await p.waitForTimeout(4600); assert.equal((await p.textContent('#noten')).trim(), '3 1 4 4 2'); await foto('04-spieluhr'); await zu();
   await tu('bauplan'); await foto('05-bauplan'); await zu(); await tu('kamin'); await tu('eisschrank', 'nehmen'); await tu('post', 'nehmen'); await tu('visite', 'nehmen'); await frage('leopold', 'l4');
   await geh('flur'); await tu('t_musik'); for (const n of [3, 1, 4, 4, 2]) await p.locator('.zug').nth(n - 1).click(); await lesen();
@@ -53,7 +53,7 @@ const FENSTER = { desktop: { viewport: { width: 1280, height: 720 } }, hoch: { v
   await geh('wohn'); await gib('brief', 'uwe'); await gib('platte', 'plattenspieler'); await p.click('[data-u="33"]'); await p.click('[data-u="78"]'); await lesen();
   await geh('flur'); for (const x of ['zeiger', 'pendel', 'schluessel']) await gib(x, 'standuhr'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Seite ist breiter als der Bildschirm'); await foto('21-flur');
   await p.click('[data-a=karte]'); await foto('22-karte'); await zu();
-  await p.click('[data-a=buch]'); await p.fill('#nt', 'Kartoffeln <b>nie</b> gar!'); await p.click('form .rot'); assert.match(await p.textContent('.notiz p'), /<b>nie/); await foto('23-notiz'); await p.click('[data-k=gehoert]'); await p.click('[data-k=tafel]'); await p.click('[data-z=gerda0]'); await foto('24-tafel'); await zu();
+  await p.click('[data-a=buch]'); await p.click('[data-k=notizen]'); await p.fill('#nt', 'Kartoffeln <b>nie</b> gar!'); await p.click('form .rot'); assert.match(await p.textContent('.notiz p'), /<b>nie/); await foto('23-notiz'); await p.click('[data-k=gehoert]'); await p.click('[data-k=tafel]'); await p.click('[data-z=gerda0]'); await foto('24-tafel'); await zu();
   await p.reload(); await p.click('#weiter'); assert.equal((await S()).notizen.length, 1);
   // Erst ein Irrtum, dann richtig
   const klage = async x => { await p.click('[data-a=verdacht]'); await p.click(`.personen [data-p=${x}]`); await p.click('#ja'); };

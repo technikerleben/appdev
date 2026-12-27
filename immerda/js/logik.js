@@ -6,6 +6,12 @@ export const PAROLE = 'MAMMUT', VERSATZ = 7, MELODIE = [3, 1, 4, 4, 2];
 export const KAMMERCODE = '2814', KOFFERCODE = '159', TAPETENBAHN = 3;
 export const AHNEN = ['leopold', 'lola', 'horst', 'uwe', 'nils'];
 export const FRAGEN = ['Sieht die Türen', 'Kam an das Eis', 'Hatte ein Motiv'];
+// Die Verdachtstafel verrät nichts: Eine Frage erscheint erst mit dem Hinweis, der sie aufwirft.
+export const fragen = S => [
+  S.f.tagebuch || S.f.gelaeutet || S.gefragt.includes('m3') || S.gefragt.includes('i4'),
+  S.f.wasser,
+  true,
+].flatMap((da, i) => da ? [i] : []);
 export const TAETERIN = 'gerda';
 
 export const geheim = (t, n = VERSATZ) => [...t].map(c => String.fromCharCode((c.charCodeAt(0) - 65 + n + 26) % 26 + 65)).join('');
