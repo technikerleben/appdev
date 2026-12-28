@@ -2,7 +2,9 @@
 
 Ein skurriler Krimi als Escape-Spiel im Browser: ein Haus, neun Orte, jedes Zimmer eine andere Zeit. Spielbarer Prototyp mit allen 14 Rätseln und fünf Ausgängen. Die Bilder sind gezeichnete Platzhalter.
 
-**Spielen:** https://appdev-pi.vercel.app/immerda/
+**Spielen:** https://immerda.vercel.app
+
+Veröffentlicht und geprüft wird nur noch dort, siehe [AGENTS.md](AGENTS.md).
 
 ## Bedienung
 
@@ -25,7 +27,7 @@ Ein skurriler Krimi als Escape-Spiel im Browser: ein Haus, neun Orte, jedes Zimm
 | `js/ansichten.js` | Nahaufnahmen, Karte, Notizbuch, Verdacht |
 | `js/spiel.js` | Bühne, Sprechblasen, Tasche, Speichern |
 | `js/kunst.js`, `js/bilder.js` | Platzhalter und ihr Austausch, siehe [bilder/LIESMICH.md](bilder/LIESMICH.md) |
-| `js/ton.js` | Im Browser erzeugte Geräusche |
+| `js/ton.js` | Geräusche und Raumklänge aus `ton/`, siehe [ton/LIESMICH.md](ton/LIESMICH.md) |
 
 ## Prüfen
 

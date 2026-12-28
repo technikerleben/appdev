@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const wurzel = path.resolve(__dirname, '../..');
 const typ = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.mp4': 'video/mp4' };
-const csp = JSON.parse(fs.readFileSync(path.join(wurzel, 'vercel.json'))).headers.find(h => h.source === '/immerda(.*)').headers.find(h => h.key === 'Content-Security-Policy').value;
+const csp = JSON.parse(fs.readFileSync(path.join(wurzel, 'immerda/vercel.json'))).headers.find(h => h.source === '/(.*)').headers.find(h => h.key === 'Content-Security-Policy').value;
 const server = http.createServer((q, a) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/immerda') p = '/immerda/index.html'; if (p.endsWith('/')) p += 'index.html'; const f = path.join(wurzel, p); if (!f.startsWith(wurzel) || !fs.existsSync(f)) { a.writeHead(404); return a.end(); } a.writeHead(200, { 'Content-Type': typ[path.extname(f)] || 'text/plain', 'Content-Security-Policy': csp }); a.end(fs.readFileSync(f)); });
 const art = process.argv[2] || 'desktop', ordner = process.argv[3];
 const FENSTER = { desktop: { viewport: { width: 1280, height: 720 } }, hoch: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, quer: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } };

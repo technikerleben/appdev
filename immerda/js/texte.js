@@ -5,13 +5,13 @@ export const NAMEN = { jetzt: 'Kommissarin Jetzt', gerda: 'Gerda', leopold: 'Leo
 
 export const DINGE = {
   kurbel: ['Kurbel', 'Von einer Kaffeemühle. Verschnörkelt.'], scheibe: ['Detektivscheibe', 'Zwei Alphabete, drehbar.'], kartoffel: ['Rohe Kartoffel', 'Seit fünf Stunden gekocht und trotzdem roh.'],
-  klinke: ['Kalte Türklinke', 'Mit Eisblumen. Sie wird nicht warm.'], muesli: ['Kommunenmüsli', 'Hafer, Heu, Haltung.'], glas: ['Puddingglas', 'Leer und sauber.'], probe: ['Glas mit Pfützenwasser', 'Darin schwimmt ein drahtiges Haar.'],
+  klinke: ['Kalte Türklinke', 'Mit Eisblumen. Sie wird nicht warm.'], muesli: ['Kommunenmüsli', 'Hafer mit Heu. Uwe nennt das Vollwert.'], glas: ['Puddingglas', 'Leer und sauber.'], probe: ['Glas mit Pfützenwasser', 'Darin schwimmt ein drahtiges Haar.'],
   eis_k: ['Eis aus der Küche', 'Kühlschrank, 1958.'], eis_h: ['Eis aus dem Herrenzimmer', 'Eisschrank, 1893.'], eis_d: ['Eis von draußen', 'Blau und uralt.'],
-  zeiger: ['Brieföffner', 'Sieht aus wie ein Uhrzeiger. Weil er einer ist.'], pendel: ['Pendel', 'Schwingt auch ohne Erdstrahlen.'], schluessel: ['Aufziehschlüssel', '„NICHT AUFZIEHEN.“'],
+  zeiger: ['Brieföffner', 'Eigentlich ist das ein Uhrzeiger.'], pendel: ['Pendel', 'Schwingt auch ohne Erdstrahlen.'], schluessel: ['Aufziehschlüssel', '„NICHT AUFZIEHEN.“'],
   skizze_o: ['Skizze: obere Hälften', 'Vier Zeichen vom Findling im Schnee.'], skizze_u: ['Skizze: untere Hälften', 'Vier Zeichen aus dem Kamin.'],
   stab: ['Triangelstab', 'Macht Pling.'], fackel: ['Bühnenfackel', 'Brennt auf Fingerschnippen.'], platte: ['Probeplatte', '„Lola, heute, kurz vor eins“. 78 Umdrehungen.'],
   glocke: ['Glocke ohne Klöppel', 'Hört man in keinem Zimmer.'], glocke_ok: ['Korks Dienstglocke', 'Hört man in jedem Zimmer.'], flieger: ['Papierflieger', 'Eine Tagebuchseite voller Zahlenpaare.'],
-  ball: ['Nils’ Ball', 'Mammutgeprüft.'], handschuh: ['Roter Topfhandschuh', 'Aufgetaut, aber noch kalt.'], ideenbrief: ['Brief der Muse', 'Riecht nach Vanille.'], brief: ['Brief „Für Uwe“', 'Zugeklebt. Den liest nur Uwe.'],
+  ball: ['Nils’ Ball', 'Ein Mammut hat darauf gesessen.'], handschuh: ['Roter Topfhandschuh', 'Aufgetaut, aber noch kalt.'], ideenbrief: ['Brief der Muse', 'Riecht nach Vanille.'], brief: ['Brief „Für Uwe“', 'Zugeklebt. Den liest nur Uwe.'],
 };
 
 // frage, Antwortzeilen, Bedingung. Ein * am Anfang merkt sich das Notizbuch.
@@ -38,18 +38,18 @@ export const GESPRAECH = {
   ] },
   uwe: { gruss: ['uwe', 'Hey. Du bist die Neue aus der Göttinger WG, oder? Setz dich. Der Boden gehört allen.'], themen: [
     T('u1', 'Ich bin von der Polizei.', [['uwe', 'Wow. Starke Verkleidung.']]),
-    T('u2', 'Wo waren Sie um dreizehn Uhr?', [['uwe', 'Zeit ist ein Konstrukt. Hier. Ich war hier. Ich find ja auch nie die Tür.'], ['uwe', '*Dreizehn Schläge waren’s. Und dann ist was Rotes durch die Wand gegangen. Waren wohl die Pilze.']]),
+    T('u2', 'Wo waren Sie um dreizehn Uhr?', [['uwe', 'Uhren hab ich abgeschafft, Mann. Ich war hier. Ich find ja auch nie die Tür.'], ['uwe', '*Dreizehn Schläge waren’s. Und dann ist was Rotes durch die Wand gegangen. Waren wohl die Pilze.']]),
     T('u3', 'Hatten Sie Streit mit Herrn Kork?', [['uwe', 'Dem Vermieter? Der hat uns gekündigt. „Das Haus wird geschlossen“, hat er gesagt. Für immer.']]),
-    T('u4', 'Warum ist Ihr Mantel nass?', [['uwe', 'Ziegenfell, Mann. Das atmet. Und schwitzt.']]),
+    T('u4', 'Warum ist Ihr Mantel nass?', [['uwe', 'Ziegenfell, Mann. Das trocknet nie ganz.']]),
     T('u5', 'Wer bügelt Ihre Socken?', [['uwe', '*Das Haus. Ich leg sie abends hin, morgens sind sie gebügelt. Ich stell keine Fragen.']]),
     T('u6', 'Erzählen Sie von Ihrer Familie.', [['uwe', '*Meine Mutter ist Milch holen gegangen. Am fünfzehnten September 1958, einem Montag. Sie kam nie zurück. Da war ich sechs.']]),
-    T('u7', 'Wie viele Katzen haben Sie?', [['uwe', 'Ich zähl sie nicht. Sie zählen mich.'], ['uwe', 'Schau dich um. Aber genau. Die sind überall.']], S => S.f.parole),
+    T('u7', 'Wie viele Katzen haben Sie?', [['uwe', 'Keine Ahnung. Ich füttere einfach, was kommt.'], ['uwe', 'Schau dich um. Aber genau. Die sind überall.']], S => S.f.parole),
   ] },
   lola: { gruss: ['lola', 'Endlich, die Presse! Schreiben Sie: „Sie verschwand und kam schöner wieder.“'], themen: [
     T('m1', 'Wo waren Sie um dreizehn Uhr?', [['lola', 'Am Aufnahmetrichter, Schätzchen. Ich habe gesungen. Hören Sie die Platte, wenn Sie mir nicht glauben.']]),
     T('m2', 'Was war Kork für Sie?', [['lola', 'Mein Bühnenarbeiter. Meine große Liebe. Dienstags.'], ['lola', '*Ich wollte mit ihm durchbrennen. Er sagte: „Wer soll dann die Uhr anhalten?“ Männer!']]),
     T('m3', 'Eine Plastikspange im Jahr 1926?', [['lola', '*Von Valentin. Er bringt mir manchmal Dinge aus dem Flur mit. Ja, ich sehe die Tür. Aber draußen im Flur gibt es kein Publikum.']]),
-    T('m4', 'Wem gehört der Koffer?', [['lola', 'Keine Ahnung. Eines Tages stand er im Fundus. Meine Koffer haben alle doppelte Böden, der da nicht mal einen einfachen Charakter.']], S => S.f.koffer_da),
+    T('m4', 'Wem gehört der Koffer?', [['lola', 'Keine Ahnung. Eines Tages stand er im Fundus. Meine Koffer haben alle doppelte Böden. Und so ordentlich gepackt habe ich im Leben nicht.']], S => S.f.koffer_da),
     T('m5', 'Haben Sie Familie?', [['lola', '*Einen Sohn, Horst. Sechs Jahre, isst nur Kartoffeln. Und einen Vater, der glaubt, ich sei im Pensionat.']]),
   ] },
   nils: { gruss: ['nils', 'Sind Sie die neue Babysitterin? Die letzte hat gekündigt. Wegen des Mammuts.'], themen: [
@@ -61,7 +61,7 @@ export const GESPRAECH = {
   ilvy: { gruss: ['ilvy', 'Eine Wartungseinheit? Sehr lebensecht. Sogar mit Augenringen.'], themen: [
     T('i1', 'Wo waren Sie um dreizehn Uhr?', [['ilvy', 'Nicht hier. Mehr möchte ich dazu nicht sagen.']], S => !S.f.ilvy_alibi),
     T('i2', 'Sie waren bei Nils.', [['ilvy', '*Er ist mein Vater. Vor zwei Jahren ist er gestorben. Hinter der Tür ist er zehn und kann kein Bruchrechnen.'], ['ilvy', 'Wenn Kork die Uhr anhält, verliere ich ihn noch einmal. Aber ich hätte Kork nie etwas getan. Nur er hielt die Türen offen.']], S => S.f.ilvy_alibi),
-    T('i3', 'Woher kommt das Eis?', [['ilvy', 'Aus dem besten Archiv der Welt: Tür auf, sechzehntausend Jahre zurück, Bohrer ansetzen.'], ['ilvy', '*Ich bin nicht die Einzige dort. Jemand lagert da eine Buttercremetorte.']]),
+    T('i3', 'Woher kommt das Eis?', [['ilvy', 'Von der zweiten Tür rechts. Dahinter ist es sechzehntausend Jahre früher, und niemand verlangt eine Bohrgenehmigung.'], ['ilvy', '*Ich bin nicht die Einzige dort. Jemand lagert da eine Buttercremetorte.']]),
     T('i4', 'Wer kann die Türen sehen?', [['ilvy', '*Nur wer etwas aus einer fremden Zeit am Körper trägt. Kork hatte eine Glocke. Wer beim Läuten zur Tür schaut, der sieht sie auch.']]),
   ] },
 };
@@ -92,10 +92,10 @@ export const LAEUTEN = {
 };
 
 export const ENDEN = {
-  daneben: { titel: 'Falsch!', text: ['Sie zeigen, Sie rufen, Sie irren sich.', 'Kuckuck: „Notiert. Peinlich, aber notiert.“', 'Noch ein Irrtum, und das Haus behält Sie.'] },
+  daneben: { titel: 'Falsch!', text: ['Sie zeigen mit dem Finger auf die falsche Person.', 'Kuckuck: „Das schreibe ich auf. Mit Uhrzeit.“', 'Noch ein Irrtum, und das Haus behält Sie.'] },
   nils: { titel: 'Nein.', text: ['Er ist zehn und hat Hausarrest. Das ist das beste Alibi im Haus.', 'Dieser Versuch zählt nicht.'] },
   verloren: { titel: 'Für immer heute', text: ['Die Standuhr schlägt dreizehn. Im Flur knarrt es, dann steht dort eine neue Tür. Sie ist krumm und trägt ein Schild: „H. Jetzt“.', 'Dahinter ist es heute. Es wird immer heute sein. Kommissarin Jetzt setzt Kaffee auf. Er wird nie fertig.'] },
   glueck: { titel: 'Glückstreffer', text: ['Gerda streicht die Schürze glatt. „Woher wissen Sie das?“', '„Gar nicht“, sagt Kommissarin Jetzt. „Bauchgefühl.“', 'Gerda lächelt, schweigt und geht mit. Der Fall ist gelöst. Aber warum sie es getan hat und was mit Kork geschieht, steht in keinem Protokoll.'] },
-  geloest: { titel: 'Der Fall ist gelöst', text: ['Tür, Eis, Motiv. Gerda nimmt die Schürze ab.', '„Ich hatte den Block für die Torte geholt. Er stand an der Uhr, die Hand schon am Gewicht. Ich habe gesagt: Nur einen Montag, Herr Kork. Nur einen. Er sagte: Nein.“', '„Ich wollte doch nur, dass einmal Montag wird.“', 'Sie verlassen gemeinsam das Haus. Hinter ihnen liegt Kork noch immer vor der stillen Uhr. Vielleicht hätte man sie reparieren können.'] },
-  bestes: { titel: 'Montag', text: ['„Ich wollte doch nur, dass einmal Montag wird“, sagt Gerda.', 'Da schlägt die Standuhr. Einmal. Kork setzt sich auf und fasst sich an den Hinterkopf. „Wer hat die Uhr aufgezogen?“', 'In der Küche sind die Kartoffeln gar. Leopold findet seine Tür. Lola singt vor Publikum. Nils’ Hausarrest ist vorbei, und Ilvy verabschiedet sich diesmal richtig.', 'Das Haus fällt nicht zusammen. Es ist nur Montag. Kork erstattet keine Anzeige. „Sturz“, brummt er. „Beim Uhrenputzen.“', 'Draußen ist Gegenwart. Am Gartentor wartet ein alter Mann mit gebügelten Socken. Er hat die Polizei gerufen, weil er seit einem gewissen Brief ahnte, dass sie hier wieder herauskommt.', '„Entschuldige“, sagt Gerda. „Es hat etwas gedauert.“ „Hast du die Milch?“, fragt Uwe.'] },
+  geloest: { titel: 'Der Fall ist gelöst', text: ['Kommissarin Jetzt legt ihre drei Beweise auf den Küchentisch. Gerda nimmt die Schürze ab.', '„Ich hatte den Block für die Torte geholt. Er stand an der Uhr, die Hand schon am Gewicht. Ich habe gesagt: Nur einen Montag, Herr Kork. Nur einen. Er sagte: Nein.“', '„Ich wollte doch nur, dass einmal Montag wird.“', 'Sie verlassen gemeinsam das Haus. Hinter ihnen liegt Kork noch immer vor der stillen Uhr. Vielleicht hätte man sie reparieren können.'] },
+  bestes: { titel: 'Montag', text: ['„Ich wollte doch nur, dass einmal Montag wird“, sagt Gerda.', 'Da schlägt die Standuhr. Einmal. Kork setzt sich auf und fasst sich an den Hinterkopf. „Wer hat die Uhr aufgezogen?“', 'In der Küche sind die Kartoffeln gar. Leopold findet seine Tür. Lola singt vor Publikum. Nils’ Hausarrest ist vorbei, und Ilvy verabschiedet sich diesmal richtig.', 'Das Haus bleibt stehen, obwohl Montag ist. Kork erstattet keine Anzeige. „Sturz“, brummt er. „Beim Uhrenputzen.“', 'Draußen ist Gegenwart. Am Gartentor wartet ein alter Mann mit gebügelten Socken. Er hat die Polizei gerufen. Seit er den Brief gelesen hat, ahnt er, dass seine Mutter hier wieder herauskommt.', '„Entschuldige“, sagt Gerda. „Es hat etwas gedauert.“ „Hast du die Milch?“, fragt Uwe.'] },
 };
