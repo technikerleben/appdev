@@ -1,6 +1,6 @@
 # Kommissarin Jetzt und das Haus Immerda
 
-Ein skurriler Krimi als Escape-Spiel im Browser: ein Haus, neun Orte, jedes Zimmer eine andere Zeit. Spielbarer Prototyp mit allen 14 Rätseln und fünf Ausgängen. Die Bilder sind gezeichnete Platzhalter.
+Ein skurriler Krimi als Escape-Spiel im Browser: ein Haus, neun Orte, jedes Zimmer eine andere Zeit. Alle 14 Rätsel führen gemeinsam zur Auflösung an der Standuhr.
 
 **Spielen:** https://immerda.vercel.app
 
@@ -12,9 +12,9 @@ Veröffentlicht und geprüft wird nur noch dort, siehe [AGENTS.md](AGENTS.md).
 - Gegenstand in der Tasche antippen, dann das Ziel im Raum oder einen zweiten Gegenstand.
 - In den Räumen verrät nichts, was anklickbar ist: kein Rahmen, kein anderer Mauszeiger, kein Namensschildchen. Wer festhängt, findet auf „Leicht“ im Menü „Anklickbares kurz zeigen“, auf „Schwer“ gibt es das nicht. Vollbild gibt es auf dem Startbild und als Knopf oben in der Leiste. Die Karte gibt es, sobald Kork untersucht wurde.
 - Der Flur hat zwei Seiten wie auf dem Hausplan. „Umdrehen“ zeigt die andere Wand.
-- Das Notizbuch enthält eigene Notizen, wörtlich Gehörtes und eine Verdachtstafel.
-- Der Kuckuck im Flur gibt zu begonnenen Rätseln drei Tipps.
-- **Leicht:** Der zweite falsche Verdacht beendet den Fall. **Schwer:** schon der erste. Danach beginnt alles von vorn.
+- Das Notizbuch enthält eigene Notizen, wörtlich Gehörtes, die Verdachtstafel und die Fallakte. Die Fallakte zählt gelöste Rätsel unabhängig von ihrer Reihenfolge.
+- Auf der Verdachtstafel können Sie jederzeit eine bekannte Person vormerken, wechseln oder den Verdacht zurücknehmen. Das Spiel speichert jeden Wechsel mit dem Rätselstand. Erst die Fallbilanz verrät, seit wann Ihr letzter Verdacht bestand und ob er stimmte. Ein Irrtum oder ein leerer Eintrag hat keine Nachteile.
+- **Leicht** bietet bis zu drei Kuckuck-Tipps pro begonnenem Rätsel und zeigt entdeckte offene Spuren in der Fallakte. **Schwer** bietet einen Tipp und nur den Gesamtzähler.
 
 ## Dateien
 
@@ -52,7 +52,7 @@ Die Kameraanimation ist reproduzierbar: `cd immerda && node video/render_stage.m
 
 ## Belohnungsfilm
 
-Nur der vollständig gelöste Fall („Montag“: alle drei Beweise, laufende Standuhr, richtige Beschuldigung) spielt das 83-sekündige Finale (1280 × 720, 60 FPS, H.264/AAC). Wer Gerda vorher richtig beschuldigt, sieht den Stand der Ermittlungen und kann ohne Fehlversuch weiterspielen. Der Spielstand bleibt erhalten. Sind alle Voraussetzungen erfüllt, startet eine erneute Beschuldigung von Gerda das Finale. Ton-Einstellung, Überspringen und Escape werden berücksichtigt; bei einem Ladefehler erscheint der ursprüngliche Schlusstext. Nach dem Film bleibt die Abschlussübersicht mit einem neuen Anfang und optional lesbarer Schlussgeschichte.
+Nach allen 14 Rätseln weist der Kuckuck auf den Abschluss hin. Dazu gehören auch Lolas Platte, das Foto von Nils und Ilvy sowie der Handschriftenvergleich. Tippen Sie im Flur auf die Standuhr und wählen Sie „Fall abschließen“. Das 83-sekündige Finale (1280 × 720, 60 FPS, H.264/AAC) läuft unabhängig vom Verdacht. Danach erscheint Ihre persönliche Fallbilanz. Überspringen und Escape führen ebenfalls zur Bilanz. Bei einem Ladefehler erscheint zusätzlich die Schlussgeschichte.
 
 Die GitHub-Schnittstelle begrenzt die Dateigröße bei Uploads. Darum liegen die **exakten MP4-Bytes** als zehn Binärteile in `video/finale/`. Beim Spielende werden sie mit Ladefortschritt einmal geladen und als eine MP4 im Browser abgespielt (keine Schnitte zwischen den Teilen). Die CSP erlaubt die lokale Blob-URL nur für Immerda. Für eine eigenständige MP4 kann man die Teile ohne Neukodierung zusammensetzen:
 

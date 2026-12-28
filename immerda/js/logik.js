@@ -38,7 +38,7 @@ export const PERSONEN = { leopold: 'Leopold', lola: 'Lola Lametta', gerda: 'Gerd
 
 export function neu(modus = 'leicht') {
   return { v: 1, modus, raum: 'flur', inv: [], fotos: [], f: {}, orte: { flur: 'bekannt', kueche: 'umriss', herren: 'umriss', wohn: 'umriss' },
-    getroffen: [], gehoert: [], gefragt: [], notizen: [], tafel: {}, tipps: {}, sued: false, fehler: 0, rahmen: [null, null, null, null, null], zuege: 0 };
+    getroffen: [], gehoert: [], gefragt: [], notizen: [], tafel: {}, tipps: {}, sued: false, verlauf: [], rahmen: [null, null, null, null, null], zuege: 0 };
 }
 
 export const hat = (S, i) => S.inv.includes(i);
@@ -153,17 +153,39 @@ export const RAETSEL = {
     z => z.sag('leopold', 'Das hat mein Vetter längst im Salon stehen. Etwas NEUES, Fräulein!')),
 };
 
-export const beweise = S => ({ tuer: !!S.f.gelaeutet, eis: !!(S.f.wasser && S.f.handschuh), motiv: !!(S.f.koffer && S.f.flieger) });
-export const maxFehler = S => S.modus === 'schwer' ? 1 : 2;
+// Die gleichen 14 Abschlüsse zählen im Notizbuch, beim Verdacht und an der Uhr.
+// Bestehende Spielstände enthalten die Merkmale schon, auch für frühere Nebenrätsel.
+export const GRUPPEN = [
+  ['Die Türen des Hauses', ['musik', 'kind', 'draussen', 'labor', 'kammer']],
+  ['Die Tat und die Tatwaffe', ['glocke', 'wasser', 'rot']],
+  ['Alibis und Motiv', ['koffer', 'platte', 'ball', 'muse', 'flieger']],
+  ['Die Standuhr', ['uhr']],
+];
+const raetselIds = GRUPPEN.flatMap(([, ids]) => ids);
+const merkmale = {
+  musik: 'auf_musik', kind: 'auf_kind', draussen: 'auf_draussen', labor: 'auf_labor', kammer: 'auf_kammer',
+  glocke: 'gelaeutet', wasser: 'wasser', rot: 'handschuh', koffer: 'koffer', platte: 'lola_alibi',
+  ball: 'ilvy_alibi', muse: 'schrift', flieger: 'flieger', uhr: 'uhr',
+};
+export const ANZAHL = raetselIds.length;
+export const geloest = (S, id) => !!S.f[merkmale[id]];
+export const fortschritt = S => raetselIds.filter(id => geloest(S, id)).length;
+export const vollstaendig = S => fortschritt(S) === ANZAHL;
+export const tippLimit = S => S.modus === 'schwer' ? 1 : 3;
 
-export function beschuldige(S, p) {
-  if (p === TAETERIN) {
-    const b = beweise(S), alle = b.tuer && b.eis && b.motiv;
-    return { art: !alle ? 'glueck' : S.f.uhr ? 'bestes' : 'geloest' };
-  }
-  if (p === 'nils') return { art: 'nils' };
-  S.fehler++;
-  return { art: S.fehler >= maxFehler(S) ? 'verloren' : 'daneben' };
+// Ein leerer Name hebt den Verdacht auf. Nur ein echter Wechsel zählt.
+export function vormerken(S, person) {
+  if (person !== '' && (!Object.hasOwn(PERSONEN, person) || !S.getroffen.includes(person))) return false;
+  if ((S.verlauf.at(-1)?.person ?? '') === person) return false;
+  S.verlauf.push({ person, stand: fortschritt(S) });
+  return true;
+}
+
+export function bilanz(S) {
+  const letzter = S.verlauf.at(-1);
+  if (!letzter?.person) return { art: 'offen' };
+  if (letzter.person !== TAETERIN) return { art: 'anders', person: letzter.person };
+  return { art: 'richtig', stand: letzter.stand };
 }
 
 // Alte oder beschädigte Spielstände führen nie in einen kaputten Zustand.
@@ -172,6 +194,8 @@ export function lade(text) {
     const d = JSON.parse(text), S = neu();
     if (!d || d.v !== 1 || !ORTE[d.raum]) return null;
     for (const k of Object.keys(S)) if (d[k] !== undefined && typeof d[k] === typeof S[k] && Array.isArray(d[k]) === Array.isArray(S[k])) S[k] = d[k];
+    S.verlauf = S.verlauf.filter(e => e && (e.person === '' || (Object.hasOwn(PERSONEN, e.person) && S.getroffen.includes(e.person))) &&
+      Number.isInteger(e.stand) && e.stand >= 0 && e.stand <= fortschritt(S));
     return S;
   } catch { return null; }
 }

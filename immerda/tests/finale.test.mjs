@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { finaleFilm, ladeFinale } from '../js/finale.js';
 import { ANSICHT } from '../js/ansichten.js';
-import { neu, lade, beschuldige } from '../js/logik.js';
+import { neu, vormerken } from '../js/logik.js';
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const ausDatei = async url => new Response(await readFile(url));
@@ -88,63 +88,63 @@ test('Lade- und Dekodierfehler zeigen den ursprünglichen Schlusstext', async ()
   assert.equal(x.calls.at(-1),'ersatz');
 });
 
-test('Nur der Filmabschluss bietet die optionale Schlussgeschichte an', () => {
-  const app = { S: neu(), vergiss() {} };
-  const film = ANSICHT.endeFilm(app);
-  assert.equal(film.titel, 'Montag');
-  assert.match(film.html, /<details[^>]*><summary>Schlussgeschichte lesen<\/summary>/);
-  assert.match(film.html, /Neuer Anfang/);
-  for (const art of ['geloest','glueck','daneben','nils','verloren','bestes']) {
-    assert.doesNotMatch(ANSICHT.ende(app,art).html, /<details/);
+test('Fallbilanz nach Film und bei Ladefehler, auch ohne richtigen Verdacht', () => {
+  const S = neu(), app = { S, kopf: () => '' };
+  S.getroffen.push('uwe', 'gerda');
+  Object.assign(S.f, { auf_musik: true, auf_kind: true, auf_draussen: true, auf_kammer: true, auf_labor: true });
+  vormerken(S, 'uwe');
+  vormerken(S, 'gerda');
+  Object.assign(S.f, { gelaeutet: true, wasser: true, handschuh: true, koffer: true, lola_alibi: true,
+    ilvy_alibi: true, schrift: true, flieger: true, uhr: true });
+  for (const film of [true, false]) {
+    const ende = ANSICHT.ende(app, film);
+    assert.equal(ende.titel, 'Montag');
+    assert.match(ende.html, /14 von 14/);
+    assert.match(ende.html, /Nach 5 gelösten Rätseln/);
+    assert.match(ende.html, /9 Rätsel offen/);
+    assert.equal(ende.html.match(/class="seit"/g).length, 9);
+    assert.match(ende.html, /Neuer Anfang/);
+    assert.equal(ende.html.includes('Schlussgeschichte lesen'), film);
+    assert.match(ende.html, /Hast du die Milch/);
+  }
+  vormerken(S, 'uwe');
+  assert.match(ANSICHT.ende(app, true).html, /letzter Verdacht fiel auf Uwe/);
+  vormerken(S, '');
+  assert.match(ANSICHT.ende(app, true).html, /kein Verdacht eingetragen/);
+});
+
+test('Verdachtstafel speichert neutral und zeigt nur bekannte Personen', () => {
+  const S = neu();
+  S.getroffen.push('gerda', 'uwe');
+  const app = { S, reiter: 'tafel', speichern() { this.stand = JSON.stringify(S); }, erneut() {} };
+  const auswahl = { value: 'gerda', focus() {} };
+  const dialog = { querySelectorAll: () => [], querySelector: id => id === '#verdacht' ? auswahl : null };
+  ANSICHT.notizbuch(app).an(dialog);
+  for (const person of ['gerda','uwe','']) {
+    auswahl.value = person;
+    auswahl.onchange();
+    assert.equal(JSON.parse(app.stand).verlauf.at(-1).person, person);
+    const { html } = ANSICHT.notizbuch(app);
+    assert.doesNotMatch(html, /Ilvy|Gerda war|Falsch!|Neuer Anfang|Täterin/);
+    if (person) assert.ok(html.includes('value="' + person + '" selected'));
   }
 });
 
-test('Gerda zu früh erkannt: weiterspielen, neu laden und den Fall später abschließen', () => {
-  for (const modus of ['leicht', 'schwer']) {
-    const S = neu(modus);
-    S.raum = 'kueche';
-    S.getroffen.push('gerda');
-    S.inv.push('glas');
-    S.notizen.push({ text: 'Der Herd ist an.' });
-    if (modus === 'leicht') beschuldige(S, 'uwe');
-    let gespeichert, ansicht, geschlossen = false, gezeichnet = false;
-    const app = {
-      S, kopf: () => '', ton() {},
-      speichern() { gespeichert = JSON.stringify(this.S); },
-      vergiss() { gespeichert = null; },
-      ende(art) { ansicht = ANSICHT.ende(this, art); },
-      schliesse() { geschlossen = true; },
-      zeichne() { gezeichnet = true; },
-    };
-    for (const [flags, hinweis] of [
-      [{}, /Sammeln Sie alle drei Beweise/],
-      [{ uhr: true }, /Standuhr läuft schon/],
-      [{ uhr: false, gelaeutet: true, wasser: true, handschuh: true, koffer: true, flieger: true }, /Alle drei Beweise liegen vor/],
-    ]) {
-      Object.assign(app.S.f, flags);
-      const vorher = structuredClone(app.S);
-      const knopf = { '#nein': {}, '#ja': {}, '#fort': {} };
-      const dialog = { querySelector: id => knopf[id] };
-      ANSICHT.verdacht(app, 'gerda').an(dialog);
-      knopf['#ja'].onclick();
-      assert.equal(ansicht.fest, false);
-      assert.match(ansicht.titel, /Gerda/);
-      assert.match(ansicht.html, /Der Fall ist noch offen/);
-      assert.match(ansicht.html, hinweis);
-      assert.match(ansicht.html, /Beschuldigen Sie Gerda erneut/);
-      assert.match(ansicht.html, /Weiterspielen/);
-      assert.doesNotMatch(ansicht.html, /Neuer Anfang/);
-      geschlossen = gezeichnet = false;
-      ansicht.an(dialog);
-      knopf['#fort'].onclick();
-      assert.ok(geschlossen && gezeichnet);
-      assert.deepEqual(app.S, vorher);
-      app.S = lade(gespeichert);
-      assert.deepEqual(app.S, vorher);
-    }
-    app.S.f.uhr = true;
-    assert.equal(beschuldige(app.S, 'gerda').art, 'bestes');
-    assert.equal(ANSICHT.endeFilm(app).fest, true);
-    assert.equal(gespeichert, null);
-  }
+test('Fallakte und Kuckuck zeigen nur entdeckte, offene Rätsel und beachten den Moduswechsel', () => {
+  const S = neu(), app = { S, reiter: 'akte' };
+  const akte = () => ANSICHT.notizbuch(app).html;
+  const tipps = () => ANSICHT.tipps(app).html;
+  assert.doesNotMatch(akte(), /Lolas Platte/);
+  S.f.platte = true;
+  assert.match(akte(), /Lolas Platte/);
+  S.tipps.platte = 3;
+  assert.match(tipps(), /78 wählen/);
+  S.modus = 'schwer';
+  assert.doesNotMatch(akte(), /Lolas Platte|Alibis und Motiv/);
+  assert.match(tipps(), /Hier fehlt eine Nadel/);
+  assert.doesNotMatch(tipps(), /78 wählen|Größerer Tipp|Uwe hat einen Plattenspieler/);
+  S.f.lola_alibi = true;
+  S.modus = 'leicht';
+  assert.doesNotMatch(akte() + tipps(), /Lolas Platte/);
+  assert.match(akte(), /1 von 14/);
 });

@@ -64,7 +64,31 @@ dialog svg { max-width: 100%; display: block; }
 .reiter { margin-bottom: 12px; } .reiter [aria-selected=true] { background: var(--gelb); }
 .notiz { border-left: 6px solid var(--gelb); padding: 4px 10px; margin: 9px 0; } .notiz small { color: #665a6e; display: block; } .notiz p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 2px 0; }
 table { border-collapse: collapse; width: 100%; } th, td { border: 2px solid var(--tusche); padding: 5px; text-align: center; } th:first-child { text-align: left; } td button { width: 100%; padding: 0; border: 0; background: none; font-size: 1.4rem; }
-.personen { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 9px; } .personen button { text-align: center; } .personen svg, .personen img { width: 90px; height: 110px; margin: auto; display: block; }
+.hauptverdacht, .kommentar { background: #e2eee4; border: 2px solid #264a44; border-radius: 6px 12px 7px 10px; padding: 10px 12px; margin: 12px 0; }
+.hauptverdacht select { margin: 5px 0; }
+.hauptverdacht small, .spur small { display: block; font-size: .92rem; color: #493c51; }
+.stand { margin: 10px 0 16px; }
+.marken { display: flex; gap: 3px; margin-top: 6px; }
+.marken i { flex: 1; height: 13px; border: 1px solid #61516a; border-radius: 4px 2px; background: #eee5da; }
+.marken i.fertig { background: #2d7365; border-color: #24413a; transform: rotate(-2deg); }
+.marken i.seit, .legende::before { background: var(--gelb); border: 1px solid #6c4516; }
+.legende { font-size: .93rem; margin: -8px 0 16px; }
+.legende::before { content: ''; display: inline-block; width: 14px; height: 10px; margin-right: 6px; border-radius: 3px; }
+.spur { border-top: 1px dashed #997f79; padding: 9px 0; }
+.spur > div { display: flex; justify-content: space-between; gap: 8px; }
+.spur > div b:last-child { white-space: nowrap; }
+.spur p { margin: 2px 0; }
+.spur.erledigt { color: #26574b; }
+.spur.erledigt b:first-child::before { content: '✓ '; }
+.kommentar { display: flex; align-items: center; gap: 12px; }
+.kommentar span { flex: 0 0 60px; }
+.kommentar img, .kommentar svg { width: 100%; max-height: 76px; object-fit: contain; }
+.verlauf summary { cursor: pointer; font-weight: bold; }
+@media (max-width: 580px) {
+  .reihe.reiter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .reiter button { padding: 5px 1px; font-size: .91rem; overflow-wrap: anywhere; }
+  .hauptverdacht ~ table { table-layout: fixed; overflow-wrap: anywhere; hyphens: auto; }
+}
 .probe { display: grid; grid-template-columns: 1fr 1.4fr; align-items: center; gap: 8px; width: 100%; text-align: left; margin: 6px 0; } .probe svg { width: 100%; background: #123c44; } div.probe { font-weight: 700; padding: 7px 13px; }
 /* Startbild: quer steht die Tafel rechts neben dem Haus, hochkant liegt sie auf dem Weg davor */
 dialog:has(#titel) { width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; padding: 0; background: #451530; overflow: hidden; }

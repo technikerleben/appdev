@@ -5,7 +5,7 @@ import { NAMEN, DINGE } from './texte.js';
 import { RAEUME, buehne } from './raeume.js';
 import { szene, kopf, icon, haus } from './kunst.js';
 import { ton, stelleTon, raumton, ladeToene } from './ton.js';
-import { ANSICHT, schalter, gross } from './ansichten.js';
+import { ANSICHT, schalter, modusText, gross } from './ansichten.js';
 import { BILDER } from './bilder.js';
 import { introFilm } from './intro.js';
 import { finaleFilm } from './finale.js';
@@ -42,7 +42,7 @@ const app = {
       if (e.zeig) { zeichne(); app.zeige(e.zeig, e.x); }
       if (e.dann) e.dann();
     }
-    app.ziel = null; zeichne();
+    app.ziel = null; zeichne(); hinweisZumFinale();
   },
   zeige(name, x) {
     app.ansicht = [name, x];
@@ -59,11 +59,12 @@ const app = {
   get opt() { return opt; },
   // Stelle im Flur in den Pixeln von karte.webp
   flurOrt() { const t = (app.flurX ?? 850) / RAEUME[buehne(app.S)].breite, x = 90 + (app.S.sued ? 1 - t : t) * 1330; return [x > 380 && x < 1110 ? (x < 748 ? 380 : 1110) : x, app.S.sued ? 672 : 615]; },
-  neu() { app.S = L.neu(opt.modus); app.flurX = alterRaum = undefined; app.gewaehlt = null; app.warte = []; $('#rede').hidden = true; app.vorbei = true; schreib(KEY, null); },
+  neu() { app.S = L.neu(opt.modus); app.reiter = 'notizen'; app.bearbeite = app.sorte = null; app.flurX = alterRaum = undefined; app.gewaehlt = null; app.warte = []; $('#rede').hidden = true; app.vorbei = true; schreib(KEY, null); },
   start(weiter) {
     app.vorbei = false;
     if (!weiter) { app.neu(); app.vorbei = false; app.flurX = RAEUME.flur.start + 150; }
     $('#spiel').hidden = false; schliesse(); zeichne(true); vorladen(); ladeToene();
+    if (weiter) hinweisZumFinale();
     if (!weiter) {
       app.speichern();
       raumton(null);
@@ -75,20 +76,34 @@ const app = {
       ]));
     }
   },
-  ende(art) {
-    if (art !== 'bestes') return app.zeige('ende', art);
-    // Nur der vollständig gelöste Fall passt zum Film. Schon vor der
-    // Wiedergabe den beendeten Spielstand löschen, auch bei Neuladen.
-    app.vergiss();
+  ende() {
+    if (app.vorbei || !L.vollstaendig(app.S)) return;
+    app.vorbei = true;
+    schreib(KEY, null);
     schliesse(); raumton(null);
     finaleFilm($('#finale-film'), opt.ton,
-      () => app.zeige('endeFilm'),
-      () => app.zeige('ende', art));
+      () => app.zeige('ende', true),
+      () => app.zeige('ende', false));
   },
   titel() { $('#spiel').hidden = true; raumton(null); titel(); },
-  // Nach dem Ende darf auch ein Neuladen den alten Stand nicht zurückholen
-  vergiss() { app.vorbei = true; schreib(KEY, null); },
 };
+
+// Das letzte Rätsel kann auch eine Nahaufnahme öffnen (z. B. die Glocke).
+// Mit dem Hinweis warten, bis der letzte Dialog und alle Sprechblasen zu sind.
+function hinweisZumFinale() {
+  const S = app.S;
+  if (app.vorbei || S.f.finaleHinweis || !L.vollstaendig(S) ||
+      blatt.open || !$('#rede').hidden || app.warte.length || $('#spiel').hidden) return;
+  S.f.finaleHinweis = true;
+  app.spiele([
+    { ton: 'kuckuck' },
+    { sag: ['kuckuck', 'So. Jetzt wissen Sie alles. Das ist erfahrungsgemäß der unangenehmste Teil.'] },
+    { sag: ['jetzt', S.raum === 'flur' && !S.sued
+      ? 'Dann wollen wir mal sehen, ob ich auch alles verstanden habe. Noch ein Blick auf die Standuhr!'
+      : 'Dann wollen wir mal sehen, ob ich auch alles verstanden habe. Zurück zur Standuhr im Flur!'] },
+  ]);
+}
+blatt.addEventListener('close', hinweisZumFinale);
 
 // Alle Bilder nacheinander im Hintergrund laden: Ein neuer Raum ist dann sofort da, auch bei langsamem oder verlorenem Netz
 let vorrat;
@@ -190,7 +205,7 @@ const AKT = {
   zu: () => { const a = app.ansicht; schliesse(); if (a?.[0] === 'titel') titel(); zeichne(); },
   zeigen: () => { schliesse(); rolle.classList.add('zeigen'); setTimeout(() => rolle.classList.remove('zeigen'), 1800); },
   karte: () => app.S.f.kork ? app.zeige('karte') : app.spiele([{ sag: ['jetzt', 'Ich habe noch keinen Plan vom Haus. Vielleicht hat der Herr auf dem Boden einen.'] }]),
-  buch: () => { ton('papier'); app.zeige('notizbuch'); }, verdacht: () => app.zeige('verdacht'), menue: () => app.zeige('menue'),
+  buch: () => { ton('papier'); app.zeige('notizbuch'); }, menue: () => app.zeige('menue'),
   links: () => rolle.scrollBy({ left: -rolle.clientWidth * .7, behavior: 'smooth' }), rechts: () => rolle.scrollBy({ left: rolle.clientWidth * .7, behavior: 'smooth' }),
   vollbild: () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); },
   // Was eben links war, ist nach dem Umdrehen rechts
@@ -227,7 +242,7 @@ function titel() {
   blatt.innerHTML = `<div id="titel">${haus()}<div class="kopfzeile"><h1>Kommissarin Jetzt <span>und das Haus Immerda</span></h1><p>Ein Haus, ein Verbrechen. In jedem Zimmer eine andere Zeit.</p></div><div class="tafel"><p>${schalter(opt.modus)}</p><p class="leise" id="modustext"></p><div class="reihe mitte">${alt ? '<button id="weiter">Weiterspielen</button>' : ''}<button id="neu" class="rot">${alt ? 'Von vorn beginnen' : 'Fall übernehmen'}</button><button id="titelvoll" data-a="vollbild" hidden>Vollbild</button></div><p class="leise quelle">Geräusche: elevenlabs.io</p></div></div>`;
   blatt.dataset.fest = '1'; app.ansicht = null;
   if (!blatt.open) blatt.showModal();
-  const text = () => { $('#modustext').textContent = opt.modus === 'schwer' ? 'Schwer: Schon der erste falsche Verdacht beendet den Fall.' : 'Leicht: Ein falscher Verdacht ist erlaubt, der zweite beendet den Fall.'; };
+  const text = () => { $('#modustext').textContent = modusText(opt.modus); };
   if (alt) opt.modus = alt.modus;
   const setze = () => { text(); blatt.querySelectorAll('[data-modus]').forEach(b => b.setAttribute('aria-pressed', b.dataset.modus === opt.modus)); };
   blatt.querySelectorAll('[data-modus]').forEach(b => b.onclick = () => { opt.modus = b.dataset.modus; schreib(OPT, JSON.stringify(opt)); setze(); });

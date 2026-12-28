@@ -1,5 +1,5 @@
 // Was passiert, wenn die Kommissarin etwas ansieht, nimmt, benutzt oder verbindet.
-import { offen, hat } from './logik.js';
+import { offen, hat, vollstaendig } from './logik.js';
 
 const nur = t => ({ ansehen: (S, z) => z.ich(t) });
 const tuer = (r, zu) => ({ benutzen: (S, z) => offen(S, r) ? z.geh(r) : zu(S, z.bemerke(r)) });
@@ -24,7 +24,8 @@ export const AKTION = {
   aufzug: { ansehen: (S, z) => z.ton('aufzug').sag('', 'Ein alter Speiseaufzug. Der Schacht riecht nach Vanille. Auf dem Brett liegen Kaffeekrümel und ein Splitter Goldpapier.', true) },
   standuhr: { ansehen(S, z) {
     S.f.standuhr = true;
-    if (S.f.uhr) return z.ich('Sie tickt, aber sie schlägt nicht. Ich glaube, erst muss ich sagen, wer es war.');
+    if (vollstaendig(S)) return z.zeig('abschluss');
+    if (S.f.uhr) return z.ich('Sie tickt, aber sie schlägt noch nicht. In meinem Notizbuch sind noch Fragen offen.');
     const fehlt = [!S.f.u_zeiger && 'der Zeiger', !S.f.u_pendel && 'das Pendel', !S.f.u_schluessel && 'der Aufziehschlüssel'].filter(Boolean);
     z.ich(`Eine Standuhr mit dreizehn Ziffern. Es ${fehlt.length > 1 ? 'fehlen' : 'fehlt'} ${fehlt.slice(0, -1).join(', ')}${fehlt.length > 1 ? ' und ' : ''}${fehlt.at(-1)}.`);
   } },
@@ -141,7 +142,8 @@ const probe = id => (S, z) => {
 };
 const uhr = (id, flag) => (S, z) => {
   z.weg(id); S.f[flag] = true; z.ton('klick');
-  if (S.f.u_zeiger && S.f.u_pendel && S.f.u_schluessel) { S.f.uhr = true; z.ton('tick').ich('Sie tickt wieder. Und Korks kleiner Finger hat gerade gezuckt.').ich('Schlagen will die Uhr noch nicht. Ich glaube, dafür braucht sie einen Namen.'); }
+  if (S.f.u_zeiger && S.f.u_pendel && S.f.u_schluessel) { S.f.uhr = true; z.ton('tick').ich('Sie tickt wieder. Und Korks kleiner Finger hat gerade gezuckt.');
+    if (!vollstaendig(S)) z.ich('Schlagen will sie erst, wenn ich alle Rätsel gelöst habe.'); }
   else z.ich('Passt. Im Uhrkasten knackt es. Es fehlt noch etwas.');
 };
 

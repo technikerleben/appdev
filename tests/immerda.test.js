@@ -33,7 +33,7 @@ function spiele({ L, H, R, T }, saat) {
     else if (w < 8 && S.inv.length) auf(L.gib(S, S.inv[wuerfel(S.inv.length)], d));
     else if (w === 8 && S.inv.length > 1) auf(L.kombiniere(S, S.inv[wuerfel(S.inv.length)], S.inv[wuerfel(S.inv.length)]));
     else if (S.inv.includes('glocke_ok')) { const z = L.kontext(S); H.SELBST.glocke_ok(S, z); }
-    if (S.f.uhr && S.f.lola_alibi && S.f.ilvy_alibi && S.f.schrift && Object.values(L.beweise(S)).every(Boolean)) return { S, n };
+    if (L.vollstaendig(S)) return { S, n };
   }
   return { S, n: -1 };
 }
@@ -43,26 +43,71 @@ test('Immerda: Fall ist in jeder gewürfelten Reihenfolge vollständig lösbar',
   for (let s = 1; s <= 60; s++) {
     const { S, n } = spiele(m, s * 7919);
     assert.ok(n > 0, `Startwert ${s} bleibt hängen: ${JSON.stringify(S)}`);
-    assert.equal(m.L.beschuldige(S, 'gerda').art, 'bestes');
+    assert.equal(m.L.fortschritt(S), 14);
+    assert.ok(m.L.tu(S, 'standuhr', 'ansehen').some(e => e.zeig === 'abschluss'));
   }
 });
 
-test('Immerda: Leicht verzeiht einen Irrtum, Schwer keinen', async () => {
-  const { L } = await lade();
-  const a = L.neu('leicht');
-  assert.equal(L.beschuldige(a, 'uwe').art, 'daneben');
-  assert.equal(L.beschuldige(a, 'leopold').art, 'verloren');
-  assert.equal(L.beschuldige(L.neu('schwer'), 'uwe').art, 'verloren');
-  const c = L.neu('schwer');
-  assert.equal(L.beschuldige(c, 'nils').art, 'nils');
-  assert.equal(c.fehler, 0);
-  assert.equal(L.beschuldige(c, 'gerda').art, 'glueck');
+test('Immerda: Jede der 14 Spuren ist für die Standuhr erforderlich', async () => {
+  const { L, T } = await lade();
+  const flags = ['auf_musik', 'auf_kind', 'auf_draussen', 'auf_labor', 'auf_kammer', 'gelaeutet', 'wasser',
+    'handschuh', 'koffer', 'lola_alibi', 'ilvy_alibi', 'schrift', 'flieger', 'uhr'];
+  assert.equal(L.ANZAHL, 14);
+  assert.deepEqual(L.GRUPPEN.flatMap(([, ids]) => ids).sort(), T.TIPPS.map(t => t.id).sort());
+  for (const modus of ['leicht', 'schwer']) {
+    const S = L.neu(modus);
+    assert.equal(L.fortschritt(S), 0);
+    for (const flag of flags) S.f[flag] = true;
+    const abschluss = () => L.tu(S, 'standuhr', 'ansehen').some(e => e.zeig === 'abschluss');
+    for (const flag of flags) {
+      S.f[flag] = false;
+      assert.equal(L.fortschritt(S), 13, flag);
+      assert.equal(abschluss(), false, flag);
+      S.f[flag] = true;
+    }
+    assert.ok(abschluss());
+    S.getroffen.push('uwe');
+    L.vormerken(S, 'uwe');
+    assert.ok(abschluss());
+  }
 });
 
-test('Immerda: Ohne laufende Uhr gibt es nicht das beste Ende', async () => {
-  const { L } = await lade(), S = L.neu();
-  Object.assign(S.f, { gelaeutet: true, wasser: true, handschuh: true, koffer: true, flieger: true });
-  assert.equal(L.beschuldige(S, 'gerda').art, 'geloest');
+test('Immerda: Der letzte durchgehende Verdacht zählt, auch nach dem Laden', async () => {
+  const { L } = await lade();
+  for (const modus of ['leicht', 'schwer']) {
+    const S = L.neu(modus);
+    assert.equal(L.vormerken(S, 'gerda'), false);
+    S.getroffen.push('uwe', 'gerda');
+    assert.ok(L.vormerken(S, 'gerda'));
+    assert.equal(L.bilanz(S).stand, 0);
+    S.f.auf_musik = true;
+    assert.equal(L.vormerken(S, 'gerda'), false);
+    assert.ok(L.vormerken(S, 'uwe'));
+    assert.equal(L.bilanz(S).art, 'anders');
+    S.f.auf_kind = true;
+    assert.ok(L.vormerken(S, 'gerda'));
+    S.f.auf_labor = true;
+    const fortsetzung = L.lade(JSON.stringify(S));
+    assert.deepEqual(fortsetzung.verlauf.map(v => v.stand), [0, 1, 2]);
+    assert.deepEqual(L.bilanz(fortsetzung), { art: 'richtig', stand: 2 });
+    assert.ok(L.vormerken(fortsetzung, ''));
+    assert.equal(L.bilanz(fortsetzung).art, 'offen');
+  }
+});
+
+test('Immerda: Alte Spielstände übernehmen Rätsel, Notizen und Inventar ohne Strafpunkte', async () => {
+  const { L } = await lade(), alt = L.neu('schwer');
+  delete alt.verlauf;
+  alt.fehler = 1;
+  alt.f = { lola_alibi: true, uhr: true, auf_musik: true };
+  alt.inv.push('glas');
+  alt.notizen.push({ text: 'Torte?' });
+  alt.tafel.gerda2 = 1;
+  const S = L.lade(JSON.stringify(alt));
+  assert.equal(L.fortschritt(S), 3);
+  assert.equal(S.fehler, undefined);
+  assert.deepEqual(S.verlauf, []);
+  for (const key of ['inv','notizen','tafel','modus']) assert.deepEqual(S[key], alt[key]);
 });
 
 test('Immerda: Verdachtstafel nennt Fragen erst nach dem passenden Hinweis', async () => {
