@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
 const wurzel = path.resolve(__dirname, '../..');
-const typ = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png' };
+const typ = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.png': 'image/png', '.mp4': 'video/mp4' };
 const csp = JSON.parse(fs.readFileSync(path.join(wurzel, 'vercel.json'))).headers[0].headers.find(h => h.key === 'Content-Security-Policy').value;
 const server = http.createServer((q, a) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/immerda') p = '/immerda/index.html'; if (p.endsWith('/')) p += 'index.html'; const f = path.join(wurzel, p); if (!f.startsWith(wurzel) || !fs.existsSync(f)) { a.writeHead(404); return a.end(); } a.writeHead(200, { 'Content-Type': typ[path.extname(f)] || 'text/plain', 'Content-Security-Policy': csp }); a.end(fs.readFileSync(f)); });
 const art = process.argv[2] || 'desktop', ordner = process.argv[3];
@@ -29,7 +29,7 @@ const FENSTER = { desktop: { viewport: { width: 1280, height: 720 } }, hoch: { v
   const raeder = async code => { for (let i = 0; i < code.length; i++) for (let n = 0; n < +code[i]; n++) await p.click(`[data-r="${i}"][data-d="1"]`); await p.click('#pruef'); await lesen(); };
 
   await p.goto(`http://localhost:${server.address().port}/immerda?debug`); await foto('01-titel');
-  await p.click('#neu'); await lesen(); await tu('kork'); await foto('02-flur');
+  await p.click('#neu'); if (await p.locator('#intro-film[open]').count()) await p.click('#intro-film button'); await lesen(); await tu('kork'); await foto('02-flur');
   await tu('standuhr'); await tu('pfuetze', 'ansehen'); await tu('t_kueche');
   await tu('muehle', 'nehmen'); await tu('pudding', 'nehmen'); await tu('herd', 'nehmen'); await tu('glas', 'nehmen'); await tu('kuehl', 'nehmen'); await tu('hochzeit', 'nehmen'); await frage('gerda', 'g2', 'g3'); await p.click('[data-a=buch]'); await p.click('[data-k=tafel]'); assert.doesNotMatch(await p.textContent('#blatt'), /Eis|Türen|Lola|Ilvy/); await foto('03-tafel'); await zu(); await foto('03-kueche');
   await geh('herren'); await gib('kurbel', 'spieluhr'); await p.click('#kurbeln'); await p.waitForTimeout(4600); assert.equal((await p.textContent('#noten')).trim(), '3 1 4 4 2'); await foto('04-spieluhr'); await zu();
@@ -54,12 +54,13 @@ const FENSTER = { desktop: { viewport: { width: 1280, height: 720 } }, hoch: { v
   await geh('flur'); for (const x of ['zeiger', 'pendel', 'schluessel']) await gib(x, 'standuhr'); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Seite ist breiter als der Bildschirm'); await foto('21-flur');
   await p.click('[data-a=karte]'); await foto('22-karte'); await zu();
   await p.click('[data-a=buch]'); await p.click('[data-k=notizen]'); await p.fill('#nt', 'Kartoffeln <b>nie</b> gar!'); await p.click('form .rot'); assert.match(await p.textContent('.notiz p'), /<b>nie/); await foto('23-notiz'); await p.click('[data-k=gehoert]'); await p.locator('[data-w="1"]').first().click(); await p.locator('.notiz [data-w="-1"][aria-pressed=false]').first().click(); assert.match(await p.textContent('#blatt'), /Wichtig \(1\)[\s\S]*Unwichtig \(1\)/); await foto('23-gehoert'); await p.click('[data-k=tafel]'); await p.click('[data-z=gerda0]'); await foto('24-tafel'); await zu();
-  await p.reload(); await p.click('#weiter'); assert.equal((await S()).notizen.length, 1);
+  await p.reload(); await p.click('#weiter'); assert.equal((await S()).notizen.length, 1); assert.equal(await p.locator('#intro-film[open]').count(), 0);
   // Erst ein Irrtum, dann richtig
   const klage = async x => { await p.click('[data-a=verdacht]'); await p.click(`.personen [data-p=${x}]`); await p.click('#ja'); };
   await foto('25-weiter'); await klage('uwe'); assert.equal(await p.textContent('#blatt h2'), 'Falsch!'); await p.click('#fort'); await klage('gerda'); assert.equal(await p.textContent('#blatt h2'), 'Montag'); await foto('26-ende');
   await p.click('#fort'); assert.equal(await p.locator('#weiter').count(), 0);
-  await p.click('[data-modus=schwer]'); await p.click('#neu'); await lesen(); await tu('t_wohn'); await klage('uwe'); assert.equal(await p.textContent('#blatt h2'), 'Für immer heute'); await foto('27-verloren'); await p.reload(); assert.equal(await p.locator('#weiter').count(), 0);
+  await p.click('[data-modus=schwer]'); await p.click('#neu'); if (await p.locator('#intro-film[open]').count()) await p.click('#intro-film button'); await lesen(); await tu('t_wohn'); await klage('uwe'); assert.equal(await p.textContent('#blatt h2'), 'Für immer heute'); await foto('27-verloren'); await p.reload(); assert.equal(await p.locator('#weiter').count(), 0);
   assert.deepEqual(fehler, []); console.log(art + ': kompletter Durchlauf bestanden');
   await b.close(); server.close();
 })().catch(e => { console.error(e); process.exit(1); });
+

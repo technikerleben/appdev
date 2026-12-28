@@ -108,3 +108,11 @@ dialog input[type=range] { height: 44px; }
   .paare { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } .paare .reihe > span { width: 48px !important; }
   .bahnen svg { height: calc(100dvh - 190px); margin: auto; } .probe svg { height: 46px; } button.probe { padding: 3px 13px; } .orte button { padding: 3px 8px; font-size: .92rem; }
 }
+
+
+/* Vorspann: auch im Hochformat vollständig sichtbar, ohne geräuschvollen Autostart. */
+#intro-film { position: fixed; inset: 0; margin: 0; padding: 0; width: 100%; height: 100dvh; max-height: none; max-width: none; border: 0; border-radius: 0; background: var(--tusche); overflow: hidden; }
+#intro-film[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center; }
+#intro-film::backdrop { background: var(--tusche); }
+#intro-film video { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+#intro-film button { justify-self: end; margin: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 12px; }

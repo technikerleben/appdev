@@ -6,6 +6,7 @@ import { RAEUME } from './raeume.js';
 import { szene, kopf, icon, haus } from './kunst.js';
 import { ton, stelleTon } from './ton.js';
 import { ANSICHT, schalter, gross } from './ansichten.js';
+import { introFilm } from './intro.js';
 
 const $ = s => document.querySelector(s), blatt = $('#blatt'), rolle = $('#rolle');
 const KEY = 'immerda-1', OPT = 'immerda-optionen';
@@ -57,14 +58,17 @@ const app = {
   neu() { app.S = L.neu(opt.modus); app.gewaehlt = null; app.warte = []; $('#rede').hidden = true; app.vorbei = true; schreib(KEY, null); },
   start(weiter) {
     app.vorbei = false;
-    if (!weiter) { app.neu(); app.vorbei = false; }
+    if (!weiter) { app.neu(); app.vorbei = false; app.flurX = RAEUME.flur.start + 150; }
     $('#spiel').hidden = false; schliesse(); zeichne(true);
-    if (!weiter) app.spiele([
+    if (!weiter) {
+      app.speichern();
+      introFilm($('#intro-film'), opt.ton, () => {}, () => app.spiele([
       { sag: ['', 'Dienstagabend. Ein Anruf ohne Namen, eine Adresse: Haus Immerda. Die Haustür fällt hinter Ihnen ins Schloss.'] },
       { sag: ['jetzt', 'Jetzt. Kommissarin Henrike Jetzt. Ist hier jemand?'] },
       { sag: ['kuckuck', 'Kommt darauf an, wann.'] },
       { sag: ['jetzt', 'Da liegt jemand vor der Standuhr. Den sehe ich mir zuerst an.'] },
-    ]);
+      ]));
+    }
   },
   titel() { $('#spiel').hidden = true; titel(); },
   // Nach dem Ende darf auch ein Neuladen den alten Stand nicht zurückholen
@@ -182,3 +186,4 @@ function titel() {
 }
 if (new URLSearchParams(location.search).has('debug')) window.__app = app;
 titel();
+
