@@ -59,7 +59,7 @@ export function kontext(S) {
     nimm(i) { if (!S.inv.includes(i)) S.inv.push(i); out.push({ ton: 'nimm' }); return z; },
     weg(i) { S.inv = S.inv.filter(x => x !== i); return z; },
     foto(p) { if (!S.fotos.includes(p)) S.fotos.push(p); out.push({ ton: 'nimm' }); return z; },
-    oeffne(r) { S.f['auf_' + r] = true; S.orte[r] = S.orte[r] === 'bekannt' ? 'bekannt' : 'umriss'; out.push({ ton: 'tuer' }); return z; },
+    oeffne(r, klang = 'tuer') { S.f['auf_' + r] = true; S.orte[r] = S.orte[r] === 'bekannt' ? 'bekannt' : 'umriss'; out.push({ ton: klang }); return z; },
     geh(r) { betritt(S, r); out.push({ geh: r }); return z; },
     bemerke(r) { S.orte[r] ||= 'umriss'; return z; },
   };
@@ -126,10 +126,10 @@ export const RAETSEL = {
     z => { S.rahmen = [...r]; z.oeffne('labor').ich('Eine einzige Familie. Vater, Tochter, Sohn, Enkel, Urenkel, und keiner weiß vom anderen. Der letzte Rahmen bleibt leer. Die Tür daneben surrt.'); },
     z => z.ich('Die Rahmen rutschen beleidigt ein Stück nach links. So stammt hier niemand von niemandem ab.')),
   kammer: (S, c) => antwort(S, c === KAMMERCODE,
-    z => z.weg('skizze_o').weg('skizze_u').oeffne('kammer').ich('Klick. Korks Kammer. Sie riecht nach Maschinenöl und unausgesprochenen Dingen.'),
+    z => z.weg('skizze_o').weg('skizze_u').oeffne('kammer', 'schloss').ich('Klick. Korks Kammer. Sie riecht nach Maschinenöl und unausgesprochenen Dingen.'),
     z => z.ich('Das Schloss rührt sich nicht.')),
   koffer: (S, c) => antwort(S, c === KOFFERCODE,
-    z => { S.f.koffer = true; z.nimm('brief').ich('Der fünfzehnte neunte. Montag. Der Koffer springt auf.')
+    z => { S.f.koffer = true; z.ton('schloss').nimm('brief').ich('Der fünfzehnte neunte. Montag. Der Koffer springt auf.')
       .sag('', 'Goldmark aus dem Kaiserreich, blank wie frisch geprägt. Ein Reisekleid, Schnitt fünfziger Jahre. Eine Kinderzeichnung: „Mama, Papa Horst und Uwe“. Und ein Brief: „Für Uwe“.', true)
       .ich('Hier will jemand verreisen. Nicht an einen Ort. In einen Montag.'); },
     z => z.ich('Die Rädchen drehen sich, sonst nichts.')),

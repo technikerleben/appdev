@@ -20,8 +20,8 @@ export const AKTION = {
   } },
   pfuetze: { ansehen: (S, z) => { S.f.pfuetze = true; z.ich('Eine Pfütze ohne Glas, ohne Eimer, ohne undichtes Rohr. Darin schwimmt ein langes, drahtiges Haar.'); },
     nehmen: (S, z) => { S.f.pfuetze = true; z.ich('Beweisbeutel sind für Flüssigkeiten ungeeignet. Das habe ich auf die harte Tour gelernt. Ich brauche ein Glas.'); } },
-  kuckuck: { ansehen: (S, z) => z.sag('kuckuck', 'Ich komme nur zur vollen Stunde raus. Ich habe nichts gesehen. Schreiben Sie das auf.'), tipp: (S, z) => z.zeig('tipps') },
-  aufzug: { ansehen: (S, z) => z.sag('', 'Ein alter Speiseaufzug. Der Schacht riecht nach Vanille. Auf dem Brett liegen Kaffeekrümel und ein Splitter Goldpapier.', true) },
+  kuckuck: { ansehen: (S, z) => z.ton('kuckuck').sag('kuckuck', 'Ich komme nur zur vollen Stunde raus. Ich habe nichts gesehen. Schreiben Sie das auf.'), tipp: (S, z) => z.zeig('tipps') },
+  aufzug: { ansehen: (S, z) => z.ton('aufzug').sag('', 'Ein alter Speiseaufzug. Der Schacht riecht nach Vanille. Auf dem Brett liegen Kaffeekrümel und ein Splitter Goldpapier.', true) },
   standuhr: { ansehen(S, z) {
     S.f.standuhr = true;
     if (S.f.uhr) return z.ich('Sie tickt. Und sie wartet. Auf jemanden, der weiß, wer es war.');
@@ -137,7 +137,7 @@ export const AKTION = {
 
 const probe = id => (S, z) => {
   z.weg(id); (S.f.laborprobe ||= []).push(id); S.f.geraet = true;
-  z.sag('ilvy', id === 'probe' ? 'Wasser aus einem Flur? Meinetwegen. Jetzt brauchen wir etwas zum Vergleichen.' : 'Notiert. Das Gerät zeichnet das Muster auf.').zeig('probe');
+  z.ton('labor').sag('ilvy', id === 'probe' ? 'Wasser aus einem Flur? Meinetwegen. Jetzt brauchen wir etwas zum Vergleichen.' : 'Notiert. Das Gerät zeichnet das Muster auf.').zeig('probe');
 };
 const uhr = (id, flag) => (S, z) => {
   z.weg(id); S.f[flag] = true; z.ton('klick');
@@ -148,7 +148,7 @@ const uhr = (id, flag) => (S, z) => {
 export const GIB = {
   kurbel: { spieluhr: (S, z) => { z.weg('kurbel'); S.f.spieluhr = S.f.kurbel_drin = true; z.ton('klick').ich('Passt, als hätte sie fünfundsechzig Jahre darauf gewartet.').zeig('spieluhr'); } },
   kartoffel: { uwe: (S, z) => GIB.kartoffel.halter(S, z), halter: (S, z) => { if (S.f.klinke) return z.ich('Er hat schon eine.'); z.weg('kartoffel'); S.f.klinke = true; z.nimm('klinke').sag('uwe', 'Eine Kartoffel. Roh. Ehrlich. Schwester, du hast es begriffen. Hier, nimm das kalte Ding.'); } },
-  klinke: { tapete: (S, z) => { if (!S.f.tapete) return z.ich('Eine Klinke an eine Tapete zu halten, macht noch keine Tür. Ich weiß nicht, wo.'); z.weg('klinke').oeffne('draussen').ich('Die Klinke rastet ein. Hinter der Tür heult der Wind. Im Haus. Natürlich.'); } },
+  klinke: { tapete: (S, z) => { if (!S.f.tapete) return z.ich('Eine Klinke an eine Tapete zu halten, macht noch keine Tür. Ich weiß nicht, wo.'); z.weg('klinke').oeffne('draussen', 'eistuer').ich('Die Klinke rastet ein. Hinter der Tür heult der Wind. Im Haus. Natürlich.'); } },
   glas: { pfuetze: (S, z) => { z.weg('glas').nimm('probe').ich('Ein Glas Tatort, bitte. Das Haar nehme ich mit.'); } },
   probe: { geraet: probe('probe'), ilvy: probe('probe') },
   eis_k: { geraet: probe('eis_k'), ilvy: probe('eis_k') }, eis_h: { geraet: probe('eis_h'), ilvy: probe('eis_h') }, eis_d: { geraet: probe('eis_d'), ilvy: probe('eis_d') },
@@ -156,7 +156,7 @@ export const GIB = {
     mammut: (S, z) => z.ich('Ich bin Kommissarin, keine Zoodirektorin mit Todessehnsucht.') },
   handschuh: { haken: (S, z) => { z.weg('handschuh'); S.f.handschuh = true; z.ich('Er passt genau an den leeren Haken. Ein Paar.').sag('gerda', 'Da ist er ja! Wo war er denn?').ich('In der Eiszeit.').sag('gerda', 'Ach. In diesem Haushalt verschwindet aber auch alles.', true); }, gerda: (S, z) => GIB.handschuh.haken(S, z) },
   platte: { plattenspieler: (S, z) => { S.f.platte_auf = true; z.zeig('platte'); }, uwe: (S, z) => z.sag('uwe', 'Leg auf, leg auf. Der Plattenspieler gehört uns allen.') },
-  muesli: { mammut: (S, z) => { z.weg('muesli'); S.f.mammut = true; z.sag('mammut', 'Mmmmpf!').ich('Herbert erhebt sich, folgt dem Heu und gibt einen Ball frei.'); } },
+  muesli: { mammut: (S, z) => { z.weg('muesli'); S.f.mammut = true; z.ton('mammut').sag('mammut', 'Mmmmpf!').ich('Herbert erhebt sich, folgt dem Heu und gibt einen Ball frei.'); } },
   ball: { nils: (S, z) => { z.weg('ball'); S.f.foto = true; z.sag('nils', 'Mein Ball! Der war durch die Wand geflogen, ehrlich! Dafür zeig ich Ihnen was. Hat Tante Ilvy mit der Sofortbildkamera gemacht.').zeig('spiegel'); } },
   ideenbrief: { zettel: (S, z) => { z.weg('ideenbrief'); S.f.zettel = S.f.schrift = true; z.sag('', 'Der Brief der Muse: „Mein Vorschlag: Mull im Beutel, Tee hinein.“ Dasselbe große M wie auf Gerdas Einkaufszettel. Wie ein Kleiderbügel.', true).ich('Leopolds Muse kocht seit fünf Stunden Kartoffeln.'); }, gerda: (S, z) => z.sag('gerda', 'Post? Für mich? Nein, das ist nicht meine Schrift.').sag('', 'Sie hat gar nicht hingesehen.', true) },
   brief: { uwe: (S, z) => { z.weg('brief'); S.f.brief = true; z.nimm('pendel').sag('uwe', '„Lieber Uwe, ich hole nur Milch. Es kann etwas dauern. Du hattest immer saubere Socken, darauf habe ich geachtet. Mama.“').sag('uwe', 'Neunzehn Jahre, Mann. Neunzehn Jahre.').sag('uwe', 'Nimm das Pendel. Ich brauch keine Erdstrahlen mehr. Ich weiß jetzt, wo ich herkomme.'); }, gerda: (S, z) => z.sag('gerda', 'Den kenne ich nicht.').sag('', 'Zum ersten Mal lächelt sie nicht.', true) },
