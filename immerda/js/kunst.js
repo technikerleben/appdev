@@ -191,7 +191,7 @@ const AUFDRUCK = {
   zettel: () => ['Milch', 'Mehl', 'Mut'].map((t, i) => wort(39, 34 + i * 17, t, 17, '#345', 7)).join(''),
   haken: S => S.f.handschuh ? (BILDER['icon/handschuh'] ? `<image href="${BILDER['icon/handschuh']}" x="69" y="35" width="61" height="100"/>` : handschuh(107, 40)) : '',
   spieluhr: S => S.f.kurbel_drin ? linie([[84, 36], [102, 36], [102, 14]], 6, '#4a4552') : '',
-  kamin: () => mitte(82, 72, '#2b2433', 'unten', 24),
+  kamin: () => mitte(66, 72, '#2b2433', 'unten', 24),
   post: S => S.f.zeiger ? '' : linie([[28, 44], [92, 4]], 7, '#8a5a44') + linie([[28, 44], [8, 56]], 11, '#4a4552'),
   eisschrank: () => wort(84, 53, 'EIS', 30, '#3f5f7a', -3),
   plattenspieler: S => S.f.platte_auf ? `<ellipse cx="80" cy="92" rx="44" ry="12" fill="#1b1b22"/><ellipse cx="80" cy="92" rx="13" ry="4" fill="#b23a2e"/>` : '',
@@ -204,8 +204,11 @@ const AUFDRUCK = {
   findling: () => mitte(135, 138, '#2b2433', 'oben', 26),
   loch: S => S.f.handschuh_da || !BILDER['icon/handschuh'] ? '' : `<image href="${BILDER['icon/handschuh']}" x="196" y="4" width="34" height="50" transform="rotate(38 213 30)"/>`,
   geraet: () => pf('M62 165l16 -22 14 30 14 -40 16 42 14 -20 20 10', 'none', 4, '#5ff0d8'),
+  mammut: S => (S.f.mammut ? '' : `<g transform="translate(212 268)">${oval(34, 32, 30, 22, '#fff')}${form([[24, 24], [42, 22], [48, 36], [34, 44], [20, 36]], TUSCHE, 2)}</g>`) + wort(176, 222, 'HERBERT', 20, '#3a2a33', -1),
   schluesselbrett: S => S.f.schluessel ? '' : linie([[73, 44], [73, 92], [88, 92]], 8, '#b8714a') + `<circle cx="73" cy="46" r="11" fill="none" stroke="#b8714a" stroke-width="7"/>`,
 };
+// Dinge, die je nach Spielstand ein anderes Bild zeigen
+const ZUSTAND = { mammut: S => S.f.mammut && BILDER['ding/mammut2'] ? 'mammut2' : 'mammut' };
 const SCHRIFT = { kind: () => wort(607, 118, 'HAUSARREST', 34, '#a8322a', 3) };
 
 export function szene(raum, S, knopf) {
@@ -216,8 +219,8 @@ export function szene(raum, S, knopf) {
   for (const [id, name, x, y, b, h, da] of R.dinge) {
     if (da && !da(S)) continue;
     saat = 1000 + [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 99991;
-    const eigenes = raum + '/' + id, k = eigenes in BILDER ? eigenes : FIGUREN.includes(id) ? 'figur/' + id : 'ding/' + id;
-    const art = BILDER[k] === '' ? AUFDRUCK[id]?.(S) || '' : bild(k, b, h) || (FIGUREN.includes(id) ? figur(id)(b, h) : DING[id](b, h, S));
+    const eigenes = raum + '/' + id, k = eigenes in BILDER ? eigenes : FIGUREN.includes(id) ? 'figur/' + id : 'ding/' + (ZUSTAND[id]?.(S) || id);
+    const art = BILDER[k] === '' ? AUFDRUCK[id]?.(S) || '' : (BILDER[k] ? `<g class="bild">${bild(k, b, h)}</g>${AUFDRUCK[id]?.(S) || ''}` : '') || (FIGUREN.includes(id) ? figur(id)(b, h) : DING[id](b, h, S));
     g += knopf(id, typeof name === 'function' ? name(S) : name, `<g transform="translate(${x} ${y})">${art}<rect class="feld" x="-4" y="-4" width="${b + 8}" height="${h + 8}"/></g>`);
   }
   return `<svg id="szene" viewBox="0 0 ${R.breite} 600" data-breite="${R.breite}" role="group" aria-label="Raum">${DEFS}${g}${ich}</svg>`;
