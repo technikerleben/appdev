@@ -271,7 +271,7 @@ export function icon(id) { saat = 321; const [k, schrift] = BESCHRIFTET[id] || [
 
 // Titelbild
 export function haus() {
-  if (['raum/flur', 'ding/t_herren', 'ding/standuhr', 'ding/t_kueche', 'ding/kork', 'figur/jetzt'].every(k => BILDER[k])) return `<svg viewBox="0 0 700 470" aria-hidden="true"><svg width="700" height="470" viewBox="900 60 700 470" preserveAspectRatio="none"><image href="${BILDER['raum/flur']}" width="2600" height="600" preserveAspectRatio="xMidYMid slice"/></svg>${teil('ding/t_kueche', 24, 48, 190, 354)}${teil('ding/standuhr', 236, 8, 185, 408)}${teil('ding/t_herren', 440, 44, 210, 360)}${teil('ding/kork', 60, 352, 290, 108)}${teil('figur/jetzt', 408, 110, 150, 350)}</svg>`;
+  if (BILDER['titel/quer']) return `<picture>${BILDER['titel/hoch'] ? `<source media="(orientation: portrait)" srcset="${BILDER['titel/hoch']}">` : ''}<img src="${BILDER['titel/quer']}" alt=""></picture>`;
   saat = 99;
   const f = (x, y, c) => kasten(x, y, 54, 66, c, j(10), j(8));
   return `<svg viewBox="0 0 600 420" aria-hidden="true">${DEFS}${punkt(500, 80, 40, '#fff1cf')}${form([[120, 400], [96, 190], [470, 160], [500, 398]], '#d9783a', 7)}${raster([[380, 170], [470, 162], [498, 398], [400, 398]])}${form([[60, 206], [180, 70], [300, 20], [420, 60], [530, 170]], '#4b2f6b', 7)}${form([[380, 60], [376, 0], [420, 4], [424, 76]], '#8c4f24', 6)}${f(150, 220, '#7fd0c0')}${f(240, 210, '#f9e27d')}${f(400, 196, '#ff9ad5')}${f(150, 310, '#a8e0f5')}${f(404, 296, '#5ff0d8')}${oval(296, 116, 34, 34, '#fff1cf', 6)}${linie([[296, 116], [296, 94]], 5)}${linie([[296, 116], [314, 124]], 5)}${kasten(262, 286, 84, 114, '#7b5aa6', 14, 8, 6)}${punkt(336, 350, 6, '#f0c23c')}${linie([[20, 400], [580, 396]], 7)}</svg>`;

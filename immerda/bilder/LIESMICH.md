@@ -15,6 +15,8 @@ Jedes Bild lässt sich einzeln tauschen. Was nicht eingetragen ist, bleibt Platz
 - **Kommissarin** heißt `figur/jetzt`. Sie steht in Zimmern mit einem Platz `ich` in `../js/raeume.js`.
 - **Köpfe** für Sprechblasen heißen `kopf/name` (Hochformat 3:4): jetzt, kuckuck, mammut, gerda, leopold, uwe, lola, nils, ilvy.
 - **Gegenstände** in der Tasche heißen `icon/name` (quadratisch): kurbel (Kurbel), scheibe (Detektivscheibe), kartoffel (Rohe Kartoffel), klinke (Kalte Türklinke), muesli (Kommunenmüsli), glas (Puddingglas), probe (Glas mit Pfützenwasser), eis_k (Eis aus der Küche), eis_h (Eis aus dem Herrenzimmer), eis_d (Eis von draußen), zeiger (Brieföffner), pendel (Pendel), schluessel (Aufziehschlüssel), skizze_o (Skizze: obere Hälften), skizze_u (Skizze: untere Hälften), stab (Triangelstab), fackel (Bühnenfackel), platte (Probeplatte), glocke (Glocke ohne Klöppel), glocke_ok (Korks Dienstglocke), flieger (Papierflieger), ball (Nils’ Ball), handschuh (Roter Topfhandschuh), ideenbrief (Brief der Muse), brief (Brief „Für Uwe“).
+- **Startbild:** `titel/quer` (3:2) und `titel/hoch` (2:3, für Handys).
+- **Hausplan:** `karte/plan` zeigt alle Räume, `karte/wolke1` bis `wolke4` verdecken die unbekannten, dazu `karte/nadel` und `karte/kompass`. Die Lage der Räume steht bei `karte` in `../js/ansichten.js`.
 - **Stil:** Papierschnitt-Collage, alles krumm und windschief, Gelb nur für die Kommissarin.
 
 ## Flur (keine Zeit)
