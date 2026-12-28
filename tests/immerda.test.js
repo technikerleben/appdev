@@ -206,7 +206,7 @@ test('Die Durchreichen verbinden beide Jahre in jeder Reihenfolge, auch nach dem
       assert.ok(svg.includes('bilder/durchreiche_' + raum + '.webp'));
       const out = L.tu(S, 'durchreiche', 'ansehen');
       assert.ok(out.some(e => e.ton === 'aufzug'));
-      assert.match(out.find(e => e.sag).sag[1], raum === 'kueche' ? /Goldpapier/ : /Kaffeekrümel.*Vanille/);
+      assert.match(out.find(e => e.sag).sag[1], raum === 'kueche' ? /Seil nach oben und unten/ : /Kaffeekrümel.*Vanille/);
       assert.strictEqual(out.filter(e => e.sag?.[0] === 'jetzt').length, i);
       assert.ok(L.tu(S, 'durchreiche', 'benutzen').some(e => e.sag?.[1].includes('Pudding')));
       S = L.lade(JSON.stringify(S));
