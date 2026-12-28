@@ -33,14 +33,14 @@ const app = {
         rede.innerHTML = `${wer ? kopf(wer) : ''}<span>${wer ? `<b>${NAMEN[wer]}</b>` : ''}${esc(text)}</span><i aria-hidden="true">▶</i>`;
         if (blatt.open) schliesse();
         rede.hidden = false; rede.focus({ preventScroll: true });
-        zeichne(); return;
+        zeichne(); platziere(wer); return;
       }
       if (e.ton) ton(e.ton);
       if (e.geh) { app.gewaehlt = null; zeichne(true); }
       if (e.zeig) { zeichne(); app.zeige(e.zeig, e.x); }
       if (e.dann) e.dann();
     }
-    zeichne();
+    app.ziel = null; zeichne();
   },
   zeige(name, x) {
     app.ansicht = [name, x];
@@ -113,6 +113,25 @@ function pfeile() {
   $('.links').hidden = m < 8 || rolle.scrollLeft < 8; $('.rechts').hidden = m < 8 || rolle.scrollLeft > m - 8;
   if (app.S.raum === 'flur' && rolle.clientHeight) app.flurX = (rolle.scrollLeft + rolle.clientWidth / 2) / (hoehe() / 600);
 }
+// Die Sprechblase weicht aus: Sie nimmt den Platz, an dem sie Gesichter und das eben Angeklickte am wenigsten verdeckt.
+// Solange der neue Platz nicht deutlich besser ist, bleibt sie stehen und springt nicht im Gespräch.
+const LIEGT = ['kork', 'mammut', 'kuckuck'], LEUTE = ['gerda', 'leopold', 'uwe', 'lola', 'nils', 'ilvy'];
+let platz = 'unten mitte';
+function platziere(wer) {
+  const rede = $('#rede'), b = $('#buehne').getBoundingClientRect(), w = rede.offsetWidth, h = rede.offsetHeight, frei = b.width - w;
+  const wichtig = [...rolle.querySelectorAll('.ding')].map(d => {
+    const id = d.dataset.id, r = d.querySelector('.feld').getBoundingClientRect(), mensch = LEUTE.includes(id);
+    const x1 = Math.max(r.left - b.left, 0), x2 = Math.min(r.right - b.left, b.width), y1 = r.top - b.top, y2 = y1 + r.height * (mensch ? .45 : 1);
+    return { x1, x2, y1, y2, zaehlt: id === app.ziel || id === wer ? 5 : mensch || LIEGT.includes(id) ? 2 : .15 };
+  }).filter(r => r.x2 > r.x1);
+  const kosten = {};
+  for (const [senkrecht, y, a] of [['unten', b.height - h - 10, 0], ['oben', 10, .1]]) for (const [waagrecht, x, c] of [['mitte', frei / 2, 0], ...(frei > 120 ? [['links', 10, .2], ['rechts', frei - 10, .2]] : [])]) {
+    kosten[senkrecht + ' ' + waagrecht] = a + c + wichtig.reduce((n, r) => n + r.zaehlt * Math.max(0, Math.min(x + w, r.x2) - Math.max(x, r.x1)) * Math.max(0, Math.min(y + h, r.y2) - Math.max(y, r.y1)) / ((r.x2 - r.x1) * (r.y2 - r.y1)), 0);
+  }
+  const best = Object.keys(kosten).reduce((m, k) => kosten[k] < kosten[m] ? k : m);
+  if (!(kosten[platz] < kosten[best] + .4)) platz = best;
+  rede.dataset.platz = platz;
+}
 let wahlX = 0;
 rolle.addEventListener('scroll', () => { if (Math.abs(rolle.scrollLeft - wahlX) > 12) $('#wahl').hidden = true; pfeile(); }, { passive: true });
 rolle.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) rolle.scrollLeft += e.deltaY; }, { passive: true });
@@ -121,6 +140,7 @@ new ResizeObserver(() => { const f = app.flurX; masse(); if (app.S.raum === 'flu
 const VERB = { ansehen: 'Ansehen', nehmen: 'Nehmen', benutzen: 'Benutzen', reden: 'Reden', tipp: 'Um einen Tipp bitten' };
 function tippe(el) {
   const id = el.dataset.id, S = app.S;
+  app.ziel = id;
   if (app.gewaehlt) { const i = app.gewaehlt; app.gewaehlt = null; return app.spiele(L.gib(S, i, id)); }
   const v = L.verben(id);
   if (v.length === 1) return app.spiele(L.tu(S, id, v[0]));

@@ -23,13 +23,15 @@ const FENSTER = { desktop: { viewport: { width: 1280, height: 720 } }, hoch: { v
     const pt = await e.evaluate(n => { const r = n.querySelector('.feld').getBoundingClientRect(); for (const [x, y] of [[.5, .5], [.5, .25], [.3, .7], [.7, .3], [.15, .15], [.85, .85], [.5, .8]]) { const X = r.left + r.width * x, Y = r.top + r.height * y; if (document.elementFromPoint(X, Y)?.closest('.ding') === n) return [X, Y]; } return null; });
     assert(pt, id + ' ist verdeckt'); await p.mouse.click(...pt); };
   const tu = async (id, verb) => { await ding(id); if (verb) await p.click(`#wahl [data-verb=${verb}]`); await lesen(); };
-  const gib = async (item, id) => { await p.click(`[data-item=${item}]`); await ding(id); await lesen(); };
+  const gib = async (item, id) => { const hoch = () => p.evaluate(() => document.querySelector('#szene').getBoundingClientRect().height), vorher = await hoch(); await p.click(`[data-item=${item}]`); assert.equal(await hoch(), vorher, 'Das Spielbild ändert beim Wählen seine Größe'); await ding(id); await lesen(); };
   const geh = async r => { await p.click('[data-a=karte]'); await p.locator(`button[data-k=${r}], .raum[data-k=${r}]`).first().click(); assert.equal((await S()).raum, r); };
   const frage = async (wer, ...t) => { await tu(wer, 'reden'); for (const x of t) { await p.click(`[data-t=${x}]`); await lesen(); } await zu(); };
   const raeder = async code => { for (let i = 0; i < code.length; i++) for (let n = 0; n < +code[i]; n++) await p.click(`[data-r="${i}"][data-d="1"]`); await p.click('#pruef'); await lesen(); };
 
   await p.goto(`http://localhost:${server.address().port}/immerda?debug`); await foto('01-titel');
-  await p.click('#neu'); if (await p.locator('#intro-film[open]').count()) await p.click('#intro-film button'); await lesen(); await tu('kork'); await foto('02-flur');
+  await p.click('#neu'); if (await p.locator('#intro-film[open]').count()) await p.click('#intro-film button'); await lesen();
+  // Die Sprechblase lässt Kork frei
+  await ding('kork'); assert(await p.evaluate(() => { const r = document.querySelector('#rede').getBoundingClientRect(), k = document.querySelector('[data-id=kork] .feld').getBoundingClientRect(); return r.height > 0 && (r.bottom <= k.top + 1 || r.top >= k.bottom - 1); }), 'Sprechblase verdeckt Kork'); await lesen(); await foto('02-flur');
   await tu('standuhr'); await tu('pfuetze', 'ansehen'); await tu('t_kueche');
   await tu('muehle', 'nehmen'); await tu('pudding', 'nehmen'); await tu('herd', 'nehmen'); await tu('glas', 'nehmen'); await tu('kuehl', 'nehmen'); await tu('hochzeit', 'nehmen'); await frage('gerda', 'g2', 'g3'); await p.click('[data-a=buch]'); await p.click('[data-k=tafel]'); assert.doesNotMatch(await p.textContent('#blatt'), /Eis|Türen|Lola|Ilvy/); await foto('03-tafel'); await zu(); await foto('03-kueche');
   await geh('herren'); await gib('kurbel', 'spieluhr'); await p.click('#kurbeln'); await p.waitForTimeout(4600); assert.equal((await p.textContent('#noten')).trim(), '3 1 4 4 2'); await foto('04-spieluhr'); await zu();
