@@ -199,8 +199,14 @@ const BAU = {
 // Was hinter einem Bild liegt: beim Perlenvorhang ein dunkler Durchgang, unter Füßen und Pfoten ein Schatten
 const schatten = (x, y, a, b = 11) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${TUSCHE}" opacity=".3"/>`;
 const DAHINTER = { gerda: () => schatten(82, 366, 46), leopold: () => schatten(114, 386, 88), uwe: () => schatten(96, 386, 76), nils: () => schatten(74, 290, 72), ilvy: () => schatten(78, 386, 70), katze4: () => schatten(48, 88, 44, 7), katze7: () => schatten(50, 83, 46, 7),
+  // Herbert sitzt auf dem Ball, nur ein Stück schaut hinten heraus
+  mammut: S => S.f.mammut ? '' : teil('ding/ball', 312, 271, 74, 50, 0, `<g transform="translate(314 262)">${DING.ball()}</g>`),
   t_wohn: () => `<path d="M34 38L176 24L170 160L184 340L24 340L28 160Z" fill="#160d1a"/>` };
+// Bilder, die gedreht werden, damit sie auf ihrer Unterlage sitzen: die Katze auf der Kante des Deckels, die Fackel in der Schale
+const STELL = { katze3: 'rotate(-7.5 33 48)', fackel: 'translate(33 162) rotate(-14) scale(.94) translate(-10.3 -161.7)' };
 const AUFDRUCK = {
+  // Der vordere Rand der Schale verdeckt den Fuß der Fackel
+  fackel: () => BILDER['raum/musik'] ? `<clipPath id="schale"><path d="M817.7 157.5L821.9 156.4Q828 159.3 840 159.5Q853 159.3 859.4 156.6L864 156.4Q861 170 840 171.4Q821 170 817.7 157.5Z"/></clipPath><g transform="translate(-808 -4)"><image href="${BILDER['raum/musik']}" width="1000" height="600" preserveAspectRatio="xMidYMid slice" clip-path="url(#schale)"/></g>` : '',
   kuckuck: () => linie([[75, 117], [75, 101]], 4) + linie([[75, 117], [85, 122]], 4),
   // Mitte und Halbmesser des Zifferblatts, Schlüsselloch und Uhrkasten sind am Bild standuhr.webp gemessen
   standuhr: S => [...Array(13)].map((_, i) => wort(r(104.3 + Math.sin(i / 13 * 6.283) * 33.5), r(110 - Math.cos(i / 13 * 6.283) * 35.5), i || 13, 11)).join('')
@@ -233,13 +239,13 @@ const AUFDRUCK = {
   findling: () => mitte(126, 166, '#2b2433', 'oben', 26) + (BILDER['raum/draussen'] ? `<clipPath id="wehe"><path d="M468 402L475 394 488 382.5 505 378 523 382.5 540 393.5 563 405 523 407 468 406Z"/></clipPath><path d="M112 197Q140 180 172 183Q215 182 236 191L272 199Z" fill="#1d1626" opacity=".22"/><g transform="translate(-700 -21.4) scale(1.73 .55)"><image href="${BILDER['raum/draussen']}" width="1200" height="600" preserveAspectRatio="xMidYMid slice" clip-path="url(#wehe)"/></g>` : ''),
   loch: S => S.f.handschuh_da || !BILDER['icon/handschuh'] ? '' : `<image href="${BILDER['icon/handschuh']}" x="196" y="4" width="34" height="50" transform="rotate(38 213 30)"/>`,
   geraet: () => pf('M62 165l16 -22 14 30 14 -40 16 42 14 -20 20 10', 'none', 4, '#5ff0d8'),
-  mammut: S => (S.f.mammut ? '' : teil('ding/ball', 206, 268, 74, 50, 0, `<g transform="translate(212 268)">${DING.ball()}</g>`)) + wort(176, 222, 'HERBERT', 20, '#3a2a33', -1),
+  mammut: () => wort(176, 222, 'HERBERT', 20, '#3a2a33', -1),
   schluesselbrett: S => S.f.schluessel ? '' : teil('icon/schluessel', 46, 40, 56, 46, 0, linie([[73, 44], [73, 92], [88, 92]], 8, '#b8714a')),
 };
 // Dinge, die je nach Spielstand ein anderes Bild zeigen
 const ZUSTAND = { kork: S => S.f.kork && BILDER['ding/kork2'] ? 'kork2' : 'kork', mammut: S => S.f.mammut && BILDER['ding/mammut2'] ? 'mammut2' : 'mammut', halter: S => S.f.klinke && BILDER['ding/halter2'] ? 'halter2' : 'halter' };
 // Die Schrift folgt dem gebogenen Spruchband
-const SCHRIFT = { kind: () => `<path id="band" d="M518 122C543 112 566 106 592 106C632 106 645 119 676 121C697 121.500 709 122 728 129" fill="none"/><text font-size="33" fill="#a8322a" font-family="Bangers" letter-spacing="2" text-anchor="middle"><textPath href="#band" startOffset="51.5%">HAUSARREST</textPath></text>` };
+const SCHRIFT = { kind: () => `<path id="band" d="M518 122C543 112 566 106 592 106C632 106 645 119 676 121C697 121.5 709 122 728 129" fill="none"/><text font-size="33" fill="#a8322a" font-family="Bangers" letter-spacing="2" text-anchor="middle"><textPath href="#band" startOffset="51.5%">HAUSARREST</textPath></text>` };
 // flur.webp ist 2600 breit und zeigt beide Wände nebeneinander
 const FLURBILD = { flur: 0, flur2: -1300 };
 
@@ -252,7 +258,7 @@ export function szene(raum, S, knopf) {
     if (da && !da(S)) continue;
     saat = 1000 + [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 99991;
     const eigenes = raum + '/' + id, k = eigenes in BILDER ? eigenes : FIGUREN.includes(id) ? 'figur/' + id : 'ding/' + (ZUSTAND[id]?.(S) || id);
-    const art = BAU[id]?.braucht.every(t => BILDER[t]) ? BAU[id].art(S, b, h) : BILDER[k] === '' ? AUFDRUCK[id]?.(S) || '' : (BILDER[k] ? `${DAHINTER[id]?.() || ''}<g class="bild">${bild(k, b, h)}</g>${AUFDRUCK[id]?.(S) || ''}` : '') || (FIGUREN.includes(id) ? figur(id)(b, h) : DING[id](b, h, S));
+    const art = BAU[id]?.braucht.every(t => BILDER[t]) ? BAU[id].art(S, b, h) : BILDER[k] === '' ? AUFDRUCK[id]?.(S) || '' : (BILDER[k] ? `${DAHINTER[id]?.(S) || ''}<g class="bild"${STELL[id] ? ` transform="${STELL[id]}"` : ''}>${bild(k, b, h)}</g>${AUFDRUCK[id]?.(S) || ''}` : '') || (FIGUREN.includes(id) ? figur(id)(b, h) : DING[id](b, h, S));
     g += knopf(id, typeof name === 'function' ? name(S) : name, `<g transform="translate(${x} ${y})">${art}<rect class="feld" x="-4" y="-4" width="${b + 8}" height="${h + 8}"/></g>`);
   }
   return `<svg id="szene" viewBox="0 0 ${R.breite} 600" data-breite="${R.breite}" role="group" aria-label="Raum">${DEFS}${g}${ich}</svg>`;
