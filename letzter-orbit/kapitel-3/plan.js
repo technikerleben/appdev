@@ -133,7 +133,7 @@ const plan = (() => {
  step('e2','Drei Stimmen','pit',['e1'],
   'Das Cockpit kennt den Kurs bereits. Der automatische Aufruf springt von Sitz zwei zu „Fracht“. Enna lacht. „Diese Zeile wollte ich immer noch ändern.“',
   'Auf dem Sitzplan den dritten Platz von „Fracht“ auf „Rettungsliege“ umstellen. Den Besatzungstest starten. Jona, Enna und die Spielfigur bestätigen nacheinander.',
-  'ARI meldet „Drei von drei“. Enna sagt „So. Jetzt kannst du mich auf die Liste setzen.“ Kapitel III endet mit freigegebenem Cockpit. Der Start folgt in Kapitel IV.',
+  'ARI meldet „Drei von drei“. Enna sagt „So. Jetzt kannst du mich auf die Liste setzen.“ Kapitel III endet mit vollständiger Besatzung im Cockpit. Gurte, Kurs und Startfreigabe folgen in Kapitel IV.',
   'Solange der dritte Platz als Fracht geführt wird, zählt der Rechner nur zwei Personen. Er zeigt das abweichende Feld, ohne den Kurs zu löschen.',
   'Der Computer kennt noch die alte Sitzordnung. Welche Zeile hat Enna beim Umbau vergessen?');
  const byId=Object.fromEntries(nodes.map(n=>[n.id,n]));

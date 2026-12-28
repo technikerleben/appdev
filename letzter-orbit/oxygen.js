@@ -1,5 +1,5 @@
 'use strict';
-// Only a change of bank spends air. Keep the route until the next arrival at 07.
+// Changing banks and opening the valve spend air. Keep the route until the next arrival at 07.
 // An older save on the bridge or in the wreck still has a 6 % return ticket.
 const crossingAir=22,valveAir=32;
 records.supply=['Luft für die Schleuse','Ich habe das Ventil unter dem Steg geöffnet. In der Außenschleuse füllt sich mein Anzug jetzt von selbst. Beim Abheben bleibt die Leitung hier.'];
@@ -8,9 +8,10 @@ function airBudget(tank,detour){
  const left=tank-cost;
  return {cost,left,margin:left-crossingAir}
 }
+const valvePending=()=>s.bridgeRoute==='valve'&&s.bridgeFrom==='canyon'&&!seen('supply');
 function bridgeCost(){
  if(!s.bridgeRoute)return 6;
- return airBudget(s.air,s.bridgeFrom==='canyon'&&s.bridgeRoute==='valve').cost
+ return airBudget(s.air,valvePending()).cost
 }
 function airMap(){
  const supply=seen('supply')?' In der Außenschleuse füllt sich dein Tank automatisch.':'';
@@ -69,13 +70,34 @@ function approach(from,route){
  s.bridgeFrom=from;
  enter('bridge',uphill?40:405,uphill?1:-1);
  const target=uphill?'Zum Hangar':'Zu Kapsel 07';
- say((route==='valve'?'Auf dem Weg zum Tor öffne ich das Ventil':target)+' · '+bridgeCost()+' % Sauerstoff. Umkehren ist kostenlos.')
+ say((valvePending()?'Erst zum Ventil unter dem Steg, dann zum Hangar':target)+' · '+bridgeCost()+' % Sauerstoff. Umkehren ist kostenlos.')
+}
+// Pay for the detour at the valve. Turning back afterwards keeps the open line.
+function openValve(){
+ s.air-=valveAir;record('supply');
+ person.repairAt=now;person.pose='repair';tone(520,.4);
+ const lines=seen('a4')?[
+  ['suit','Das Ventil ist offen.'],
+  ['radio','Der Bordcomputer meldet Druck in der Außenschleuse.'],
+  ['enna','Dann kannst du dort auftanken, bevor wir fliegen. Mitnehmen können wir die Leitung nicht.']
+ ]:s.seven?[
+  ['suit','Das Ventil ist offen. Tut sich bei euch was?'],
+  ['enna','Die Druckanzeige steigt! Hier kannst du gleich auch deinen Anzug auffüllen.'],
+  ['suit','Und beim Start?'],
+  ['enna','Bleibt die Leitung hier. Für den Flug brauchen wir eigene Luft.']
+ ]:[
+  ['enna','Hallo? In der Außenschleuse steigt der Druck. Wer war das?'],
+  ['suit','Enna? Ich bin’s. Aus Kapsel 03.'],
+  ['enna','Dann weiß ich jetzt, auf wen ich warte. Hier kannst du auch deinen Anzug auffüllen. Beim Start bleibt die Leitung aber hier.']
+ ];
+ popup('Ventil / Außenschleuse',lines,[],'Weiter');
+ const pressure=document.createElement('div');pressure.className='pressure';
+ pressure.setAttribute('role','img');pressure.setAttribute('aria-label','Druck in der Außenschleuse steigt bis in den grünen Bereich');
+ pressure.append(document.createElement('span'));
+ $('content').children[0].append(pressure)
 }
 function finishBridge(to){
- const crossed=s.bridgeFrom!==to;
- const opened=crossed&&to==='hangar'&&s.bridgeRoute==='valve';
- if(crossed)s.air-=bridgeCost();
- if(opened)record('supply');
+ if(s.bridgeFrom!==to)s.air-=bridgeCost();
  delete s.bridgeFrom;
  if(to==='canyon'){
   delete s.bridgeRoute;
@@ -83,7 +105,6 @@ function finishBridge(to){
   if(s.air<2*crossingAir)say('Noch '+s.air+' %. Vor dem nächsten Gang zum Hangar muss ich an den Flaschen links bei Kapsel 07 auftanken.',true);
   return
  }
- enter('hangar',39,1,opened?'':'Die MÖWE! Ich erkenne den kleinen Vogel, den Enna auf die Tragfläche gemalt hat.');
- if(opened)say('Ventil offen. Die Schleuse hat wieder Luft. '+(s.air<25?'Achtung! ':'')+'Noch '+s.air+' % im Tank. Rückweg · '+crossingAir+' %.');
- else if(s.air<25)say('Noch '+s.air+' %. Der Rückweg zu Kapsel 07 kostet '+bridgeCost()+' %.',true)
+ enter('hangar',39,1,'Die MÖWE! Ich erkenne den kleinen Vogel, den Enna auf die Tragfläche gemalt hat.');
+ if(s.air<25)say('Noch '+s.air+' %. Der Rückweg zu Kapsel 07 kostet '+bridgeCost()+' %.',true)
 }

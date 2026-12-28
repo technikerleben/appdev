@@ -324,6 +324,15 @@ function render(s,p,t){
    glow(x,y,valve?10:7,color,.4+.22*Math.sin(3*a-x*.03));
    if(supply||valve){g.fillStyle=color;g.fillRect(x-1.5,y-1,3,2)}
   }
+  if(valvePending()||s.log.includes('supply')){
+   // Handwheel below the walkway, turned by an eighth once the line is open.
+   const open=s.log.includes('supply'),color=open?aqua:'#ffe263';
+   glow(314,133,open?12:17,color,open?.4:.42+.24*Math.sin(3*a));
+   g.save();g.translate(314,133);g.rotate(open?Math.PI/4:0);
+   g.strokeStyle='#241d2e';g.lineWidth=4;g.beginPath();g.arc(0,0,7,0,Math.PI*2);g.stroke();
+   g.strokeStyle=g.fillStyle=color;g.lineWidth=2;g.beginPath();g.arc(0,0,7,0,Math.PI*2);g.stroke();
+   g.fillRect(-7,-.8,14,1.6);g.fillRect(-.8,-7,1.6,14);g.restore()
+  }
   for(const x of [394,426])glow(x,x===394?57:52,9,aqua,.38+.1*Math.cos(4*a));
   for(let i=0;i<21;i++){
    const f=(i*.163+a*.64)%1;

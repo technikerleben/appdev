@@ -2,11 +2,13 @@
 // Preferences belong to this browser, independent of both campaign checkpoints.
 const preferences=(()=>{
  const key='letzter-orbit.options.v1';
- const values={hints:true,effects:false,music:true,voice:false,effectsLevel:80,musicLevel:45,voiceLevel:100};
+ const values={hints:true,effects:false,music:true,voice:false,soundChosen:false,effectsLevel:80,musicLevel:45,voiceLevel:100};
  let saved=true;
  try{
   values.voice=localStorage.getItem('letzter-orbit.speech')==='on';
   const data=JSON.parse(localStorage.getItem(key)||'{}');
+  // Options saved before the first-start choice existed already are a choice.
+  if(localStorage.getItem(key))values.soundChosen=true;
   for(const name of Object.keys(values)){
    const v=data?.[name];
    if(typeof values[name]==='boolean'?typeof v==='boolean':Number.isInteger(v)&&v>=0&&v<=100)values[name]=v
@@ -14,6 +16,7 @@ const preferences=(()=>{
  }catch{saved=false}
  function set(name,value){
   values[name]=value;
+  if(/^(effects|music)/.test(name))values.soundChosen=true;
   try{localStorage.setItem(key,JSON.stringify(values));saved=true}catch{saved=false}
   if(name==='music'||name==='musicLevel')syncMusic()
  }
@@ -128,6 +131,11 @@ const effects=(()=>{
  paint();
  return {set,scene,duck,cue,step,tone,update,ignition,stopMusic:()=>mix?.silence()}
 })();
+
+// The first start decides on room audio and music together. Voices stay separate.
+function chooseSound(on){
+ preferences.set('music',on);effects.set(on)
+}
 
 function openBoard(title,info,actions,refresh,back='Weiterspielen',onBack=null){
  speech.stop();$('speech').hidden=true;

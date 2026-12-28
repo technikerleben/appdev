@@ -402,7 +402,7 @@ function visit(o){
   person.dest=null;return rescueAction(o,item,v)
  }
  if(s.room==='pit'){quiet();handle(o.id,v,item);ui();return}
- const heights={relay:149,cord:159,pump:165,hose:162,pod:164,box:163,radar:162,ridge:155,cross:166,rotor:173,growth:178,gate:101,down:145,climb:163};
+ const heights={relay:149,cord:159,pump:165,hose:162,pod:164,box:163,radar:162,ridge:155,cross:166,rotor:173,growth:178,gate:101,valve:116,down:145,climb:163};
  walk(o.x,heights[o.id]||171,()=>{
   face();person.act=now;
   const repair=(item==='hose'&&o.id==='pump')||(item==='boom'&&o.id==='relay');

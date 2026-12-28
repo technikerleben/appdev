@@ -34,7 +34,7 @@ const notes={
 function task(){
  if(f.room==='home')return ['Willkommen zu Hause.','Das Flugbuch hält eure Reise fest.'];
  if(f.room==='pit'){
-  if(!known('seat'))return ['Frag Enna, ob sie bereit ist.','Benutze den Sprechknopf rechts im Cockpit.'];
+  if(!known('seat'))return ['Frag Enna, ob sie bereit ist.','Benutze den Sprechknopf rechts im Cockpit. Ennas Hüfte rutscht. Welcher Verschluss liegt dort?'];
   if(!known('course'))return ['Prüfe den gespeicherten Kurs am Radar.','Öffne links das Radar. Der mittlere Bogen führt durch die Lücke im Trümmerfeld.'];
   return ['Gib das Zeichen zum Start.','Drücke auf „Flug starten“ in der Mitte des Cockpits.']
  }
@@ -84,13 +84,17 @@ function box(title,lines,options=[],back='Zurück'){
  else if(title.startsWith('ARI'))speech.speak(lines,'ari')
 }
 function confirmRestart(){
- box('Neustart','Zum Cockpit vor dem Abflug zurückkehren? Dein Fortschritt bis zur Startfreigabe bleibt erhalten.',[
+ box('Neustart','Zum Cockpit vor dem Abflug zurückkehren? Dein Fortschritt aus Kapitel III bleibt erhalten.',[
   ['Neu starten',()=>{effects.stopMusic();Object.assign(f,freshFlight());arrive('pit')}]
  ],'Abbrechen')
 }
+// The roster stores that a report exists. Its content stays secret until played.
+const report=()=>known('night')?'night':known('tape')?'tape':'';
 function flightBook(){
- const list=f.log.map(id=>notes[id]).filter(Boolean);
- box('Flugbuch / MÖWE',[...(prefs.hints?[task()[0]]:[]),...list.reverse()].join('|')||'Noch keine Einträge.',[], 'Schließen')
+ const unplayed=report()&&!known('played');
+ const list=f.log.map(id=>unplayed&&id===report()?'Neue Aufnahme am Funkgerät.':notes[id]).filter(Boolean);
+ box('Flugbuch / MÖWE',[...(prefs.hints?[task()[0]]:[]),...list.reverse()].join('|')||'Noch keine Einträge.',
+  report()?[[(unplayed?'Neue Aufnahme ':'Aufnahme ')+(known('night')?'ansehen':'anhören'),()=>kharonCall('Schließen')]]:[],'Schließen')
 }
 function help(){
  if(!prefs.hints)return;
@@ -110,28 +114,30 @@ function arrive(room,x=60,face=1){
  Object.assign(actor,{x,face,stride:0,act:-2000});
  save();refreshFlight();trackActor(actor.x,true);quietFlight()
 }
-function ennaCheck(){
+// Enna describes the fault. A button only shows a state that Jona has checked.
+function ennaCheck(tried=[]){
  if(known('seat'))return say('Enna ist bereit. Ich bin noch unentschlossen.');
- box('MÖWE / Platz drei',[
+ const places=['Kopfende','Mitte','Fußende'];
+ const last=tried.at(-1);
+ box('MÖWE / Platz drei',tried.length?[
+  ['radio','Der Verschluss am '+places[last]+' hält.'],
+  ['enna','Sag ich doch. Wenn ich mich abstütze, rutscht meine Hüfte zur Seite.'],
+  ['radio','Wo soll ich noch mal nachsehen?']
+ ]:[
   ['suit','Enna? Wie sitzt die Schiene?'],['enna','Gut.'],['suit','Das hatten wir schon.'],
-  ['enna','Sie drückt ein bisschen. Aber wenn du uns sanft hier rausbringst, geht’s.'],
-  ['suit','Ich hab noch nie jemanden auf einer Liege geflogen.'],['enna','Dann stell dir vor, du fährst sie durch eine Tür. Ohne den Rahmen mitzunehmen.']
- ],[['Gurte prüfen',()=>checkStraps()]],'Später')
-}
-function checkStraps(note='Jona prüft die Verschlüsse. Zwei rasten ein. Einer gibt nach.'){
- const positions=['Kopfende','Mitte','Fußende'];
- const buttons=positions.map((place,i)=>[place+(i===1?' · offen':' · fest'),()=>{
-  if(i!==1)return checkStraps('„Der hält schon“, sagt Jona. „Wo soll ich noch mal nachsehen?“');
+  ['enna','Sie drückt ein bisschen. Und wenn ich mich abstütze, rutscht meine Hüfte zur Seite.'],
+  ['radio','Einer der drei Verschlüsse gibt nach. Welchen soll ich nachziehen?']
+ ],places.map((place,i)=>[place+(tried.includes(i)?' · fest':''),()=>{
+  if(i!==1)return ennaCheck([...tried.filter(k=>k!==i),i]);
   mark('seat');refreshFlight();ping(840);
-  say('Jona lässt den mittleren Verschluss einrasten. Enna meldet sich. „Jetzt sitzt alles. Bring uns nach Hause.“')
- }]);
- box('Platz drei / Gurte',note+'|Welchen Verschluss soll Jona nachziehen?',buttons,'Später')
+  say('Der mittlere Verschluss rastet ein. „Jetzt sitzt alles“, sagt Enna. „Flieg so, als würdest du mich durch eine Tür schieben.“ '+(known('course')?'ARI erteilt die Startfreigabe.':'Jetzt fehlt noch der Kurs.'))
+ }]),'Später')
 }
 function plot(note=''){
  if(known('course'))return say('Der Kurs zur ALBATROS ist gespeichert.',true);
  box('Radar / Gespeicherte Flugbahn',note||'Trümmer der KEPLER kreuzen unseren Kurs. Auf welchem Weg kommen wir durch die Lücke? Die orangefarbenen Teile treiben auf die Flugbahnen zu.',[
   ['1 · Oberer Bogen',()=>plot('Da treibt ein Stück der Tragfläche. Ich hätte die KEPLER lieber in guter Erinnerung.')],
-  ['2 · Mittlerer Bogen',()=>{mark('course');ping();refreshFlight();say('Kurs gespeichert. Du hast das Steuer.',true)}],
+  ['2 · Mittlerer Bogen',()=>{mark('course');ping();refreshFlight();say('Kurs gespeichert. '+(known('seat')?'Startfreigabe erteilt. Du hast das Steuer.':'Die Gurte sind noch nicht geprüft.'),true)}],
   ['3 · Unterer Bogen',()=>plot('Auf dieser Strecke liegt ein Triebwerk.')],
   ...(prefs.hints?[['ARI, beschreib mir das Bild.',()=>plot('Oben treibt die Tragfläche. Weiter unten liegt ein Triebwerk. Dazwischen ist alles frei.')]]:[])
  ]);
@@ -237,8 +243,9 @@ function rescueRadio(){
   ['suit','Endlich mal eine Aufgabe aus meiner Ausbildung.']
  ],[['Liste öffnen',()=>tally()]],'Später')
 }
-function kharonCall(){
+function kharonCall(back='Heimkurs vorbereiten'){
  const night=known('night');
+ if(!known('played'))mark('played');
  box(night?'MÖWE / Die letzte Aufnahme':'Anzug / Die Klopfprobe',night?[
   ['enna','Siehst du das? Dreimal Licht in der Schlucht. Genau wie bei deinem Versuch.'],
   ['radio','Halt das Bild an. Da hinten. Auf der Nachtseite.'],
@@ -251,7 +258,7 @@ function kharonCall(){
   ['enna','Was die Pilze wohl machen, jetzt, wo keiner mehr klopft?'],
   ['suit','Ich hab gerade die Bilder vom Start durchgesehen. Nur Sterne und Schrott.'],
   ['radio','Ich weiß. Ich hab dich gebeten, die Kamera vorn zu lassen.']
- ],[],'Heimkurs vorbereiten');
+ ],[],back);
  const strip=document.createElement('div');strip.className='nightRecord';
  if(night){
   strip.setAttribute('role','img');
@@ -279,15 +286,15 @@ function tally(note=''){
   if(f.n3+f.n7!==3)return tally(prefs.hints?'Die Summe stimmt nicht. Wir waren zu dritt in der MÖWE.':'Die Summe stimmt nicht.');
   if(f.n3!==1)return tally(prefs.hints?'Das passt nicht zum Funkprotokoll. In Sieben waren Jona und Enna.':'Das passt nicht zum Funkprotokoll.');
   // Commit the observation with the roster so a reload cannot lose the optional scene.
-  const report=seen('watch')?'night':seen('forward')?'tape':null;
-  if(report&&!known(report))f.log.push(report);
+  const found=seen('watch')?'night':seen('forward')?'tape':null;
+  if(found&&!known(found))f.log.push(found);
   mark('roster');refreshFlight();ping(940);
   box('Brücke / Empfang bestätigt',[
    ['ari','Alle von der KEPLER sind an Bord. Niemand ist mehr auf Kharon.'],
    ['suit','Kannst du das bitte wiederholen?'],
    ['ari','Niemand ist mehr auf Kharon.'],
-   ...(report?[['enna',report==='night'?'Warte. Ich habe die Aufnahme vom Start.':'Hast du die Aufnahme vom Fels noch?']]:[])
-  ],report?[[report==='night'?'Aufnahme ansehen':'Aufnahme anhören',kharonCall]]:[],'Heimkurs vorbereiten')
+   ...(found?[['enna',found==='night'?'Warte. Ich habe die Aufnahme vom Start.':'Hast du die Aufnahme vom Fels noch?']]:[])
+  ],found?[[found==='night'?'Aufnahme ansehen':'Aufnahme anhören',()=>kharonCall()]]:[],'Heimkurs vorbereiten')
  }
  box('Angekommen mit der MÖWE',note||'Wie viele Personen kamen aus welcher Kapsel? Tippe auf die Zeilen, um die Zahlen zu ändern.',[
   ['Kapsel 03 · '+f.n3,()=>add('n3')],['Kapsel 07 · '+f.n7,()=>add('n7')],
@@ -349,7 +356,7 @@ const actionSet=()=>({
  pit:[
   ['Radar',[20,110,91,80],plot,'pin',[139,135,100,19]],
   ['Flug starten',[139,154,202,29],launch,'go'],
-  ['Bordfunk',[370,111,85,80],ennaCheck,'talk',[239,135,102,19]]
+  ['Bordfunk',[370,111,85,80],()=>ennaCheck(),'talk',[239,135,102,19]]
  ],
  orbit:[
   ['Landefunk',null,radioCall,'talk'],['Ausrichten',null,align,'use'],['Schleuse B',[211,77,58,50],()=>selectPort(2),'go','B'],
@@ -412,7 +419,7 @@ function refreshFlight(){
    if(kind==='look')return fn();
    if(name==='Plattform'&&known('fitted'))return say(known('secured')?'Beide Riegel sitzen.':'Der rechte Riegel steht noch hoch.');
    if(name==='Schrank'&&known('tools'))return say('Nur die breite Schiene für Fracht ist noch da.');
-   if(name==='Funkgerät'&&known('roster'))return say('Die Suche ist beendet. Endlich Ruhe.');
+   if(name==='Funkgerät'&&known('roster'))return say(!report()?'Die Suche ist beendet. Endlich Ruhe.':known('played')?'Die Aufnahme ist noch gespeichert.':'Das Licht blinkt wieder. Eine neue Aufnahme.');
    if(name==='Bordfunk'&&known('seat'))return say('Enna ist bereit.');
    if(name==='Landefunk')return say('Der Funk steht auf dem Kanal der ALBATROS.');
    if(name==='Ausrichten')return say('Die Dreiecke zeigen die Stellung von Schleuse und Fähre.');

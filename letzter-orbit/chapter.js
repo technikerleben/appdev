@@ -38,7 +38,9 @@ function chapterObjects(){
   obj('bank','Silberschlucht',[0,141,42,42],24,'go','Hier liegt das freie Ende des Ladestegs auf. Links geht es zurück zu Kapsel 07.','exit left'),
   obj('falls','Silberfluss',[106,59,142,58],177,'look','Von der Hochebene sah der Fluss so schmal aus. Jetzt spüre ich die Gischt am Visier.'),
   obj('hull','Hangar der KEPLER',[301,12,63,76],326,'look','Der Hangar steckt im Fels. Zum Glück reicht die Laderampe über den Fluss.'),
-  obj('gate',s.bridgeRoute==='valve'&&s.bridgeFrom==='canyon'?'Ventil öffnen und zum Hangar':'Hangartor',[370,44,80,61],420,'go','Durch das aufgerissene Frachttor sehe ich das Heck einer Landefähre.','exit gate')];
+  ...(valvePending()||seen('supply')?[obj('valve','Ventil unter dem Steg',[292,113,45,36],314,valvePending()?'open':'look',
+   seen('supply')?'Das Ventil ist offen. Die Lampen leuchten bis zum Hangar türkis.':'Ein Handrad an der Sauerstoffleitung. Sie führt zur Außenschleuse des Hangars.')]:[]),
+  obj('gate','Hangartor',[370,44,80,61],420,'go','Durch das aufgerissene Frachttor sehe ich das Heck einer Landefähre.','exit gate')];
  if(s.room==='canyon')return [
   obj('climb','Hochebene',[0,8,42,158],32,'go','Ein Sicherungsseil mit automatischer Winde. Der Aufstieg kostet 12 % Sauerstoff.','exit up'),
   obj('seven','Kapsel 07',[81,44,96,112],165,'use','Unten an der Luke blinkt der Funkhörer. Die Spuren zweier Menschen führen zum Steg. Eine Spur schleift.'),
@@ -98,9 +100,14 @@ function ennaRadio(){
   ['suit','Du weißt, dass ich das auf der Krankenstation auch nie geglaubt habe.'],
   ['enna','Das Bein tut höllisch weh. Wie geht’s der MÖWE?'],
   ['suit','Die MÖWE ist nach dir dran. Kannst du die Zehen bewegen?'],
-  ['enna',s.grounded?'Ja. Und sag mir bitte, dass du das Kupferband am Triebwerk festgeschraubt hast.':'Ja. Am Triebwerk fehlt ein Kupferband. Unter dem Blech beim Sender ist eins.'],
+  ['enna',s.grounded?'Ja. Und sag mir bitte, dass du das Kupferband am Triebwerk festgeschraubt hast.':'Ja. Aber am Heck sprühen Funken. Da fehlt etwas zwischen Triebwerk und Hülle.'],
   ['suit',s.grounded?'Sitzt fest. Jetzt bist du dran. Ich hol dich ab. Wir fliegen zusammen.':'Gut. Ich kümmere mich drum. Und dann hol ich dich ab. Wir fliegen zusammen.']
- ],[['Zurück zu Jona',sevenRadio]],'Funk beenden')
+ ],[
+  ...(prefs.hints&&!s.grounded&&!has('cable')?[['Wo finde ich Ersatz?',()=>popup('Funk / Außenschleuse',[
+   ['enna','Du brauchst ein Kupferband. Unter dem losen Blech beim Sender ist eins.']
+  ],[['Zurück zu Jona',sevenRadio]],'Funk beenden')]]:[]),
+  ['Zurück zu Jona',sevenRadio]
+ ],'Funk beenden')
 }
 function releaseRecorder(){
  s.unlocked=true;record('unlocked');tone(870,.2);ui();say('Das Schloss springt auf. Zwei Schrauben halten den Chip fest.')
@@ -156,6 +163,7 @@ function secondAction(id,v,item){
   return recorderSignal()
  }
  if(item==='scanner')return survey();
+ if(id==='valve'&&valvePending()&&(item==='tool'||!item&&['open','use','push','pull'].includes(v)))return openValve();
  if(['side','service','airValve','platform','reserve'].includes(id))return say(item?'Das passt hier nicht.':o.look);
  if(id==='plate'&&item==='tool'){
   if(has('cable')||s.grounded)return say('Das Kupferband ist schon ausgebaut.');
@@ -181,7 +189,7 @@ function secondAction(id,v,item){
   return rideCable(true,()=>{s.air-=12;enter('ridge',440,-1)})}
  if(id==='cross')return planCrossing();
  if(id==='leave')return approach('hangar');
- if(id==='gate')return finishBridge('hangar');
+ if(id==='gate')return valvePending()?say('Erst das Ventil. Dafür habe ich den Umweg eingeplant. Umkehren kann ich auch noch.'):finishBridge('hangar');
  if(id==='bank')return finishBridge('canyon');
  if(id==='seven')return sevenRadio();
  if(id==='tanks'){s.air=s.energy=100;tone(790);return say('Sauerstoff und Akku sind voll.',true)}

@@ -41,7 +41,19 @@ Die Eingaben enthalten Menüs, Fehler und optionale Gespräche. Sie zeigen, wie 
 - **Erzählung.** Beide Aufnahmen blieben erreichbar. Ohne Klopfprobe war die Heimkehr ebenfalls möglich. Der Kaffee auf der Brücke veränderte Ennas letzten Satz. Diesen kleinen Rückbezug würde ich behalten.
 - **Grenzen.** Die sieben Testprogramme liefen unter Node mit simulierten Browserfunktionen. Der Test kennt die Lösungen und wählt Objekte über ihre Kennungen oder Beschriftungen. Er bildet keine Suche im Bild und keine Fingertreffer ab. Das Intro wurde über seine Ereignisse geprüft. Die Vercel-Vorschau erforderte eine Anmeldung. Ein echter Browserdurchlauf, Geräteklang und ein unbegleiteter Erstversuch bleiben offen.
 
-## Offene Befunde nach Priorität
+## Stand der Umsetzung
+
+Alle fünf Befunde sind im Code umgesetzt. Der Text unter „Befunde nach Priorität“, die Bewertung und die Tabelle der Durchläufe beschreiben den Stand **vor** dieser Überarbeitung.
+
+- [x] **1 Tippwahl:** Der Scanner bietet den Vergleich der drei Messungen in beiden Modi an, mit derselben Wahl zwischen Warnung und Aufzeichnung. Ohne Tipps nennt ARI das Öffnungsmuster nicht. Enna spricht nur noch von Funken am Heck. Den Fundort des Kupferbands nennt sie auf Nachfrage und nur mit Tipps.
+- [x] **2 Spielton:** Der erste Start fragt „Mit Spielton“ oder „Leise spielen“ und nennt, was dazugehört. Die Antwort gilt für Film, Raumgeräusche, Schritte und Musik. Gespeicherte Regler bleiben unverändert, Stimmen sind getrennt. Wer die Frage mit Escape schließt, spielt leise.
+- [x] **3 Flugbuch:** Vor dem ersten Öffnen steht dort „Neue Aufnahme am Funkgerät“. Danach folgt der Inhalt. Die Aufnahme lässt sich am Funkgerät und im Flugbuch erneut öffnen, auch nach dem Neuladen und nach der Heimkehr.
+- [x] **4 Ventil:** Das Handrad unter dem Steg ist ein eigenes Ziel. Beim Öffnen steigt die Druckanzeige der Schleuse und Enna oder Jona meldet sich sofort. Das Öffnen kostet 32 %, die Überquerung 22 %. Zusammen sind es wie bisher 54 %. Wer nach dem Öffnen umkehrt, behält die offene Leitung.
+- [x] **5 Startfreigabe:** Der Sitzplan meldet nur noch „Drei Personen erfasst“. Enna beschreibt, wo der Gurt nachgibt. Die Schaltflächen verraten die Lösung nicht mehr und zeigen „fest“ erst nach einer Prüfung. Die Startfreigabe folgt, wenn Gurte und Kurs stimmen. Ein Zwischenschritt entfällt.
+
+**Noch offen:** Ob höhere Luftkosten sinnvoll sind, soll wie vorgeschlagen erst ein Test mit neuen Spielern zeigen. Die Prüfungen auf echten Geräten stehen unten unter „Noch manuell zu prüfen“.
+
+## Befunde nach Priorität
 
 ### 1. Hoch · Die Tippwahl verändert die Handlung
 
@@ -191,6 +203,7 @@ node tests/spiel.cjs
 node tests/intro.cjs
 node tests/ton.cjs
 node tests/klang.cjs
+node tests/verben.cjs
 node kapitel-3/pruefen.cjs
 node kapitel-4/pruefen.cjs
 node tests/durchlauf.cjs
@@ -202,10 +215,11 @@ Der Rätselbaum prüft 404 Zustände mit 1.378 Übergängen und 3.437.280 mögli
 
 - [x] Alle sechs bisherigen Testprogramme und der neue Gesamtdurchlauf sind bestanden.
 - [x] Alle drei Varianten der Heimkehr nach erneutem Laden geprüft.
-- [x] Tippmodus, Tonvorgabe und Flugbuch im Gesamtdurchlauf protokolliert. Die Ausgaben dazu dokumentieren den Istzustand. Die offenen Designprobleme werden nicht als Sollverhalten festgeschrieben.
+- [x] Nach der Überarbeitung prüfen die Tests das neue Sollverhalten von Tippmodus, Tonwahl, Flugbuch, Ventil und Gurtkontrolle. Alle acht Testprogramme sind bestanden.
 
 ### Noch manuell zu prüfen
 
+- [ ] Mit leerem Speicher beide Antworten auf die Tonfrage ausprobieren. Nach dem Film müssen der erste Schritt und die Raumgeräusche zur Wahl passen.
 - [ ] Im Bordmenü die drei Tonregler einzeln testen. Während eines Gesprächs den Tab wechseln. Danach die Klopfprobe lösen und den Heimflug einmal überspringen, einmal durchlaufen lassen. Mit Kopfhörern und Handylautsprecher vergleichen.
 - [ ] Die Klopfprobe mit und ohne Tipps, mit ausgeschaltetem Ton und reduzierter Bewegung ausprobieren. Auf der Brücke den Bericht schließen, neu laden und über das Funkgerät erneut öffnen.
 - [ ] Am Steg beide Wege mit und ohne Tipps ausprobieren. Unterwegs umkehren, neu laden und die Rückkehr mit knappem Vorrat prüfen. Sind die Wege und die Reserve auch im Hochformat lesbar?

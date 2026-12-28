@@ -37,7 +37,6 @@ function find(node,name){
  }
 }
 function campaign({hints,route,camera,film}){
- // Log design observations without turning potential spoilers into requirements.
  const store=new Map();
  let doc,read,tick,clicks=0;
  function load(){
@@ -67,14 +66,12 @@ function campaign({hints,route,camera,film}){
  }
  load();
  if(film){
-  play('Intro ansehen');
+  play('Mit Spielton','Intro ansehen');
   const video=doc.content.children[0];
-  assert(!video.paused);
-  console.log('Intro muted:',video.muted,'effects:',read('prefs.effects'),'music:',read('prefs.music'));
-  play('Filmton aus');
-  assert(!video.muted);video.onended();
-  console.log('Effects after intro:',read('prefs.effects'));
- }else play('Direkt spielen');
+  assert(!video.paused&&!video.muted);video.onended();
+ }else play('Leise spielen','Direkt spielen');
+ // Without Web Audio only the stored answer counts here. ton.cjs checks the room audio.
+ assert(read('prefs.soundChosen'));assert.equal(read('prefs.music'),film);
  if(!hints)play('menu','Mit Tipps','Weiterspielen');
  assert.equal(read('prefs.hints'),hints);
  play('tool','hose','pod','An die Arbeit','hose','pump','box','scanner','radar');
@@ -86,15 +83,21 @@ function campaign({hints,route,camera,film}){
  play('relay','43,6 MHz','Weiter erkunden');
  play('scanner','growth','stats','Scanner');
  assert.equal(read('scans().length'),3);
- console.log('Compare scans available:',!!find(doc.content,'Messungen mit ARI vergleichen'));
- if(hints)play('Messungen mit ARI vergleichen','Warne Sieben vor dem Abstieg.','Position anzeigen','×');
- else play('×');
+ // The three campaigns cover both answers without hints and one with hints.
+ const warn=route!=='valve';
+ play('Messungen mit ARI vergleichen',warn?'Warne Sieben vor dem Abstieg.':'Zeichne erst das Muster auf.');
+ if(!hints)assert.doesNotMatch(doc.content.children.map(n=>n.textContent).join(' '),/vierte|Zurück zum Funk/);
+ play('Position anzeigen','×');
+ assert.equal(state().log.includes('warn'),warn);assert.equal(state().log.includes('wait'),!warn);
  play('down','Seil aushaken','seven','Kann ich Enna sprechen?');
- console.log('Enna names source:',doc.content.children.some(n=>n.children.some(s=>typeof s==='string'&&s.includes('Unter dem Blech'))));
+ const heard=()=>doc.content.children.flatMap(n=>n.children.filter(c=>typeof c==='string')).join(' ');
+ assert.match(heard(),/Funken/);assert.doesNotMatch(heard(),/Kupferband|Blech/);
+ assert.equal(!!find(doc.content,'Wo finde ich Ersatz?'),hints);
+ if(hints){play('Wo finde ich Ersatz?');assert.match(heard(),/Blech/)}
  play('Zurück zu Jona','Funk beenden');
  assert.equal(state().air,80);
  play('beacon');
- if(!hints)play('Takt 4');
+ if(!warn)play('Takt 4');
  assert(state().unlocked);
  play('tool','beacon','tool','plate');
  if(camera){
@@ -109,6 +112,11 @@ function campaign({hints,route,camera,film}){
  if(full)play('tanks');
  play('cross',valve?'Leitung öffnen':'Direkt zum Hangar');
  load();
+ if(valve){
+  play('gate');assert.equal(state().room,'bridge');
+  assert.equal(play('valve','Weiter').air,26+22);
+  load();
+ }
  const air=[play('gate').air];
  assert.equal(state().log.includes('supply'),valve);
  play('cable','engine','power','Kühlung','Druckpumpe','Navigation');
@@ -145,11 +153,11 @@ function campaign({hints,route,camera,film}){
  assert.deepEqual(air,valve?[26,78,100]:full?[78,56,34]:[58,36,78]);
  const startIV=clicks;
  for(const id of ['s4','a4','b4','c4','e2'])assert(state().log.includes(id),id);
- play('Bordfunk','Gurte prüfen','Kopfende · fest','Später','Radar','1 · Oberer Bogen','2 · Mittlerer Bogen');
+ play('Bordfunk','Kopfende','Später','Radar','1 · Oberer Bogen','2 · Mittlerer Bogen');
  load();
  play('Flug starten');
  assert(doc.skip.hidden&&!state().flight.log.includes('seat'));
- play('Bordfunk','Gurte prüfen','Mitte · offen','Flug starten');
+ play('Bordfunk','Mitte','Flug starten');
  if(film)tick(150);else play('skip');
  assert.equal(state().flight.room,'orbit');
  play('Landefunk','Schleuse wählen','Schleuse B','Andocken','Ausrichten','Rechts drehen','Rechts drehen','Rechts drehen','Andocken');
@@ -165,9 +173,10 @@ function campaign({hints,route,camera,film}){
  assert.equal(read('prefs.hints'),hints);
  if(camera){
   play('flightStats');
-  if(camera==='night')console.log('Night side revealed before playback:',doc.content.children.some(n=>n.textContent.includes('Nachtseite')));
+  // Only campaign B leaves the report unplayed until after the reload.
+  if(camera==='night')assert(!doc.content.children.some(n=>n.textContent.includes('Nachtseite')));
   play('Schließen','inspect','Funkgerät');
-  console.log('Inspection:',doc.speech.textContent);
+  assert.match(doc.speech.textContent,camera==='night'?/neue Aufnahme/:/gespeichert/);
   play('Funkgerät');
   assert.equal(doc.content.children[0].textContent,camera==='night'?'MÖWE / Die letzte Aufnahme':'Anzug / Die Klopfprobe');
   play('Heimkurs vorbereiten');

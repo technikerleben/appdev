@@ -51,10 +51,16 @@ assert.match(run("$('content').children[0].textContent"),/Radar/);
 run('dialog.close()');
 run("$('points').children[4].onclick()");
 assert.match(run("$('content').children[0].textContent"),/Platz drei/);
-play('Später','Bordfunk','Gurte prüfen','Kopfende · fest','Später');
+play('Später','Bordfunk');
+// The labels give nothing away. A checked strap keeps its state.
+assert(run('!$("content").children.some(b=>/offen|fest/.test(b.textContent))'));
+play('Kopfende');assert(run('$("content").children.some(b=>b.textContent==="Kopfende · fest")'));
+play('Später');
 assert(!run('s.flight.log.includes("seat")'));
 load();assert(!run('s.flight.log.includes("seat")'));
-play('Bordfunk','Gurte prüfen','Mitte · offen','Radar','1 · Oberer Bogen','3 · Unterer Bogen','2 · Mittlerer Bogen','Flug starten');
+play('Bordfunk','Mitte');assert.match(run("$('speech').textContent"),/fehlt noch der Kurs/);
+play('Radar','1 · Oberer Bogen','3 · Unterer Bogen','2 · Mittlerer Bogen');assert.match(run("$('speech').textContent"),/Startfreigabe erteilt/);
+play('Flug starten');
 assert(run('!$("skip").hidden'));assert(Array.isArray(vibrations[0]));
 load();assert.equal(run('s.flight.room'),'pit');play('Flug starten','skip');
 assert.equal(run('s.flight.room'),'orbit');assert.equal(vibrations.at(-1),0);
@@ -63,7 +69,9 @@ load();play('detect','menu','Mit Tipps','Weiterspielen','ari','detect');
 assert(run('!dialog.open && $("detect").hidden && $("ari").hidden && $("targets").children.length===0'));
 play('Radar');
 assert(run('!$("content").children.some(b=>b.textContent.includes("ARI,"))'));
-play('1 · Oberer Bogen','3 · Unterer Bogen','2 · Mittlerer Bogen','Bordfunk','Gurte prüfen','Mitte · offen','Flug starten');tick(118);
+play('1 · Oberer Bogen','3 · Unterer Bogen','2 · Mittlerer Bogen','Bordfunk');
+assert(run('!$("content").children.some(b=>/offen|fest/.test(b.textContent))'));
+play('Mitte','Flug starten');tick(118);
 assert.equal(run('s.flight.room'),'orbit');
 play('inspect','Schleuse A');assert.match(run("$('speech').textContent"),/Leiter/);
 play('inspect','Schleuse C');assert.match(run("$('speech').textContent"),/Kapsel/);
@@ -123,13 +131,22 @@ for(const [choice,report,action,phrase] of [
  assert(run('s.flight.log.includes("roster")'));
  if(report){
   assert(run('s.flight.log.includes("'+report+'")'));
-  play(action);
+  // Unplayed, the flight log and the radio announce the report without its content.
+  play('Heimkurs vorbereiten');load();play('flightStats');
+  assert(run('$("content").children.some(e=>e.textContent.includes("Neue Aufnahme am Funkgerät"))'));
+  assert(!run('$("content").children.some(e=>/Nachtseite|Lichtpuls|Klopfen/.test(e.textContent))'));
+  play('Schließen','inspect','Funkgerät');
+  assert.match(run("$('speech').textContent"),/neue Aufnahme/);assert(!run('dialog.open'));
+  play('flightStats','Neue '+action,'Schließen');
+  assert(run('s.flight.log.includes("played")'));
+  play('inspect','Funkgerät');assert.match(run("$('speech').textContent"),/gespeichert/);
+  play('Funkgerät');
   const strip=run('$("content").children[0].children[0]');
   if(report==='night')assert.deepEqual(Array.from(strip.children,row=>Array.from(row.children).slice(1).map(cell=>cell.textContent).join(' ')),['Licht Licht Licht –','– – – Licht']);
   else assert.match(strip.textContent,/Schlag auf Stein/);
   play('Heimkurs vorbereiten');load();play('Funkgerät','Heimkurs vorbereiten','flightStats');
   assert(run('$("content").children.some(e=>e.textContent.includes("'+phrase+'"))'));
-  play('Schließen')
+  play(action,'Schließen')
  }else{
   assert(!run('s.flight.log.includes("night")||s.flight.log.includes("tape")'));
   play('Heimkurs vorbereiten')

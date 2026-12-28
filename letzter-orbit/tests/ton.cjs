@@ -36,9 +36,9 @@ function open(supported=true){
  doc.engine=()=>vm.runInContext('effects.ignition()',context);
  context.openBoard('Test','',[],()=>{});
  const channels=doc.content.children[1].children.filter(b=>b.className==='channel');
- return Object.fromEntries(channels.map(({children:[label,button,slider]})=>[label.textContent,{
+ return Object.assign(Object.fromEntries(channels.map(({children:[label,button,slider]})=>[label.textContent,{
   button,slider,engine:doc.engine,toggle:()=>button.onclick(),level(n){slider.value=n;slider.oninput();slider.onchange()}
- }]))
+ }])),{run:code=>vm.runInContext(code,context)})
 }
 let {Geräusche:fx,Musik:music,Sprachausgabe:voice}=open();
 assert.equal(voice.button.textContent,'An');
@@ -56,4 +56,17 @@ assert.equal(reload.Geräusche.slider.value,27);
 assert.equal(reload.Sprachausgabe.button.textContent,'Aus');
 reload.Sprachausgabe.toggle();assert.equal(spoken.at(-1).volume,.77);
 assert(open(false).Sprachausgabe.slider.disabled);
+// The first start stores one answer for room audio and music. Voices keep their own switch.
+for(const on of [true,false]){
+ delete store['letzter-orbit.options.v1'];store['letzter-orbit.speech']='on';
+ let page=open();assert(!page.run('prefs.soundChosen'));
+ page.run('chooseSound('+on+')');page=open();
+ assert.equal(page.run('prefs.effects&&prefs.music'),on);assert.equal(page.run('prefs.effects||prefs.music'),on);
+ assert(page.run('prefs.soundChosen&&prefs.voice'));
+}
+// Options from an earlier version already are a choice. Hints alone are not.
+store['letzter-orbit.options.v1']=JSON.stringify({effects:false,music:true});
+assert(open().run('prefs.soundChosen&&prefs.music&&!prefs.effects'));
+delete store['letzter-orbit.options.v1'];open().run("preferences.set('hints',false)");
+assert(open().run('!prefs.soundChosen&&!prefs.hints'));
 console.log('Audio: independent channels, mute, speech preview, browser support, migration and reload OK');

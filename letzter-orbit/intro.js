@@ -38,7 +38,7 @@ function openIntro(replay=false){
   video.onerror=null;
   video.removeAttribute('src');video.load();
   document.removeEventListener('visibilitychange',background);
-  dialog.removeEventListener('cancel',finish);
+  dialog.removeEventListener('cancel',cancel);
   dialog.removeAttribute('aria-label');
   if(dialog.open)dialog.close();
   dialog.className='';
@@ -65,32 +65,57 @@ function openIntro(replay=false){
   video.play().catch(err=>{if(err.name!=='AbortError')fail()})
  }
  function background(){if(document.hidden)video.pause()}
- const play=button('Intro ansehen',playFilm);
- const mute=button('',()=>{video.muted=!video.muted;paintMute()});
- function paintMute(){
-  mute.textContent=video.muted?'Filmton aus':'Filmton an';
-  mute.setAttribute('aria-pressed',!video.muted)
+ let play,mute,skip;
+ function offer(){
+  bar.replaceChildren();
+  play=button('Intro ansehen',playFilm);
+  mute=button('',()=>{video.muted=!video.muted;paintMute()});
+  function paintMute(){
+   mute.textContent=video.muted?'Film laut':'Film stumm'
+  }
+  paintMute();
+  if(speech.supported){
+   const voice=button('',()=>{
+    speech.stop();speech.set(!speech.enabled);paint();
+    if(speech.enabled){lastCue=-1;sync()}
+   });
+   function paint(){voice.textContent=speech.enabled?'Stimmen an':'Stimmen aus';voice.setAttribute('aria-pressed',speech.enabled)}
+   paint()
+  }
+  if(!replay)settingsButton();
+  skip=button(replay?'Zurück':'Direkt spielen',finish);
  }
- paintMute();
- if(speech.supported){
-  const voice=button('',()=>{
-   speech.stop();speech.set(!speech.enabled);paint();
-   if(speech.enabled){lastCue=-1;sync()}
-  });
-  function paint(){voice.textContent=speech.enabled?'Stimmen an':'Stimmen aus';voice.setAttribute('aria-pressed',speech.enabled)}
-  paint()
+ function settingsButton(){
+  button('Ton & Tipps',()=>{
+   finish();
+   openBoard('Kepler 03','',[],()=>{show=false;refreshPoints()},'Zum Intro',()=>openIntro())
+  })
  }
- if(!replay)button('Ton & Tipps',()=>{
-  finish();
-  openBoard('Kepler 03','',[],()=>{show=false;refreshPoints()},'Zum Intro',()=>openIntro())
- });
- const skip=button(replay?'Zurück':'Direkt spielen',finish);
+ // Without an earlier choice, nobody can know that the game has room audio.
+ function choose(on){
+  chooseSound(on);
+  video.muted=!on;video.volume=(prefs.effectsLevel||60)/100;
+  message.hidden=true;
+  dialog.className='cinema';
+  offer();play.focus()
+ }
+ const asking=!replay&&!prefs.soundChosen;
+ if(asking){
+  message.textContent='Spielton: Film, Raumgeräusche, Schritte und Musik. Stimmen sind extra.';
+  message.hidden=false;
+  dialog.className='cinema asking';
+  button('Mit Spielton',()=>choose(true));
+  button('Leise spielen',()=>choose(false));
+  settingsButton()
+ }else offer();
  video.onplaying=()=>{play.textContent='Pause';sync()};
  video.onpause=()=>{if(started)play.textContent='Weiter';speech.stop()};
  video.onerror=fail;
  video.ontimeupdate=sync;
  video.onended=finish;
- dialog.addEventListener('cancel',finish);
+ // Leaving the question open means silence, exactly what the speaker icon shows.
+ function cancel(){if(!replay&&!prefs.soundChosen)chooseSound(false);finish()}
+ dialog.addEventListener('cancel',cancel);
  document.addEventListener('visibilitychange',background);
  effects.scene('');
  if(!dialog.open)dialog.showModal();
