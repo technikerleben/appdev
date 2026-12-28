@@ -195,8 +195,10 @@ const BAU = {
     : `<svg x="22" y="14" width="206" height="${h - 24}" viewBox="784 113 206 ${h - 24}"><image href="${BILDER['raum/flur']}" width="2600" height="600" preserveAspectRatio="xMidYMid slice" transform="matrix(1 0 0 -1 0 ${226 + h - 24})"/></svg>` + linie([[22, h - 10], [20, 130], [22, 14], [228, 14], [230, 200], [228, h - 10]], 2, '#5b4a4a77', 1) + [[60, h - 34], [84, h - 20]].map(([x, y]) => pf(`M${x} ${y}q22 -12 44 0t44 0`, 'none', 3, '#7fa9c4')).join('') },
   ahnen: { braucht: ['teil/rahmen'], art: () => [0, 1, 2, 3, 4, 5].map(i => teil('teil/rahmen', (i % 3) * 79, (i / 3 | 0) * 112 + [4, 16, 0][i % 3], 78, 88, [-9, 6, -4, 8, -7, 10][i])).join('') },
 };
-// Was hinter einem Bild mit Lücken liegt: beim Perlenvorhang ein dunkler Durchgang
-const DAHINTER = { t_wohn: () => `<path d="M34 38L176 24L170 160L184 340L24 340L28 160Z" fill="#160d1a"/>` };
+// Was hinter einem Bild liegt: beim Perlenvorhang ein dunkler Durchgang, unter Füßen und Pfoten ein Schatten
+const schatten = (x, y, a, b = 11) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${TUSCHE}" opacity=".3"/>`;
+const DAHINTER = { gerda: () => schatten(82, 366, 46), leopold: () => schatten(114, 386, 88), uwe: () => schatten(96, 386, 76), nils: () => schatten(74, 290, 72), ilvy: () => schatten(78, 386, 70), katze4: () => schatten(48, 88, 44, 7), katze7: () => schatten(50, 83, 46, 7),
+  t_wohn: () => `<path d="M34 38L176 24L170 160L184 340L24 340L28 160Z" fill="#160d1a"/>` };
 const AUFDRUCK = {
   kuckuck: () => linie([[75, 117], [75, 101]], 4) + linie([[75, 117], [85, 122]], 4),
   standuhr: S => [...Array(13)].map((_, i) => punkt(102 + Math.sin(i / 13 * 6.283) * 34, 101 - Math.cos(i / 13 * 6.283) * 36, 2.6)).join('')
@@ -209,22 +211,23 @@ const AUFDRUCK = {
   t_kammer: () => wort(80, 101, 'PRIVAT', 20, '#3a2a33', -1) + [0, 1, 2, 3].map(i => wort(79 + i * 10.6, 164, '0', 13)).join(''),
   muehle: S => S.f.kurbel ? '' : teil('icon/kurbel', 33, -28, 46, 36, 0, linie([[36, 4], [36, -14], [66, -20]], 6)),
   sofortbild: () => `<rect x="9" y="10" width="70" height="66" fill="#7ec0e8" transform="rotate(-4 44 43)"/><g transform="translate(29 50) scale(.3)">${kopfTeil('nils')}</g><g transform="translate(56 47) scale(.3)">${kopfTeil('ilvy')}</g>`,
-  kalender: () => wort(45, 72, '14', 34, TUSCHE, 2) + wort(45, 92, 'SONNTAG', 15, '#a8322a', 2),
-  pudding: () => wort(31, 36, 'PUD-', 15, '#a8322a') + wort(31, 51, 'DING', 15, '#a8322a'),
+  kalender: () => wort(45, 72, '14', 34, TUSCHE, 2) + wort(45, 93, 'SONNTAG', 18, '#a8322a', 2),
+  pudding: () => wort(31, 36, 'PUD-', 16.5, '#a8322a') + wort(31, 54, 'DING', 16.5, '#a8322a'),
   zettel: () => ['Milch', 'Mehl', 'Mut'].map((t, i) => wort(39, 34 + i * 17, t, 17, '#345', 7)).join(''),
   haken: S => S.f.handschuh ? (BILDER['icon/handschuh'] ? `<image href="${BILDER['icon/handschuh']}" x="69" y="35" width="61" height="100"/>` : handschuh(107, 40)) : '',
   spieluhr: S => S.f.kurbel_drin ? teil('icon/kurbel', 78, 6, 42, 33, 0, linie([[84, 36], [102, 36], [102, 14]], 6, '#4a4552')) : '',
-  kamin: () => mitte(66, 72, '#2b2433', 'unten', 24),
+  // Die Reihe beginnt an der Schnittkante: am Kamin unter einem Brett, am Findling hinter einer Schneewehe
+  kamin: () => mitte(84, 79, '#2b2433', 'unten', 24) + (BILDER['raum/herren'] ? `<clipPath id="brett"><path d="M296 161L352 154 432 149 434 173 380 178 330 186 298 189Z"/></clipPath><path d="M50 70L221 58L222 70L158 78L98 86L51 90Z" fill="#1d1626" opacity=".4"/><g transform="translate(-337 -106) scale(1.29 1)"><image href="${BILDER['raum/herren']}" width="1000" height="600" preserveAspectRatio="xMidYMid slice" clip-path="url(#brett)"/></g>` : ''),
   post: S => S.f.zeiger ? '' : teil('icon/zeiger', 18, -18, 72, 74, 18, linie([[28, 44], [92, 4]], 7, '#8a5a44')),
   eisschrank: () => wort(84, 53, 'EIS', 30, '#3f5f7a', -3),
   plattenspieler: S => S.f.platte_auf ? liegend(36, 80, 88, 24) : '',
   muesli: () => wort(31, 66, 'MÜSLI', 18, '#5a7a3a', -3),
   triangel: S => S.f.stab ? '' : teil('icon/stab', 34, 32, 56, 58, 95, linie([[52, 34], [76, 86]], 5, '#9aa0a8')),
   grammophon: S => S.f.platte ? '' : liegend(34, 120, 92, 18),
-  koffer: () => wort(184, 98, 'MONTAG', 13, '#a8322a', 68),
-  computer: () => wort(80, 45, 'LOAD …', 15, '#9fc4ff', -2),
-  lexikon: () => wort(56, 62, 'A bis Zisch', 12, '#f3dfc8', 1),
-  findling: () => mitte(135, 138, '#2b2433', 'oben', 26),
+  koffer: () => wort(184, 99, 'MONTAG', 16, '#a8322a', 68),
+  computer: () => wort(80, 46, 'LOAD …', 18, '#9fc4ff', -2),
+  lexikon: () => wort(38, 60, 'A bis Zisch', 13, '#f3dfc8', 3),
+  findling: () => mitte(126, 166, '#2b2433', 'oben', 26) + (BILDER['raum/draussen'] ? `<clipPath id="wehe"><path d="M468 402L475 394 488 382.5 505 378 523 382.5 540 393.5 563 405 523 407 468 406Z"/></clipPath><path d="M112 197Q140 180 172 183Q215 182 236 191L272 199Z" fill="#1d1626" opacity=".22"/><g transform="translate(-700 -21.4) scale(1.73 .55)"><image href="${BILDER['raum/draussen']}" width="1200" height="600" preserveAspectRatio="xMidYMid slice" clip-path="url(#wehe)"/></g>` : ''),
   loch: S => S.f.handschuh_da || !BILDER['icon/handschuh'] ? '' : `<image href="${BILDER['icon/handschuh']}" x="196" y="4" width="34" height="50" transform="rotate(38 213 30)"/>`,
   geraet: () => pf('M62 165l16 -22 14 30 14 -40 16 42 14 -20 20 10', 'none', 4, '#5ff0d8'),
   mammut: S => (S.f.mammut ? '' : teil('ding/ball', 206, 268, 74, 50, 0, `<g transform="translate(212 268)">${DING.ball()}</g>`)) + wort(176, 222, 'HERBERT', 20, '#3a2a33', -1),

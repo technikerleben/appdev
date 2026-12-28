@@ -136,7 +136,7 @@ Raumbild `raum/draussen`, 1200 × 600
 | `ding/ball` | Ball | 640, 495 | 70 × 60 |
 | `ding/loch` | Tortenform und Eisloch | 310, 400 | 260 × 85 |
 | `ding/eiswand` | Eis | 1010, 130 | 190 × 290 |
-| `ding/kraftfeld` | Unsichtbare Wand | 945, 90 | 60 × 430 |
+| `ding/kraftfeld` | Unsichtbare Wand | 985, 90 | 60 × 430 |
 
 ## Labor (2061)
 

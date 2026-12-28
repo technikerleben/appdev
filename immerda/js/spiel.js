@@ -5,7 +5,7 @@ import { NAMEN, DINGE } from './texte.js';
 import { RAEUME } from './raeume.js';
 import { szene, kopf, icon, haus } from './kunst.js';
 import { ton, stelleTon } from './ton.js';
-import { ANSICHT, schalter } from './ansichten.js';
+import { ANSICHT, schalter, gross } from './ansichten.js';
 
 const $ = s => document.querySelector(s), blatt = $('#blatt'), rolle = $('#rolle');
 const KEY = 'immerda-1', OPT = 'immerda-optionen';
@@ -44,7 +44,7 @@ const app = {
   zeige(name, x) {
     app.ansicht = [name, x];
     const a = ANSICHT[name](app, x);
-    blatt.innerHTML = `<header><h2>${a.titel}</h2>${a.fest ? '' : '<button data-a="zu">Schließen</button>'}</header>${a.html}`;
+    blatt.innerHTML = `<header><h2>${gross(a.titel)}</h2>${a.fest ? '' : '<button data-a="zu">Schließen</button>'}</header>${a.html}`;
     blatt.dataset.fest = a.fest ? '1' : '';
     if (!blatt.open) blatt.showModal();
     blatt.scrollTop = 0; a.an?.(blatt);
@@ -76,7 +76,7 @@ function schliesse() { if (blatt.open) blatt.close(); app.ansicht = null; }
 let alterRaum;
 function zeichne(neu) {
   const S = app.S, R = RAEUME[S.raum], x = rolle.scrollLeft;
-  $('#ort').innerHTML = `${L.ORTE[S.raum]} <small>${L.JAHR[S.raum]}</small>`;
+  $('#ort').innerHTML = `${gross(L.ORTE[S.raum]).replace(/(zimmer|kammer)$/, '­$1')} <small>${L.JAHR[S.raum]}</small>`;
   const fokus = document.activeElement?.closest?.('.ding')?.dataset.id;
   rolle.innerHTML = szene(S.raum, S, (id, name, art) => `<g class="ding" data-id="${id}" role="button" tabindex="0" aria-label="${esc(name)}"><title>${esc(name)}</title>${art}</g>`);
   masse();
@@ -90,13 +90,14 @@ function zeichne(neu) {
   rolle.classList.toggle('waehlt', !!app.gewaehlt);
   $('#wahl').hidden = true;
   if (app.gewaehlt && !L.hat(S, app.gewaehlt)) app.gewaehlt = null;
-  $('#inventar').innerHTML = S.inv.length ? S.inv.map(i => `<button data-item="${i}" aria-pressed="${i === app.gewaehlt}" aria-label="${DINGE[i][0]}" title="${DINGE[i][0]}">${icon(i)}</button>`).join('') : '<p>Noch keine Gegenstände.</p>';
+  $('#inventar').innerHTML = S.inv.length ? S.inv.map(i => `<button data-item="${i}" aria-pressed="${i === app.gewaehlt}" aria-label="${DINGE[i][0]}" title="${DINGE[i][0]}">${icon(i)}</button>`).join('') : '<p>Noch keine Gegen­stände.</p>';
   const g = app.gewaehlt;
   $('#aktiv').innerHTML = g ? `<span><b>${DINGE[g][0]}</b> benutzen mit …</span><button data-a="besehen">${SELBST[g] ? 'Benutzen' : 'Ansehen'}</button><button data-a="ablegen">Ablegen</button>` : '';
   pfeile();
 }
 // Im Hochformat wird die Bühne niedriger, damit mehr vom Raum zu sehen ist
-const hoehe = () => Math.min(rolle.clientHeight, rolle.clientWidth * 1.3);
+// und quer passt ein Raum, der nur knapp zu breit wäre, ganz ins Bild
+const hoehe = () => { const h = Math.min(rolle.clientHeight, rolle.clientWidth * 1.3), ganz = rolle.clientWidth * 600 / (RAEUME[app.S.raum].breite); return ganz < h && ganz > h * .8 ? ganz : h; };
 function masse() { const s = $('#szene'); if (s) { s.style.height = hoehe() + 'px'; s.style.width = hoehe() * s.dataset.breite / 600 + 'px'; } }
 function pfeile() {
   const m = rolle.scrollWidth - rolle.clientWidth;
@@ -122,6 +123,17 @@ function tippe(el) {
   w.querySelector('button').focus({ preventScroll: true });
 }
 
+// Kleine Dinge dürfen knapp verfehlt werden: Jedes Feld reagiert auf mindestens 44 × 44 Pixel, solange dort nichts anderes liegt
+function daneben(e) {
+  if (!e.target.closest?.('#szene')) return null;
+  let nah = null, best = Infinity;
+  for (const d of rolle.querySelectorAll('.ding')) {
+    const r = d.querySelector('.feld').getBoundingClientRect(), x = Math.max(r.left - e.clientX, e.clientX - r.right, 0), y = Math.max(r.top - e.clientY, e.clientY - r.bottom, 0);
+    if (x <= Math.max(0, 44 - r.width) / 2 && y <= Math.max(0, 44 - r.height) / 2 && x + y < best) { nah = d; best = x + y; }
+  }
+  return nah;
+}
+
 const AKT = {
   zu: () => { const a = app.ansicht; schliesse(); if (a?.[0] === 'titel') titel(); zeichne(); },
   zeigen: () => { rolle.classList.add('zeigen'); setTimeout(() => rolle.classList.remove('zeigen'), 1800); },
@@ -132,7 +144,7 @@ const AKT = {
   besehen: () => { const i = app.gewaehlt; app.gewaehlt = null; const z = L.kontext(app.S); SELBST[i] ? SELBST[i](app.S, z) : z.ich(DINGE[i][1]); app.spiele(z.out); },
 };
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-a],[data-item],[data-verb],.ding,#rede');
+  const t = e.target.closest('[data-a],[data-item],[data-verb],.ding,#rede') || daneben(e);
   if (!t) { $('#wahl').hidden = true; return; }
   if (t.id === 'rede') return app.weiter();
   if (t.dataset.a) return AKT[t.dataset.a]?.();

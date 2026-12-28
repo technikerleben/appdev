@@ -2,6 +2,8 @@
 
 **28. Dezember 2026 · Geometrie, Anordnung von Objekten und Schrift · Geprüfter Spielstand [4fb77bf](https://github.com/technikerleben/appdev/commit/4fb77bf) · Enthält Rätsellösungen**
 
+> **Nachtrag, 28. Dezember 2026:** Alle zehn Befunde sind nach diesem Review bearbeitet. Der Text und die Zeilennummern unten beschreiben den geprüften alten Stand. Noch unter der Zielgröße bleiben im Querformat „A bis Zisch“ und das Zahlenschloss an der Kammertür mit je 8,5 px. Der Lexikontitel ist Zierde, das Schloss hat ein eigenes Fenster mit großen Ziffern. „Montag“ und „Pudding“ liegen dort mit gut 10 px knapp darunter.
+
 ## Urteil
 
 **Die Räume wirken wie aus einem Guss, das Handy im Querformat ist die schwache Stelle.** Türen und Möbel stehen auf dem Boden, die Figuren passen im Maßstab zueinander, alle sieben Katzen sind zu sehen. Im Querformat bleiben für das Bild aber nur 274 von 390 Pixeln Höhe. Viele Aufschriften sind dann nicht mehr lesbar, und in mehreren Rätseln liegt die Bedienung unterhalb des sichtbaren Bereichs.

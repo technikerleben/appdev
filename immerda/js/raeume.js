@@ -15,8 +15,8 @@ export const RAEUME = {
     ['muehle', 'Kaffeemühle', 902, 262, 72, 86], ['pudding', 'Puddingpackung', 757, 277, 60, 66], ['glas', 'Puddingglas', 829, 284, 56, 60, S => !S.f.glas], ['zettel', 'Einkaufszettel', 880, 378, 78, 90],
   ] },
   herren: { breite: 1000, dinge: [
-    ['t_flur', 'Zum Flur', 10, 75, 150, 460], ['visite', 'Visitenkarten', 136, 345, 128, 45], ['spieluhr', 'Spieluhr', 158, 285, 92, 62],
-    ['kamin', 'Kamin mit Findling', 240, 140, 275, 370], ['leopold', 'Leopold', 438, 165, 229, 395], ['post', 'Briefe und Brieföffner', 655, 285, 100, 52], ['bauplan', 'Bauplan', 705, 338, 90, 108], ['eisschrank', 'Eisschrank', 810, 85, 170, 450],
+    ['t_flur', 'Zum Flur', 10, 75, 150, 460], ['kamin', 'Kamin mit Findling', 240, 140, 275, 370], ['spieluhr', 'Spieluhr', 158, 285, 92, 62],
+    ['visite', 'Visitenkarten', 136, 345, 128, 45], ['leopold', 'Leopold', 438, 165, 229, 395], ['post', 'Briefe und Brieföffner', 655, 285, 100, 52], ['bauplan', 'Bauplan', 705, 338, 90, 108], ['eisschrank', 'Eisschrank', 810, 85, 170, 450],
   ] },
   wohn: { breite: 1000, dinge: [
     ['t_flur', 'Zum Flur', 15, 75, 155, 455], ['kleiderleine', 'Wäscheleine', 170, 65, 585, 165], ['plattenspieler', 'Plattenspieler', 175, 230, 170, 145], ['pass', 'Ausweis', 355, 325, 60, 42],
@@ -33,7 +33,7 @@ export const RAEUME = {
   ] },
   draussen: { breite: 1200, dinge: [
     ['t_flur', 'Tür zum Flur', 15, 140, 165, 320], ['findling', 'Findling', 205, 210, 315, 200], ['stuhl', 'Klappstuhl', 155, 325, 145, 135], ['mammut', 'Herbert', 580, 180, 420, 320],
-    ['ball', 'Ball', 640, 495, 70, 60, S => S.f.mammut && !S.f.ball], ['loch', 'Tortenform und Eisloch', 310, 400, 260, 85], ['eiswand', 'Eis', 1010, 130, 190, 290], ['kraftfeld', 'Unsichtbare Wand', 945, 90, 60, 430],
+    ['ball', 'Ball', 640, 495, 70, 60, S => S.f.mammut && !S.f.ball], ['loch', 'Tortenform und Eisloch', 310, 400, 260, 85], ['eiswand', 'Eis', 1010, 130, 190, 290], ['kraftfeld', 'Unsichtbare Wand', 985, 90, 60, 430],
   ] },
   labor: { breite: 1000, dinge: [
     ['t_flur', 'Zum Flur', 15, 95, 155, 430], ['fenster', 'Fenster', 150, 90, 230, 200], ['bohrkerne', 'Eisbohrkerne', 145, 312, 188, 185], ['geraet', 'Wasservergleicher', 340, 150, 245, 345], ['ilvy', 'Dr. Ilvy', 600, 165, 151, 395], ['leerbild', 'Foto', 830, 180, 150, 165],
