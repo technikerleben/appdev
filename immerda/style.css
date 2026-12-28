@@ -36,8 +36,10 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; } nav button { padding: 4px 10px
 #rede { position: absolute; z-index: 4; left: 50%; bottom: 10px; width: min(760px, calc(100% - 20px)); transform: translateX(-50%); display: flex; gap: 12px; align-items: center; text-align: left; background: var(--papier); border: 4px solid var(--tusche); border-radius: 16px 10px 18px 9px; padding: 10px 14px; font-weight: 400; font-size: 1.08rem; box-shadow: 5px 6px 0 #1d162699; }
 #rede svg, #rede img { width: 74px; height: 92px; flex: none; } #rede b { display: block; font: 1.15rem Bangers; letter-spacing: .03em; color: var(--rot); } #rede i { margin-left: auto; font-style: normal; font-weight: 700; align-self: end; }
 #rede.erzaehlt { background: #ffe9a8; }
+#rede[data-platz^=oben] { top: 10px; bottom: auto; } #rede[data-platz$=links] { left: 10px; transform: none; } #rede[data-platz$=rechts] { left: auto; right: 10px; transform: none; }
 #tasche { background: var(--lila); border-top: 4px solid var(--tusche); padding: 6px 8px; min-height: 86px; }
-#aktiv { color: #fff; display: flex; align-items: center; gap: 8px; min-height: 0; } #aktiv:not(:empty) { margin-bottom: 6px; } #aktiv span { flex: 1; } #aktiv button { color: var(--tusche); min-height: 44px; padding: 3px 10px; }
+/* Liegt über der Bühne: So bleibt das Spielbild gleich groß, wenn ein Gegenstand gewählt ist */
+#aktiv:not(:empty) { position: absolute; z-index: 2; top: 6px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 12px); display: flex; align-items: center; gap: 8px; color: #fff; background: var(--lila); border: 3px solid var(--tusche); border-radius: 10px; padding: 4px 6px 4px 12px; } #aktiv span { flex: 1; } #aktiv button { color: var(--tusche); min-height: 44px; padding: 3px 10px; }
 #inventar { display: flex; gap: 6px; overflow-x: auto; } #inventar p { color: #d9c9ea; margin: 14px 6px; }
 #inventar button { width: 66px; height: 66px; flex: none; padding: 4px; } #inventar button[aria-pressed=true] { background: var(--gelb); box-shadow: 0 0 0 3px #fff; } #inventar svg, #inventar img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
 
@@ -80,8 +82,8 @@ dialog:has(#titel) { width: 100vw; height: 100dvh; max-height: none; border: 0; 
 .kopf { animation: nick 3.4s ease-in-out infinite alternate; } @keyframes nick { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg) translateY(2px); } }
 .feuer { animation: flacker .5s steps(2) infinite alternate; } @keyframes flacker { to { transform: translateY(2px) skewX(1.5deg); } }
 .dampf { animation: dampf 2.4s ease-in-out infinite alternate; } @keyframes dampf { to { transform: translateY(-8px); opacity: .5; } }
-@media (max-width: 600px) { #ort { font-size: 1.35rem; } nav { width: 100%; } nav { flex-wrap: nowrap; gap: 4px; } nav button { flex: 1 1 auto; padding: 2px 3px; font-size: .84rem; border-width: 2px; } #rede { font-size: 1rem; } #rede svg, #rede img { width: 58px; height: 74px; } dialog { padding: 13px; } th, td { font-size: .85rem; } .zug { width: 46px; } }
-@media (max-height: 480px) { #tasche { min-height: 62px; padding: 4px 8px; } #inventar button { width: 48px; height: 48px; min-height: 48px; } #inventar p { margin: 8px 6px; } #kopf { padding: 3px 8px; } #ort { font-size: 1.25rem; } #tasche:has(#aktiv:not(:empty)) { display: flex; gap: 10px; align-items: center; } #tasche:has(#aktiv:not(:empty)) #inventar { flex: 1; } #aktiv:not(:empty) { margin: 0; } }
+@media (max-width: 600px) { #buehne:has(#aktiv:not(:empty)) .umdrehen { top: 72px; } #ort { font-size: 1.35rem; } nav { width: 100%; } nav { flex-wrap: nowrap; gap: 4px; } nav button { flex: 1 1 auto; padding: 2px 3px; font-size: .84rem; border-width: 2px; } #rede { font-size: 1rem; } #rede svg, #rede img { width: 58px; height: 74px; } dialog { padding: 13px; } th, td { font-size: .85rem; } .zug { width: 46px; } }
+@media (max-height: 480px) { #tasche { min-height: 62px; padding: 4px 8px; } #inventar button { width: 48px; height: 48px; min-height: 48px; } #inventar p { margin: 8px 6px; } #kopf { padding: 3px 8px; } #ort { font-size: 1.25rem; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .wolken.auf { display: none; } }
 
 .ich { pointer-events: none; }
@@ -103,9 +105,9 @@ dialog input[type=range] { height: 44px; }
   #kopf { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: start; padding: 6px; gap: 8px; border-bottom: 0; border-right: 4px solid var(--tusche); overflow-y: auto; }
   #ort { font-size: 1rem; overflow-wrap: anywhere; } #ort small { display: block; margin: 2px 0 0; font-size: .74rem; }
   nav { flex-direction: column; flex-wrap: nowrap; gap: 5px; } nav button { padding: 2px; font-size: .86rem; border-width: 2px; }
-  #tasche, #tasche:has(#aktiv:not(:empty)) { display: contents; }
+  #tasche { display: contents; }
   #inventar { grid-area: 1 / 3; flex-direction: column; align-items: center; overflow: hidden auto; padding: 6px 4px; background: var(--lila); border-left: 4px solid var(--tusche); } #inventar p { margin: 4px 0; font-size: .7rem; text-align: center; }
-  #buehne { grid-area: 1 / 2; } #aktiv:not(:empty) { grid-area: 1 / 2; place-self: start center; z-index: 2; margin: 6px; padding: 4px 6px 4px 12px; background: var(--lila); border: 3px solid var(--tusche); border-radius: 10px; }
+  #buehne { grid-area: 1 / 2; } #aktiv:not(:empty) { left: 6px; transform: none; }
   dialog { width: min(820px, calc(100vw - 20px)); padding: 10px 14px; } dialog > header { margin-bottom: 6px; } dialog h2 { font-size: 1.5rem; } dialog p { margin: 5px 0; } .kleb { top: -10px; padding-top: 4px; }
   .zwei { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; align-items: start; } .zwei > .schaubild { grid-column: 1; grid-row: 1 / span 3; } .zwei > :not(.schaubild) { grid-column: 2; }
   svg.schaubild { width: auto !important; height: calc(100dvh - 110px); max-width: 60vw; } .rahmen.schaubild { width: 350px; } .rahmen .bildrahmen { width: 96px; } .ahnen h3 { display: none; } .ahnen p { font-size: .92rem; } .fotos { gap: 5px; } .fotos button { width: 74px; font-size: .74rem; padding: 2px; } .fotos svg, .fotos img { width: 42px; height: 48px; }
