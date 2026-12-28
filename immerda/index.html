@@ -41,7 +41,16 @@
     <video playsinline preload="none" aria-label="Introfilm mit Untertiteln"></video>
     <button type="button" autofocus>Intro überspringen</button>
   </dialog>
+  <dialog id="finale-film" aria-label="Finale: Montag">
+    <video playsinline preload="none" aria-label="Finale mit Untertiteln"></video>
+    <p class="film-status" role="status" aria-live="polite">Das Finale wird geladen …</p>
+    <div class="film-aktionen">
+      <button type="button" data-film-start hidden>Finale abspielen</button>
+      <button type="button" data-film-skip autofocus>Finale überspringen</button>
+    </div>
+  </dialog>
   <noscript>Dieses Spiel braucht JavaScript.</noscript>
 </body>
 </html>
+
 

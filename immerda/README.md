@@ -45,3 +45,17 @@ Beim ersten Start eines neuen Falls spielt `video/intro.mp4` (40 Sekunden, 720p/
 Die Kameraanimation ist reproduzierbar: `cd immerda && node video/render_stage.mjs && python video/render_intro.py` (Node, Inkscape, Python/Pillow, FFmpeg, FontTools mit Brotli für die Ziffern aus der eingebauten Bangers-Schrift; Python-Pfad bei Bedarf über `PYTHON_FONTTOOLS` setzen). Eine optionale fertige Tonmischung kann mit `--audio datei.wav` angegeben werden. Die Sprachzeilen entstehen lokal mit Piper (getestet mit `piper-tts==1.9.2`) und den öffentlichen Modellen aus [rhasspy/piper-voices auf Hugging Face](https://huggingface.co/rhasspy/piper-voices): [Kerstin medium](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/kerstin/medium) für Henrike Jetzt und [Thorsten Emotional medium](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten_emotional/medium) (amused, Sprecher 0) für den Kuckuck. Die vier WAVs erzeugt `python video/synth_intro.py MODELLORDNER WAVORDNER` (jeweils .onnx und .onnx.json in den Modellordner laden). Die generierten Sprach- und Effektstems sowie Modellgewichte werden nicht im Repository gespeichert. Die Tonmischung mit dem bisherigen Effektstem erstellt `python video/mix_intro.py EFFEKTE.wav WAVORDNER/narration.wav WAVORDNER/henrike.wav WAVORDNER/kuckuck.wav WAVORDNER/discovery.wav mix.wav` (zusätzlich NumPy). Die Web-Fassung wird aus dem gerenderten Film mit FFmpeg auf 1280 × 720 skaliert.
 
 `node --test immerda/tests/intro.test.mjs` prüft das Schließen, Überspringen, die Ton-Einstellung und den Dialog-Fallback.
+
+
+
+## Belohnungsfilm
+
+Nur der vollständig gelöste Fall („Montag“: alle drei Beweise, laufende Standuhr, richtige Beschuldigung) spielt das 83-sekündige Finale (1280 × 720, 60 FPS, H.264/AAC). Die übrigen Enden bleiben unverändert. Ton-Einstellung, Überspringen und Escape werden berücksichtigt; bei einem Ladefehler erscheint der ursprüngliche Schlusstext. Nach dem Film bleibt die Abschlussübersicht mit einem neuen Anfang und optional lesbarer Schlussgeschichte.
+
+Die GitHub-Schnittstelle begrenzt die Dateigröße bei Uploads. Darum liegen die **exakten MP4-Bytes** als zehn Binärteile in `video/finale/`. Beim Spielende werden sie mit Ladefortschritt einmal geladen und als eine MP4 im Browser abgespielt (keine Schnitte zwischen den Teilen). Die CSP erlaubt die lokale Blob-URL nur für Immerda. Für eine eigenständige MP4 kann man die Teile ohne Neukodierung zusammensetzen:
+
+```sh
+cat immerda/video/finale/part-*.bin > Immerda-Finale.mp4
+```
+
+SHA-256: `3e782abc82cb899e7dfecf8adef3f079503279d6b6c6da6e524cc10a4eec2c43`. Der Film wird nicht beim normalen Spielstart vorgeladen.

@@ -8,6 +8,7 @@ import { ton, stelleTon } from './ton.js';
 import { ANSICHT, schalter, gross } from './ansichten.js';
 import { BILDER } from './bilder.js';
 import { introFilm } from './intro.js';
+import { finaleFilm } from './finale.js';
 
 const $ = s => document.querySelector(s), blatt = $('#blatt'), rolle = $('#rolle');
 const KEY = 'immerda-1', OPT = 'immerda-optionen';
@@ -72,6 +73,16 @@ const app = {
       { sag: ['jetzt', 'Da liegt jemand vor der Standuhr. Den sehe ich mir zuerst an.'] },
       ]));
     }
+  },
+  ende(art) {
+    if (art !== 'bestes') return app.zeige('ende', art);
+    // Nur der vollständig gelöste Fall passt zum Film. Schon vor der
+    // Wiedergabe den beendeten Spielstand löschen, auch bei Neuladen.
+    app.vergiss();
+    schliesse();
+    finaleFilm($('#finale-film'), opt.ton,
+      () => app.zeige('endeFilm'),
+      () => app.zeige('ende', art));
   },
   titel() { $('#spiel').hidden = true; titel(); },
   // Nach dem Ende darf auch ein Neuladen den alten Stand nicht zurückholen
@@ -224,4 +235,5 @@ function titel() {
 }
 if (new URLSearchParams(location.search).has('debug')) window.__app = app;
 titel();
+
 
