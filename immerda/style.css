@@ -87,7 +87,6 @@ dialog:has(#titel) { width: 100vw; height: 100dvh; max-height: none; border: 0; 
 @media (max-height: 480px) { #tasche { min-height: 62px; padding: 4px 8px; } #inventar button { width: 48px; height: 48px; min-height: 48px; } #inventar p { margin: 8px 6px; } #kopf { padding: 3px 8px; } #ort { font-size: 1.25rem; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .wolken.auf { display: none; } }
 
-.ich { pointer-events: none; }
 #rede img { object-fit: contain; }
 .notiz [aria-pressed=true] { background: var(--gelb); }
 .sorten { margin-bottom: 12px; } .sorten button { padding: 4px 10px; } .sorten [aria-pressed=true] { background: var(--tusche); color: var(--papier); }

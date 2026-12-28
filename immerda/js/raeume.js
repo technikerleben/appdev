@@ -11,8 +11,8 @@ export const RAEUME = {
   flur2: { breite: 1300, start: 500, dinge: [
     ['t_kammer', 'Kleine Tür', 95, 215, 163, 255], ['t_labor', 'Tür ohne Griff', 412, 101, 206, 369], ['ahnen', 'Sechs Bilderrahmen', 712, 150, 236, 225], ['t_kind', 'Tür mit Aufklebern', 1035, 121, 190, 349],
   ] },
-  // Nach den Raumbildern in bilder/ ausgerichtet. ich: Platz der Kommissarin, sobald ihr Bild eingetragen ist
-  kueche: { breite: 1000, ich: [445, 222, 150, 362], dinge: [
+  // Nach den Raumbildern in bilder/ ausgerichtet.
+  kueche: { breite: 1000, dinge: [
     ['t_flur', 'Zum Flur', 10, 80, 150, 455], ['kalender', 'Kalender', 162, 103, 90, 118], ['kuehl', 'Kühlschrank', 140, 248, 135, 262], ['hochzeit', 'Hochzeitsfoto', 258, 83, 130, 142],
     ['haken', 'Haken', 398, 122, 145, 135], ['herd', 'Topf auf dem Herd', 278, 262, 170, 260], ['gerda', 'Gerda', 580, 178, 168, 375],
     ['muehle', 'Kaffeemühle', 902, 262, 72, 86], ['pudding', 'Puddingpackung', 757, 277, 60, 66], ['glas', 'Puddingglas', 829, 284, 56, 60, S => !S.f.glas], ['zettel', 'Einkaufszettel', 880, 378, 78, 90],
@@ -41,7 +41,7 @@ export const RAEUME = {
   labor: { breite: 1000, dinge: [
     ['t_flur', 'Zum Flur', 15, 95, 155, 430], ['fenster', 'Fenster', 150, 90, 230, 200], ['bohrkerne', 'Eisbohrkerne', 145, 312, 188, 185], ['geraet', 'Wasservergleicher', 340, 150, 245, 345], ['ilvy', 'Dr. Ilvy', 600, 165, 151, 395], ['leerbild', 'Foto', 830, 180, 150, 165],
   ] },
-  kammer: { breite: 1000, ich: [440, 190, 160, 385], dinge: [
+  kammer: { breite: 1000, dinge: [
     ['t_flur', 'Zum Flur', 10, 100, 150, 430], ['mantel', 'Mantel', 140, 175, 115, 275], ['tagebuch', 'Tagebuch', 285, 315, 150, 85], ['glocke', 'Dienstglocke', 636, 268, 84, 108, S => !S.f.glocke], ['schluesselbrett', 'Schlüsselbrett', 820, 98, 145, 112],
   ] },
 };

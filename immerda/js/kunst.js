@@ -255,8 +255,7 @@ const FLURBILD = { flur: 0, flur2: -1300 };
 export function szene(raum, S, knopf) {
   const R = RAEUME[raum], eigen = BILDER['raum/' + raum];
   saat = 4711 + raum.length * 97;
-  let g = eigen ? `<image href="${eigen}" x="${FLURBILD[raum] ?? 0}" width="${raum in FLURBILD ? 2600 : R.breite}" height="600" preserveAspectRatio="xMidYMid slice"/>${SCHRIFT[raum]?.() || ''}` : GRUND[raum](), ich = '';
-  if (R.ich && BILDER['figur/jetzt']) { const [x, y, b, h] = R.ich; ich = `<g class="ich" transform="translate(${x} ${y})"><ellipse cx="${b / 2}" cy="${h - 10}" rx="${b * .46}" ry="11" fill="${TUSCHE}" opacity=".3"/>${bild('figur/jetzt', b, h)}</g>`; }
+  let g = eigen ? `<image href="${eigen}" x="${FLURBILD[raum] ?? 0}" width="${raum in FLURBILD ? 2600 : R.breite}" height="600" preserveAspectRatio="xMidYMid slice"/>${SCHRIFT[raum]?.() || ''}` : GRUND[raum]();
   for (const [id, name, x, y, b, h, da] of R.dinge) {
     if (da && !da(S)) continue;
     saat = 1000 + [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 99991;
@@ -264,7 +263,7 @@ export function szene(raum, S, knopf) {
     const art = BAU[id]?.braucht.every(t => BILDER[t]) ? BAU[id].art(S, b, h) : BILDER[k] === '' ? AUFDRUCK[id]?.(S) || '' : (BILDER[k] ? `${DAHINTER[id]?.(S) || ''}<g class="bild"${STELL[id] ? ` transform="${STELL[id]}"` : ''}>${bild(k, b, h)}</g>${AUFDRUCK[id]?.(S) || ''}` : '') || (FIGUREN.includes(id) ? figur(id)(b, h) : DING[id](b, h, S));
     g += knopf(id, typeof name === 'function' ? name(S) : name, `<g transform="translate(${x} ${y})">${art}<rect class="feld" x="-4" y="-4" width="${b + 8}" height="${h + 8}"/></g>`);
   }
-  return `<svg id="szene" viewBox="0 0 ${R.breite} 600" data-breite="${R.breite}" role="group" aria-label="Raum">${DEFS}${g}${ich}</svg>`;
+  return `<svg id="szene" viewBox="0 0 ${R.breite} 600" data-breite="${R.breite}" role="group" aria-label="Raum">${DEFS}${g}</svg>`;
 }
 
 // Kleine Bilder für das Inventar

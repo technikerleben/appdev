@@ -141,3 +141,12 @@ test('Immerda: Gerda verrät sich anfangs nicht, jede Antwort wird notiert', asy
   S.getroffen = ['gerda', 'leopold', 'uwe', 'lola', 'nils']; assert.match(text(), /Standuhr/);
   for (const g of Object.values(T.GESPRAECH)) for (const t of g.themen) if (t.zeilen.length) assert.ok(L.gemerkt(t.zeilen).length, t.id);
 });
+
+test('Immerda: Die Kommissarin erscheint nur als Porträt in den Dialogen der Räume', async () => {
+  const { L, R, K, B } = await lade(), S = L.neu();
+  for (const raum of Object.keys(R.RAEUME)) {
+    const bild = K.szene(raum, S, (id, name, art) => art);
+    assert.ok(!bild.includes(B.BILDER['figur/jetzt']), raum);
+  }
+  assert.ok(K.kopf('jetzt').includes(B.BILDER['kopf/jetzt']));
+});
