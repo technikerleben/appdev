@@ -24,11 +24,11 @@ export const RAEUME = {
   wohn: { breite: 1000, dinge: [
     ['t_flur', 'Zum Flur', 15, 75, 155, 455], ['kleiderleine', 'Wäscheleine', 170, 65, 585, 165], ['plattenspieler', 'Plattenspieler', 175, 230, 170, 145], ['pass', 'Ausweis', 355, 325, 60, 42],
     ['uwe', 'Uwe', 420, 165, 192, 395], ['halter', 'Räucherstäbchen', 603, 296, 92, 98], ['muesli', 'Kommunenmüsli', 725, 293, 78, 110],
-    ['katze1', 'Katze', 790, 92, 85, 66], ['katze2', 'Katze', 850, 318, 75, 105], ['katze3', 'Katze', 215, 180, 66, 52], ['katze4', 'Katze', 215, 498, 95, 94], ['katze5', 'Katze', 625, 445, 80, 56], ['katze6', 'Katze', 893, 68, 58, 84], ['katze7', 'Katze', 730, 505, 100, 89],
+    ['katze1', 'Katze', 790, 92, 85, 66], ['katze2', 'Katze', 850, 318, 75, 105], ['katze3', 'Katze', 215, 188, 66, 52], ['katze4', 'Katze', 215, 498, 95, 94], ['katze5', 'Katze', 625, 445, 80, 56], ['katze6', 'Katze', 893, 68, 58, 84], ['katze7', 'Katze', 730, 505, 100, 89],
   ] },
   musik: { breite: 1000, dinge: [
     ['t_flur', 'Zum Flur', 10, 100, 155, 430], ['triangel', 'Triangel', 183, 75, 72, 92], ['zauberkasten', 'Verschwindekabinett', 165, 178, 158, 345], ['autogramm', 'Autogrammkarte', 320, 85, 160, 170],
-    ['grammophon', 'Grammophon', 330, 228, 200, 290], ['lola', 'Lola Lametta', 508, 143, 204, 400], ['fackel', 'Bühnenfackel', 819, 4, 84, 166, S => !S.f.fackel], ['koffer', 'Koffer', 740, 330, 235, 205],
+    ['grammophon', 'Grammophon', 330, 228, 200, 290], ['lola', 'Lola Lametta', 508, 143, 204, 400], ['fackel', 'Bühnenfackel', 808, 4, 84, 166, S => !S.f.fackel], ['koffer', 'Koffer', 740, 330, 235, 205],
   ] },
   kind: { breite: 1000, dinge: [
     ['t_flur', 'Zum Flur', 10, 80, 145, 455], ['flieger', 'Papierflieger', 160, 88, 105, 82, S => !S.f.fliegerda], ['klassenfoto', 'Klassenfoto', 290, 78, 175, 170], ['computer', 'Heimcomputer', 300, 262, 200, 140],
@@ -36,7 +36,7 @@ export const RAEUME = {
   ] },
   draussen: { breite: 1200, dinge: [
     ['t_flur', 'Tür zum Flur', 15, 140, 165, 320], ['findling', 'Findling', 205, 210, 315, 200], ['stuhl', 'Klappstuhl', 155, 325, 145, 135], ['mammut', 'Herbert', 580, 180, 420, 320],
-    ['ball', 'Ball', 640, 495, 70, 60, S => S.f.mammut && !S.f.ball], ['loch', 'Tortenform und Eisloch', 310, 400, 260, 85], ['eiswand', 'Eis', 1010, 130, 190, 290], ['kraftfeld', 'Unsichtbare Wand', 985, 90, 60, 430],
+    ['ball', 'Ball', 928, 456, 66, 48, S => S.f.mammut && !S.f.ball], ['loch', 'Tortenform und Eisloch', 310, 400, 260, 85], ['eiswand', 'Eis', 1010, 130, 190, 290], ['kraftfeld', 'Unsichtbare Wand', 985, 90, 60, 430],
   ] },
   labor: { breite: 1000, dinge: [
     ['t_flur', 'Zum Flur', 15, 95, 155, 430], ['fenster', 'Fenster', 150, 90, 230, 200], ['bohrkerne', 'Eisbohrkerne', 145, 312, 188, 185], ['geraet', 'Wasservergleicher', 340, 150, 245, 345], ['ilvy', 'Dr. Ilvy', 600, 165, 151, 395], ['leerbild', 'Foto', 830, 180, 150, 165],

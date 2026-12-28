@@ -88,7 +88,7 @@ Raumbild `raum/wohn`, 1000 × 600
 | `ding/muesli` | Kommunenmüsli | 725, 293 | 78 × 110 |
 | `ding/katze1` | Katze | 790, 92 | 85 × 66 |
 | `ding/katze2` | Katze | 850, 318 | 75 × 105 |
-| `ding/katze3` | Katze | 215, 180 | 66 × 52 |
+| `ding/katze3` | Katze | 215, 188 | 66 × 52 |
 | `ding/katze4` | Katze | 215, 498 | 95 × 94 |
 | `ding/katze5` | Katze | 625, 445 | 80 × 56 |
 | `ding/katze6` | Katze | 893, 68 | 58 × 84 |
@@ -106,7 +106,7 @@ Raumbild `raum/musik`, 1000 × 600
 | `ding/autogramm` | Autogrammkarte | 320, 85 | 160 × 170 |
 | `ding/grammophon` | Grammophon | 330, 228 | 200 × 290 |
 | `figur/lola` | Lola Lametta | 508, 143 | 204 × 400 |
-| `ding/fackel` | Bühnenfackel | 819, 4 | 84 × 166 |
+| `ding/fackel` | Bühnenfackel | 808, 4 | 84 × 166 |
 | `ding/koffer` | Koffer | 740, 330 | 235 × 205 |
 
 ## Kinderzimmer (1989)
@@ -133,7 +133,7 @@ Raumbild `raum/draussen`, 1200 × 600
 | `ding/stuhl` | Klappstuhl | 155, 325 | 145 × 135 |
 | `ding/findling` | Findling | 205, 210 | 315 × 200 |
 | `ding/mammut` | Herbert | 580, 180 | 420 × 320 |
-| `ding/ball` | Ball | 640, 495 | 70 × 60 |
+| `ding/ball` | Ball | 928, 456 | 66 × 48 |
 | `ding/loch` | Tortenform und Eisloch | 310, 400 | 260 × 85 |
 | `ding/eiswand` | Eis | 1010, 130 | 190 × 290 |
 | `ding/kraftfeld` | Unsichtbare Wand | 985, 90 | 60 × 430 |
