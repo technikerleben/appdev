@@ -92,7 +92,7 @@ export function tu(S, id, verb) {
   return z.out;
 }
 
-const DANEBEN = ['Das passt so gut zusammen wie ein Montag und gute Laune.', 'Interessante Idee. Nein.', 'Ich notiere: hat nicht funktioniert.', 'Das Haus knarrt. Es klingt wie ein Lachen.'];
+const DANEBEN = ['Passt nicht. Andersherum auch nicht.', 'Das müsste ich hinterher im Bericht erklären. Lieber nicht.', 'Ich notiere: hat nicht funktioniert.', 'Irgendwo im Haus kichert ein Kuckuck.'];
 
 export function gib(S, item, ziel) {
   const z = kontext(S), g = GIB[item]?.[ziel];
@@ -105,7 +105,7 @@ export function gib(S, item, ziel) {
 export function kombiniere(S, a, b) {
   const z = kontext(S), k = KOMBI[[a, b].sort().join('+')];
   S.zuege++;
-  if (hat(S, a) && hat(S, b) && k) k(S, z); else z.ich('Zusammen sind sie auch nicht klüger als einzeln.');
+  if (hat(S, a) && hat(S, b) && k) k(S, z); else z.ich('Die beiden Sachen gehören nicht zusammen.');
   return z.out;
 }
 
@@ -121,35 +121,35 @@ export const RAETSEL = {
     z => z.sag('nils', 'Falsch! Einbrecher sagen immer was Falsches.')),
   tapete: (S, n) => antwort(S, n === TAPETENBAHN,
     z => { S.f.tapete = true; z.bemerke('draussen').ton('riss').ich('Das Muster steht hier auf dem Kopf. Dahinter: eine Tür. Ohne Klinke, dafür mit Eisblumen.'); },
-    z => z.ich('Klingt massiv. Riecht nach Kleister. Muster sitzt.')),
+    z => z.ich('Klingt massiv, und das Muster stimmt. Hier ist nur Wand.')),
   ahnen: (S, r) => antwort(S, r.join() === AHNEN.join(),
-    z => { S.rahmen = [...r]; z.oeffne('labor').ich('Eine einzige Familie. Vater, Tochter, Sohn, Enkel, Urenkel, und keiner weiß vom anderen. Der letzte Rahmen bleibt leer. Die Tür daneben surrt.'); },
-    z => z.ich('Die Rahmen rutschen beleidigt ein Stück nach links. So stammt hier niemand von niemandem ab.')),
+    z => { S.rahmen = [...r]; z.oeffne('labor').ich('Das ist alles eine Familie: Vater, Tochter, Sohn, Enkel, Urenkel. Sie wohnen Tür an Tür und wissen nichts voneinander. Der letzte Rahmen bleibt leer. Die Tür daneben surrt.'); },
+    z => z.ich('Die Rahmen hängen sofort wieder schief. So stammt hier niemand von niemandem ab.')),
   kammer: (S, c) => antwort(S, c === KAMMERCODE,
-    z => z.weg('skizze_o').weg('skizze_u').oeffne('kammer', 'schloss').ich('Klick. Korks Kammer. Sie riecht nach Maschinenöl und unausgesprochenen Dingen.'),
+    z => z.weg('skizze_o').weg('skizze_u').oeffne('kammer', 'schloss').ich('Klick. Korks Kammer. Es riecht nach Maschinenöl und kaltem Kaffee.'),
     z => z.ich('Das Schloss rührt sich nicht.')),
   koffer: (S, c) => antwort(S, c === KOFFERCODE,
     z => { S.f.koffer = true; z.ton('schloss').nimm('brief').ich('Der fünfzehnte neunte. Montag. Der Koffer springt auf.')
       .sag('', 'Goldmark aus dem Kaiserreich, blank wie frisch geprägt. Ein Reisekleid, Schnitt fünfziger Jahre. Eine Kinderzeichnung: „Mama, Papa Horst und Uwe“. Und ein Brief: „Für Uwe“.', true)
-      .ich('Hier will jemand verreisen. Nicht an einen Ort. In einen Montag.'); },
+      .ich('Hier will jemand verreisen, und zwar in einen Montag.'); },
     z => z.ich('Die Rädchen drehen sich, sonst nichts.')),
   platte: (S, u) => antwort(S, u === 78,
     z => { S.f.lola_alibi = true; z.weg('platte').ton('dreizehn').sag('lola', '♪ Ich bin von Kopf bis Fuß auf Pause eingestellt … ♪')
       .sag('', 'Hinter dem Gesang schlägt eine Uhr. Dreizehnmal. Lola singt weiter, ohne Luft zu holen.', true)
-      .ich('Um dreizehn Uhr stand Lola am Aufnahmetrichter. Das nenne ich ein Alibi mit Refrain.'); },
-    z => z.ton('leier').sag('uwe', u === 33 ? 'Klingt wie ein Wal mit Liebeskummer. Zu langsam, Mann.' : 'Fast. Aber die Dame singt noch im Halbschlaf.')),
+      .ich('Um dreizehn Uhr stand Lola also am Aufnahmetrichter. Ein Alibi zum Auflegen hatte ich auch noch nie.'); },
+    z => z.ton('leier').sag('uwe', u === 33 ? 'Klingt wie unser Bulli am Berg. Zu langsam, Mann.' : 'Besser. Aber immer noch zu langsam, die Dame klingt ja wie ein Kerl.')),
   spiegel: (S, h) => antwort(S, h === 1,
     z => { S.f.ilvy_alibi = true; z.ich('Im Spiegel ist alles verkehrt herum. Die Uhr stand auf eins.')
       .sag('nils', 'Ja, und dann hat es dreizehnmal geschlagen! Tante Ilvy saß die ganze Zeit neben mir. Bruchrechnen.', true); },
-    z => z.ich('Moment. Das ist ein Spiegel. Spiegel lügen, aber zuverlässig.')),
+    z => z.ich('Moment. Das ist ein Spiegel, da steht die Uhr seitenverkehrt.')),
   probe: (S, n) => antwort(S, n === 'eis_d',
     z => { S.f.wasser = true; z.sag('ilvy', 'Treffer. Das Wasser aus dem Flur ist sechzehntausend Jahre alt. Und dieses Haar stammt von einem Mammut, nicht von einer Ziege.', true)
       .ich('Die Tatwaffe war ein Eisblock aus der Eiszeit. Sie ist einfach geschmolzen.'); },
     z => z.sag('ilvy', 'Nein. Die Linien passen nicht.')),
   buch: S => antwort(S, true, z => { S.f.flieger = true; z.weg('flieger');
-    z.sag('', '„Heute halte ich die Uhr an. Sie bekommt keinen Montag.“', true).ich('Kork wollte die Türen für immer schließen. Und eine „Sie“ wollte genau das verhindern.'); }),
+    z.sag('', '„Heute halte ich die Uhr an. Sie bekommt keinen Montag.“', true).ich('Kork wollte die Türen für immer schließen. Und irgendeine „Sie“ hatte etwas dagegen.'); }),
   idee: (S, i) => antwort(S, i === 'filter',
-    z => { S.f.idee = true; z.nimm('ideenbrief').sag('leopold', 'Kaffee durch Löschpapier! Das ist so dumm, dass es genial sein muss! Hier, nehmen Sie den letzten Brief meiner Muse. Ich habe ja jetzt Sie.'); },
+    z => { S.f.idee = true; z.nimm('ideenbrief').sag('leopold', 'Kaffee durch Löschpapier! Mein Vetter wird mich auslachen, und ich werde reich! Hier, nehmen Sie den letzten Brief meiner Muse. Ich habe ja jetzt Sie.'); },
     z => z.sag('leopold', 'Das hat mein Vetter längst im Salon stehen. Etwas NEUES, Fräulein!')),
 };
 

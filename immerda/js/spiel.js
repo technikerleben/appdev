@@ -189,7 +189,7 @@ function daneben(e) {
 const AKT = {
   zu: () => { const a = app.ansicht; schliesse(); if (a?.[0] === 'titel') titel(); zeichne(); },
   zeigen: () => { schliesse(); rolle.classList.add('zeigen'); setTimeout(() => rolle.classList.remove('zeigen'), 1800); },
-  karte: () => app.S.f.kork ? app.zeige('karte') : app.spiele([{ sag: ['jetzt', 'Ich habe noch keinen Plan. Also wörtlich. Vielleicht hat der Herr auf dem Boden einen.'] }]),
+  karte: () => app.S.f.kork ? app.zeige('karte') : app.spiele([{ sag: ['jetzt', 'Ich habe noch keinen Plan vom Haus. Vielleicht hat der Herr auf dem Boden einen.'] }]),
   buch: () => { ton('papier'); app.zeige('notizbuch'); }, verdacht: () => app.zeige('verdacht'), menue: () => app.zeige('menue'),
   links: () => rolle.scrollBy({ left: -rolle.clientWidth * .7, behavior: 'smooth' }), rechts: () => rolle.scrollBy({ left: rolle.clientWidth * .7, behavior: 'smooth' }),
   vollbild: () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); },
