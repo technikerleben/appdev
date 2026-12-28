@@ -139,6 +139,7 @@ const AKT = {
   karte: () => app.S.f.kork ? app.zeige('karte') : app.spiele([{ sag: ['jetzt', 'Ich habe noch keinen Plan. Also wörtlich. Vielleicht hat der Herr auf dem Boden einen.'] }]),
   buch: () => app.zeige('notizbuch'), verdacht: () => app.zeige('verdacht'), menue: () => app.zeige('menue'),
   links: () => rolle.scrollBy({ left: -rolle.clientWidth * .7, behavior: 'smooth' }), rechts: () => rolle.scrollBy({ left: rolle.clientWidth * .7, behavior: 'smooth' }),
+  vollbild: () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); },
   ablegen: () => { app.gewaehlt = null; zeichne(); },
   besehen: () => { const i = app.gewaehlt; app.gewaehlt = null; const z = L.kontext(app.S); SELBST[i] ? SELBST[i](app.S, z) : z.ich(DINGE[i][1]); app.spiele(z.out); },
 };
@@ -162,16 +163,20 @@ document.addEventListener('keydown', e => {
 blatt.addEventListener('cancel', e => { if (blatt.dataset.fest) e.preventDefault(); else { app.ansicht = null; setTimeout(zeichne); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !$('#spiel').hidden) app.speichern(); });
 
+// Vollbild gibt es nur, wo der Browser es erlaubt (nicht auf dem iPhone)
+const vollknopf = () => { const an = !!document.fullscreenElement, k = $('.voll'); k.hidden = !document.fullscreenEnabled; k.setAttribute('aria-label', an ? 'Vollbild beenden' : 'Vollbild'); k.classList.toggle('drin', an); const t = $('#titelvoll'); if (t) { t.hidden = !document.fullscreenEnabled; t.textContent = an ? 'Vollbild beenden' : 'Vollbild'; } };
+document.addEventListener('fullscreenchange', vollknopf);
+
 function titel() {
   const alt = L.lade(lies(KEY));
-  blatt.innerHTML = `<div id="titel">${haus()}<div class="kopfzeile"><h1>Kommissarin Jetzt <span>und das Haus Immerda</span></h1><p>Ein Haus, ein Verbrechen. In jedem Zimmer eine andere Zeit.</p></div><div class="tafel"><p>${schalter(opt.modus)}</p><p class="leise" id="modustext"></p><div class="reihe mitte">${alt ? '<button id="weiter">Weiterspielen</button>' : ''}<button id="neu" class="rot">${alt ? 'Von vorn beginnen' : 'Fall übernehmen'}</button></div></div></div>`;
+  blatt.innerHTML = `<div id="titel">${haus()}<div class="kopfzeile"><h1>Kommissarin Jetzt <span>und das Haus Immerda</span></h1><p>Ein Haus, ein Verbrechen. In jedem Zimmer eine andere Zeit.</p></div><div class="tafel"><p>${schalter(opt.modus)}</p><p class="leise" id="modustext"></p><div class="reihe mitte">${alt ? '<button id="weiter">Weiterspielen</button>' : ''}<button id="neu" class="rot">${alt ? 'Von vorn beginnen' : 'Fall übernehmen'}</button><button id="titelvoll" data-a="vollbild" hidden>Vollbild</button></div></div></div>`;
   blatt.dataset.fest = '1'; app.ansicht = null;
   if (!blatt.open) blatt.showModal();
   const text = () => { $('#modustext').textContent = opt.modus === 'schwer' ? 'Schwer: Schon der erste falsche Verdacht beendet den Fall.' : 'Leicht: Ein falscher Verdacht ist erlaubt, der zweite beendet den Fall.'; };
   if (alt) opt.modus = alt.modus;
   const setze = () => { text(); blatt.querySelectorAll('[data-modus]').forEach(b => b.setAttribute('aria-pressed', b.dataset.modus === opt.modus)); };
   blatt.querySelectorAll('[data-modus]').forEach(b => b.onclick = () => { opt.modus = b.dataset.modus; schreib(OPT, JSON.stringify(opt)); setze(); });
-  setze();
+  setze(); vollknopf();
   $('#neu').onclick = () => app.start(false);
   if (alt) $('#weiter').onclick = () => { app.S = alt; app.S.modus = opt.modus; app.start(true); };
 }
