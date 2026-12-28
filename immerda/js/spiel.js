@@ -4,7 +4,7 @@ import { SELBST } from './handlung.js';
 import { NAMEN, DINGE } from './texte.js';
 import { RAEUME, buehne } from './raeume.js';
 import { szene, kopf, icon, haus } from './kunst.js';
-import { ton, stelleTon } from './ton.js';
+import { ton, stelleTon, raumton, ladeToene } from './ton.js';
 import { ANSICHT, schalter, gross } from './ansichten.js';
 import { BILDER } from './bilder.js';
 import { introFilm } from './intro.js';
@@ -63,10 +63,11 @@ const app = {
   start(weiter) {
     app.vorbei = false;
     if (!weiter) { app.neu(); app.vorbei = false; app.flurX = RAEUME.flur.start + 150; }
-    $('#spiel').hidden = false; schliesse(); zeichne(true); vorladen();
+    $('#spiel').hidden = false; schliesse(); zeichne(true); vorladen(); ladeToene();
     if (!weiter) {
       app.speichern();
-      introFilm($('#intro-film'), opt.ton, weg => { if (weg) app.spiele([{ sag: ['jetzt', 'Vor der Standuhr liegt jemand auf dem Boden. Den sehe ich mir zuerst an.'] }]); }, () => app.spiele([
+      raumton(null);
+      introFilm($('#intro-film'), opt.ton, weg => { zeichne(); if (weg) app.spiele([{ sag: ['jetzt', 'Vor der Standuhr liegt jemand auf dem Boden. Den sehe ich mir zuerst an.'] }]); }, () => app.spiele([
       { sag: ['', 'Dienstagabend. Ein Anruf ohne Namen, eine Adresse: Haus Immerda. Die Haustür fällt hinter Ihnen ins Schloss.'] },
       { sag: ['jetzt', 'Jetzt. Kommissarin Henrike Jetzt. Ist hier jemand?'] },
       { sag: ['kuckuck', 'Kommt darauf an, wann.'] },
@@ -79,12 +80,12 @@ const app = {
     // Nur der vollständig gelöste Fall passt zum Film. Schon vor der
     // Wiedergabe den beendeten Spielstand löschen, auch bei Neuladen.
     app.vergiss();
-    schliesse();
+    schliesse(); raumton(null);
     finaleFilm($('#finale-film'), opt.ton,
       () => app.zeige('endeFilm'),
       () => app.zeige('ende', art));
   },
-  titel() { $('#spiel').hidden = true; titel(); },
+  titel() { $('#spiel').hidden = true; raumton(null); titel(); },
   // Nach dem Ende darf auch ein Neuladen den alten Stand nicht zurückholen
   vergiss() { app.vorbei = true; schreib(KEY, null); },
 };
@@ -116,6 +117,7 @@ function zeichne(neu) {
     rolle.scrollLeft = mitte * s - rolle.clientWidth / 2;
   } else rolle.scrollLeft = x;
   alterRaum = B;
+  if (!$('#spiel').hidden && !app.vorbei) raumton(S.raum);
   $('.umdrehen').hidden = S.raum !== 'flur';
   if (fokus && $('#rede').hidden && !blatt.open) rolle.querySelector(`[data-id="${fokus}"]`)?.focus({ preventScroll: true });
   $('#wahl').hidden = true;
@@ -188,7 +190,7 @@ const AKT = {
   zu: () => { const a = app.ansicht; schliesse(); if (a?.[0] === 'titel') titel(); zeichne(); },
   zeigen: () => { schliesse(); rolle.classList.add('zeigen'); setTimeout(() => rolle.classList.remove('zeigen'), 1800); },
   karte: () => app.S.f.kork ? app.zeige('karte') : app.spiele([{ sag: ['jetzt', 'Ich habe noch keinen Plan. Also wörtlich. Vielleicht hat der Herr auf dem Boden einen.'] }]),
-  buch: () => app.zeige('notizbuch'), verdacht: () => app.zeige('verdacht'), menue: () => app.zeige('menue'),
+  buch: () => { ton('papier'); app.zeige('notizbuch'); }, verdacht: () => app.zeige('verdacht'), menue: () => app.zeige('menue'),
   links: () => rolle.scrollBy({ left: -rolle.clientWidth * .7, behavior: 'smooth' }), rechts: () => rolle.scrollBy({ left: rolle.clientWidth * .7, behavior: 'smooth' }),
   vollbild: () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); },
   // Was eben links war, ist nach dem Umdrehen rechts
@@ -222,7 +224,7 @@ document.addEventListener('fullscreenchange', vollknopf);
 
 function titel() {
   const alt = L.lade(lies(KEY));
-  blatt.innerHTML = `<div id="titel">${haus()}<div class="kopfzeile"><h1>Kommissarin Jetzt <span>und das Haus Immerda</span></h1><p>Ein Haus, ein Verbrechen. In jedem Zimmer eine andere Zeit.</p></div><div class="tafel"><p>${schalter(opt.modus)}</p><p class="leise" id="modustext"></p><div class="reihe mitte">${alt ? '<button id="weiter">Weiterspielen</button>' : ''}<button id="neu" class="rot">${alt ? 'Von vorn beginnen' : 'Fall übernehmen'}</button><button id="titelvoll" data-a="vollbild" hidden>Vollbild</button></div></div></div>`;
+  blatt.innerHTML = `<div id="titel">${haus()}<div class="kopfzeile"><h1>Kommissarin Jetzt <span>und das Haus Immerda</span></h1><p>Ein Haus, ein Verbrechen. In jedem Zimmer eine andere Zeit.</p></div><div class="tafel"><p>${schalter(opt.modus)}</p><p class="leise" id="modustext"></p><div class="reihe mitte">${alt ? '<button id="weiter">Weiterspielen</button>' : ''}<button id="neu" class="rot">${alt ? 'Von vorn beginnen' : 'Fall übernehmen'}</button><button id="titelvoll" data-a="vollbild" hidden>Vollbild</button></div><p class="leise quelle">Geräusche: elevenlabs.io</p></div></div>`;
   blatt.dataset.fest = '1'; app.ansicht = null;
   if (!blatt.open) blatt.showModal();
   const text = () => { $('#modustext').textContent = opt.modus === 'schwer' ? 'Schwer: Schon der erste falsche Verdacht beendet den Fall.' : 'Leicht: Ein falscher Verdacht ist erlaubt, der zweite beendet den Fall.'; };
