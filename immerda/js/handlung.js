@@ -23,7 +23,7 @@ export const AKTION = {
     nehmen: (S, z) => { S.f.pfuetze = true; z.ich('Beweisbeutel sind für Flüssigkeiten ungeeignet. Mein Dienstwagen riecht heute noch nach dem letzten Versuch. Ich brauche ein Glas.'); } },
   kuckuck: { ansehen: (S, z) => z.ton('kuckuck').sag('kuckuck', 'Ich komme nur zur vollen Stunde raus. Ich habe nichts gesehen. Schreiben Sie das auf.'), tipp: (S, z) => z.zeig('tipps') },
   aufzug: {
-    ansehen: (S, z) => z.ton('aufzug').sag('', 'Ein alter Speiseaufzug. Der Schacht riecht nach Vanille. Auf dem Brett liegen Kaffeekrümel und ein Splitter Goldpapier.', true)
+    ansehen: (S, z) => z.ton('aufzug').sag('', 'Ein alter Speiseaufzug. Der Schacht riecht nach Vanille. Auf dem Brett liegen Kaffeekrümel.', true)
       .ich('Merkwürdig. Das Haus hat doch gar nicht so viele Stockwerke, wie dieses Seil lang ist.'),
     benutzen: mitfahren,
   },
@@ -31,7 +31,7 @@ export const AKTION = {
     ansehen(S, z) {
       const kueche = S.raum === 'kueche';
       z.ton('aufzug').sag('', kueche
-        ? 'Hinter der Durchreiche führt ein Seil nach oben und unten. Auf dem Brett liegt ein winziger Schnipsel Goldpapier.'
+        ? 'Hinter der Durchreiche führt ein Seil nach oben und unten.'
         : 'Ein alter Speiseaufzug. Auf dem Brett liegen Kaffeekrümel. Es riecht nach Vanille.', true);
       const neu = !S.f['durchreiche_' + S.raum];
       S.f['durchreiche_' + S.raum] = true;
