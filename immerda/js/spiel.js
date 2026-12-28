@@ -2,7 +2,7 @@
 import * as L from './logik.js';
 import { SELBST } from './handlung.js';
 import { NAMEN, DINGE } from './texte.js';
-import { RAEUME } from './raeume.js';
+import { RAEUME, buehne } from './raeume.js';
 import { szene, kopf, icon, haus } from './kunst.js';
 import { ton, stelleTon } from './ton.js';
 import { ANSICHT, schalter, gross } from './ansichten.js';
@@ -54,7 +54,9 @@ const app = {
   reise(r) { schliesse(); if (L.reise(app.S, r)) { app.gewaehlt = null; ton('tuer'); app.speichern(); zeichne(true); } },
   optionen(o) { opt = { ...opt, ...o }; if (o.modus) app.S.modus = o.modus; stelleTon(opt.ton); schreib(OPT, JSON.stringify(opt)); if (!$('#spiel').hidden) app.speichern(); },
   get opt() { return opt; },
-  neu() { app.S = L.neu(opt.modus); app.gewaehlt = null; app.warte = []; $('#rede').hidden = true; app.vorbei = true; schreib(KEY, null); },
+  // Stelle im Flur in den Pixeln von karte.webp
+  flurOrt() { const t = (app.flurX ?? 850) / RAEUME[buehne(app.S)].breite, x = 90 + (app.S.sued ? 1 - t : t) * 1330; return [x > 380 && x < 1110 ? (x < 748 ? 380 : 1110) : x, app.S.sued ? 672 : 615]; },
+  neu() { app.S = L.neu(opt.modus); app.flurX = alterRaum = undefined; app.gewaehlt = null; app.warte = []; $('#rede').hidden = true; app.vorbei = true; schreib(KEY, null); },
   start(weiter) {
     app.vorbei = false;
     if (!weiter) { app.neu(); app.vorbei = false; }
@@ -75,17 +77,21 @@ function schliesse() { if (blatt.open) blatt.close(); app.ansicht = null; }
 
 let alterRaum;
 function zeichne(neu) {
-  const S = app.S, R = RAEUME[S.raum], x = rolle.scrollLeft;
+  const S = app.S, B = buehne(S), R = RAEUME[B], x = rolle.scrollLeft;
   $('#ort').innerHTML = `${gross(L.ORTE[S.raum]).replace(/(zimmer|kammer)$/, '­$1')} <small>${L.JAHR[S.raum]}</small>`;
   const fokus = document.activeElement?.closest?.('.ding')?.dataset.id;
-  rolle.innerHTML = szene(S.raum, S, (id, name, art) => `<g class="ding" data-id="${id}" role="button" tabindex="0" aria-label="${esc(name)}">${art}</g>`);
+  rolle.innerHTML = szene(B, S, (id, name, art) => `<g class="ding" data-id="${id}" role="button" tabindex="0" aria-label="${esc(name)}">${art}</g>`);
   masse();
-  if (neu || alterRaum !== S.raum) {
-    const svg = $('#szene'), s = hoehe() / 600;
+  if (neu || alterRaum !== B) {
+    const s = hoehe() / 600;
+    // In den Flur tritt man vor der Tür, aus der man kommt
+    const tuer = alterRaum && !alterRaum.startsWith('flur') && R.dinge.find(d => d[0] === (alterRaum === 'draussen' ? 'tapete' : 't_' + alterRaum));
+    if (S.raum === 'flur' && tuer) app.flurX = tuer[2] + tuer[4] / 2;
     const mitte = S.raum === 'flur' ? (app.flurX ?? R.start + 150) : R.breite / 2;
     rolle.scrollLeft = mitte * s - rolle.clientWidth / 2;
   } else rolle.scrollLeft = x;
-  alterRaum = S.raum;
+  alterRaum = B;
+  $('.umdrehen').hidden = S.raum !== 'flur';
   if (fokus && $('#rede').hidden && !blatt.open) rolle.querySelector(`[data-id="${fokus}"]`)?.focus({ preventScroll: true });
   $('#wahl').hidden = true;
   if (app.gewaehlt && !L.hat(S, app.gewaehlt)) app.gewaehlt = null;
@@ -96,7 +102,7 @@ function zeichne(neu) {
 }
 // Im Hochformat wird die Bühne niedriger, damit mehr vom Raum zu sehen ist
 // und quer passt ein Raum, der nur knapp zu breit wäre, ganz ins Bild
-const hoehe = () => { const h = Math.min(rolle.clientHeight, rolle.clientWidth * 1.3), ganz = rolle.clientWidth * 600 / (RAEUME[app.S.raum].breite); return ganz < h && ganz > h * .8 ? ganz : h; };
+const hoehe = () => { const h = Math.min(rolle.clientHeight, rolle.clientWidth * 1.3), ganz = rolle.clientWidth * 600 / (RAEUME[buehne(app.S)].breite); return ganz < h && ganz > h * .8 ? ganz : h; };
 function masse() { const s = $('#szene'); if (s) { s.style.height = hoehe() + 'px'; s.style.width = hoehe() * s.dataset.breite / 600 + 'px'; } }
 function pfeile() {
   const m = rolle.scrollWidth - rolle.clientWidth;
@@ -140,6 +146,8 @@ const AKT = {
   buch: () => app.zeige('notizbuch'), verdacht: () => app.zeige('verdacht'), menue: () => app.zeige('menue'),
   links: () => rolle.scrollBy({ left: -rolle.clientWidth * .7, behavior: 'smooth' }), rechts: () => rolle.scrollBy({ left: rolle.clientWidth * .7, behavior: 'smooth' }),
   vollbild: () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' })).catch(() => {}); },
+  // Was eben links war, ist nach dem Umdrehen rechts
+  umdrehen: () => { const von = RAEUME[buehne(app.S)].breite, x = app.flurX ?? von / 2; L.umdrehen(app.S); app.flurX = (1 - x / von) * RAEUME[buehne(app.S)].breite; ton('klick'); app.speichern(); zeichne(true); $('#szene').classList.add('dreh'); },
   ablegen: () => { app.gewaehlt = null; zeichne(); },
   besehen: () => { const i = app.gewaehlt; app.gewaehlt = null; const z = L.kontext(app.S); SELBST[i] ? SELBST[i](app.S, z) : z.ich(DINGE[i][1]); app.spiele(z.out); },
 };

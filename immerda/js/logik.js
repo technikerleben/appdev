@@ -38,7 +38,7 @@ export const PERSONEN = { leopold: 'Leopold', lola: 'Lola Lametta', gerda: 'Gerd
 
 export function neu(modus = 'leicht') {
   return { v: 1, modus, raum: 'flur', inv: [], fotos: [], f: {}, orte: { flur: 'bekannt', kueche: 'umriss', herren: 'umriss', wohn: 'umriss' },
-    getroffen: [], gehoert: [], gefragt: [], notizen: [], tafel: {}, tipps: {}, fehler: 0, rahmen: [null, null, null, null, null], zuege: 0 };
+    getroffen: [], gehoert: [], gefragt: [], notizen: [], tafel: {}, tipps: {}, sued: false, fehler: 0, rahmen: [null, null, null, null, null], zuege: 0 };
 }
 
 export const hat = (S, i) => S.inv.includes(i);
@@ -66,8 +66,13 @@ export function kontext(S) {
   return z;
 }
 
+const SUED = ['kind', 'labor', 'kammer'];
+export function umdrehen(S) { S.sued = !S.sued; }
+
 const BEWOHNER = { kueche: 'gerda', herren: 'leopold', wohn: 'uwe', musik: 'lola', kind: 'nils', labor: 'ilvy' };
 function betritt(S, r) {
+  // Zurück im Flur steht man vor der Tür, aus der man kommt
+  if (r === 'flur' && S.raum !== 'flur') S.sued = SUED.includes(S.raum);
   S.raum = r; S.orte[r] = 'bekannt';
   const p = BEWOHNER[r];
   if (p && !S.getroffen.includes(p)) S.getroffen.push(p);

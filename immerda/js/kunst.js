@@ -94,7 +94,7 @@ const DING = {
   tapete: (b, h, S) => S.f.tapete ? kasten(38, -4, 160, h + 4, '#33233a', 10, 7, 6) + kasten(50, 12, 136, h - 12, '#a8dcf0', 10, 7) + [[80, 80], [140, 150], [100, 240], [150, 290]].map(([x, y]) => [0, 60, 120].map(a => { const c = Math.cos(a / 57.3) * 18, s = Math.sin(a / 57.3) * 18; return linie([[x - c, y - s], [x + c, y + s]], 4, '#fff', 0); }).join('')).join('') + (S.f.auf_draussen ? punkt(170, h * .55, 9, '#dff') + punkt(170, h * .55, 6, '#7ab') : punkt(170, h * .55, 5)) + form([[190, 10], [230, 40], [215, 170], [188, 150]], '#d9a441', 4)
     : [0, 1, 2, 3, 4].map(i => `<path d="M${i * 50} 0V${h}" stroke="#a8671f" stroke-width="2" opacity=".5"/>`).join('') + pf('M40 350q30 -16 60 0t60 0', 'none', 3, '#dff3ff') + pf('M70 335q30 -16 60 0t60 0', 'none', 3, '#dff3ff'),
   standuhr: (b, h, S) => form([[6, 120], [20, 40], [66, -10], [122, 34], [120, 122]], '#8c4f24') + kasten(22, 118, 86, 210, '#74401c', -8, 5) + kasten(4, 324, 122, 76, '#8c4f24', -6, 4) + oval(66, 72, 42, 42, '#fff1cf') + [...Array(13)].map((_, i) => punkt(66 + Math.sin(i / 13 * 6.283) * 33, 72 - Math.cos(i / 13 * 6.283) * 33, 2.5)).join('') + (S.f.u_zeiger ? linie([[66, 72], [84, 46]], 5) : '') + kasten(38, 142, 54, 160, '#2a2030', -4, 3) + (S.f.u_pendel ? `<g class="${S.f.uhr ? 'pendel' : ''}">${linie([[64, 146], [64, 250]], 5, '#f0c23c')}${oval(64, 262, 17, 17, '#f0c23c')}</g>` : '') + (S.f.u_schluessel ? punkt(88, 90, 6, '#c08a1c') : ''),
-  kork: (b, h) => `<g transform="translate(275 52) rotate(82) scale(.92)">${linie([[-16, 200], [-20, 280]], 22) + linie([[18, 200], [30, 276]], 22) + form([[-42, 50], [42, 48], [44, 206], [-44, 204]], '#5f7396') + linie([[-40, 66], [-58, 150]], 20) + linie([[-40, 66], [-58, 150]], 13, '#5f7396') + punkt(-58, 154, 9, HAUT) + KOPF.kork()}</g>` + kasten(30, 66, 60, 34, '#fff1cf', 6, 4, 3),
+  kork: (b, h, S) => `<g transform="translate(275 52) rotate(82) scale(.92)">${linie([[-16, 200], [-20, 280]], 22) + linie([[18, 200], [30, 276]], 22) + form([[-42, 50], [42, 48], [44, 206], [-44, 204]], '#5f7396') + linie([[-40, 66], [-58, 150]], 20) + linie([[-40, 66], [-58, 150]], 13, '#5f7396') + punkt(-58, 154, 9, HAUT) + KOPF.kork()}</g>` + (S.f.kork ? '' : kasten(30, 66, 60, 34, '#fff1cf', 6, 4, 3)),
   pfuetze: (b, h) => oval(b / 2, h / 2, b / 2, h / 2.6, '#8fd3ee', 4) + linie([[40, 26], [80, 20]], 4, '#fff') + linie([[70, 40], [90, 30], [120, 38]], 2.5, '#5b3a22'),
   ahnen: (b, h) => [0, 1, 2, 3, 4, 5].map(i => kasten((i % 3) * 72 + j(4), (i / 3 | 0) * 120 + j(8), 58, 92, '#e0b040', j(5), j(5), 4) + kasten((i % 3) * 72 + 11, (i / 3 | 0) * 120 + 14, 36, 64, '#5b4470', 0, 0, 3)).join(''),
   kalender: (b, h) => kasten(0, 0, b, h, '#fff', 4, 4) + kasten(0, 0, b, 26, '#e2453c', 4, 4) + wort(b / 2 + 2, 70, '14', 42) + wort(b / 2, 91, 'SONNTAG', 15, '#c8452e'),
@@ -168,7 +168,8 @@ const streifen = (b, f, w) => () => { let g = ''; for (let x = 0; x < b; x += w 
 const kreise = (b, f, w) => () => { let g = ''; for (let x = 0; x < b + w; x += w) for (let y = 0; y < 460; y += w) g += `<circle cx="${r(x + (y / w % 2) * w / 2 + j(8))}" cy="${r(y + j(8))}" r="${r(w * .28 + j(3))}" fill="${f}"/>`; return g; };
 const tisch = (x, y, b, f) => kasten(x, y, b, 20, f, 6, 4) + linie([[x + 20, y + 18], [x + 12, 500]], 13) + linie([[x + b - 20, y + 18], [x + b - 10, 500]], 13);
 const GRUND = {
-  flur: () => wand(2600, 6, '#e8a93a', '#6a4a86', () => streifen(2600, '#d9922a', 50)() + kreise(2600, '#f5c566', 100)()),
+  flur: () => wand(1700, 6, '#cfc2ae', '#5a2a44', streifen(1700, '#a89a8a', 50)),
+  flur2: () => wand(1300, -6, '#cfc2ae', '#5a2a44', streifen(1300, '#a89a8a', 50)),
   kueche: () => wand(1000, -10, '#a8dfd2', '#e9d9b5', kreise(1000, '#8fd0c1', 90)) + kasten(736, 338, 250, 150, '#fdf6e3', 4, 4) + tischkante(730, 332, 264, '#e2453c'),
   herren: () => wand(1000, 12, '#7a3038', '#7c4a26', streifen(1000, '#6a2530', 46)) + tisch(160, 366, 120, '#5d3a1c') + tisch(690, 366, 170, '#5d3a1c'),
   wohn: () => wand(1000, -12, '#e08a3c', '#8a5a2c', kreise(1000, '#c8582a', 120)) + tisch(165, 432, 250, '#6b4320') + tisch(680, 408, 210, '#6b4320') + form([[880, 240], [1010, 228], [1010, 250], [884, 260]], '#6b4320'),
@@ -201,10 +202,12 @@ const DAHINTER = { gerda: () => schatten(82, 366, 46), leopold: () => schatten(1
   t_wohn: () => `<path d="M34 38L176 24L170 160L184 340L24 340L28 160Z" fill="#160d1a"/>` };
 const AUFDRUCK = {
   kuckuck: () => linie([[75, 117], [75, 101]], 4) + linie([[75, 117], [85, 122]], 4),
-  standuhr: S => [...Array(13)].map((_, i) => punkt(102 + Math.sin(i / 13 * 6.283) * 34, 101 - Math.cos(i / 13 * 6.283) * 36, 2.6)).join('')
-    + (S.f.u_zeiger ? teil('icon/zeiger', 96, 65, 40, 41, 0, linie([[102, 101], [120, 74]], 5)) : '')
-    + (S.f.u_pendel ? `<g class="${S.f.uhr ? 'pendel' : ''}">${teil('icon/pendel', 82, 180, 52, 112, 0, linie([[107, 182], [107, 300]], 5))}</g>` : '')
-    + (S.f.u_schluessel ? teil('icon/schluessel', 132, 118, 40, 33) : ''),
+  // Mitte und Halbmesser des Zifferblatts, Schlüsselloch und Uhrkasten sind am Bild standuhr.webp gemessen
+  standuhr: S => [...Array(13)].map((_, i) => wort(r(104.3 + Math.sin(i / 13 * 6.283) * 33.5), r(110 - Math.cos(i / 13 * 6.283) * 35.5), i || 13, 11)).join('')
+    + (S.f.u_zeiger ? (BILDER['icon/zeiger'] ? `<image href="${BILDER['icon/zeiger']}" width="291" height="300" transform="translate(104.3 106.2) rotate(-44) scale(.08) translate(-31 -267)"/>` : linie([[104, 106], [104, 79]], 5)) : '') + punkt(104.3, 106.2, 2.4)
+    + (S.f.u_pendel ? `<clipPath id="uhrkasten"><path d="M79 185L107 178 138 182 134 215 130 255 136 300 141 350 66 350 69 270 74 215Z"/></clipPath><g clip-path="url(#uhrkasten)"><g class="${S.f.uhr ? 'pendel' : ''}">${teil('icon/pendel', 79, 172, 48, 96, 0, linie([[103, 178], [103, 262]], 5))}</g></g>` : '')
+    // Der Schlüssel steckt: Man schaut von vorn auf den Griff, der Schaft ist im Schloss
+    + (S.f.u_schluessel ? (BILDER['icon/schluessel'] ? `<clipPath id="griff"><path d="M0 0H300V118Q230 140 186 126L176 118H128L118 126Q70 140 0 118Z"/></clipPath><ellipse cx="156" cy="134" rx="8" ry="18" fill="${TUSCHE}" opacity=".45"/><g transform="translate(153.2 130.4) rotate(82) scale(.125) translate(-152 -84)"><image href="${BILDER['icon/schluessel']}" width="300" height="246" clip-path="url(#griff)"/></g>` : linie([[153, 114], [153, 147]], 9, '#c08a1c')) : ''),
   t_musik: () => `<g transform="rotate(-2 90 143)">` + form([[76, 140], [106, 140], [106, 156], [76, 156]], 'none', 2.5, 1) + [0, 1, 2, 3, 4].map(i => linie([[80 + i * 5.5, 144], [80 + i * 5.5, 152]], 2, TUSCHE, 0)).join('') + linie([[76, 138], [82, 130], [108, 130]], 2.5, TUSCHE, 1) + '</g>',
   t_kind: () => wort(97, 114, 'PAROLE?', 22, '#a8322a', -2) + form([[70, 338], [112, 336], [114, 352], [68, 353]], '#fff6e4', 1.5, 1),
   t_labor: () => wort(114, 74, '2061?', 23, '#5ff0d8', -7),
@@ -234,13 +237,16 @@ const AUFDRUCK = {
   schluesselbrett: S => S.f.schluessel ? '' : teil('icon/schluessel', 46, 40, 56, 46, 0, linie([[73, 44], [73, 92], [88, 92]], 8, '#b8714a')),
 };
 // Dinge, die je nach Spielstand ein anderes Bild zeigen
-const ZUSTAND = { mammut: S => S.f.mammut && BILDER['ding/mammut2'] ? 'mammut2' : 'mammut', halter: S => S.f.klinke && BILDER['ding/halter2'] ? 'halter2' : 'halter' };
-const SCHRIFT = { kind: () => wort(607, 118, 'HAUSARREST', 34, '#a8322a', 3) };
+const ZUSTAND = { kork: S => S.f.kork && BILDER['ding/kork2'] ? 'kork2' : 'kork', mammut: S => S.f.mammut && BILDER['ding/mammut2'] ? 'mammut2' : 'mammut', halter: S => S.f.klinke && BILDER['ding/halter2'] ? 'halter2' : 'halter' };
+// Die Schrift folgt dem gebogenen Spruchband
+const SCHRIFT = { kind: () => `<path id="band" d="M518 122C543 112 566 106 592 106C632 106 645 119 676 121C697 121.500 709 122 728 129" fill="none"/><text font-size="33" fill="#a8322a" font-family="Bangers" letter-spacing="2" text-anchor="middle"><textPath href="#band" startOffset="51.5%">HAUSARREST</textPath></text>` };
+// flur.webp ist 2600 breit und zeigt beide Wände nebeneinander
+const FLURBILD = { flur: 0, flur2: -1300 };
 
 export function szene(raum, S, knopf) {
   const R = RAEUME[raum], eigen = BILDER['raum/' + raum];
   saat = 4711 + raum.length * 97;
-  let g = eigen ? `<image href="${eigen}" width="${R.breite}" height="600" preserveAspectRatio="xMidYMid slice"/>${SCHRIFT[raum]?.() || ''}` : GRUND[raum](), ich = '';
+  let g = eigen ? `<image href="${eigen}" x="${FLURBILD[raum] ?? 0}" width="${raum in FLURBILD ? 2600 : R.breite}" height="600" preserveAspectRatio="xMidYMid slice"/>${SCHRIFT[raum]?.() || ''}` : GRUND[raum](), ich = '';
   if (R.ich && BILDER['figur/jetzt']) { const [x, y, b, h] = R.ich; ich = `<g class="ich" transform="translate(${x} ${y})"><ellipse cx="${b / 2}" cy="${h - 10}" rx="${b * .46}" ry="11" fill="${TUSCHE}" opacity=".3"/>${bild('figur/jetzt', b, h)}</g>`; }
   for (const [id, name, x, y, b, h, da] of R.dinge) {
     if (da && !da(S)) continue;

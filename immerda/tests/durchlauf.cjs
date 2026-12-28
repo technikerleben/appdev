@@ -19,7 +19,7 @@ const FENSTER = { desktop: { viewport: { width: 1280, height: 720 } }, hoch: { v
   const lesen = async () => { while (await p.locator('#rede').isVisible()) await p.click('#rede'); };
   const zu = async () => { if (await p.locator('#blatt[open] [data-a=zu]').count()) await p.click('#blatt [data-a=zu]'); };
   // Ding antippen; bei den Türen führt der erste sichtbare Punkt zum Ziel
-  const ding = async id => { const e = p.locator(`.ding[data-id="${id}"]`); await e.evaluate(n => { const r = n.querySelector('.feld').getBoundingClientRect(), s = document.querySelector('#rolle'); s.scrollLeft += r.left + r.width / 2 - s.clientWidth / 2; }); await p.waitForTimeout(60);
+  const ding = async id => { const e = p.locator(`.ding[data-id="${id}"]`); if (!await e.count() && (await S()).raum === 'flur') { await p.click('.umdrehen'); await p.evaluate(() => Promise.all(document.querySelector('#szene').getAnimations().map(x => x.finished))); } await e.evaluate(n => { const r = n.querySelector('.feld').getBoundingClientRect(), s = document.querySelector('#rolle'); s.scrollLeft += r.left + r.width / 2 - s.clientWidth / 2; }); await p.waitForTimeout(60);
     const pt = await e.evaluate(n => { const r = n.querySelector('.feld').getBoundingClientRect(); for (const [x, y] of [[.5, .5], [.5, .25], [.3, .7], [.7, .3], [.15, .15], [.85, .85], [.5, .8]]) { const X = r.left + r.width * x, Y = r.top + r.height * y; if (document.elementFromPoint(X, Y)?.closest('.ding') === n) return [X, Y]; } return null; });
     assert(pt, id + ' ist verdeckt'); await p.mouse.click(...pt); };
   const tu = async (id, verb) => { await ding(id); if (verb) await p.click(`#wahl [data-verb=${verb}]`); await lesen(); };

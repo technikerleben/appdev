@@ -10,7 +10,7 @@ Jedes Bild lässt sich einzeln tauschen. Was nicht eingetragen ist, bleibt Platz
 - **Schon auf dem Raumbild zu sehen?** Dann beim Ding `''` eintragen. Es bleibt anklickbar, wird aber nicht noch einmal gezeichnet. Was verschwinden oder sich verändern kann, braucht ein eigenes Bild oder bleibt Platzhalter.
 - **Nur für ein Zimmer?** Schlüssel mit dem Zimmer davor, zum Beispiel `kueche/t_flur`. Er gilt vor `ding/t_flur`.
 - **Flächen für Schrift** (Kalender, Zettel, Packungen) im Bild leer lassen. Das Spiel beschriftet sie (`AUFDRUCK` in `../js/kunst.js`).
-- **Zwei Zustände:** `ding/mammut2` zeigt Herbert, nachdem er aufgestanden ist, `ding/halter2` das Räucherstäbchen in der Kartoffel (`ZUSTAND` in `../js/kunst.js`).
+- **Zwei Zustände:** `ding/mammut2` zeigt Herbert, nachdem er aufgestanden ist, `ding/kork2` Kork ohne Hausplan, `ding/halter2` das Räucherstäbchen in der Kartoffel (`ZUSTAND` in `../js/kunst.js`).
 - **Zusammengesetzt:** Die Tapete besteht aus `teil/t_draussen` und `teil/tapete`, die Ahnenwand aus sechsmal `teil/rahmen`, die Skizzen aus `teil/skizze`.
 - **Kommissarin** heißt `figur/jetzt`. Sie steht in Zimmern mit einem Platz `ich` in `../js/raeume.js`.
 - **Köpfe** für Sprechblasen heißen `kopf/name` (Hochformat 3:4): jetzt, kuckuck, mammut, gerda, leopold, uwe, lola, nils, ilvy.
@@ -21,7 +21,7 @@ Jedes Bild lässt sich einzeln tauschen. Was nicht eingetragen ist, bleibt Platz
 
 ## Flur (keine Zeit)
 
-Raumbild `raum/flur`, 2600 × 600
+Raumbilder `raum/flur` und `raum/flur2`. Beide zeigen auf dieselbe Datei von 2600 × 600: links 1700 für die Nordwand, rechts 1300 für die Südwand (`FLURBILD` in `../js/kunst.js`). Die Südwand sieht man nach dem Umdrehen.
 
 | Schlüssel | Inhalt | Position | Größe |
 | --- | --- | --- | --- |
@@ -35,10 +35,10 @@ Raumbild `raum/flur`, 2600 × 600
 | `ding/kork` | Valentin Kork | 880, 458 | 330 × 123 |
 | `ding/pfuetze` | Pfütze | 1255, 502 | 190 × 68 |
 | `ding/t_musik` | Tür mit Klingelzügen | 1482, 107 | 196 × 363 |
-| `ding/t_kind` | Tür mit Aufklebern | 1742, 121 | 190 × 349 |
-| `ding/ahnen` | Sechs Bilderrahmen | 1958, 150 | 236 × 225 |
-| `ding/t_labor` | Tür ohne Griff | 2208, 101 | 206 × 369 |
-| `ding/t_kammer` | Kleine Tür | 2422, 215 | 163 × 255 |
+| `ding/t_kind` | Tür mit Aufklebern (Südwand) | 1035, 121 | 190 × 349 |
+| `ding/ahnen` | Sechs Bilderrahmen (Südwand) | 712, 150 | 236 × 225 |
+| `ding/t_labor` | Tür ohne Griff (Südwand) | 412, 101 | 206 × 369 |
+| `ding/t_kammer` | Kleine Tür (Südwand) | 95, 215 | 163 × 255 |
 
 ## Küche (Sonntag, 14.9.1958)
 

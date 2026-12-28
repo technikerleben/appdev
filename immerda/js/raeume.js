@@ -1,12 +1,15 @@
 // Wo in jedem Raum etwas steht. Maße in Bühnenpixeln, jede Bühne ist 600 hoch.
 // [Kennung, Name, x, y, Breite, Höhe, sichtbar?]
 export const RAEUME = {
-  flur: { breite: 2600, start: 900, dinge: [
+  // Der Flur hat zwei Seiten wie auf dem Hausplan. Wer sich umdreht, sieht die andere Wand, deshalb steht dort die Kammer links
+  flur: { breite: 1700, start: 900, dinge: [
     ['kuckuck', 'Kuckucksuhr', 42, 88, 142, 180], ['t_kueche', 'Tür mit Bullauge', 196, 123, 186, 347], ['aufzug', 'Speiseaufzug', 388, 235, 150, 120],
     ['t_herren', 'Eichentür', 546, 113, 208, 357], ['tapete', S => S.f.auf_draussen ? 'Tür nach Draußen' : S.f.tapete ? 'Tür ohne Klinke' : 'Tapete', 762, 99, 262, 371],
     ['standuhr', 'Standuhr', 1030, 72, 185, 408], ['t_wohn', 'Tür mit Perlenvorhang', 1236, 123, 204, 347], ['kork', 'Valentin Kork', 880, 458, 330, 123], ['pfuetze', 'Pfütze', 1255, 502, 190, 68],
-    ['t_musik', 'Tür mit Klingelzügen', 1482, 107, 196, 363], ['t_kind', 'Tür mit Aufklebern', 1742, 121, 190, 349],
-    ['ahnen', 'Sechs Bilderrahmen', 1958, 150, 236, 225], ['t_labor', 'Tür ohne Griff', 2208, 101, 206, 369], ['t_kammer', 'Kleine Tür', 2422, 215, 163, 255],
+    ['t_musik', 'Tür mit Klingelzügen', 1482, 107, 196, 363],
+  ] },
+  flur2: { breite: 1300, start: 500, dinge: [
+    ['t_kammer', 'Kleine Tür', 95, 215, 163, 255], ['t_labor', 'Tür ohne Griff', 412, 101, 206, 369], ['ahnen', 'Sechs Bilderrahmen', 712, 150, 236, 225], ['t_kind', 'Tür mit Aufklebern', 1035, 121, 190, 349],
   ] },
   // Nach den Raumbildern in bilder/ ausgerichtet. ich: Platz der Kommissarin, sobald ihr Bild eingetragen ist
   kueche: { breite: 1000, ich: [445, 222, 150, 362], dinge: [
@@ -42,3 +45,5 @@ export const RAEUME = {
     ['t_flur', 'Zum Flur', 10, 100, 150, 430], ['mantel', 'Mantel', 140, 175, 115, 275], ['tagebuch', 'Tagebuch', 285, 315, 150, 85], ['glocke', 'Dienstglocke', 636, 268, 84, 108, S => !S.f.glocke], ['schluesselbrett', 'Schlüsselbrett', 820, 98, 145, 112],
   ] },
 };
+// Welche Bühne gerade zu sehen ist
+export const buehne = S => S.raum === 'flur' && S.sued ? 'flur2' : S.raum;

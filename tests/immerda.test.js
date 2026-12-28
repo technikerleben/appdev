@@ -4,7 +4,7 @@ const lade = async () => {
   const [L, H, T, R, K, B] = await Promise.all(['logik', 'handlung', 'texte', 'raeume', 'kunst', 'bilder'].map(n => import(`../immerda/js/${n}.js`)));
   return { L, H, T, R, K, B };
 };
-const sicht = (R, S) => R.RAEUME[S.raum].dinge.filter(d => !d[6] || d[6](S)).map(d => d[0]);
+const sicht = (R, S) => R.RAEUME[R.buehne(S)].dinge.filter(d => !d[6] || d[6](S)).map(d => d[0]);
 
 // Spielt blind: probiert in zufälliger Reihenfolge alles, was sichtbar ist.
 // Richtige Rätseleingaben gibt es nur, wenn das Spiel die Nahaufnahme öffnet.
@@ -27,6 +27,7 @@ function spiele({ L, H, R, T }, saat) {
     if (z === 'gespraech') for (const t of T.GESPRAECH[wer].themen) if (!t.wenn || t.wenn(S)) { if (!S.gefragt.includes(t.id)) S.gefragt.push(t.id); if (t.id === 'l5') g('idee', 'filter'); }
   };
   for (let n = 0; n < 60000; n++) {
+    if (S.raum === 'flur' && !wuerfel(4)) L.umdrehen(S);
     const w = wuerfel(10), dinge = sicht(R, S), d = dinge[wuerfel(dinge.length)];
     if (w < 6) { const v = L.verben(d).filter(v => v !== 'tipp'); if (v.length) auf(L.tu(S, d, v[wuerfel(v.length)])); }
     else if (w < 8 && S.inv.length) auf(L.gib(S, S.inv[wuerfel(S.inv.length)], d));
@@ -84,6 +85,15 @@ test('Immerda: Karte verrät keine unbekannten Orte und führt nicht durch versc
   const { L } = await lade(), S = L.neu();
   assert.deepEqual(Object.keys(S.orte).sort(), ['flur', 'herren', 'kueche', 'wohn']);
   for (const r of ['musik', 'kind', 'draussen', 'labor', 'kammer']) assert.equal(L.reise(S, r), false);
+});
+
+test('Immerda: Der Flur hat zwei Seiten wie auf dem Hausplan', async () => {
+  const { L, R } = await lade(), S = L.neu(), tueren = () => R.RAEUME[R.buehne(S)].dinge.map(d => d[0]).filter(i => i.startsWith('t_') || i === 'tapete');
+  assert.deepEqual(tueren(), ['t_kueche', 't_herren', 'tapete', 't_wohn', 't_musik']);
+  L.umdrehen(S); assert.deepEqual(tueren(), ['t_kammer', 't_labor', 't_kind']);
+  assert.equal(L.lade(JSON.stringify(S)).sued, true);
+  L.reise(S, 'kueche'); L.reise(S, 'flur'); assert.equal(R.buehne(S), 'flur');
+  S.f.auf_labor = true; S.orte.labor = 'bekannt'; L.reise(S, 'labor'); L.reise(S, 'flur'); assert.equal(R.buehne(S), 'flur2');
 });
 
 test('Immerda: Buchchiffre, Parole und Texte passen zusammen', async () => {
