@@ -1,4 +1,4 @@
-"""Mix the independently generated Sound stems at the cue points.
+"""Mix the original atmosphere stem with the four full Piper voice lines.
 Usage: python mix_intro.py FX NARRATION HENRIKE KUCKUCK DISCOVERY OUT.wav
 """
 import sys, subprocess, numpy as np, wave
@@ -22,9 +22,11 @@ fx=read(FX)
 # gentle time-domain compressor, preserve the stereo panorama
 fx=np.tanh(fx*7)*.30
 add(fade(fx,.3),0)
-for p,pos,a,b in [(NARR,.85,0,7.0),(HEN,14.9,0,5.25),(BIRD,21.4,0,3.55),(END,33.3,1.95,6.35)]:
-    speech=read(p)[round(a*SR):round(b*SR)]
-    add(fade(normalize(speech,.62)),pos)
+for p,pos,until in [(NARR,.95,7.65),(HEN,15.0,20.1),(BIRD,21.65,25.1),(END,33.55,38.85)]:
+    speech=read(p)
+    if len(speech)/SR > until-pos:
+        raise ValueError(f'Voice line {p} does not fit its subtitle cue; adjust synthesis speed.')
+    add(fade(normalize(speech,.62),.025),pos)
 # Avoid clipping while retaining the natural gaps in the dialogue.
 mix*=min(1,.95/max(.001,float(np.abs(mix).max())))
 with wave.open(OUT,'wb') as w:

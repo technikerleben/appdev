@@ -16,13 +16,10 @@ args=parser.parse_args()
 house=Image.open(ROOT/'../bilder/startbild.webp').convert('RGB')
 stage=Image.open(ROOT/'stage.png').convert('RGB')
 detective=Image.open(ROOT/'../bilder/jetzt.webp').convert('RGBA')
-fontpath='/usr/share/fonts/truetype/artifacts/caveat/Caveat-Regular.ttf'
-# A clear hand-lettered game-like caption, with portable fallback.
-fontpath=Path(fontpath)
-if not fontpath.exists():
-    fontpath=Path('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf')
-font=ImageFont.truetype(str(fontpath),44)
-label=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',20)
+# Bundled, licensed handwriting face: readable at mobile game scale.
+fontpath=ROOT/'../fonts/caveat-bold.ttf'
+font=ImageFont.truetype(str(fontpath),56)
+label=ImageFont.truetype(str(fontpath),29)
 def clamp(v,a,b):return max(a,min(b,v))
 def smooth(x):x=clamp(x,0,1);return x*x*(3-2*x)
 def lerp(a,b,t):return a+(b-a)*t
@@ -37,14 +34,17 @@ def hall(x,y,h):return cam(stage,2*x,2*y,2*h)
 def caption(f,who,lines,where='top',alpha=1):
     if alpha<=0:return f
     d=ImageDraw.Draw(f); maxw=max(d.textlength(s,font=font) for s in lines)
-    w=int(max(maxw+92,300)); h=51+len(lines)*50
+    w=int(max(maxw+92,320)); h=53+len(lines)*57
     x=(WIDTH-w)//2;y=45 if where=='top' else HEIGHT-h-45
     overlay=Image.new('RGBA',(w+24,h+24)); dr=ImageDraw.Draw(overlay)
-    pts=[(8,10),(w+3,4),(w+9,h+5),(13,h+9)]
-    dr.polygon([(a+4,b+5) for a,b in pts],fill=(20,15,23,125))
-    dr.polygon(pts,fill=(245,235,213,250),outline=(93,66,79,255),width=2)
-    dr.text((35,19),who,font=label,fill=(106,49,62,255))
-    for j,s in enumerate(lines):dr.text((35,42+j*50),s,font=font,fill=(34,27,40,255),stroke_width=0)
+    # A cut paper strip, with a second cardstock layer and a softly offset shadow.
+    pts=[(10,12),(w*.30,5),(w*.70,8),(w+3,4),(w+9,h*.44),(w+2,h+6),(w*.55,h+4),(13,h+10),(7,h*.46)]
+    dr.polygon([(a+5,b+6) for a,b in pts],fill=(20,15,23,125))
+    dr.polygon([(a+1,b+3) for a,b in pts],fill=(178,146,125,255))
+    dr.polygon(pts,fill=(245,235,213,255),outline=(93,66,79,255),width=2)
+    dr.text((35,12),who,font=label,fill=(106,49,62,255),anchor='lt')
+    for j,s in enumerate(lines):
+        dr.text((35,44+j*57),s,font=font,fill=(34,27,40,255),anchor='lt')
     if alpha<1:overlay.putalpha(overlay.getchannel('A').point(lambda v:round(v*alpha)))
     f.paste(overlay,(x,y),overlay);return f
 def sprite(f,coords,x,foot,h,t,walking=True):
