@@ -42,17 +42,17 @@ Raumbild `raum/kueche`, 1000 × 600
 
 | Schlüssel | Inhalt | Position | Größe |
 | --- | --- | --- | --- |
-| `ding/t_flur` | Zum Flur | 34, 100 | 155 × 485 |
-| `ding/kalender` | Kalender | 196, 220 | 56 × 102 |
-| `ding/kuehl` | Kühlschrank | 206, 346 | 124 × 196 |
-| `ding/hochzeit` | Hochzeitsfoto | 280, 172 | 90 × 122 |
-| `ding/haken` | Haken | 386, 221 | 122 × 92 |
-| `ding/herd` | Topf auf dem Herd | 366, 322 | 134 × 218 |
-| `figur/gerda` | Gerda | 616, 170 | 145 × 370 |
-| `ding/muehle` | Kaffeemühle | 890, 332 | 80 × 100 |
-| `ding/pudding` | Puddingpackung | 763, 318 | 46 × 66 |
-| `ding/glas` | Puddingglas | 824, 345 | 55 × 70 |
-| `ding/zettel` | Einkaufszettel | 884, 428 | 54 × 50 |
+| `ding/t_flur` | Zum Flur | 10, 80 | 150 × 455 |
+| `ding/kalender` | Kalender | 162, 103 | 90 × 118 |
+| `ding/kuehl` | Kühlschrank | 140, 248 | 135 × 262 |
+| `ding/hochzeit` | Hochzeitsfoto | 258, 83 | 130 × 142 |
+| `ding/haken` | Haken | 398, 122 | 145 × 135 |
+| `ding/herd` | Topf auf dem Herd | 278, 262 | 170 × 260 |
+| `figur/gerda` | Gerda | 594, 170 | 145 × 370 |
+| `ding/muehle` | Kaffeemühle | 895, 262 | 80 × 100 |
+| `ding/pudding` | Puddingpackung | 757, 277 | 60 × 66 |
+| `ding/glas` | Puddingglas | 830, 280 | 55 × 70 |
+| `ding/zettel` | Einkaufszettel | 880, 378 | 78 × 90 |
 
 ## Herrenzimmer (1893)
 
@@ -60,14 +60,14 @@ Raumbild `raum/herren`, 1000 × 600
 
 | Schlüssel | Inhalt | Position | Größe |
 | --- | --- | --- | --- |
-| `ding/t_flur` | Zum Flur | 20, 140 | 130 × 340 |
-| `ding/visite` | Visitenkarten | 165, 380 | 85 × 60 |
-| `ding/spieluhr` | Spieluhr | 170, 270 | 100 × 100 |
-| `ding/kamin` | Kamin mit Findling | 290, 200 | 220 × 290 |
-| `figur/leopold` | Leopold | 510, 160 | 190 × 380 |
-| `ding/post` | Briefe und Brieföffner | 700, 310 | 120 × 60 |
-| `ding/bauplan` | Bauplan | 720, 380 | 130 × 80 |
-| `ding/eisschrank` | Eisschrank | 860, 250 | 120 × 240 |
+| `ding/t_flur` | Zum Flur | 10, 75 | 150 × 460 |
+| `ding/visite` | Visitenkarten | 136, 345 | 128 × 45 |
+| `ding/spieluhr` | Spieluhr | 158, 285 | 92 × 62 |
+| `ding/kamin` | Kamin mit Findling | 240, 140 | 275 × 370 |
+| `figur/leopold` | Leopold | 495, 165 | 170 × 390 |
+| `ding/post` | Briefe und Brieföffner | 655, 285 | 100 × 52 |
+| `ding/bauplan` | Bauplan | 705, 338 | 90 × 108 |
+| `ding/eisschrank` | Eisschrank | 810, 85 | 170 × 450 |
 
 ## Wohnzimmer (1977)
 
@@ -75,20 +75,20 @@ Raumbild `raum/wohn`, 1000 × 600
 
 | Schlüssel | Inhalt | Position | Größe |
 | --- | --- | --- | --- |
-| `ding/t_flur` | Zum Flur | 20, 150 | 130 × 330 |
-| `ding/kleiderleine` | Wäscheleine | 190, 60 | 330 × 100 |
-| `ding/plattenspieler` | Plattenspieler | 170, 330 | 150 × 110 |
-| `ding/pass` | Ausweis | 335, 400 | 70 × 50 |
-| `figur/uwe` | Uwe | 480, 160 | 180 × 380 |
-| `ding/halter` | Räucherstäbchen | 690, 310 | 80 × 100 |
-| `ding/muesli` | Kommunenmüsli | 790, 310 | 80 × 100 |
-| `ding/katze1` | Katze | 545, 85 | 60 × 45 |
-| `ding/katze2` | Katze | 920, 180 | 60 × 50 |
-| `ding/katze3` | Katze | 180, 285 | 65 × 48 |
-| `ding/katze4` | Katze | 395, 500 | 70 × 50 |
-| `ding/katze5` | Katze | 880, 510 | 75 × 55 |
-| `ding/katze6` | Katze | 420, 225 | 50 × 45 |
-| `ding/katze7` | Katze | 710, 480 | 55 × 45 |
+| `ding/t_flur` | Zum Flur | 15, 75 | 155 × 455 |
+| `ding/kleiderleine` | Wäscheleine | 170, 65 | 585 × 165 |
+| `ding/plattenspieler` | Plattenspieler | 175, 230 | 170 × 145 |
+| `ding/pass` | Ausweis | 355, 325 | 60 × 42 |
+| `figur/uwe` | Uwe | 440, 165 | 165 × 390 |
+| `ding/halter` | Räucherstäbchen | 610, 300 | 80 × 100 |
+| `ding/muesli` | Kommunenmüsli | 725, 293 | 78 × 110 |
+| `ding/katze1` | Katze | 800, 112 | 60 × 45 |
+| `ding/katze2` | Katze | 895, 102 | 60 × 50 |
+| `ding/katze3` | Katze | 195, 522 | 65 × 48 |
+| `ding/katze4` | Katze | 330, 545 | 70 × 50 |
+| `ding/katze5` | Katze | 865, 378 | 75 × 55 |
+| `ding/katze6` | Katze | 650, 455 | 50 × 45 |
+| `ding/katze7` | Katze | 938, 540 | 55 × 45 |
 
 ## Musikzimmer (1926)
 
@@ -96,14 +96,14 @@ Raumbild `raum/musik`, 1000 × 600
 
 | Schlüssel | Inhalt | Position | Größe |
 | --- | --- | --- | --- |
-| `ding/t_flur` | Zum Flur | 20, 150 | 130 × 330 |
-| `ding/triangel` | Triangel | 180, 130 | 90 × 90 |
-| `ding/zauberkasten` | Verschwindekabinett | 170, 240 | 150 × 260 |
-| `ding/autogramm` | Autogrammkarte | 350, 170 | 75 × 95 |
-| `ding/grammophon` | Grammophon | 350, 290 | 150 × 190 |
-| `figur/lola` | Lola Lametta | 530, 150 | 180 × 390 |
-| `ding/fackel` | Bühnenfackel | 735, 170 | 60 × 170 |
-| `ding/koffer` | Koffer | 790, 400 | 170 × 120 |
+| `ding/t_flur` | Zum Flur | 10, 100 | 155 × 430 |
+| `ding/triangel` | Triangel | 183, 75 | 72 × 92 |
+| `ding/zauberkasten` | Verschwindekabinett | 165, 178 | 158 × 345 |
+| `ding/autogramm` | Autogrammkarte | 320, 85 | 160 × 170 |
+| `ding/grammophon` | Grammophon | 330, 228 | 200 × 290 |
+| `figur/lola` | Lola Lametta | 520, 145 | 180 × 390 |
+| `ding/fackel` | Bühnenfackel | 810, 0 | 60 × 165 |
+| `ding/koffer` | Koffer | 740, 330 | 235 × 205 |
 
 ## Kinderzimmer (1989)
 
@@ -111,13 +111,13 @@ Raumbild `raum/kind`, 1000 × 600
 
 | Schlüssel | Inhalt | Position | Größe |
 | --- | --- | --- | --- |
-| `ding/t_flur` | Zum Flur | 20, 160 | 130 × 320 |
-| `ding/flieger` | Papierflieger | 190, 90 | 120 × 60 |
-| `ding/klassenfoto` | Klassenfoto | 340, 130 | 120 × 90 |
-| `ding/computer` | Heimcomputer | 330, 290 | 150 × 130 |
-| `figur/nils` | Nils | 540, 260 | 150 × 280 |
-| `ding/lexikon` | Lexikon der Erfindungen | 720, 350 | 120 × 80 |
-| `ding/sofortbild` | Sofortbild | 860, 240 | 90 × 100 |
+| `ding/t_flur` | Zum Flur | 10, 80 | 145 × 455 |
+| `ding/flieger` | Papierflieger | 148, 108 | 120 × 60 |
+| `ding/klassenfoto` | Klassenfoto | 290, 78 | 175 × 170 |
+| `ding/computer` | Heimcomputer | 300, 262 | 200 × 140 |
+| `figur/nils` | Nils | 478, 265 | 150 × 290 |
+| `ding/lexikon` | Lexikon der Erfindungen | 615, 335 | 120 × 72 |
+| `ding/sofortbild` | Sofortbild | 838, 112 | 90 × 100 |
 
 ## Draußen (vor 16.000 Jahren)
 
@@ -125,14 +125,14 @@ Raumbild `raum/draussen`, 1200 × 600
 
 | Schlüssel | Inhalt | Position | Größe |
 | --- | --- | --- | --- |
-| `ding/t_flur` | Tür zum Flur | 60, 130 | 140 × 350 |
-| `ding/stuhl` | Klappstuhl | 230, 380 | 110 × 130 |
-| `ding/findling` | Findling | 370, 320 | 190 × 170 |
-| `ding/mammut` | Herbert | 590, 130 | 340 × 370 |
-| `ding/ball` | Ball | 640, 490 | 70 × 60 |
-| `ding/loch` | Tortenform und Eisloch | 390, 510 | 190 × 75 |
-| `ding/eiswand` | Eis | 960, 300 | 110 × 200 |
-| `ding/kraftfeld` | Unsichtbare Wand | 1090, 80 | 90 × 430 |
+| `ding/t_flur` | Tür zum Flur | 15, 140 | 165 × 320 |
+| `ding/stuhl` | Klappstuhl | 155, 325 | 145 × 135 |
+| `ding/findling` | Findling | 205, 210 | 315 × 200 |
+| `ding/mammut` | Herbert | 610, 130 | 340 × 370 |
+| `ding/ball` | Ball | 660, 490 | 70 × 60 |
+| `ding/loch` | Tortenform und Eisloch | 310, 400 | 260 × 85 |
+| `ding/eiswand` | Eis | 1010, 130 | 190 × 290 |
+| `ding/kraftfeld` | Unsichtbare Wand | 945, 90 | 60 × 430 |
 
 ## Labor (2061)
 
@@ -140,12 +140,12 @@ Raumbild `raum/labor`, 1000 × 600
 
 | Schlüssel | Inhalt | Position | Größe |
 | --- | --- | --- | --- |
-| `ding/t_flur` | Zum Flur | 20, 140 | 130 × 340 |
-| `ding/fenster` | Fenster | 180, 90 | 210 × 150 |
-| `ding/bohrkerne` | Eisbohrkerne | 180, 290 | 150 × 200 |
-| `ding/geraet` | Wasservergleicher | 360, 270 | 180 × 220 |
-| `figur/ilvy` | Dr. Ilvy | 580, 160 | 170 × 380 |
-| `ding/leerbild` | Foto | 810, 280 | 90 × 100 |
+| `ding/t_flur` | Zum Flur | 15, 95 | 155 × 430 |
+| `ding/fenster` | Fenster | 150, 90 | 230 × 200 |
+| `ding/bohrkerne` | Eisbohrkerne | 145, 312 | 188 × 185 |
+| `ding/geraet` | Wasservergleicher | 340, 150 | 245 × 345 |
+| `figur/ilvy` | Dr. Ilvy | 585, 165 | 170 × 390 |
+| `ding/leerbild` | Foto | 830, 180 | 150 × 165 |
 
 ## Hausmeisterkammer (keine Zeit)
 
@@ -153,10 +153,10 @@ Raumbild `raum/kammer`, 1000 × 600
 
 | Schlüssel | Inhalt | Position | Größe |
 | --- | --- | --- | --- |
-| `ding/t_flur` | Zum Flur | 20, 180 | 130 × 300 |
-| `ding/mantel` | Mantel | 190, 150 | 130 × 300 |
-| `ding/tagebuch` | Tagebuch | 400, 340 | 150 × 80 |
-| `ding/glocke` | Dienstglocke | 610, 300 | 100 × 110 |
-| `ding/schluesselbrett` | Schlüsselbrett | 760, 160 | 150 × 120 |
+| `ding/t_flur` | Zum Flur | 10, 100 | 150 × 430 |
+| `ding/mantel` | Mantel | 140, 175 | 115 × 275 |
+| `ding/tagebuch` | Tagebuch | 285, 315 | 150 × 85 |
+| `ding/glocke` | Dienstglocke | 630, 278 | 100 × 110 |
+| `ding/schluesselbrett` | Schlüsselbrett | 820, 98 | 145 × 112 |
 
 `ding/t_flur` gilt für alle Zimmer zugleich.

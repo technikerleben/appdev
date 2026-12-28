@@ -184,17 +184,34 @@ const FIGUREN = ['gerda', 'leopold', 'uwe', 'lola', 'nils', 'ilvy'];
 const bild = (k, b, h) => BILDER[k] ? `<image href="${BILDER[k]}" width="${b}" height="${h}" preserveAspectRatio="xMidYMax meet"/>` : '';
 
 // Was das Spiel selbst auf fertige Raumbilder zeichnet: Schrift und alles, was sich ändert
+const mitte = (x, y, zeichen, teil, h) => `<svg x="${x}" y="${y}" width="110" height="${h}" viewBox="0 ${teil === 'oben' ? 0 : 22} 104 22" opacity=".8">${ziffern(teil, zeichen)}</svg>`;
 const AUFDRUCK = {
-  kalender: () => wort(29, 74, '14', 27, TUSCHE, 3) + wort(30, 88, 'SONNTAG', 10, '#a8322a', 3),
-  pudding: () => wort(17, 40, 'PUD-', 10, '#a8322a') + wort(17, 50, 'DING', 10, '#a8322a'),
-  zettel: () => ['Milch', 'Mehl', 'Mut'].map((t, i) => wort(26, 21 + i * 10, t, 10, '#345', 2)).join(''),
-  haken: S => S.f.handschuh ? (BILDER['icon/handschuh'] ? `<image href="${BILDER['icon/handschuh']}" x="68" y="20" width="49" height="70"/>` : handschuh(90, 20)) : '',
+  kalender: () => wort(45, 72, '14', 34, TUSCHE, 2) + wort(45, 92, 'SONNTAG', 15, '#a8322a', 2),
+  pudding: () => wort(31, 36, 'PUD-', 15, '#a8322a') + wort(31, 51, 'DING', 15, '#a8322a'),
+  zettel: () => ['Milch', 'Mehl', 'Mut'].map((t, i) => wort(39, 34 + i * 17, t, 17, '#345', 7)).join(''),
+  haken: S => S.f.handschuh ? (BILDER['icon/handschuh'] ? `<image href="${BILDER['icon/handschuh']}" x="69" y="35" width="61" height="100"/>` : handschuh(107, 40)) : '',
+  spieluhr: S => S.f.kurbel_drin ? linie([[84, 36], [102, 36], [102, 14]], 6, '#4a4552') : '',
+  kamin: () => mitte(82, 72, '#2b2433', 'unten', 24),
+  post: S => S.f.zeiger ? '' : linie([[28, 44], [92, 4]], 7, '#8a5a44') + linie([[28, 44], [8, 56]], 11, '#4a4552'),
+  eisschrank: () => wort(84, 53, 'EIS', 30, '#3f5f7a', -3),
+  plattenspieler: S => S.f.platte_auf ? `<ellipse cx="80" cy="92" rx="44" ry="12" fill="#1b1b22"/><ellipse cx="80" cy="92" rx="13" ry="4" fill="#b23a2e"/>` : '',
+  muesli: () => wort(31, 66, 'MÜSLI', 18, '#5a7a3a', -3),
+  triangel: S => S.f.stab ? '' : linie([[52, 34], [76, 86]], 5, '#9aa0a8'),
+  grammophon: S => S.f.platte ? '' : `<ellipse cx="80" cy="129" rx="46" ry="9" fill="#1b1b22"/><ellipse cx="80" cy="129" rx="13" ry="3" fill="#b23a2e"/>`,
+  koffer: () => wort(184, 98, 'MONTAG', 13, '#a8322a', 68),
+  computer: () => wort(80, 45, 'LOAD …', 15, '#9fc4ff', -2),
+  lexikon: () => wort(56, 62, 'A bis Zisch', 12, '#f3dfc8', 1),
+  findling: () => mitte(135, 138, '#2b2433', 'oben', 26),
+  loch: S => S.f.handschuh_da || !BILDER['icon/handschuh'] ? '' : `<image href="${BILDER['icon/handschuh']}" x="196" y="4" width="34" height="50" transform="rotate(38 213 30)"/>`,
+  geraet: () => pf('M62 165l16 -22 14 30 14 -40 16 42 14 -20 20 10', 'none', 4, '#5ff0d8'),
+  schluesselbrett: S => S.f.schluessel ? '' : linie([[73, 44], [73, 92], [88, 92]], 8, '#b8714a') + `<circle cx="73" cy="46" r="11" fill="none" stroke="#b8714a" stroke-width="7"/>`,
 };
+const SCHRIFT = { kind: () => wort(607, 118, 'HAUSARREST', 34, '#a8322a', 3) };
 
 export function szene(raum, S, knopf) {
   const R = RAEUME[raum], eigen = BILDER['raum/' + raum];
   saat = 4711 + raum.length * 97;
-  let g = eigen ? `<image href="${eigen}" width="${R.breite}" height="600" preserveAspectRatio="xMidYMid slice"/>` : GRUND[raum](), ich = '';
+  let g = eigen ? `<image href="${eigen}" width="${R.breite}" height="600" preserveAspectRatio="xMidYMid slice"/>${SCHRIFT[raum]?.() || ''}` : GRUND[raum](), ich = '';
   if (R.ich && BILDER['figur/jetzt']) { const [x, y, b, h] = R.ich; ich = `<g class="ich" transform="translate(${x} ${y})"><ellipse cx="${b / 2}" cy="${h - 10}" rx="${b * .46}" ry="11" fill="${TUSCHE}" opacity=".3"/>${bild('figur/jetzt', b, h)}</g>`; }
   for (const [id, name, x, y, b, h, da] of R.dinge) {
     if (da && !da(S)) continue;
