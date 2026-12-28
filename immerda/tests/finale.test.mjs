@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { finaleFilm, ladeFinale } from '../js/finale.js';
 import { ANSICHT } from '../js/ansichten.js';
-import { neu } from '../js/logik.js';
+import { neu, lade, beschuldige } from '../js/logik.js';
 
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const ausDatei = async url => new Response(await readFile(url));
@@ -88,7 +88,7 @@ test('Lade- und Dekodierfehler zeigen den ursprünglichen Schlusstext', async ()
   assert.equal(x.calls.at(-1),'ersatz');
 });
 
-test('Filmabschluss bleibt knapp, alte Enden und optionale Schlussgeschichte bleiben erhalten', () => {
+test('Nur der Filmabschluss bietet die optionale Schlussgeschichte an', () => {
   const app = { S: neu(), vergiss() {} };
   const film = ANSICHT.endeFilm(app);
   assert.equal(film.titel, 'Montag');
@@ -96,5 +96,55 @@ test('Filmabschluss bleibt knapp, alte Enden und optionale Schlussgeschichte ble
   assert.match(film.html, /Neuer Anfang/);
   for (const art of ['geloest','glueck','daneben','nils','verloren','bestes']) {
     assert.doesNotMatch(ANSICHT.ende(app,art).html, /<details/);
+  }
+});
+
+test('Gerda zu früh erkannt: weiterspielen, neu laden und den Fall später abschließen', () => {
+  for (const modus of ['leicht', 'schwer']) {
+    const S = neu(modus);
+    S.raum = 'kueche';
+    S.getroffen.push('gerda');
+    S.inv.push('glas');
+    S.notizen.push({ text: 'Der Herd ist an.' });
+    if (modus === 'leicht') beschuldige(S, 'uwe');
+    let gespeichert, ansicht, geschlossen = false, gezeichnet = false;
+    const app = {
+      S, kopf: () => '', ton() {},
+      speichern() { gespeichert = JSON.stringify(this.S); },
+      vergiss() { gespeichert = null; },
+      ende(art) { ansicht = ANSICHT.ende(this, art); },
+      schliesse() { geschlossen = true; },
+      zeichne() { gezeichnet = true; },
+    };
+    for (const [flags, hinweis] of [
+      [{}, /Sammeln Sie alle drei Beweise/],
+      [{ uhr: true }, /Standuhr läuft schon/],
+      [{ uhr: false, gelaeutet: true, wasser: true, handschuh: true, koffer: true, flieger: true }, /Alle drei Beweise liegen vor/],
+    ]) {
+      Object.assign(app.S.f, flags);
+      const vorher = structuredClone(app.S);
+      const knopf = { '#nein': {}, '#ja': {}, '#fort': {} };
+      const dialog = { querySelector: id => knopf[id] };
+      ANSICHT.verdacht(app, 'gerda').an(dialog);
+      knopf['#ja'].onclick();
+      assert.equal(ansicht.fest, false);
+      assert.match(ansicht.titel, /Gerda/);
+      assert.match(ansicht.html, /Der Fall ist noch offen/);
+      assert.match(ansicht.html, hinweis);
+      assert.match(ansicht.html, /Beschuldigen Sie Gerda erneut/);
+      assert.match(ansicht.html, /Weiterspielen/);
+      assert.doesNotMatch(ansicht.html, /Neuer Anfang/);
+      geschlossen = gezeichnet = false;
+      ansicht.an(dialog);
+      knopf['#fort'].onclick();
+      assert.ok(geschlossen && gezeichnet);
+      assert.deepEqual(app.S, vorher);
+      app.S = lade(gespeichert);
+      assert.deepEqual(app.S, vorher);
+    }
+    app.S.f.uhr = true;
+    assert.equal(beschuldige(app.S, 'gerda').art, 'bestes');
+    assert.equal(ANSICHT.endeFilm(app).fest, true);
+    assert.equal(gespeichert, null);
   }
 });

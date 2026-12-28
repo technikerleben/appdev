@@ -52,7 +52,7 @@ Die Kameraanimation ist reproduzierbar: `cd immerda && node video/render_stage.m
 
 ## Belohnungsfilm
 
-Nur der vollständig gelöste Fall („Montag“: alle drei Beweise, laufende Standuhr, richtige Beschuldigung) spielt das 83-sekündige Finale (1280 × 720, 60 FPS, H.264/AAC). Die übrigen Enden bleiben unverändert. Ton-Einstellung, Überspringen und Escape werden berücksichtigt; bei einem Ladefehler erscheint der ursprüngliche Schlusstext. Nach dem Film bleibt die Abschlussübersicht mit einem neuen Anfang und optional lesbarer Schlussgeschichte.
+Nur der vollständig gelöste Fall („Montag“: alle drei Beweise, laufende Standuhr, richtige Beschuldigung) spielt das 83-sekündige Finale (1280 × 720, 60 FPS, H.264/AAC). Wer Gerda vorher richtig beschuldigt, sieht den Stand der Ermittlungen und kann ohne Fehlversuch weiterspielen. Der Spielstand bleibt erhalten. Sind alle Voraussetzungen erfüllt, startet eine erneute Beschuldigung von Gerda das Finale. Ton-Einstellung, Überspringen und Escape werden berücksichtigt; bei einem Ladefehler erscheint der ursprüngliche Schlusstext. Nach dem Film bleibt die Abschlussübersicht mit einem neuen Anfang und optional lesbarer Schlussgeschichte.
 
 Die GitHub-Schnittstelle begrenzt die Dateigröße bei Uploads. Darum liegen die **exakten MP4-Bytes** als zehn Binärteile in `video/finale/`. Beim Spielende werden sie mit Ladefortschritt einmal geladen und als eine MP4 im Browser abgespielt (keine Schnitte zwischen den Teilen). Die CSP erlaubt die lokale Blob-URL nur für Immerda. Für eine eigenständige MP4 kann man die Teile ohne Neukodierung zusammensetzen:
 

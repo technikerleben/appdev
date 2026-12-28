@@ -125,10 +125,34 @@ export const ANSICHT = {
 
   endeFilm: app => ANSICHT.ende(app, 'bestes', true),
 
-  ende: (app, art, film = false) => { const E = ENDEN[art], S = app.S, weiter = art === 'daneben' || art === 'nils', b = L.beweise(S); if (!weiter) app.vergiss();
-    const liste = ['glueck', 'geloest', 'bestes'].includes(art) ? `<ul><li>Beweis Tür: ${b.tuer ? 'erbracht' : 'fehlt'}</li><li>Beweis Eis: ${b.eis ? 'erbracht' : 'fehlt'}</li><li>Beweis Motiv: ${b.motiv ? 'erbracht' : 'fehlt'}</li><li>Standuhr: ${S.f.uhr ? 'läuft' : 'steht still'}</li></ul>` : '';
-    return { titel: E.titel, fest: !weiter, html: (film ? '<p>Der Fall ist vollständig gelöst.</p><details class="schlussgeschichte"><summary>Schlussgeschichte lesen</summary>' + E.text.map(t => `<p>${t}</p>`).join('') + '</details>' : E.text.map(t => `<p>${t}</p>`).join('')) + liste + `<p class="reihe mitte"><button id="fort" class="rot">${weiter ? 'Weiter ermitteln' : 'Neuer Anfang'}</button></p>`,
-      an: w => { if (!film) app.ton(['glueck', 'geloest', 'bestes'].includes(art) ? 'gut' : art === 'verloren' ? 'dreizehn' : 'schlecht'); w.querySelector('#fort').onclick = () => { if (weiter) { app.schliesse(); app.zeichne(); } else { app.neu(); app.schliesse(); app.titel(); } }; } }; },
+  ende: (app, art, film = false) => {
+    const E = ENDEN[art], S = app.S;
+    const offen = art === 'glueck' || art === 'geloest';
+    const weiter = offen || art === 'daneben' || art === 'nils';
+    if (!weiter) app.vergiss();
+
+    const geschichte = E.text.map(t => `<p>${t}</p>`).join('');
+    let html = film ? '<p>Der Fall ist vollständig gelöst.</p><details class="schlussgeschichte"><summary>Schlussgeschichte lesen</summary>' + geschichte + '</details>' : geschichte;
+    if (offen || art === 'bestes') {
+      const b = L.beweise(S);
+      if (offen) {
+        const auftrag = art === 'geloest' ? 'Alle drei Beweise liegen vor. Bringen Sie jetzt die Standuhr im Flur zum Laufen.'
+          : S.f.uhr ? 'Die Standuhr läuft schon. Sammeln Sie noch die fehlenden Beweise.'
+          : 'Sammeln Sie alle drei Beweise und bringen Sie die Standuhr im Flur zum Laufen.';
+        html += `<p><strong>Der Fall ist noch offen.</strong> ${auftrag}</p>`;
+      }
+      html += `<ul><li>Beweis Tür: ${b.tuer ? 'erbracht' : 'fehlt'}</li><li>Beweis Eis: ${b.eis ? 'erbracht' : 'fehlt'}</li><li>Beweis Motiv: ${b.motiv ? 'erbracht' : 'fehlt'}</li><li>Standuhr: ${S.f.uhr ? 'läuft' : 'steht still'}</li></ul>`;
+      if (offen) html += '<p>Sie verlieren keinen Versuch. Beschuldigen Sie Gerda erneut, sobald alle Beweise vorliegen und die Uhr läuft.</p>';
+    }
+    html += `<p class="reihe mitte"><button id="fort" class="rot">${offen ? 'Weiterspielen' : weiter ? 'Weiter ermitteln' : 'Neuer Anfang'}</button></p>`;
+    return { titel: E.titel, fest: !weiter, html, an: w => {
+      if (!film) app.ton(offen || art === 'bestes' ? 'gut' : art === 'verloren' ? 'dreizehn' : 'schlecht');
+      w.querySelector('#fort').onclick = () => {
+        if (weiter) { app.schliesse(); app.zeichne(); }
+        else { app.neu(); app.schliesse(); app.titel(); }
+      };
+    } };
+  },
 
   menue: app => ({ titel: 'Menü', html: `<h3>Schwierigkeit</h3><p>${schalter(app.S.modus)}</p><p>${app.S.modus === 'schwer' ? 'Schon der erste falsche Verdacht beendet den Fall.' : 'Ein falscher Verdacht ist erlaubt, der zweite beendet den Fall.'}</p>${app.S.fehler ? '<p class="leise">Einmal lagen Sie schon daneben. Der nächste Fehler beendet den Fall.</p>' : ''}<h3>Ton</h3><p><button id="ton">${app.opt.ton ? 'Ton ausschalten' : 'Ton einschalten'}</button></p>${app.S.modus === 'leicht' ? '<h3>Hilfe</h3><p><button data-a="zeigen">Anklickbares kurz zeigen</button></p>' : ''}<h3>Fall</h3><p id="neustart"><button id="vorn">Von vorn beginnen</button></p><p class="leise">Gespeichert wird automatisch in diesem Browser. Tipps gibt der Kuckuck im Flur.</p>`,
     an: w => { je(w, '[data-modus]', b => { app.optionen({ modus: b.dataset.modus }); app.erneut(); }); w.querySelector('#ton').onclick = () => { app.optionen({ ton: !app.opt.ton }); app.erneut(); }; w.querySelector('#vorn').onclick = () => { w.querySelector('#neustart').innerHTML = 'Alles löschen, auch die Notizen? <button id="wirklich" class="rot">Ja, von vorn</button>'; w.querySelector('#wirklich').onclick = () => app.start(false); }; } }),
