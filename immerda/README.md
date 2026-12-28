@@ -8,7 +8,7 @@ Ein skurriler Krimi als Escape-Spiel im Browser: ein Haus, neun Orte, jedes Zimm
 
 - Dinge antippen und eine Handlung wählen. Türen öffnen sich direkt.
 - Gegenstand in der Tasche antippen, dann das Ziel im Raum oder einen zweiten Gegenstand.
-- „Zeigen“ hebt kurz alles Anklickbare hervor. Die Karte gibt es, sobald Kork untersucht wurde.
+- In den Räumen verrät nichts, was anklickbar ist: kein Rahmen, kein anderer Mauszeiger, kein Namensschildchen. Wer festhängt, findet auf „Leicht“ im Menü „Anklickbares kurz zeigen“, auf „Schwer“ gibt es das nicht. Die Karte gibt es, sobald Kork untersucht wurde.
 - Das Notizbuch enthält eigene Notizen, wörtlich Gehörtes und eine Verdachtstafel.
 - Der Kuckuck im Flur gibt zu begonnenen Rätseln drei Tipps.
 - **Leicht:** Der zweite falsche Verdacht beendet den Fall. **Schwer:** schon der erste. Danach beginnt alles von vorn.

@@ -7,7 +7,7 @@
 html, body { margin: 0; height: 100%; background: var(--tusche); color: var(--tusche); font: 400 17px/1.4 "Comic Neue", "Comic Sans MS", sans-serif; overscroll-behavior: none; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; background: var(--papier); border: 3px solid var(--tusche); border-radius: 5px 9px 4px 10px; padding: 7px 13px; min-height: 44px; font-weight: 700; touch-action: manipulation; }
-@media (hover: hover) { button:hover { background: var(--gelb); } .rot:hover { background: #a9211c; } .ding:hover .feld { stroke: #fff; stroke-width: 6; stroke-dasharray: 12 9; fill: #ffffff22; } #rede:hover { background: var(--papier); } #rede.erzaehlt:hover { background: #ffe9a8; } }
+@media (hover: hover) { button:hover { background: var(--gelb); } .rot:hover { background: #a9211c; } #rede:hover { background: var(--papier); } #rede.erzaehlt:hover { background: #ffe9a8; } }
 button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 4px solid #2aa7ff; outline-offset: 2px; }
 h1, h2, h3 { font-family: Bangers, sans-serif; font-weight: 400; letter-spacing: .03em; line-height: 1.1; margin: 0; }
@@ -20,10 +20,11 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; } nav button { padding: 4px 10px
 #buehne { position: relative; overflow: hidden; }
 #rolle { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; display: flex; scrollbar-width: none; } #rolle::-webkit-scrollbar { display: none; }
 #szene { height: 100%; flex: none; margin: auto; display: block; }
-.ding { cursor: pointer; outline: none; }
+/* Ob es etwas zu tun gibt, verrät erst der Klick: In den Räumen bleibt der Mauszeiger immer gleich. Den Rahmen gibt es nur für die Tastatur und die Hilfe im Menü. */
+#rolle { cursor: default; user-select: none; -webkit-user-select: none; }
+.ding { outline: none; -webkit-tap-highlight-color: transparent; }
 .feld { fill: transparent; stroke: none; }
   .ding:focus-visible .feld, .zeigen .feld { stroke: #fff; stroke-width: 6; stroke-dasharray: 12 9; fill: #ffffff22; }
-.waehlt .ding { cursor: crosshair; }
 .pfeil { position: absolute; top: 42%; min-width: 44px; height: 60px; padding: 0; opacity: .92; } .links { left: 6px; } .rechts { right: 6px; }
 #wahl { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: 5px; background: var(--papier); border: 4px solid var(--tusche); border-radius: 14px 9px 16px 8px; padding: 9px; min-width: 170px; max-width: 250px; box-shadow: 5px 6px 0 #1d162699; }
 #wahl b { font: 1.2rem Bangers; letter-spacing: .03em; padding: 0 4px; }

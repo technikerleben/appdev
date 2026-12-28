@@ -78,7 +78,7 @@ function zeichne(neu) {
   const S = app.S, R = RAEUME[S.raum], x = rolle.scrollLeft;
   $('#ort').innerHTML = `${gross(L.ORTE[S.raum]).replace(/(zimmer|kammer)$/, '­$1')} <small>${L.JAHR[S.raum]}</small>`;
   const fokus = document.activeElement?.closest?.('.ding')?.dataset.id;
-  rolle.innerHTML = szene(S.raum, S, (id, name, art) => `<g class="ding" data-id="${id}" role="button" tabindex="0" aria-label="${esc(name)}"><title>${esc(name)}</title>${art}</g>`);
+  rolle.innerHTML = szene(S.raum, S, (id, name, art) => `<g class="ding" data-id="${id}" role="button" tabindex="0" aria-label="${esc(name)}">${art}</g>`);
   masse();
   if (neu || alterRaum !== S.raum) {
     const svg = $('#szene'), s = hoehe() / 600;
@@ -87,7 +87,6 @@ function zeichne(neu) {
   } else rolle.scrollLeft = x;
   alterRaum = S.raum;
   if (fokus && $('#rede').hidden && !blatt.open) rolle.querySelector(`[data-id="${fokus}"]`)?.focus({ preventScroll: true });
-  rolle.classList.toggle('waehlt', !!app.gewaehlt);
   $('#wahl').hidden = true;
   if (app.gewaehlt && !L.hat(S, app.gewaehlt)) app.gewaehlt = null;
   $('#inventar').innerHTML = S.inv.length ? S.inv.map(i => `<button data-item="${i}" aria-pressed="${i === app.gewaehlt}" aria-label="${DINGE[i][0]}" title="${DINGE[i][0]}">${icon(i)}</button>`).join('') : '<p>Noch keine Gegen­stände.</p>';
@@ -136,7 +135,7 @@ function daneben(e) {
 
 const AKT = {
   zu: () => { const a = app.ansicht; schliesse(); if (a?.[0] === 'titel') titel(); zeichne(); },
-  zeigen: () => { rolle.classList.add('zeigen'); setTimeout(() => rolle.classList.remove('zeigen'), 1800); },
+  zeigen: () => { schliesse(); rolle.classList.add('zeigen'); setTimeout(() => rolle.classList.remove('zeigen'), 1800); },
   karte: () => app.S.f.kork ? app.zeige('karte') : app.spiele([{ sag: ['jetzt', 'Ich habe noch keinen Plan. Also wörtlich. Vielleicht hat der Herr auf dem Boden einen.'] }]),
   buch: () => app.zeige('notizbuch'), verdacht: () => app.zeige('verdacht'), menue: () => app.zeige('menue'),
   links: () => rolle.scrollBy({ left: -rolle.clientWidth * .7, behavior: 'smooth' }), rechts: () => rolle.scrollBy({ left: rolle.clientWidth * .7, behavior: 'smooth' }),
