@@ -10,11 +10,12 @@ Jedes Bild lässt sich einzeln tauschen. Was nicht eingetragen ist, bleibt Platz
 - **Schon auf dem Raumbild zu sehen?** Dann beim Ding `''` eintragen. Es bleibt anklickbar, wird aber nicht noch einmal gezeichnet. Was verschwinden oder sich verändern kann, braucht ein eigenes Bild oder bleibt Platzhalter.
 - **Nur für ein Zimmer?** Schlüssel mit dem Zimmer davor, zum Beispiel `kueche/t_flur`. Er gilt vor `ding/t_flur`.
 - **Flächen für Schrift** (Kalender, Zettel, Packungen) im Bild leer lassen. Das Spiel beschriftet sie (`AUFDRUCK` in `../js/kunst.js`).
-- **Zwei Zustände:** `ding/mammut2` zeigt Herbert, nachdem er aufgestanden ist (`ZUSTAND` in `../js/kunst.js`).
+- **Zwei Zustände:** `ding/mammut2` zeigt Herbert, nachdem er aufgestanden ist, `ding/halter2` das Räucherstäbchen in der Kartoffel (`ZUSTAND` in `../js/kunst.js`).
+- **Zusammengesetzt:** Die Tapete besteht aus `teil/t_draussen` und `teil/tapete`, die Ahnenwand aus sechsmal `teil/rahmen`, die Skizzen aus `teil/skizze`.
 - **Kommissarin** heißt `figur/jetzt`. Sie steht in Zimmern mit einem Platz `ich` in `../js/raeume.js`.
 - **Köpfe** für Sprechblasen heißen `kopf/name` (Hochformat 3:4): jetzt, kuckuck, mammut, gerda, leopold, uwe, lola, nils, ilvy.
 - **Gegenstände** in der Tasche heißen `icon/name` (quadratisch): kurbel (Kurbel), scheibe (Detektivscheibe), kartoffel (Rohe Kartoffel), klinke (Kalte Türklinke), muesli (Kommunenmüsli), glas (Puddingglas), probe (Glas mit Pfützenwasser), eis_k (Eis aus der Küche), eis_h (Eis aus dem Herrenzimmer), eis_d (Eis von draußen), zeiger (Brieföffner), pendel (Pendel), schluessel (Aufziehschlüssel), skizze_o (Skizze: obere Hälften), skizze_u (Skizze: untere Hälften), stab (Triangelstab), fackel (Bühnenfackel), platte (Probeplatte), glocke (Glocke ohne Klöppel), glocke_ok (Korks Dienstglocke), flieger (Papierflieger), ball (Nils’ Ball), handschuh (Roter Topfhandschuh), ideenbrief (Brief der Muse), brief (Brief „Für Uwe“).
-- **Stil:** Comic, dicke Tuschelinien, Rasterpunkte im Schatten, alles krumm und windschief.
+- **Stil:** Papierschnitt-Collage, alles krumm und windschief, Gelb nur für die Kommissarin.
 
 ## Flur (keine Zeit)
 
@@ -22,20 +23,20 @@ Raumbild `raum/flur`, 2600 × 600
 
 | Schlüssel | Inhalt | Position | Größe |
 | --- | --- | --- | --- |
-| `ding/kuckuck` | Kuckucksuhr | 50, 90 | 110 × 190 |
-| `ding/t_kueche` | Tür mit Bullauge | 190, 130 | 180 × 330 |
-| `ding/aufzug` | Speiseaufzug | 400, 230 | 110 × 140 |
-| `ding/t_herren` | Eichentür | 540, 120 | 190 × 340 |
-| `ding/tapete` | Tapete, später Tür nach Draußen | 760, 100 | 250 × 360 |
-| `ding/standuhr` | Standuhr | 1050, 80 | 130 × 400 |
-| `ding/t_wohn` | Tür mit Perlenvorhang | 1240, 130 | 180 × 330 |
+| `ding/kuckuck` | Kuckucksuhr | 42, 88 | 142 × 180 |
+| `ding/t_kueche` | Tür mit Bullauge | 196, 123 | 186 × 347 |
+| `ding/aufzug` | Speiseaufzug | 388, 235 | 150 × 120 |
+| `ding/t_herren` | Eichentür | 546, 113 | 208 × 357 |
+| `ding/tapete` | Tapete, später Tür nach Draußen | 762, 99 | 262 × 371 |
+| `ding/standuhr` | Standuhr | 1030, 72 | 185 × 408 |
+| `ding/t_wohn` | Tür mit Perlenvorhang | 1236, 123 | 204 × 347 |
 | `ding/kork` | Valentin Kork | 880, 458 | 330 × 123 |
-| `ding/pfuetze` | Pfütze | 1260, 510 | 170 × 60 |
-| `ding/t_musik` | Tür mit Klingelzügen | 1470, 120 | 260 × 340 |
-| `ding/t_kind` | Tür mit Aufklebern | 1780, 150 | 170 × 310 |
-| `ding/ahnen` | Sechs Bilderrahmen | 1980, 150 | 210 × 230 |
-| `ding/t_labor` | Tür ohne Griff | 2220, 120 | 170 × 340 |
-| `ding/t_kammer` | Kleine Tür | 2430, 240 | 130 × 220 |
+| `ding/pfuetze` | Pfütze | 1255, 502 | 190 × 68 |
+| `ding/t_musik` | Tür mit Klingelzügen | 1482, 107 | 196 × 363 |
+| `ding/t_kind` | Tür mit Aufklebern | 1742, 121 | 190 × 349 |
+| `ding/ahnen` | Sechs Bilderrahmen | 1958, 150 | 236 × 225 |
+| `ding/t_labor` | Tür ohne Griff | 2208, 101 | 206 × 369 |
+| `ding/t_kammer` | Kleine Tür | 2422, 215 | 163 × 255 |
 
 ## Küche (Sonntag, 14.9.1958)
 
@@ -50,9 +51,9 @@ Raumbild `raum/kueche`, 1000 × 600
 | `ding/haken` | Haken | 398, 122 | 145 × 135 |
 | `ding/herd` | Topf auf dem Herd | 278, 262 | 170 × 260 |
 | `figur/gerda` | Gerda | 580, 178 | 168 × 375 |
-| `ding/muehle` | Kaffeemühle | 895, 262 | 80 × 100 |
+| `ding/muehle` | Kaffeemühle | 902, 262 | 72 × 86 |
 | `ding/pudding` | Puddingpackung | 757, 277 | 60 × 66 |
-| `ding/glas` | Puddingglas | 830, 280 | 55 × 70 |
+| `ding/glas` | Puddingglas | 829, 284 | 56 × 60 |
 | `ding/zettel` | Einkaufszettel | 880, 378 | 78 × 90 |
 
 ## Herrenzimmer (1893)
@@ -81,7 +82,7 @@ Raumbild `raum/wohn`, 1000 × 600
 | `ding/plattenspieler` | Plattenspieler | 175, 230 | 170 × 145 |
 | `ding/pass` | Ausweis | 355, 325 | 60 × 42 |
 | `figur/uwe` | Uwe | 420, 165 | 192 × 395 |
-| `ding/halter` | Räucherstäbchen | 610, 300 | 80 × 100 |
+| `ding/halter` | Räucherstäbchen | 603, 296 | 92 × 98 |
 | `ding/muesli` | Kommunenmüsli | 725, 293 | 78 × 110 |
 | `ding/katze1` | Katze | 790, 92 | 85 × 66 |
 | `ding/katze2` | Katze | 850, 318 | 75 × 105 |
@@ -103,7 +104,7 @@ Raumbild `raum/musik`, 1000 × 600
 | `ding/autogramm` | Autogrammkarte | 320, 85 | 160 × 170 |
 | `ding/grammophon` | Grammophon | 330, 228 | 200 × 290 |
 | `figur/lola` | Lola Lametta | 508, 143 | 204 × 400 |
-| `ding/fackel` | Bühnenfackel | 810, 0 | 60 × 165 |
+| `ding/fackel` | Bühnenfackel | 819, 4 | 84 × 166 |
 | `ding/koffer` | Koffer | 740, 330 | 235 × 205 |
 
 ## Kinderzimmer (1989)
@@ -113,12 +114,12 @@ Raumbild `raum/kind`, 1000 × 600
 | Schlüssel | Inhalt | Position | Größe |
 | --- | --- | --- | --- |
 | `ding/t_flur` | Zum Flur | 10, 80 | 145 × 455 |
-| `ding/flieger` | Papierflieger | 148, 108 | 120 × 60 |
+| `ding/flieger` | Papierflieger | 160, 88 | 105 × 82 |
 | `ding/klassenfoto` | Klassenfoto | 290, 78 | 175 × 170 |
 | `ding/computer` | Heimcomputer | 300, 262 | 200 × 140 |
 | `figur/nils` | Nils | 470, 268 | 148 × 300 |
 | `ding/lexikon` | Lexikon der Erfindungen | 615, 335 | 120 × 72 |
-| `ding/sofortbild` | Sofortbild | 838, 112 | 90 × 100 |
+| `ding/sofortbild` | Sofortbild | 840, 104 | 92 × 103 |
 
 ## Draußen (vor 16.000 Jahren)
 
@@ -157,7 +158,7 @@ Raumbild `raum/kammer`, 1000 × 600
 | `ding/t_flur` | Zum Flur | 10, 100 | 150 × 430 |
 | `ding/mantel` | Mantel | 140, 175 | 115 × 275 |
 | `ding/tagebuch` | Tagebuch | 285, 315 | 150 × 85 |
-| `ding/glocke` | Dienstglocke | 630, 278 | 100 × 110 |
+| `ding/glocke` | Dienstglocke | 636, 268 | 84 × 108 |
 | `ding/schluesselbrett` | Schlüsselbrett | 820, 98 | 145 × 112 |
 
 `ding/t_flur` gilt für alle Zimmer zugleich.

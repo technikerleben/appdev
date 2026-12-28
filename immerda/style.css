@@ -61,7 +61,7 @@ table { border-collapse: collapse; width: 100%; } th, td { border: 2px solid var
 .schalter { display: inline-flex; border: 3px solid var(--tusche); border-radius: 8px; overflow: hidden; } .schalter button { border: 0; border-radius: 0; } .schalter [aria-pressed=true] { background: var(--tusche); color: #fff; }
 .karte text { font-family: Bangers; } .karte .raum { cursor: pointer; } .karte .raum:focus-visible path { stroke: #2aa7ff; stroke-width: 8; }
 .nebel { animation: treib 9s ease-in-out infinite alternate; } @keyframes treib { to { transform: translateX(16px); } }
-.pendel { animation: pendel 1.6s ease-in-out infinite alternate; transform-origin: 64px 146px; } @keyframes pendel { from { transform: rotate(8deg); } to { transform: rotate(-8deg); } }
+.pendel { animation: pendel 1.6s ease-in-out infinite alternate; transform-origin: 107px 186px; } @keyframes pendel { from { transform: rotate(8deg); } to { transform: rotate(-8deg); } }
 .kopf { animation: nick 3.4s ease-in-out infinite alternate; } @keyframes nick { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg) translateY(2px); } }
 .feuer { animation: flacker .5s steps(2) infinite alternate; } @keyframes flacker { to { transform: translateY(2px) skewX(1.5deg); } }
 .dampf { animation: dampf 2.4s ease-in-out infinite alternate; } @keyframes dampf { to { transform: translateY(-8px); opacity: .5; } }

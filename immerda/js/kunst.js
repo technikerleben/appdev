@@ -185,30 +185,51 @@ const bild = (k, b, h) => BILDER[k] ? `<image href="${BILDER[k]}" width="${b}" h
 
 // Was das Spiel selbst auf fertige Raumbilder zeichnet: Schrift und alles, was sich ändert
 const mitte = (x, y, zeichen, teil, h) => `<svg x="${x}" y="${y}" width="110" height="${h}" viewBox="0 ${teil === 'oben' ? 0 : 22} 104 22" opacity=".8">${ziffern(teil, zeichen)}</svg>`;
+// Ein fertiges Bild als Teil eines Dings; ohne Bild bleibt die Zeichnung `sonst`
+const teil = (k, x, y, b, h, dreh = 0, sonst = '') => BILDER[k] ? `<image href="${BILDER[k]}" x="${x}" y="${y}" width="${b}" height="${h}"${dreh ? ` transform="rotate(${dreh} ${x + b / 2} ${y + h / 2})"` : ''}/>` : sonst;
+const liegend = (x, y, b, h) => BILDER['icon/platte'] ? `<image href="${BILDER['icon/platte']}" x="${x}" y="${y}" width="${b}" height="${h}" preserveAspectRatio="none"/>` : `<ellipse cx="${x + b / 2}" cy="${y + h / 2}" rx="${b / 2}" ry="${h / 2}" fill="#1b1b22"/>`;
+// Dinge aus mehreren Bildern
+const BAU = {
+  tapete: { braucht: ['teil/t_draussen', 'teil/tapete', 'raum/flur'], art: (S, b, h) => S.f.tapete
+    ? teil('teil/t_draussen', 0, 0, 201, h) + (S.f.auf_draussen ? teil('icon/klinke', 116, 172, 62, 66) : '') + teil('teil/tapete', 160, 62, 112, 295, 3)
+    : `<svg x="22" y="14" width="206" height="${h - 24}" viewBox="784 113 206 ${h - 24}"><image href="${BILDER['raum/flur']}" width="2600" height="600" preserveAspectRatio="xMidYMid slice" transform="matrix(1 0 0 -1 0 ${226 + h - 24})"/></svg>` + linie([[22, h - 10], [20, 130], [22, 14], [228, 14], [230, 200], [228, h - 10]], 2, '#5b4a4a77', 1) + [[60, h - 34], [84, h - 20]].map(([x, y]) => pf(`M${x} ${y}q22 -12 44 0t44 0`, 'none', 3, '#7fa9c4')).join('') },
+  ahnen: { braucht: ['teil/rahmen'], art: () => [0, 1, 2, 3, 4, 5].map(i => teil('teil/rahmen', (i % 3) * 79, (i / 3 | 0) * 112 + [4, 16, 0][i % 3], 78, 88, [-9, 6, -4, 8, -7, 10][i])).join('') },
+};
 const AUFDRUCK = {
+  kuckuck: () => linie([[75, 117], [75, 101]], 4) + linie([[75, 117], [85, 122]], 4),
+  standuhr: S => [...Array(13)].map((_, i) => punkt(102 + Math.sin(i / 13 * 6.283) * 34, 101 - Math.cos(i / 13 * 6.283) * 36, 2.6)).join('')
+    + (S.f.u_zeiger ? teil('icon/zeiger', 96, 65, 40, 41, 0, linie([[102, 101], [120, 74]], 5)) : '')
+    + (S.f.u_pendel ? `<g class="${S.f.uhr ? 'pendel' : ''}">${teil('icon/pendel', 82, 180, 52, 112, 0, linie([[107, 182], [107, 300]], 5))}</g>` : '')
+    + (S.f.u_schluessel ? teil('icon/schluessel', 132, 118, 40, 33) : ''),
+  t_musik: () => `<g transform="rotate(-2 90 143)">` + form([[76, 140], [106, 140], [106, 156], [76, 156]], 'none', 2.5, 1) + [0, 1, 2, 3, 4].map(i => linie([[80 + i * 5.5, 144], [80 + i * 5.5, 152]], 2, TUSCHE, 0)).join('') + linie([[76, 138], [82, 130], [108, 130]], 2.5, TUSCHE, 1) + '</g>',
+  t_kind: () => wort(97, 114, 'PAROLE?', 22, '#a8322a', -2) + form([[70, 338], [112, 336], [114, 352], [68, 353]], '#fff6e4', 1.5, 1),
+  t_labor: () => wort(114, 74, '2061?', 23, '#5ff0d8', -7),
+  t_kammer: () => wort(80, 101, 'PRIVAT', 20, '#3a2a33', -1) + [0, 1, 2, 3].map(i => wort(79 + i * 10.6, 164, '0', 13)).join(''),
+  muehle: S => S.f.kurbel ? '' : teil('icon/kurbel', 33, -28, 46, 36, 0, linie([[36, 4], [36, -14], [66, -20]], 6)),
+  sofortbild: () => `<rect x="9" y="10" width="70" height="66" fill="#7ec0e8" transform="rotate(-4 44 43)"/><g transform="translate(29 50) scale(.3)">${kopfTeil('nils')}</g><g transform="translate(56 47) scale(.3)">${kopfTeil('ilvy')}</g>`,
   kalender: () => wort(45, 72, '14', 34, TUSCHE, 2) + wort(45, 92, 'SONNTAG', 15, '#a8322a', 2),
   pudding: () => wort(31, 36, 'PUD-', 15, '#a8322a') + wort(31, 51, 'DING', 15, '#a8322a'),
   zettel: () => ['Milch', 'Mehl', 'Mut'].map((t, i) => wort(39, 34 + i * 17, t, 17, '#345', 7)).join(''),
   haken: S => S.f.handschuh ? (BILDER['icon/handschuh'] ? `<image href="${BILDER['icon/handschuh']}" x="69" y="35" width="61" height="100"/>` : handschuh(107, 40)) : '',
-  spieluhr: S => S.f.kurbel_drin ? linie([[84, 36], [102, 36], [102, 14]], 6, '#4a4552') : '',
+  spieluhr: S => S.f.kurbel_drin ? teil('icon/kurbel', 78, 6, 42, 33, 0, linie([[84, 36], [102, 36], [102, 14]], 6, '#4a4552')) : '',
   kamin: () => mitte(66, 72, '#2b2433', 'unten', 24),
-  post: S => S.f.zeiger ? '' : linie([[28, 44], [92, 4]], 7, '#8a5a44') + linie([[28, 44], [8, 56]], 11, '#4a4552'),
+  post: S => S.f.zeiger ? '' : teil('icon/zeiger', 18, -18, 72, 74, 18, linie([[28, 44], [92, 4]], 7, '#8a5a44')),
   eisschrank: () => wort(84, 53, 'EIS', 30, '#3f5f7a', -3),
-  plattenspieler: S => S.f.platte_auf ? `<ellipse cx="80" cy="92" rx="44" ry="12" fill="#1b1b22"/><ellipse cx="80" cy="92" rx="13" ry="4" fill="#b23a2e"/>` : '',
+  plattenspieler: S => S.f.platte_auf ? liegend(36, 80, 88, 24) : '',
   muesli: () => wort(31, 66, 'MÜSLI', 18, '#5a7a3a', -3),
-  triangel: S => S.f.stab ? '' : linie([[52, 34], [76, 86]], 5, '#9aa0a8'),
-  grammophon: S => S.f.platte ? '' : `<ellipse cx="80" cy="129" rx="46" ry="9" fill="#1b1b22"/><ellipse cx="80" cy="129" rx="13" ry="3" fill="#b23a2e"/>`,
+  triangel: S => S.f.stab ? '' : teil('icon/stab', 34, 32, 56, 58, 95, linie([[52, 34], [76, 86]], 5, '#9aa0a8')),
+  grammophon: S => S.f.platte ? '' : liegend(34, 120, 92, 18),
   koffer: () => wort(184, 98, 'MONTAG', 13, '#a8322a', 68),
   computer: () => wort(80, 45, 'LOAD …', 15, '#9fc4ff', -2),
   lexikon: () => wort(56, 62, 'A bis Zisch', 12, '#f3dfc8', 1),
   findling: () => mitte(135, 138, '#2b2433', 'oben', 26),
   loch: S => S.f.handschuh_da || !BILDER['icon/handschuh'] ? '' : `<image href="${BILDER['icon/handschuh']}" x="196" y="4" width="34" height="50" transform="rotate(38 213 30)"/>`,
   geraet: () => pf('M62 165l16 -22 14 30 14 -40 16 42 14 -20 20 10', 'none', 4, '#5ff0d8'),
-  mammut: S => (S.f.mammut ? '' : `<g transform="translate(212 268)">${oval(34, 32, 30, 22, '#fff')}${form([[24, 24], [42, 22], [48, 36], [34, 44], [20, 36]], TUSCHE, 2)}</g>`) + wort(176, 222, 'HERBERT', 20, '#3a2a33', -1),
-  schluesselbrett: S => S.f.schluessel ? '' : linie([[73, 44], [73, 92], [88, 92]], 8, '#b8714a') + `<circle cx="73" cy="46" r="11" fill="none" stroke="#b8714a" stroke-width="7"/>`,
+  mammut: S => (S.f.mammut ? '' : teil('ding/ball', 206, 268, 74, 50, 0, `<g transform="translate(212 268)">${DING.ball()}</g>`)) + wort(176, 222, 'HERBERT', 20, '#3a2a33', -1),
+  schluesselbrett: S => S.f.schluessel ? '' : teil('icon/schluessel', 46, 40, 56, 46, 0, linie([[73, 44], [73, 92], [88, 92]], 8, '#b8714a')),
 };
 // Dinge, die je nach Spielstand ein anderes Bild zeigen
-const ZUSTAND = { mammut: S => S.f.mammut && BILDER['ding/mammut2'] ? 'mammut2' : 'mammut' };
+const ZUSTAND = { mammut: S => S.f.mammut && BILDER['ding/mammut2'] ? 'mammut2' : 'mammut', halter: S => S.f.klinke && BILDER['ding/halter2'] ? 'halter2' : 'halter' };
 const SCHRIFT = { kind: () => wort(607, 118, 'HAUSARREST', 34, '#a8322a', 3) };
 
 export function szene(raum, S, knopf) {
@@ -220,7 +241,7 @@ export function szene(raum, S, knopf) {
     if (da && !da(S)) continue;
     saat = 1000 + [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 99991;
     const eigenes = raum + '/' + id, k = eigenes in BILDER ? eigenes : FIGUREN.includes(id) ? 'figur/' + id : 'ding/' + (ZUSTAND[id]?.(S) || id);
-    const art = BILDER[k] === '' ? AUFDRUCK[id]?.(S) || '' : (BILDER[k] ? `<g class="bild">${bild(k, b, h)}</g>${AUFDRUCK[id]?.(S) || ''}` : '') || (FIGUREN.includes(id) ? figur(id)(b, h) : DING[id](b, h, S));
+    const art = BAU[id]?.braucht.every(t => BILDER[t]) ? BAU[id].art(S, b, h) : BILDER[k] === '' ? AUFDRUCK[id]?.(S) || '' : (BILDER[k] ? `<g class="bild">${bild(k, b, h)}</g>${AUFDRUCK[id]?.(S) || ''}` : '') || (FIGUREN.includes(id) ? figur(id)(b, h) : DING[id](b, h, S));
     g += knopf(id, typeof name === 'function' ? name(S) : name, `<g transform="translate(${x} ${y})">${art}<rect class="feld" x="-4" y="-4" width="${b + 8}" height="${h + 8}"/></g>`);
   }
   return `<svg id="szene" viewBox="0 0 ${R.breite} 600" data-breite="${R.breite}" role="group" aria-label="Raum">${DEFS}${g}${ich}</svg>`;
@@ -239,10 +260,16 @@ const eisstueck = f => () => form([[14, 40], [46, 12], [86, 34], [80, 78], [30, 
 ICON.eis_k = eisstueck('#dff3f0'); ICON.eis_h = eisstueck('#d9d2bd'); ICON.eis_d = eisstueck('#58b4e0');
 function umschlag(f) { return kasten(6, 24, 88, 58, f, 3, 3) + linie([[10, 26], [50, 58], [92, 24]], 5); }
 function skizze(t) { return kasten(4, 14, 92, 72, '#fffdf3', 4, 4) + `<svg x="12" y="30" width="76" height="40" viewBox="0 0 104 44">${ziffern(t)}</svg>`; }
-export function icon(id) { saat = 321; return BILDER['icon/' + id] ? `<img src="${BILDER['icon/' + id]}" alt="">` : `<svg viewBox="0 0 100 100" aria-hidden="true">${ICON[id]()}</svg>`; }
+// Bilder, auf die das Spiel noch etwas schreibt
+const BESCHRIFTET = {
+  skizze_o: ['teil/skizze', () => `<svg x="17" y="34" width="56" height="26" viewBox="0 0 104 44">${ziffern('oben')}</svg>`], skizze_u: ['teil/skizze', () => `<svg x="17" y="34" width="56" height="26" viewBox="0 0 104 44">${ziffern('unten')}</svg>`],
+  scheibe: ['icon/scheibe', () => wort(50, 62, 'A', 36)], brief: ['icon/brief', () => wort(50, 82, 'FÜR UWE', 14)],
+};
+export function icon(id) { saat = 321; const [k, schrift] = BESCHRIFTET[id] || []; if (BILDER[k]) return `<svg viewBox="0 0 100 100" aria-hidden="true"><image href="${BILDER[k]}" width="100" height="100"/>${schrift()}</svg>`; return BILDER['icon/' + id] ? `<img src="${BILDER['icon/' + id]}" alt="">` : `<svg viewBox="0 0 100 100" aria-hidden="true">${ICON[id]()}</svg>`; }
 
 // Titelbild
 export function haus() {
+  if (['raum/flur', 'ding/t_herren', 'ding/standuhr', 'ding/t_kueche', 'ding/kork', 'figur/jetzt'].every(k => BILDER[k])) return `<svg viewBox="0 0 700 470" aria-hidden="true"><svg width="700" height="470" viewBox="900 60 700 470" preserveAspectRatio="none"><image href="${BILDER['raum/flur']}" width="2600" height="600" preserveAspectRatio="xMidYMid slice"/></svg>${teil('ding/t_kueche', 24, 48, 190, 354)}${teil('ding/standuhr', 236, 8, 185, 408)}${teil('ding/t_herren', 440, 44, 210, 360)}${teil('ding/kork', 60, 352, 290, 108)}${teil('figur/jetzt', 408, 110, 150, 350)}</svg>`;
   saat = 99;
   const f = (x, y, c) => kasten(x, y, 54, 66, c, j(10), j(8));
   return `<svg viewBox="0 0 600 420" aria-hidden="true">${DEFS}${punkt(500, 80, 40, '#fff1cf')}${form([[120, 400], [96, 190], [470, 160], [500, 398]], '#d9783a', 7)}${raster([[380, 170], [470, 162], [498, 398], [400, 398]])}${form([[60, 206], [180, 70], [300, 20], [420, 60], [530, 170]], '#4b2f6b', 7)}${form([[380, 60], [376, 0], [420, 4], [424, 76]], '#8c4f24', 6)}${f(150, 220, '#7fd0c0')}${f(240, 210, '#f9e27d')}${f(400, 196, '#ff9ad5')}${f(150, 310, '#a8e0f5')}${f(404, 296, '#5ff0d8')}${oval(296, 116, 34, 34, '#fff1cf', 6)}${linie([[296, 116], [296, 94]], 5)}${linie([[296, 116], [314, 124]], 5)}${kasten(262, 286, 84, 114, '#7b5aa6', 14, 8, 6)}${punkt(336, 350, 6, '#f0c23c')}${linie([[20, 400], [580, 396]], 7)}</svg>`;
