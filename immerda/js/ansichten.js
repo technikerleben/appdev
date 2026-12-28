@@ -119,7 +119,7 @@ export const ANSICHT = {
 
   verdacht: (app, p) => { const S = app.S, rest = L.maxFehler(S) - S.fehler;
     if (p) return { titel: `${NAMEN[p]} beschuldigen?`, html: `<div style="width:130px;margin:auto">${app.kopf(p)}</div><p>${rest === 1 ? '<b>Das ist der letzte Versuch.</b> Liegst du falsch, beginnt der Fall von vorn.' : `Du hast noch ${rest} Versuche.`}</p><div class="reihe mitte"><button id="ja" class="rot">Ich beschuldige ${NAMEN[p]}</button><button id="nein">Doch nicht</button></div>`,
-      an: w => { w.querySelector('#nein').onclick = () => app.zeige('verdacht'); w.querySelector('#ja').onclick = () => { const e = L.beschuldige(S, p); app.speichern(); app.zeige('ende', e.art); }; } };
+      an: w => { w.querySelector('#nein').onclick = () => app.zeige('verdacht'); w.querySelector('#ja').onclick = () => { const e = L.beschuldige(S, p); app.speichern(); const zeig = () => app.zeige('ende', e.art); e.art === 'bestes' ? app.abschluss(zeig) : zeig(); }; } };
     const unbekannt = Object.keys(L.PERSONEN).length - S.getroffen.length;
     return { titel: 'Ich beschuldige …', html: `<p>${rest === 1 ? 'Du hast noch <b>einen</b> Versuch.' : `Du hast noch <b>${rest}</b> Versuche.`}</p><div class="personen">${S.getroffen.map(q => `<button data-p="${q}">${app.kopf(q)}${NAMEN[q]}</button>`).join('')}</div>${unbekannt ? '<p class="leise">Vielleicht leben im Haus noch mehr Menschen.</p>' : ''}`, an: w => je(w, '[data-p]', b => app.zeige('verdacht', b.dataset.p)) }; },
 

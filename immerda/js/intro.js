@@ -1,5 +1,13 @@
-// The film is separate from the puzzle state. Missing video falls back to dialogue.
-export function introFilm(dialog, tonAn, fertig, ersatz) {
+// The films are separate from the puzzle state. Missing video falls back to dialogue.
+export const introFilm = (dialog, tonAn, fertig, ersatz) => zeigeFilm(dialog, 'video/intro.mp4', tonAn, fertig, ersatz);
+// Der Abspann läuft vor dem Text des besten Endes. Fehlt er, kommt gleich der Text.
+export function abschlussFilm(dialog, tonAn, danach) {
+  const skip = dialog.querySelector('button'), alt = [dialog.getAttribute('aria-label'), skip.textContent];
+  const zurueck = () => { dialog.setAttribute('aria-label', alt[0]); skip.textContent = alt[1]; danach(); };
+  dialog.setAttribute('aria-label', 'Abspann: Montag im Haus Immerda'); skip.textContent = 'Film überspringen';
+  zeigeFilm(dialog, 'video/abschluss.mp4', tonAn, zurueck, zurueck);
+}
+function zeigeFilm(dialog, datei, tonAn, fertig, ersatz) {
   const film = dialog.querySelector('video'), skip = dialog.querySelector('button');
   let abgeschlossen = false, timer;
   const ende = fehlgeschlagen => {
@@ -19,7 +27,7 @@ export function introFilm(dialog, tonAn, fertig, ersatz) {
   film.onplaying = () => clearTimeout(timer);
   film.onwaiting = warte;
   film.muted = !tonAn;
-  film.src = 'video/intro.mp4';
+  film.src = datei;
   dialog.showModal();
   // Don't leave a black screen if loading or playback is blocked.
   warte();
