@@ -31,13 +31,13 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; } nav button { padding: 4px 10px
 #rede svg, #rede img { width: 74px; height: 92px; flex: none; } #rede b { display: block; font: 1.15rem Bangers; letter-spacing: .03em; color: var(--rot); } #rede i { margin-left: auto; font-style: normal; font-weight: 700; align-self: end; }
 #rede.erzaehlt { background: #ffe9a8; }
 #tasche { background: var(--lila); border-top: 4px solid var(--tusche); padding: 6px 8px; min-height: 86px; }
-#aktiv { color: #fff; display: flex; align-items: center; gap: 8px; min-height: 0; } #aktiv:not(:empty) { margin-bottom: 6px; } #aktiv span { flex: 1; } #aktiv button { min-height: 44px; padding: 3px 10px; }
+#aktiv { color: #fff; display: flex; align-items: center; gap: 8px; min-height: 0; } #aktiv:not(:empty) { margin-bottom: 6px; } #aktiv span { flex: 1; } #aktiv button { color: var(--tusche); min-height: 44px; padding: 3px 10px; }
 #inventar { display: flex; gap: 6px; overflow-x: auto; } #inventar p { color: #d9c9ea; margin: 14px 6px; }
 #inventar button { width: 66px; height: 66px; flex: none; padding: 4px; } #inventar button[aria-pressed=true] { background: var(--gelb); box-shadow: 0 0 0 3px #fff; } #inventar svg, #inventar img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
 
 dialog { border: 5px solid var(--tusche); border-radius: 18px 11px 20px 10px; background: var(--papier); color: inherit; padding: 18px; width: min(720px, calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 20px); overflow: auto; }
 dialog::backdrop { background: #1d1626c9; }
-dialog > header { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 12px; } dialog h2 { font-size: 1.8rem; }
+dialog > header { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 12px; } dialog h2 { font-size: 1.8rem; min-width: 0; overflow-wrap: anywhere; } dialog > header button { flex: none; }
 dialog p { margin: 8px 0; }
 .reihe { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .mitte { justify-content: center; }
 .liste { display: grid; gap: 8px; } .liste button { text-align: left; }
@@ -67,7 +67,7 @@ dialog:has(#titel) { width: 100vw; height: 100dvh; max-height: none; border: 0; 
 @media (orientation: landscape) and (max-height: 500px) { #titel h1 { font-size: 1.75rem; } #titel p { margin: 6px 0; font-size: .95rem; } #titel .kopfzeile p { display: none; } }
 @media (orientation: portrait) { #titel { grid-template: auto 1fr auto / minmax(0, 1fr); position: relative; } #titel picture { position: absolute; inset: -5% 0 5%; } #titel .kopfzeile, #titel .tafel { position: relative; grid-column: 1; } #titel .kopfzeile { grid-row: 1; padding-top: max(20px, env(safe-area-inset-top)); } #titel .tafel { grid-row: 3; padding: 8px 12px max(14px, env(safe-area-inset-bottom)); background: #451530; } #titel h1 { font-size: clamp(2.1rem, 11vw, 4.4rem); } #titel p { margin: 6px 0; } }
 .schalter { display: inline-flex; border: 3px solid var(--tusche); border-radius: 8px; overflow: hidden; } .schalter button { border: 0; border-radius: 0; } .schalter [aria-pressed=true] { background: var(--tusche); color: #fff; }
-.karte { border: 3px solid var(--tusche); border-radius: 6px; width: 100%; height: auto; } @media (orientation: landscape) { .karte { width: min(100%, (100dvh - 130px) * 1.52); margin: 0 auto; } } .karte text { font-family: Bangers; letter-spacing: 1px; pointer-events: none; } .karte .raum[data-k] { cursor: pointer; outline: none; } .karte .raum[data-k]:focus-visible .flaeche { stroke: #2aa7ff; stroke-width: 12; }
+.karte { border: 3px solid var(--tusche); border-radius: 6px; width: 100%; height: auto; } @media (orientation: landscape) { .karte { width: min(100%, (100dvh - 190px) * 1.52); margin: 0 auto; } } .karte text { font-family: Bangers; letter-spacing: 1px; pointer-events: none; } .karte .raum[data-k] { cursor: pointer; outline: none; } .karte .raum[data-k]:focus-visible .flaeche { stroke: #2aa7ff; stroke-width: 12; }
 .wolken.auf { animation: aufdecken 1.6s .35s ease-in both; pointer-events: none; } @keyframes aufdecken { to { opacity: 0; transform: translate(90px, -120px) scale(1.12); visibility: hidden; } } .wolken { transform-box: fill-box; transform-origin: center; }
 .nadel { pointer-events: none; animation: nadel .7s ease-in-out infinite alternate; } @keyframes nadel { to { transform: translateY(-10px); } }
 .pendel { animation: pendel 1.6s ease-in-out infinite alternate; transform-origin: 107px 186px; } @keyframes pendel { from { transform: rotate(8deg); } to { transform: rotate(-8deg); } }
@@ -84,3 +84,25 @@ dialog:has(#titel) { width: 100vw; height: 100dvh; max-height: none; border: 0; 
 .sorten { margin-bottom: 12px; } .sorten button { padding: 4px 10px; } .sorten [aria-pressed=true] { background: var(--tusche); color: var(--papier); }
 .ding[data-id="gerda"] .bild, .ding[data-id="leopold"] .bild, .ding[data-id="uwe"] .bild, .ding[data-id="lola"] .bild, .ding[data-id="nils"] .bild, .ding[data-id="ilvy"] .bild { transform-box: fill-box; transform-origin: 50% 100%; animation: wippen 4s ease-in-out infinite alternate; } @keyframes wippen { from { transform: rotate(-.7deg); } to { transform: rotate(.7deg); } }
 dialog .reihe img { max-width: 100%; }
+
+dialog input[type=range] { height: 44px; }
+.orte small { font-weight: 400; margin-left: 6px; }
+/* Buchchiffre: Zahlen und Klartext bleiben beim Blättern stehen */
+.kleb { position: sticky; top: -18px; z-index: 1; background: var(--papier); padding: 8px 0 4px; border-bottom: 3px solid var(--tusche); } .kleb p { margin: 2px 0; }
+@media (max-width: 380px) { dialog h2 { font-size: 1.5rem; } }
+@media (max-width: 600px), (orientation: landscape) and (max-height: 480px) { .karte .jahr { display: none; } .karte .name { font-size: 52px; stroke: #f3e6d0; stroke-width: 18px; stroke-linejoin: round; paint-order: stroke; transform: translateY(14px); } }
+/* Handy quer: Bedienung links, Gegenstände rechts, dazwischen die volle Höhe für den Raum. In Fenstern steht das Bild neben der Bedienung. */
+@media (orientation: landscape) and (max-height: 480px) {
+  #spiel { grid-template: minmax(0, 1fr) / 108px minmax(0, 1fr) 72px; }
+  #kopf { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: start; padding: 6px; gap: 8px; border-bottom: 0; border-right: 4px solid var(--tusche); overflow-y: auto; }
+  #ort { font-size: 1rem; overflow-wrap: anywhere; } #ort small { display: block; margin: 2px 0 0; font-size: .74rem; }
+  nav { flex-direction: column; flex-wrap: nowrap; gap: 5px; } nav button { padding: 2px; font-size: .86rem; border-width: 2px; }
+  #tasche, #tasche:has(#aktiv:not(:empty)) { display: contents; }
+  #inventar { grid-area: 1 / 3; flex-direction: column; align-items: center; overflow: hidden auto; padding: 6px 4px; background: var(--lila); border-left: 4px solid var(--tusche); } #inventar p { margin: 4px 0; font-size: .7rem; text-align: center; }
+  #buehne { grid-area: 1 / 2; } #aktiv:not(:empty) { grid-area: 1 / 2; place-self: start center; z-index: 2; margin: 6px; padding: 4px 6px 4px 12px; background: var(--lila); border: 3px solid var(--tusche); border-radius: 10px; }
+  dialog { width: min(820px, calc(100vw - 20px)); padding: 10px 14px; } dialog > header { margin-bottom: 6px; } dialog h2 { font-size: 1.5rem; } dialog p { margin: 5px 0; } .kleb { top: -10px; padding-top: 4px; }
+  .zwei { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; align-items: start; } .zwei > .schaubild { grid-column: 1; grid-row: 1 / span 3; } .zwei > :not(.schaubild) { grid-column: 2; }
+  svg.schaubild { width: auto !important; height: calc(100dvh - 110px); max-width: 60vw; } .rahmen.schaubild { width: 350px; } .rahmen .bildrahmen { width: 96px; } .ahnen h3 { display: none; } .ahnen p { font-size: .92rem; } .fotos { gap: 5px; } .fotos button { width: 74px; font-size: .74rem; padding: 2px; } .fotos svg, .fotos img { width: 42px; height: 48px; }
+  .paare { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } .paare .reihe > span { width: 48px !important; }
+  .bahnen svg { height: calc(100dvh - 190px); margin: auto; } .probe svg { height: 46px; } button.probe { padding: 3px 13px; } .orte button { padding: 3px 8px; font-size: .92rem; }
+}
