@@ -91,11 +91,11 @@ def frame(t):
         return f
     if t<30.5:
         q=between(t,25.5,29.3)
-        f,c=hall(lerp(520,1120,q),lerp(226,224,q),lerp(450,360,q))
+        f,c=hall(lerp(520,1134,q),lerp(226,181,q),lerp(450,250,q))
         return f
     if t<33.2:
         q=between(t,30.5,33.2)
-        f,c=hall(lerp(1120,1135,q),lerp(224,370,q),lerp(360,460,q))
+        f,c=hall(lerp(1134,1135,q),lerp(181,370,q),lerp(250,460,q))
         return f
     q=between(t,33.2,38.9)
     f,c=hall(lerp(1135,1050,q),lerp(370,300,q),lerp(460,600,q))
