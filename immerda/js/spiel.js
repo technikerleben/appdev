@@ -1,0 +1,168 @@
+// Oberfläche: Bühne, Sprechblasen, Inventar und Speichern.
+import * as L from './logik.js';
+import { SELBST } from './handlung.js';
+import { NAMEN, DINGE } from './texte.js';
+import { RAEUME } from './raeume.js';
+import { szene, kopf, icon, haus } from './kunst.js';
+import { ton, stelleTon } from './ton.js';
+import { ANSICHT, schalter } from './ansichten.js';
+
+const $ = s => document.querySelector(s), blatt = $('#blatt'), rolle = $('#rolle');
+const KEY = 'immerda-1', OPT = 'immerda-optionen';
+const lies = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const schreib = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* privat: spielt ohne Speichern */ } };
+export const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+let opt = { ton: true, modus: 'leicht' };
+try { opt = { ...opt, ...JSON.parse(lies(OPT) || '{}') }; } catch { /* Standard */ }
+stelleTon(opt.ton);
+
+const app = {
+  S: L.neu(opt.modus), gewaehlt: null, warte: [], ansicht: null,
+  speichern() { if (!app.vorbei) schreib(KEY, JSON.stringify(app.S)); },
+  // Ereignisse aus der Logik nacheinander zeigen
+  spiele(out, danach) { app.warte.push(...out, ...(danach ? [{ dann: danach }] : [])); app.speichern(); if ($('#rede').hidden) app.weiter(); },
+  weiter() {
+    const rede = $('#rede'); rede.hidden = true;
+    while (app.warte.length) {
+      const e = app.warte.shift();
+      if (e.sag) {
+        const [wer, text] = e.sag;
+        rede.className = wer ? '' : 'erzaehlt';
+        rede.innerHTML = `${wer ? kopf(wer) : ''}<span>${wer ? `<b>${NAMEN[wer]}</b>` : ''}${esc(text)}</span><i aria-hidden="true">▶</i>`;
+        if (blatt.open) schliesse();
+        rede.hidden = false; rede.focus({ preventScroll: true });
+        zeichne(); return;
+      }
+      if (e.ton) ton(e.ton);
+      if (e.geh) { app.gewaehlt = null; zeichne(true); }
+      if (e.zeig) { zeichne(); app.zeige(e.zeig, e.x); }
+      if (e.dann) e.dann();
+    }
+    zeichne();
+  },
+  zeige(name, x) {
+    app.ansicht = [name, x];
+    const a = ANSICHT[name](app, x);
+    blatt.innerHTML = `<header><h2>${a.titel}</h2>${a.fest ? '' : '<button data-a="zu">Schließen</button>'}</header>${a.html}`;
+    blatt.dataset.fest = a.fest ? '1' : '';
+    if (!blatt.open) blatt.showModal();
+    blatt.scrollTop = 0; a.an?.(blatt);
+  },
+  erneut() { const y = blatt.scrollTop; app.zeige(...app.ansicht); blatt.scrollTop = y; },
+  schliesse, zeichne, esc, icon, kopf, ton,
+  reise(r) { schliesse(); if (L.reise(app.S, r)) { app.gewaehlt = null; ton('tuer'); app.speichern(); zeichne(true); } },
+  optionen(o) { opt = { ...opt, ...o }; if (o.modus) app.S.modus = o.modus; stelleTon(opt.ton); schreib(OPT, JSON.stringify(opt)); if (!$('#spiel').hidden) app.speichern(); },
+  get opt() { return opt; },
+  neu() { app.S = L.neu(opt.modus); app.gewaehlt = null; app.warte = []; $('#rede').hidden = true; app.vorbei = true; schreib(KEY, null); },
+  start(weiter) {
+    app.vorbei = false;
+    if (!weiter) { app.neu(); app.vorbei = false; }
+    $('#spiel').hidden = false; schliesse(); zeichne(true);
+    if (!weiter) app.spiele([
+      { sag: ['', 'Dienstagabend. Ein Anruf ohne Namen, eine Adresse: Haus Immerda. Die Haustür fällt hinter Ihnen ins Schloss.'] },
+      { sag: ['jetzt', 'Jetzt. Kommissarin Henrike Jetzt. Ist hier jemand?'] },
+      { sag: ['kuckuck', 'Kommt darauf an, wann.'] },
+      { sag: ['jetzt', 'Da liegt jemand vor der Standuhr. Den sehe ich mir zuerst an.'] },
+    ]);
+  },
+  titel() { $('#spiel').hidden = true; titel(); },
+  // Nach dem Ende darf auch ein Neuladen den alten Stand nicht zurückholen
+  vergiss() { app.vorbei = true; schreib(KEY, null); },
+};
+
+function schliesse() { if (blatt.open) blatt.close(); app.ansicht = null; }
+
+let alterRaum;
+function zeichne(neu) {
+  const S = app.S, R = RAEUME[S.raum], x = rolle.scrollLeft;
+  $('#ort').innerHTML = `${L.ORTE[S.raum]} <small>${L.JAHR[S.raum]}</small>`;
+  const fokus = document.activeElement?.closest?.('.ding')?.dataset.id;
+  rolle.innerHTML = szene(S.raum, S, (id, name, art) => `<g class="ding" data-id="${id}" role="button" tabindex="0" aria-label="${esc(name)}"><title>${esc(name)}</title>${art}</g>`);
+  masse();
+  if (neu || alterRaum !== S.raum) {
+    const svg = $('#szene'), s = hoehe() / 600;
+    const mitte = S.raum === 'flur' ? (app.flurX ?? R.start + 150) : R.breite / 2;
+    rolle.scrollLeft = mitte * s - rolle.clientWidth / 2;
+  } else rolle.scrollLeft = x;
+  alterRaum = S.raum;
+  if (fokus && $('#rede').hidden && !blatt.open) rolle.querySelector(`[data-id="${fokus}"]`)?.focus({ preventScroll: true });
+  rolle.classList.toggle('waehlt', !!app.gewaehlt);
+  $('#wahl').hidden = true;
+  if (app.gewaehlt && !L.hat(S, app.gewaehlt)) app.gewaehlt = null;
+  $('#inventar').innerHTML = S.inv.length ? S.inv.map(i => `<button data-item="${i}" aria-pressed="${i === app.gewaehlt}" aria-label="${DINGE[i][0]}" title="${DINGE[i][0]}">${icon(i)}</button>`).join('') : '<p>Noch keine Gegenstände.</p>';
+  const g = app.gewaehlt;
+  $('#aktiv').innerHTML = g ? `<span><b>${DINGE[g][0]}</b> benutzen mit …</span><button data-a="besehen">${SELBST[g] ? 'Benutzen' : 'Ansehen'}</button><button data-a="ablegen">Ablegen</button>` : '';
+  pfeile();
+}
+// Im Hochformat wird die Bühne niedriger, damit mehr vom Raum zu sehen ist
+const hoehe = () => Math.min(rolle.clientHeight, rolle.clientWidth * 1.3);
+function masse() { const s = $('#szene'); if (s) { s.style.height = hoehe() + 'px'; s.style.width = hoehe() * s.dataset.breite / 600 + 'px'; } }
+function pfeile() {
+  const m = rolle.scrollWidth - rolle.clientWidth;
+  $('.links').hidden = m < 8 || rolle.scrollLeft < 8; $('.rechts').hidden = m < 8 || rolle.scrollLeft > m - 8;
+  if (app.S.raum === 'flur' && rolle.clientHeight) app.flurX = (rolle.scrollLeft + rolle.clientWidth / 2) / (hoehe() / 600);
+}
+let wahlX = 0;
+rolle.addEventListener('scroll', () => { if (Math.abs(rolle.scrollLeft - wahlX) > 12) $('#wahl').hidden = true; pfeile(); }, { passive: true });
+rolle.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) rolle.scrollLeft += e.deltaY; }, { passive: true });
+new ResizeObserver(() => { const f = app.flurX; masse(); if (app.S.raum === 'flur' && f) rolle.scrollLeft = f * hoehe() / 600 - rolle.clientWidth / 2; pfeile(); }).observe(rolle);
+
+const VERB = { ansehen: 'Ansehen', nehmen: 'Nehmen', benutzen: 'Benutzen', reden: 'Reden', tipp: 'Um einen Tipp bitten' };
+function tippe(el) {
+  const id = el.dataset.id, S = app.S;
+  if (app.gewaehlt) { const i = app.gewaehlt; app.gewaehlt = null; return app.spiele(L.gib(S, i, id)); }
+  const v = L.verben(id);
+  if (v.length === 1) return app.spiele(L.tu(S, id, v[0]));
+  const w = $('#wahl'), b = $('#buehne').getBoundingClientRect(), r = el.querySelector('.feld').getBoundingClientRect();
+  w.innerHTML = `<b>${el.getAttribute('aria-label')}</b>` + v.map(x => `<button data-verb="${x}" data-ziel="${id}">${VERB[x]}</button>`).join('');
+  w.hidden = false; wahlX = rolle.scrollLeft;
+  w.style.left = Math.max(6, Math.min(b.width - w.offsetWidth - 6, r.left + r.width / 2 - b.left - w.offsetWidth / 2)) + 'px';
+  w.style.top = Math.max(6, Math.min(b.height - w.offsetHeight - 6, r.top + r.height / 2 - b.top - w.offsetHeight / 2)) + 'px';
+  w.querySelector('button').focus({ preventScroll: true });
+}
+
+const AKT = {
+  zu: () => { const a = app.ansicht; schliesse(); if (a?.[0] === 'titel') titel(); zeichne(); },
+  zeigen: () => { rolle.classList.add('zeigen'); setTimeout(() => rolle.classList.remove('zeigen'), 1800); },
+  karte: () => app.S.f.kork ? app.zeige('karte') : app.spiele([{ sag: ['jetzt', 'Ich habe noch keinen Plan. Also wörtlich. Vielleicht hat der Herr auf dem Boden einen.'] }]),
+  buch: () => app.zeige('notizbuch'), verdacht: () => app.zeige('verdacht'), menue: () => app.zeige('menue'),
+  links: () => rolle.scrollBy({ left: -rolle.clientWidth * .7, behavior: 'smooth' }), rechts: () => rolle.scrollBy({ left: rolle.clientWidth * .7, behavior: 'smooth' }),
+  ablegen: () => { app.gewaehlt = null; zeichne(); },
+  besehen: () => { const i = app.gewaehlt; app.gewaehlt = null; const z = L.kontext(app.S); SELBST[i] ? SELBST[i](app.S, z) : z.ich(DINGE[i][1]); app.spiele(z.out); },
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a],[data-item],[data-verb],.ding,#rede');
+  if (!t) { $('#wahl').hidden = true; return; }
+  if (t.id === 'rede') return app.weiter();
+  if (t.dataset.a) return AKT[t.dataset.a]?.();
+  if (!$('#rede').hidden) return app.weiter();
+  if (t.dataset.item) { const i = t.dataset.item, g = app.gewaehlt;
+    if (g && g !== i) { app.gewaehlt = null; return app.spiele(L.kombiniere(app.S, g, i)); }
+    app.gewaehlt = g === i ? null : i; ton('klick'); return zeichne(); }
+  if (t.dataset.verb) { $('#wahl').hidden = true; return app.spiele(L.tu(app.S, t.dataset.ziel, t.dataset.verb)); }
+  tippe(t);
+});
+document.addEventListener('keydown', e => {
+  const d = e.target.closest?.('.ding');
+  if (d && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#rede').hidden ? tippe(d) : app.weiter(); }
+  if (e.key === 'Escape' && !blatt.open) { $('#wahl').hidden = true; if (app.gewaehlt) { app.gewaehlt = null; zeichne(); } }
+});
+blatt.addEventListener('cancel', e => { if (blatt.dataset.fest) e.preventDefault(); else { app.ansicht = null; setTimeout(zeichne); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && !$('#spiel').hidden) app.speichern(); });
+
+function titel() {
+  const alt = L.lade(lies(KEY));
+  blatt.innerHTML = `<div id="titel">${haus()}<h1>Kommissarin Jetzt <span>und das Haus Immerda</span></h1><p>Ein Haus, ein Verbrechen. In jedem Zimmer eine andere Zeit.</p><p>${schalter(opt.modus)}</p><p class="leise" id="modustext"></p><div class="reihe mitte">${alt ? '<button id="weiter">Weiterspielen</button>' : ''}<button id="neu" class="rot">${alt ? 'Von vorn beginnen' : 'Fall übernehmen'}</button></div></div>`;
+  blatt.dataset.fest = '1'; app.ansicht = null;
+  if (!blatt.open) blatt.showModal();
+  const text = () => { $('#modustext').textContent = opt.modus === 'schwer' ? 'Schwer: Schon der erste falsche Verdacht beendet den Fall.' : 'Leicht: Ein falscher Verdacht ist erlaubt, der zweite beendet den Fall.'; };
+  if (alt) opt.modus = alt.modus;
+  const setze = () => { text(); blatt.querySelectorAll('[data-modus]').forEach(b => b.setAttribute('aria-pressed', b.dataset.modus === opt.modus)); };
+  blatt.querySelectorAll('[data-modus]').forEach(b => b.onclick = () => { opt.modus = b.dataset.modus; schreib(OPT, JSON.stringify(opt)); setze(); });
+  setze();
+  $('#neu').onclick = () => app.start(false);
+  if (alt) $('#weiter').onclick = () => { app.S = alt; app.S.modus = opt.modus; app.start(true); };
+}
+if (new URLSearchParams(location.search).has('debug')) window.__app = app;
+titel();

@@ -1,0 +1,38 @@
+# Kommissarin Jetzt und das Haus Immerda
+
+Ein skurriler Krimi als Escape-Spiel im Browser: ein Haus, neun Orte, jedes Zimmer eine andere Zeit. Spielbarer Prototyp mit allen 14 Rätseln und fünf Ausgängen. Die Bilder sind gezeichnete Platzhalter.
+
+**Spielen:** https://appdev-pi.vercel.app/immerda/
+
+## Bedienung
+
+- Dinge antippen und eine Handlung wählen. Türen öffnen sich direkt.
+- Gegenstand in der Tasche antippen, dann das Ziel im Raum oder einen zweiten Gegenstand.
+- „Zeigen“ hebt kurz alles Anklickbare hervor. Die Karte gibt es, sobald Kork untersucht wurde.
+- Das Notizbuch enthält eigene Notizen, wörtlich Gehörtes und eine Verdachtstafel.
+- Der Kuckuck im Flur gibt zu begonnenen Rätseln drei Tipps.
+- **Leicht:** Der zweite falsche Verdacht beendet den Fall. **Schwer:** schon der erste. Danach beginnt alles von vorn.
+
+## Dateien
+
+| Datei | Inhalt |
+| --- | --- |
+| `js/logik.js` | Regeln, Rätsellösungen, Beweise, Spielstand |
+| `js/handlung.js` | Was beim Ansehen, Nehmen, Benutzen und Verbinden passiert |
+| `js/texte.js` | Gespräche, Gegenstände, Tipps, Enden |
+| `js/raeume.js` | Lage aller Dinge in den Räumen |
+| `js/ansichten.js` | Nahaufnahmen, Karte, Notizbuch, Verdacht |
+| `js/spiel.js` | Bühne, Sprechblasen, Tasche, Speichern |
+| `js/kunst.js`, `js/bilder.js` | Platzhalter und ihr Austausch, siehe [bilder/LIESMICH.md](bilder/LIESMICH.md) |
+| `js/ton.js` | Im Browser erzeugte Geräusche |
+
+## Prüfen
+
+```sh
+node --test tests/immerda.test.js
+node immerda/tests/durchlauf.cjs desktop
+```
+
+Der erste Test löst den Fall in 60 gewürfelten Reihenfolgen. Der zweite spielt ihn mit Playwright über die Oberfläche durch, auch mit `hoch` oder `quer` als Handy.
+
+Schriften: Bangers und Comic Neue, SIL Open Font License 1.1.
