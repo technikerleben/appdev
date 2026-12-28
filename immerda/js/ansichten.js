@@ -1,6 +1,6 @@
 // Nahaufnahmen, Karte, Notizbuch, Verdacht und Fallbilanz.
 import * as L from './logik.js';
-import { GESPRAECH, LEXIKON, IDEEN, TIPPS, LAEUTEN, SCHLUSS, NAMEN, DINGE } from './texte.js';
+import { GESPRAECH, LEXIKON, IDEEN, TIPPS, LAEUTEN, AUFLOESUNG, SCHLUSS, NAMEN, DINGE } from './texte.js';
 import { ziffern, zug, kopfTeil } from './kunst.js';
 import { BILDER } from './bilder.js';
 
@@ -200,9 +200,11 @@ export const ANSICHT = {
   }),
 
   ende: (app, film) => {
+    const aufloesung = AUFLOESUNG.map(([frage, antwort]) => `<p><b>${frage}</b><br>${antwort}</p>`).join('');
     const geschichte = SCHLUSS.map(t => `<p>${t}</p>`).join('');
     return { titel: 'Montag', fest: true,
-      html: (film ? '' : geschichte) + fallbilanz(app)
+      html: (film ? '' : '<h3>Was geschehen ist</h3>' + aufloesung + '<h3>Montag</h3>' + geschichte) + fallbilanz(app)
+        + (film ? `<details class="schlussgeschichte"><summary>Was geschehen ist</summary>${aufloesung}</details>` : '')
         + (film ? `<details class="schlussgeschichte"><summary>Schlussgeschichte lesen</summary>${geschichte}</details>` : '')
         + '<p class="reihe mitte"><button id="fort" class="rot">Neuer Anfang</button></p>',
       an: w => { w.querySelector('#fort').onclick = () => { app.neu(); app.schliesse(); app.titel(); }; },

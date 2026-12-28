@@ -20,7 +20,7 @@ export const geheim = (t, n = VERSATZ) => [...t].map(c => String.fromCharCode((c
 
 export const TAGEBUCH = [
   'Im Flur vergeht keine Zeit. Wer hier hinfällt, steht irgendwann wieder auf. Hoffe ich.',
-  'Eine Tür sieht nur, wer etwas aus fremder Zeit am Körper trägt. Alle anderen sehen eine Wand.',
+  'Eine Tür sieht nur, wer etwas aus fremder Zeit am Körper trägt. Alle anderen sehen eine Wand. Im Flur gibt es keine eigene Zeit. Wer von draußen kommt, trägt schon die Gegenwart am Leib.',
   'Die Standuhr darf nie richtig gehen. Sonst wird überall Montag und das Haus fällt zusammen. Notfalls halte ich sie an.',
   'Jemand schickt Zettel durch den Speiseaufzug. Heute roch einer nach Vanille. Oben kommt Gold zurück. Wer bekommt es?',
   'Sie hat geweint. Ich habe keinen Schlaf mehr. Zeiger und Pendel sind verteilt. Es bleibt nur ein Handgriff an der alten Uhr.',

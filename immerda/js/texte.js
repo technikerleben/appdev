@@ -25,6 +25,7 @@ export const GESPRAECH = {
     // Ihre Versprecher kommen erst, wenn der Fall schon läuft
     T('g6', 'Herr Kork ist gestürzt.', [['gerda', '*Ach, der Arme. So eine Standuhr hat aber auch scharfe Ecken.'], ['gerda', 'Möchten Sie den Pudding mit Haut oder ohne?']], S => S.gefragt.includes('g4') && S.getroffen.length >= 5),
     T('g8', 'Wer bügelt eigentlich Uwes Socken?', [['gerda', '*Na, ich. Auch ein erwachsener Mann braucht eine ordentliche Falte.'], ['jetzt', 'Ihr Uwe ist sechs.'], ['gerda', 'Sie werden so schnell groß.']], S => S.gefragt.includes('u5') && S.getroffen.length >= 5),
+    T('g9', 'Die Münze an Ihrer Kette sieht aus wie neu.', [['gerda', '*Die kam mit dem Speiseaufzug. Ein Honorar, wenn Sie so wollen.'], ['jetzt', 'Von Herrn Leopold?'], ['gerda', 'Sie stellen aber viele Fragen. Wollen Sie nicht lieber noch etwas Pudding?']], S => S.f.schrift),
     T('g7', 'Was ist mit dem Koffer?', [['gerda', 'Welcher Koffer?'], ['', '*Ihre Hand greift nach der Goldmark an ihrem Hals.']], S => S.f.koffer),
   ] },
   leopold: { gruss: ['leopold', 'Sie müssen die neue Gouvernante sein. Kinder habe ich noch keine, aber ich plane voraus.'], themen: [
@@ -47,7 +48,7 @@ export const GESPRAECH = {
   lola: { gruss: ['lola', 'Endlich, die Presse! Schreiben Sie: „Sie verschwand und kam schöner wieder.“'], themen: [
     T('m1', 'Wo waren Sie um dreizehn Uhr?', [['lola', 'Am Aufnahmetrichter, Schätzchen. Ich habe gesungen. Hören Sie die Platte, wenn Sie mir nicht glauben.']]),
     T('m2', 'Was war Kork für Sie?', [['lola', 'Mein Bühnenarbeiter. Meine große Liebe. Dienstags.'], ['lola', '*Ich wollte mit ihm durchbrennen. Er sagte: „Wer soll dann die Uhr anhalten?“ Männer!']]),
-    T('m3', 'Eine Plastikspange im Jahr 1926?', [['lola', '*Von Valentin. Er bringt mir manchmal Dinge aus dem Flur mit. Ja, ich sehe die Tür. Aber draußen im Flur gibt es kein Publikum.']]),
+    T('m3', 'Eine Plastikspange im Jahr 1926?', [['lola', '*Ein Geschenk von Valentin. Die Spange kommt aus dem Jahr 1989. Als ich sie ins Haar steckte, sah ich plötzlich die Tür.'], ['lola', 'Ich bleibe trotzdem hier. Im Flur gibt es kein Publikum.']]),
     T('m4', 'Wem gehört der Koffer?', [['lola', 'Keine Ahnung. Eines Tages stand er im Fundus. Meine Koffer haben alle doppelte Böden. Und so ordentlich gepackt habe ich im Leben nicht.']], S => S.f.koffer_da),
     T('m5', 'Haben Sie Familie?', [['lola', '*Einen Sohn, Horst. Sechs Jahre, isst nur Kartoffeln. Und einen Vater, der glaubt, ich sei im Pensionat.']]),
   ] },
@@ -61,7 +62,7 @@ export const GESPRAECH = {
     T('i1', 'Wo waren Sie um dreizehn Uhr?', [['ilvy', 'Nicht hier. Mehr möchte ich dazu nicht sagen.']], S => !S.f.ilvy_alibi),
     T('i2', 'Sie waren bei Nils.', [['ilvy', '*Er ist mein Vater. Vor zwei Jahren ist er gestorben. Hinter der Tür ist er zehn und kann kein Bruchrechnen.'], ['ilvy', 'Wenn Kork die Uhr anhält, verliere ich ihn noch einmal. Aber ich hätte Kork nie etwas getan. Nur er hielt die Türen offen.']], S => S.f.ilvy_alibi),
     T('i3', 'Woher kommt das Eis?', [['ilvy', 'Von der zweiten Tür rechts. Dahinter ist es sechzehntausend Jahre früher, und niemand verlangt eine Bohrgenehmigung.'], ['ilvy', '*Ich bin nicht die Einzige dort. Jemand lagert da eine Buttercremetorte.']]),
-    T('i4', 'Wer kann die Türen sehen?', [['ilvy', '*Nur wer etwas aus einer fremden Zeit am Körper trägt. Kork hatte eine Glocke. Wer beim Läuten zur Tür schaut, der sieht sie auch.']]),
+    T('i4', 'Wer kann die Türen sehen?', [['ilvy', '*Nur wer etwas aus einer fremden Zeit am Körper trägt. Läuten Sie Korks Glocke. Wer zur Tür schaut, sieht sie auch.'], ['jetzt', 'Und Sie?'], ['ilvy', '*Nils hat dieses Band 1989 geknüpft. Kork hat es mir direkt aus dem Kinderzimmer gebracht. Seit ich es trage, sehe ich die Tür.']]),
   ] },
 };
 
@@ -89,5 +90,14 @@ export const LAEUTEN = {
   gerda: [true, 'Schaut sofort zur Tür. „Das wird der Horst sein“, sagt sie hastig.'], leopold: [false, 'Schaut an die Decke. „Schon wieder dieser Fortschritt!“'], uwe: [false, 'Schaut an die Decke. „Tinnitus. Schöner Ton.“'],
   lola: [true, 'Schaut zur Tür und verbeugt sich.'], nils: [false, 'Schaut unter das Bett.'], ilvy: [true, 'Schaut zur Tür und verschränkt die Arme.'],
 };
+
+// Erst nach dem Abschluss an der Standuhr. Auch nach dem Überspringen lesbar.
+export const AUFLOESUNG = [
+  ['Wer sah die Türen?', 'Wer etwas aus einer anderen Zeit am Körper trug, konnte die Türen sehen und durch sie hindurchgehen. Leopold, Uwe und Nils sahen nur eine Wand. Im zeitlosen Flur reichte mein Mantel aus der Gegenwart. Kork hatte Bonbons aus Lolas Varieté von 1926 in der Manteltasche.'],
+  ['Lola und Ilvy', 'Kork brachte beiden etwas aus dem Jahr 1989. Lola trug die Haarspange, Ilvy das Armband, das ihr Vater Nils als Kind geknüpft hatte. Um eins sang Lola für die Schallplatte. Das Foto zeigt, dass Ilvy zur gleichen Zeit mit Nils Bruchrechnen übte.'],
+  ['Wie kam Gerda aus der Küche?', 'Für den Speiseaufzug brauchte Gerda keine Tür. Sie schickte Leopold ihre Ideen durch den Schacht. Die Handschrift auf dem Brief und dem Einkaufszettel verriet sie. Leopold schickte ihr als Lohn eine frisch geprägte Goldmark aus dem Jahr 1893 zurück. Gerda trug sie um den Hals. Da sah sie in ihrer Küche von 1958 zum ersten Mal die Tür zum Flur.'],
+  ['Was geschah um eins?', 'Kork fürchtete, das Haus würde am Montag einstürzen. Er wollte die Uhr für immer anhalten. Gerda wäre in ihrem Sonntag gefangen geblieben und hätte nie mehr zu ihrem Sohn Uwe zurückkehren können. Sie schlug Kork mit einem Eisblock aus der Eiszeit nieder. Dort blieb ihr roter Topfhandschuh zurück. Der Block schmolz im Flur. In der Pfütze schwamm noch ein Mammuthaar.'],
+  ['Warum lebte Kork noch?', 'Im Flur stand die Zeit still. Kork war bewusstlos. Erst als die Standuhr wieder schlug, konnte er aufwachen.'],
+];
 
 export const SCHLUSS = ['„Ich wollte doch nur, dass einmal Montag wird“, sagt Gerda.', 'Da schlägt die Standuhr. Einmal. Kork setzt sich auf und fasst sich an den Hinterkopf. „Wer hat die Uhr aufgezogen?“', 'In der Küche sind die Kartoffeln gar. Leopold findet seine Tür. Lola singt vor Publikum. Nils’ Hausarrest ist vorbei, und Ilvy verabschiedet sich diesmal richtig.', 'Das Haus bleibt stehen, obwohl Montag ist. Kork erstattet keine Anzeige. „Sturz“, brummt er. „Beim Uhrenputzen.“', 'Draußen ist Gegenwart. Am Gartentor wartet ein alter Mann mit gebügelten Socken. Er hat die Polizei gerufen. Seit er den Brief gelesen hat, ahnt er, dass seine Mutter hier wieder herauskommt.', '„Entschuldige“, sagt Gerda. „Es hat etwas gedauert.“ „Hast du die Milch?“, fragt Uwe.'];

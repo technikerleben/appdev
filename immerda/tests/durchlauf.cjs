@@ -61,9 +61,9 @@ const FENSTER = { desktop: { viewport: { width: 1280, height: 720 } }, hoch: { v
   assert.equal((await S()).f.finaleHinweis, true);
   await foto('25-weiter'); await tu('standuhr'); await p.click('#film'); await p.locator('#finale-film[open]').waitFor();
   // Der Film muss wirklich geladen und gestartet sein (nicht nur der Dialog).
-  await p.waitForFunction(() => { const v = document.querySelector('#finale-film video'); return v.duration >= 82 || !document.querySelector('[data-film-start]').hidden; }, null, { timeout: 95000 });
+  await p.waitForFunction(() => { const v = document.querySelector('#finale-film video'); return v.duration >= 132 || !document.querySelector('[data-film-start]').hidden; }, null, { timeout: 95000 });
   if (await p.locator('[data-film-start]').isVisible()) await p.click('[data-film-start]');
-  await p.waitForFunction(() => { const v = document.querySelector('#finale-film video'); return !v.paused && v.currentTime > 0 && v.duration >= 82; }, null, { timeout: 20000 });
+  await p.waitForFunction(() => { const v = document.querySelector('#finale-film video'); return !v.paused && v.currentTime > 0 && v.duration >= 132; }, null, { timeout: 20000 });
   await p.click('[data-film-skip]'); assert.equal(await p.textContent('#blatt h2'), 'Montag'); assert.match(await p.textContent('#blatt'), /vor dem ersten gelösten Rätsel/); await foto('26-ende');
   await p.click('#fort'); assert.equal(await p.locator('#weiter').count(), 0);
   await p.click('[data-modus=schwer]'); await p.click('#neu'); if (await p.locator('#intro-film[open]').count()) await p.click('#intro-film button'); await lesen(); await tu('t_wohn'); await p.click('[data-a=buch]'); await p.click('[data-k=tafel]'); await p.selectOption('#verdacht', 'uwe');

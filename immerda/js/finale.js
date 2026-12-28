@@ -1,7 +1,12 @@
-// Exakte MP4 in Git-kompatiblen Teilstücken. Erst beim besten Ende laden.
-const GROESSEN = [...Array(9).fill(3000000), 2924796];
+// Durchgehende MP4 mit Rückblick. Die neun letzten Teile des ursprünglichen
+// Films bleiben unverändert. Erst zum Abschluss an der Standuhr laden.
+const AUFTAKT = 4;
+const GROESSEN = [...Array(AUFTAKT).fill(3000000), 276554, ...Array(8).fill(3000000), 2924796];
 const GESAMT = GROESSEN.reduce((a, b) => a + b, 0);
-const teilstueck = i => new URL(`../video/finale/part-${String(i).padStart(2, '0')}.bin`, import.meta.url);
+function teilstueck(i) {
+  const [name, nr] = i < AUFTAKT ? ['auftakt', i] : ['part', i - AUFTAKT];
+  return new URL(`../video/finale/${name}-${String(nr).padStart(2, '0')}.bin`, import.meta.url);
+}
 export async function ladeFinale(signal, fortschritt, laden = fetch) {
   const teile = new Array(GROESSEN.length);
   let index = 0, bytes = 0;

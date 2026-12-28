@@ -9,15 +9,15 @@ import { neu, vormerken } from '../js/logik.js';
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const ausDatei = async url => new Response(await readFile(url));
 
-test('alle Teile ergeben bytegenau das originale 60-FPS-MP4', async () => {
+test('alle Teile ergeben bytegenau das 60-FPS-MP4 mit Auflösung', async () => {
   const prozente = [];
   const film = await ladeFinale(new AbortController().signal, p => prozente.push(p), ausDatei);
   assert.equal(film.type, 'video/mp4');
-  assert.equal(film.size, 29924796);
+  assert.equal(film.size, 39201350);
   assert.equal(createHash('sha256').update(Buffer.from(await film.arrayBuffer())).digest('hex'),
-    '3e782abc82cb899e7dfecf8adef3f079503279d6b6c6da6e524cc10a4eec2c43');
+    'a3fbae3ca0d2169b5057fff3cf74801a1beb31d80090bca7c4260aa5c26a13f8');
   assert.equal(prozente.at(-1), 100);
-  assert.equal(prozente.length, 10);
+  assert.equal(prozente.length, 14);
   assert.deepEqual(prozente, [...prozente].sort((a, b) => a - b));
 });
 
@@ -106,6 +106,10 @@ test('Fallbilanz nach Film und bei Ladefehler, auch ohne richtigen Verdacht', ()
     assert.match(ende.html, /Neuer Anfang/);
     assert.equal(ende.html.includes('Schlussgeschichte lesen'), film);
     assert.match(ende.html, /Hast du die Milch/);
+    assert.match(ende.html, /Was geschehen ist/);
+    assert.match(ende.html, /Speiseaufzug.*Goldmark.*1893.*1958/);
+    assert.match(ende.html, /Haarspange.*Armband/);
+    assert.match(ende.html, /Eisblock.*Topfhandschuh.*Mammuthaar/);
   }
   vormerken(S, 'uwe');
   assert.match(ANSICHT.ende(app, true).html, /letzter Verdacht fiel auf Uwe/);
@@ -147,4 +151,19 @@ test('Fallakte und Kuckuck zeigen nur entdeckte, offene Rätsel und beachten den
   S.modus = 'leicht';
   assert.doesNotMatch(akte() + tipps(), /Lolas Platte/);
   assert.match(akte(), /1 von 14/);
+});
+
+test('Türhinweise erklären die Herkunft, Gerdas Honorar erst nach dem Schriftvergleich', async () => {
+  const { GESPRAECH, LAEUTEN } = await import('../js/texte.js');
+  const S = neu();
+  const aussage = (person, id) => GESPRAECH[person].themen.find(t => t.id === id);
+  const wortlaut = (person, id) => aussage(person, id).zeilen.map(([,text]) => text).join(' ');
+  assert.deepEqual(Object.keys(LAEUTEN).filter(p => LAEUTEN[p][0]), ['gerda', 'lola', 'ilvy']);
+  assert.match(wortlaut('lola', 'm3'), /Spange.*1989.*Tür/);
+  assert.match(wortlaut('ilvy', 'i4'), /Band.*1989.*Kork.*Tür/);
+  assert.equal(!!aussage('gerda', 'g9').wenn(S), false);
+  S.f.schrift = true;
+  assert.ok(aussage('gerda', 'g9').wenn(S));
+  assert.match(wortlaut('gerda', 'g9'), /Speiseaufzug/);
+  assert.doesNotMatch(ANSICHT.abschluss({ S }).html, /Gerda|Goldmark|Eisblock/);
 });

@@ -52,12 +52,12 @@ Die Kameraanimation ist reproduzierbar: `cd immerda && node video/render_stage.m
 
 ## Belohnungsfilm
 
-Nach allen 14 Rätseln weist der Kuckuck auf den Abschluss hin. Dazu gehören auch Lolas Platte, das Foto von Nils und Ilvy sowie der Handschriftenvergleich. Tippen Sie im Flur auf die Standuhr und wählen Sie „Fall abschließen“. Das 83-sekündige Finale (1280 × 720, 60 FPS, H.264/AAC) läuft unabhängig vom Verdacht. Danach erscheint Ihre persönliche Fallbilanz. Überspringen und Escape führen ebenfalls zur Bilanz. Bei einem Ladefehler erscheint zusätzlich die Schlussgeschichte.
+Nach allen 14 Rätseln weist der Kuckuck auf den Abschluss hin. Dazu gehören auch Lolas Platte, das Foto von Nils und Ilvy sowie der Handschriftenvergleich. Tippen Sie im Flur auf die Standuhr und wählen Sie „Fall abschließen“. Das gut zweiminütige Finale (1280 × 720, 60 FPS, H.264/AAC) läuft unabhängig vom Verdacht. Der erste Teil „Was geschehen ist“ rekonstruiert in 49 Sekunden die Türregel, die Alibis, Gerdas Motiv und den Tathergang. Anschließend folgt der 83-sekündige Film „Montag“. Die Auflösung bleibt in der Fallbilanz zum Nachlesen verfügbar. Überspringen und Escape führen ebenfalls zur Bilanz. Bei einem Ladefehler erscheint zusätzlich die Schlussgeschichte.
 
-Die GitHub-Schnittstelle begrenzt die Dateigröße bei Uploads. Darum liegen die **exakten MP4-Bytes** als zehn Binärteile in `video/finale/`. Beim Spielende werden sie mit Ladefortschritt einmal geladen und als eine MP4 im Browser abgespielt (keine Schnitte zwischen den Teilen). Die CSP erlaubt die lokale Blob-URL nur für Immerda. Für eine eigenständige MP4 kann man die Teile ohne Neukodierung zusammensetzen:
+Die GitHub-Schnittstelle begrenzt die Dateigröße bei Uploads. Darum liegen die **exakten MP4-Bytes** als 14 Binärteile in `video/finale/`. Beim Spielende werden sie mit Ladefortschritt einmal geladen und als eine MP4 im Browser abgespielt (keine Schnitte zwischen den Teilen). Die CSP erlaubt die lokale Blob-URL nur für Immerda. Für eine eigenständige MP4 kann man die Teile ohne Neukodierung zusammensetzen:
 
 ```sh
-cat immerda/video/finale/part-*.bin > Immerda-Finale.mp4
+cat immerda/video/finale/auftakt-*.bin immerda/video/finale/part-*.bin > Immerda-Finale.mp4
 ```
 
-SHA-256: `3e782abc82cb899e7dfecf8adef3f079503279d6b6c6da6e524cc10a4eec2c43`. Der Film wird nicht beim normalen Spielstart vorgeladen.
+SHA-256: `a3fbae3ca0d2169b5057fff3cf74801a1beb31d80090bca7c4260aa5c26a13f8`. Der Film wird nicht beim normalen Spielstart vorgeladen.

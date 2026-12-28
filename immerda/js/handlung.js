@@ -49,7 +49,7 @@ export const AKTION = {
   t_kammer: tuer('kammer', (S, z) => { S.f.kammer = true; z.zeig('kammer'); }),
 
   // Küche 1958
-  gerda: { ansehen: (S, z) => z.ich('Frisur wie betoniert, Lächeln auch. Um den Hals eine Goldmark, so blank, als käme sie frisch aus der Presse.'), reden: (S, z) => z.zeig('gespraech', 'gerda') },
+  gerda: { ansehen: (S, z) => z.ich('Frisur wie betoniert, Lächeln auch.').sag('', 'Gerda trägt eine Goldmark von 1893 um den Hals. Sie sieht aus wie frisch geprägt.', true), reden: (S, z) => z.zeig('gespraech', 'gerda') },
   herd: { ansehen: (S, z) => z.sag('', 'Kartoffeln in kochendem Wasser. Sie sind roh. Laut Küchenuhr kochen sie seit fünf Stunden.', true),
     nehmen: (S, z) => hat(S, 'kartoffel') ? z.ich('Eine rohe Kartoffel genügt mir.') : z.nimm('kartoffel').sag('gerda', 'Nur zu! Es sind gleich wieder so viele drin wie vorher. Komisch, nicht?') },
   haken: { ansehen: (S, z) => S.f.handschuh ? z.ich('Jetzt hängen wieder zwei da. Einer davon tropft.') : z.sag('', 'Zwei Haken für Topfhandschuhe. An einem hängt ein roter. Der andere ist leer.', true) },
@@ -88,7 +88,7 @@ export const AKTION = {
   kleiderleine: { ansehen: (S, z) => z.sag('', 'Sieben Paar Socken, alle gebügelt. In der ganzen Kommune gibt es kein Bügeleisen.', true) },
 
   // Musikzimmer 1926
-  lola: { ansehen: (S, z) => z.ich('Pailletten, Federboa, Zylinder. Im Haar eine Spange aus Plastik. So etwas gab es 1926 noch nicht.'), reden: (S, z) => z.zeig('gespraech', 'lola') },
+  lola: { ansehen: (S, z) => z.ich('Pailletten, Federboa, Zylinder. Eine knallpinke Plastikspange im Haar. Wo hat sie die bloß her?'), reden: (S, z) => z.zeig('gespraech', 'lola') },
   koffer: { ansehen: (S, z) => { S.f.koffer_da = true; S.f.koffer ? z.ich('Gold, ein Reisekleid, eine Kinderzeichnung. Fertig gepackt und nie abgereist.') : z.sag('', 'Ein schlichter Koffer zwischen lauter Zauberkisten. Drei Zahlenräder. Auf dem Anhänger steht „Montag“.', true).zeig('koffer'); } },
   triangel: { ansehen: (S, z) => z.ich('Ein Triangel samt Schlagstab.'), nehmen: (S, z) => S.f.stab ? z.ich('Den Stab habe ich. Das Dreieck darf hängen bleiben.') : (S.f.stab = true, z.nimm('stab').sag('lola', 'Nehmen Sie, Schätzchen. Der Triangelspieler ist in der Pause in mein Verschwindekabinett gestiegen. Seitdem spielen wir ohne.')) },
   fackel: { ansehen: (S, z) => z.ich('Eine Bühnenfackel. „Brennt auf Fingerschnippen“.'), nehmen: (S, z) => S.f.fackel ? z.ich('Eine Fackel ist genug.') : (S.f.fackel = true, z.nimm('fackel').ich('Offenes Feuer in der Manteltasche. Das lasse ich im Bericht weg.')) },
@@ -133,7 +133,7 @@ export const AKTION = {
   tagebuch: { ansehen: (S, z) => { S.f.tagebuch = true; z.zeig('tagebuch'); } },
   glocke: { ansehen: (S, z) => z.ich('Korks Dienstglocke. Auf dem Griff: „Hört man in jedem Zimmer“. Der Klöppel fehlt.'), nehmen: (S, z) => S.f.glocke ? z.ich('Habe ich.') : (S.f.glocke = true, z.nimm('glocke').ich('Ohne Klöppel gibt sie keinen Ton. Mitnehmen kann ich sie trotzdem.')) },
   schluesselbrett: { ansehen: (S, z) => z.ich('Ein einzelner Schlüssel mit Schildchen: „Standuhr. NICHT AUFZIEHEN. Wirklich nicht.“'), nehmen: (S, z) => S.f.schluessel ? z.ich('Das Brett ist leer.') : (S.f.schluessel = true, z.nimm('schluessel').ich('Wer „Wirklich nicht“ dazuschreibt, hat es selbst schon versucht.')) },
-  mantel: nur('Korks Mantel. In den Taschen: Schneeflocken, ein Zahnrad, ein Bonbon von 1926.'),
+  mantel: { ansehen: (S, z) => z.sag('', 'In Korks Manteltasche stecken ein Zahnrad und Bonbons aus Lolas Varieté. Auf dem Papier steht 1926.', true) },
 };
 
 const probe = id => (S, z) => {
