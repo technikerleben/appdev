@@ -1,8 +1,89 @@
 # Kepler 03 – kritisches Review
 
-**27. Dezember 2026 · Kapitel I bis IV · Enthält Rätsellösungen**
+**28. Dezember 2026 · Kapitel I bis IV · Geprüfter Spielstand [55d8141](https://github.com/technikerleben/appdev/commit/55d8141956255795d4bdf653eaff6eff847822aa) · Enthält Rätsellösungen**
 
-Diese redaktionelle Zusammenfassung hält das ursprüngliche Review und den späteren Arbeitsstand getrennt fest. Die Statusangaben gelten für die Fassung, in der diese Datei liegt. „Umgesetzt“ bezeichnet eine Änderung im Code. Der Praxistest steht noch aus.
+## Urteil nach drei vollständigen Durchläufen
+
+**Die Rettung trägt das Spiel.** Enna sagt „Gut“, obwohl etwas mit ihrem Bein nicht stimmt. Erst wer beobachtet, nachfragt und die Befestigung prüft, kann ihr helfen. Später gibt sie selbst das Zeichen zum Transport. Beim Anflug auf die ALBATROS entscheidet die Liege mit darüber, welche Schleuse infrage kommt. Genau diese Verbindung von Figur, Beobachtung und Konsequenz macht Kepler 03 eigenständig.
+
+**Die größte verbleibende Schwäche liegt im Modus „Ohne Tipps“.** Wer alle drei Messungen macht, verliert dort eine Entscheidung. Wer sich nach Enna erkundigt, erhält ungefragt die Lösung für das Kupferband. Vor einem weiteren Kapitel würde ich diese beiden Stellen korrigieren und den Zugang zu den neuen Geräuschen und zur letzten Aufnahme verbessern.
+
+### Neubewertung
+
+Die Werte sind meine vorläufige Einschätzung auf einer Skala bis zehn. Sie berücksichtigen die beobachteten Spielabläufe, Texte und Rückmeldungen. Ein Ersttest ohne Lösungswissen steht noch aus.
+
+| Bereich | Früher | Jetzt | Ausschlaggebend |
+| --- | ---: | ---: | --- |
+| Grundidee | 9 | 9 | Drei Menschen, zwei Anschlüsse und der beschädigte dritte Sitz bleiben ein starker Ausgangspunkt. |
+| Charakterkonzept | 9 | 9 | Ennas „Gut“, Jonas Zeitmeldungen und der Beamer am Ende greifen frühere Gespräche wieder auf. |
+| Technische Spiellogik | 7 | 8 | Alle drei Wege überstehen Kapitelwechsel und Neuladen. Ein abgebrochener Gurtcheck sperrt den Start auch nach der Rückkehr. |
+| Bedienung | 7 | 7 | Die Nahaufnahmen geben klare Rückmeldung. Tonwahl und Wiederfinden des Mitschnitts sind unnötig schwer. Die Touchbedienung bleibt offen. |
+| Rätseldesign | 6 | 8 | Die Untersuchung, der gespeicherte Pumpendruck und das umgekehrte Lichtmuster verlangen verschiedene Schlüsse. Beim Gurt steht die Lösung auf der Taste. |
+| Dramaturgie | 6 | 8 | Die Funksprüche und die späte Antwort aus der Schlucht verbinden die Kapitel. Das Flugbuch kann den Höhepunkt vorwegnehmen. |
+| Entscheidungsfreiheit | 4 | 6 | Reihenfolge, Ventil und Kamera verändern den Weg und einzelne Szenen. Eine frühe Wahl hängt vom Tippmodus ab. |
+| Überlebensmechaniken | 4 | 6 | Die Rückwegreserve greift nachvollziehbar. Ein einziger früher Flaschenstopp reicht auf dem direkten Weg bis zum Start. |
+| Wiederspielwert | 4 | 5 | Die alternative Aufnahme und kleine Dialogvarianten lohnen einen zweiten Blick. Der lange Rettungsweg bleibt ähnlich. |
+
+### Was tatsächlich getestet wurde
+
+[tests/durchlauf.cjs](tests/durchlauf.cjs) lädt die Skripte in der Reihenfolge von [index.html](index.html). Jeder Lauf beginnt mit leerem Speicher und nutzt die Schaltflächen und Gegenstände des Spiels. Nur das Spiel erzeugt die Speicherstände. Jeder Lauf endet nach erneutem Laden im Zustand `home` mit geretteter Enna und bestätigter Besatzung.
+
+| Lauf | Weg und Besonderheiten | O₂ am ersten Hangarbesuch | Zurück bei 07 | Beim Wechsel ins Cockpit von IV | Eingaben insgesamt / davon III |
+| --- | --- | ---: | ---: | ---: | ---: |
+| A · Mit Tipps | Sieben gewarnt, direkt, beim zweiten Aufbruch nachgefüllt, keine Klopfprobe | 58 % | 36 % | 78 % | 208 / 98 |
+| B · Ohne Tipps | Ventil, automatisches Nachfüllen in der Schleuse, Haltegriff zuerst, Ennas Kamera | 26 % | 78 % | 100 % | 227 / 95 |
+| C · Ohne Tipps | Vor dem ersten Aufbruch vollgetankt, direkt, Sichtprüfung der Zehen, Jonas Kamera, Flugsequenzen beim Start und auf dem Heimweg übersprungen | 78 % | 56 % | 34 % | 228 / 95 |
+
+Die Eingaben enthalten Menüs, Fehler und optionale Gespräche. Sie zeigen, wie viel Bedienung auf die Rettung entfällt. Sie messen weder Mindestklicks noch Spielzeit. Die drei Wege kombinieren mehrere Varianten. Für den Luftvergleich zählen die Überquerungen und das Nachfüllen.
+
+- **Fehler und Rückkehr.** Falsche Funkfrequenz, Überlast am Stromverteiler, Leitungstest vor der Heckprüfung, abgebrochene Gurtprüfung trotz gespeichertem Kurs und verfrühtes Andocken ließen sich in jedem Lauf korrigieren. Kein getesteter Weg endete in einer Sackgasse.
+- **Speichern.** Neu geladen wurde auf dem Steg, nach dem abgebrochenen Gurtcheck, auf der Brücke und nach dem Ende. In B und C kam der Zwischenstand der Klopfprobe hinzu. Die Messung kostete auch nach dem Laden insgesamt 15 Prozentpunkte Akku.
+- **Erzählung.** Beide Aufnahmen blieben erreichbar. Ohne Klopfprobe war die Heimkehr ebenfalls möglich. Der Kaffee auf der Brücke veränderte Ennas letzten Satz. Diesen kleinen Rückbezug würde ich behalten.
+- **Grenzen.** Die sieben Testprogramme liefen unter Node mit simulierten Browserfunktionen. Der Test kennt die Lösungen und wählt Objekte über ihre Kennungen oder Beschriftungen. Er bildet keine Suche im Bild und keine Fingertreffer ab. Das Intro wurde über seine Ereignisse geprüft. Die Vercel-Vorschau erforderte eine Anmeldung. Ein echter Browserdurchlauf, Geräteklang und ein unbegleiteter Erstversuch bleiben offen.
+
+## Offene Befunde nach Priorität
+
+### 1. Hoch · Die Tippwahl verändert die Handlung
+
+In allen Läufen wurden Radar, Schubdüse und Pilze untersucht. Nach dem ersten Funkkontakt bietet der Scanner mit Tipps „Messungen mit ARI vergleichen“ an. Darüber lässt sich Sieben warnen oder die Aufzeichnung fortsetzen. Ohne Tipps ist die Schaltfläche bei drei von drei Messungen weg. Auch der direkte Zugang über ARI fehlt. Umgekehrt nennt Enna vor der Erdung in beiden Modi das Kupferband und dessen Fundort.
+
+**Änderung und Abnahme.** In [systems.js](systems.js) die Auswertung als normale Scannerfunktion anbieten. Nach drei Messungen müssen beide Modi dieselbe Wahl eröffnen. In [chapter.js](chapter.js) kann Enna ohne Tipps von den Funken am Heck erzählen. Den konkreten Fundort nur auf Nachfrage mit Tipps nennen. Beide Wege vom ersten Scan bis zum Schloss erneut prüfen.
+
+### 2. Hoch · Der erste Start verbirgt die Raumgeräusche
+
+Mit leerem Speicher sind Musik an, Geräusche und Stimmen aus. „Filmton aus“ schaltet beim Antippen den Film hörbar. Nach Filmende bleiben Lüftung, Schritte und Wasser ausgeschaltet. Beim direkten Spielen gilt derselbe Standard. Das durchgestrichene Lautsprechersymbol betrifft die Geräusche. Musik kann trotzdem einsetzen.
+
+**Änderung und Abnahme.** Vor dem Start „Mit Spielton“ und „Leise spielen“ als klare Wahl anbieten. Die Wirkung auf Film, Raumgeräusche und Musik nennen. Gespeicherte Einzelregler respektieren und die Sprachausgabe separat lassen. Über beide Einstiege in [intro.js](intro.js) und [settings.js](settings.js) prüfen, ob der erste Schritt und die spätere Musik der Wahl entsprechen.
+
+### 3. Hoch · Das Flugbuch verrät die Überraschung
+
+In Lauf B nach der Besatzungsmeldung direkt „Heimkurs vorbereiten“ wählen, neu laden und das Flugbuch öffnen. Dort steht bereits, was auf der Nachtseite geschieht. „Ansehen“ am Funkgerät meldet „Die Suche ist beendet. Endlich Ruhe.“ Wer das Gerät benutzt, bekommt die bislang ungesehene Aufnahme.
+
+**Änderung und Abnahme.** In [kapitel-4/flight.js](kapitel-4/flight.js) die Verfügbarkeit der Aufnahme beim Senden sichern. Vor dem ersten Öffnen genügt „Neue Aufnahme am Funkgerät“. Erst danach den Inhalt ins Flugbuch übernehmen. Nach dem Neuladen müssen Bild und Ton wieder auffindbar sein. Der Heimkurs bleibt jederzeit verfügbar.
+
+### 4. Mittel · Das Ventil hat wenig Gewicht auf dem kürzesten Rettungsweg
+
+In A blockiert die Reserve den zweiten Aufbruch mit 36 % korrekt. In C genügt einmaliges Auffüllen vor dem ersten Aufbruch für alle drei Überquerungen. In B bleibt nach dem Umweg mit 26 % zunächst kaum Spielraum. Der Vorteil entsteht beim Eintritt in die Schleuse. Die Handlung am Ventil selbst erledigt der Klick aufs Hangartor automatisch.
+
+**Vorschlag.** Den Nutzen auf dem Steg sichtbar machen. Beim Öffnen steigt die Druckanzeige der Schleuse und Enna meldet sich sofort. Ihre separate Flugflasche bleibt nötig. Den sicheren Rückweg in [oxygen.js](oxygen.js) beibehalten. Erst nach einem Test mit neuen Spielern über höhere Kosten entscheiden.
+
+### 5. Mittel · Nach der Rettung häufen sich Bestätigungen
+
+Kapitel III umfasst in diesen Läufen 95 bis 98 Eingaben. Die Nahaufnahmen tragen viel davon. Bei der Untersuchung begründen drei Befunde den Eingriff. Im Sicherungskasten müssen die Kontakte passen. Am Stromverteiler ist der stabile Druck die entscheidende Beobachtung. Beim Tankstand lohnt der Vergleich mit dem Heck. Die Liege akzeptierte beide Montagereihenfolgen.
+
+Im Cockpit folgen dann Sitzplan, Besatzungstest, Startfreigabe und eine weitere Gurtkontrolle. „Mitte · offen“ steht sogar ohne Tipps direkt auf der richtigen Schaltfläche. Die Sperre funktioniert technisch. Dramaturgisch wirkt die schon erteilte Startfreigabe verfrüht.
+
+**Vorschlag.** Beim Sitzplan zunächst „Drei Personen erfasst“ melden. Jona prüft die Verschlüsse, Enna beschreibt, wo der Gurt nachgibt. Erst nach dem Sichern folgt die Startfreigabe. Die zugängliche Zustandsbeschreibung der Verschlüsse und die Abbruchsicherung erhalten.
+
+### Klang und Bild
+
+In den vier gerenderten Szenen ist die Silberschlucht mit Wasser und leuchtenden Pilzen am klarsten vom Wrack zu unterscheiden. Die Klopfprobe nimmt genau dieses Bild wieder auf. Die vier Raumdateien liegen vor den Spielreglern bei −24,5 bis −24,3 LUFS, beide Musikstücke bei −22,5 LUFS. Alle sechs MP3s ließen sich dekodieren. Dateilautheit allein sagt wenig darüber aus, ob man die Schritte neben einer echten Browserstimme versteht. Die 14,5 bis 16,6 Sekunden langen Raumschleifen würde ich besonders beim längeren Aufenthalt am Sicherungskasten und an der Liege abhören.
+
+---
+
+## Archiv des ursprünglichen Reviews vom 27. Dezember 2026
+
+Die folgenden Abschnitte halten die ursprüngliche Einschätzung und die danach umgesetzten Änderungen fest. Die aktuelle Priorisierung steht oben.
 
 ## Gesamturteil zum ursprünglichen Spiel
 
@@ -88,16 +169,16 @@ Die Pilze leuchten in den Pausen. Wer nur im vierten Takt klopft, erzeugt die dr
 
 Die Klopfprobe erhält erst nach der Lösung Musik. Ein zweites Stück begleitet den Heimflug. Beim Überspringen endet die Musik. Während der Browser spricht, werden die Hintergrundgeräusche und die Musik leiser. Beim Tabwechsel pausiert der Spielton. Die neuen Bildeffekte respektieren die Systemeinstellung für reduzierte Bewegung.
 
-## Was als Nächstes zählt
+## Offene Fragen für den ersten Test ohne Vorwissen
 
-Die folgenden Vorschläge sind noch nicht umgesetzt. Vor einem fünften Kapitel sollten die vier vorhandenen Kapitel im gesamten Ablauf überzeugen.
+Diese Fragen erfordern Beobachtungen an echten Geräten und mit neuen Spielern.
 
 1. **Rätsel im Zusammenhang testen.** Eine Person ohne Vorwissen spielt ohne Tipps. Bei jeder Sackgasse festhalten, was sie beobachtet hat, welche Schlussfolgerung sie gezogen hat und warum die Aktion scheiterte. Ein fehlender Hinweis und eine zu kleine Klickfläche brauchen unterschiedliche Korrekturen.
 2. **Sauerstoff im Spieltest beobachten.** Verstehen Spieler vor dem Aufbruch, wie viel Luft für den Rückweg bleibt? Entscheiden sie sich bewusst für die Schleuse oder klicken sie routinemäßig auf die Reserveflaschen? Prüfen, ob Ennas Reaktion den Unterschied zwischen der Versorgung im Wrack und der Flasche für den Flug deutlich macht.
 3. **Die Klopfprobe ohne Vorwissen prüfen.** Fallen die Pilze am Ufer auf? Verstehen Spieler den Zusammenhang zwischen Pause und Licht, wenn der Ton ausgeschaltet ist?
 4. **Die Kamerawahl auswerten.** Ist nachvollziehbar, wofür sich Jona und Enna einsetzen? Erinnern sich Spieler auf der Brücke noch an ihre Entscheidung? Beobachten, ob sie den Mitschnitt nach dem Schließen wiederfinden.
 5. **Mischung im Spiel prüfen.** Sind die Schritte auf einem Handy hörbar, ohne die Stimmen zu überdecken? Lenken die Schleifen bei längeren Rätseln ab? Prüfen, ob Musik und Stille zu den beiden Szenen passen.
-6. **Gesamtdurchlauf wiederholen.** Erst nach den Praxistests neu bewerten, insbesondere Entscheidungsfreiheit, Überlebensmechaniken und Wiederspielwert.
+6. **Gesamtdurchlauf wiederholen.** Die vorläufigen Werte für Entscheidungsfreiheit, Überlebensmechaniken und Wiederspielwert mit den Beobachtungen abgleichen.
 
 ## Abnahme
 
@@ -112,9 +193,16 @@ node tests/ton.cjs
 node tests/klang.cjs
 node kapitel-3/pruefen.cjs
 node kapitel-4/pruefen.cjs
+node tests/durchlauf.cjs
 ```
 
 Der Rätselbaum prüft 404 Zustände mit 1.378 Übergängen und 3.437.280 möglichen Reihenfolgen in Kapitel III. Die Tests simulieren unter anderem zwei Tabs, eine beschädigte Speicherung, abgebrochene Transporte, die Gurtprüfung und den Wechsel in den Orbit. Der Rätselbaum bildet die abgeschlossenen Stationen ab. Die Bedienung innerhalb einer Station prüfen die separaten Spieltests.
+
+### Ergebnis vom 28. Dezember
+
+- [x] Alle sechs bisherigen Testprogramme und der neue Gesamtdurchlauf sind bestanden.
+- [x] Alle drei Varianten der Heimkehr nach erneutem Laden geprüft.
+- [x] Tippmodus, Tonvorgabe und Flugbuch im Gesamtdurchlauf protokolliert. Die Ausgaben dazu dokumentieren den Istzustand. Die offenen Designprobleme werden nicht als Sollverhalten festgeschrieben.
 
 ### Noch manuell zu prüfen
 
