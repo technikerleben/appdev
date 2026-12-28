@@ -59,7 +59,7 @@ const FENSTER = { desktop: { viewport: { width: 1280, height: 720 } }, hoch: { v
   await p.reload(); await p.click('#weiter'); assert.equal((await S()).notizen.length, 1); assert.equal(await p.locator('#intro-film[open]').count(), 0);
   // Erst ein Irrtum, dann richtig
   const klage = async x => { await p.click('[data-a=verdacht]'); await p.click(`.personen [data-p=${x}]`); await p.click('#ja'); };
-  await foto('25-weiter'); await klage('uwe'); assert.equal(await p.textContent('#blatt h2'), 'Falsch!'); await p.click('#fort'); await klage('gerda'); await p.waitForSelector('#intro-film[open]'); await p.waitForFunction(() => document.querySelector('#intro-film video').currentTime > .3); await foto('26-abspann'); await p.click('#intro-film button'); assert.equal(await p.textContent('#blatt h2'), 'Montag'); await foto('26-ende');
+  await foto('25-weiter'); await klage('uwe'); assert.equal(await p.textContent('#blatt h2'), 'Falsch!'); await p.click('#fort'); await klage('gerda'); assert.equal(await p.textContent('#blatt h2'), 'Montag'); await foto('26-ende');
   await p.click('#fort'); assert.equal(await p.locator('#weiter').count(), 0);
   await p.click('[data-modus=schwer]'); await p.click('#neu'); if (await p.locator('#intro-film[open]').count()) await p.click('#intro-film button'); await lesen(); await tu('t_wohn'); await klage('uwe'); assert.equal(await p.textContent('#blatt h2'), 'Für immer heute'); await foto('27-verloren'); await p.reload(); assert.equal(await p.locator('#weiter').count(), 0);
   assert.deepEqual(fehler, []); console.log(art + ': kompletter Durchlauf bestanden');

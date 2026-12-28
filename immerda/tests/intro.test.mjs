@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { introFilm, abschlussFilm } from '../js/intro.js';
+import { introFilm } from '../js/intro.js';
 
 function setup(muted=false, fail=false) {
  const calls=[];
@@ -27,14 +27,4 @@ test('missing file uses original dialogue',()=>{
 });
 test('blocked playback uses original dialogue',async()=>{
  const x=setup(false,true);await Promise.resolve();assert.equal(x.calls.at(-1),'ersatz');
-});
-test('closing film: end, skip and missing file all lead to the ending, labels are restored',()=>{
- for(const wie of ['onended','onerror','skip']){
-  let danach=0,label='Vorspann';const {dialog,video,button}=setup();button.onclick();button.textContent='Intro überspringen';
-  dialog.getAttribute=()=>label;dialog.setAttribute=(_,v)=>{label=v};
-  abschlussFilm(dialog,true,()=>danach++);
-  assert.equal(video.src,'video/abschluss.mp4');assert.equal(button.textContent,'Film überspringen');
-  wie==='skip'?button.onclick():video[wie]();
-  assert.equal(danach,1);assert.equal(button.textContent,'Intro überspringen');assert.equal(label,'Vorspann');
- }
 });

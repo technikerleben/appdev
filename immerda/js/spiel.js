@@ -7,7 +7,7 @@ import { szene, kopf, icon, haus } from './kunst.js';
 import { ton, stelleTon } from './ton.js';
 import { ANSICHT, schalter, gross } from './ansichten.js';
 import { BILDER } from './bilder.js';
-import { introFilm, abschlussFilm } from './intro.js';
+import { introFilm } from './intro.js';
 
 const $ = s => document.querySelector(s), blatt = $('#blatt'), rolle = $('#rolle');
 const KEY = 'immerda-1', OPT = 'immerda-optionen';
@@ -52,7 +52,6 @@ const app = {
     blatt.scrollTop = 0; a.an?.(blatt);
   },
   erneut() { const y = blatt.scrollTop; app.zeige(...app.ansicht); blatt.scrollTop = y; },
-  abschluss(danach) { schliesse(); abschlussFilm($('#intro-film'), opt.ton, danach); },
   schliesse, zeichne, esc, icon, kopf, ton,
   reise(r) { schliesse(); if (L.reise(app.S, r)) { app.gewaehlt = null; ton('tuer'); app.speichern(); zeichne(true); } },
   optionen(o) { opt = { ...opt, ...o }; if (o.modus) app.S.modus = o.modus; stelleTon(opt.ton); schreib(OPT, JSON.stringify(opt)); if (!$('#spiel').hidden) app.speichern(); },
