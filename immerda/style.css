@@ -117,8 +117,16 @@ dialog input[type=range] { height: 44px; }
 
 
 /* Vorspann: auch im Hochformat vollständig sichtbar, ohne geräuschvollen Autostart. */
-#intro-film { position: fixed; inset: 0; margin: 0; padding: 0; width: 100%; height: 100dvh; max-height: none; max-width: none; border: 0; border-radius: 0; background: var(--tusche); overflow: hidden; }
-#intro-film[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center; }
-#intro-film::backdrop { background: var(--tusche); }
-#intro-film video { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
-#intro-film button { justify-self: end; margin: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 12px; }
+:is(#intro-film, #finale-film) { position: fixed; inset: 0; margin: 0; padding: 0; width: 100%; height: 100dvh; max-height: none; max-width: none; border: 0; border-radius: 0; background: var(--tusche); overflow: hidden; }
+:is(#intro-film, #finale-film)[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center; }
+:is(#intro-film, #finale-film)::backdrop { background: var(--tusche); }
+:is(#intro-film, #finale-film) video { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+:is(#intro-film, #finale-film) button { justify-self: end; margin: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 12px; }
+
+
+/* Finale: Ladefortschritt und manueller Start bei blockiertem Autoplay. */
+#finale-film .film-status { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 1rem; text-align: center; color: var(--papier, #fff4e3); pointer-events: none; }
+#finale-film .film-aktionen { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 12px; }
+#finale-film .film-aktionen button { margin: 0; }
+#finale-film [hidden] { display: none; }
+.schlussgeschichte summary { cursor: pointer; }

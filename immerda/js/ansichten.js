@@ -119,15 +119,18 @@ export const ANSICHT = {
 
   verdacht: (app, p) => { const S = app.S, rest = L.maxFehler(S) - S.fehler;
     if (p) return { titel: `${NAMEN[p]} beschuldigen?`, html: `<div style="width:130px;margin:auto">${app.kopf(p)}</div><p>${rest === 1 ? '<b>Das ist der letzte Versuch.</b> Liegst du falsch, beginnt der Fall von vorn.' : `Du hast noch ${rest} Versuche.`}</p><div class="reihe mitte"><button id="ja" class="rot">Ich beschuldige ${NAMEN[p]}</button><button id="nein">Doch nicht</button></div>`,
-      an: w => { w.querySelector('#nein').onclick = () => app.zeige('verdacht'); w.querySelector('#ja').onclick = () => { const e = L.beschuldige(S, p); app.speichern(); app.zeige('ende', e.art); }; } };
+      an: w => { w.querySelector('#nein').onclick = () => app.zeige('verdacht'); w.querySelector('#ja').onclick = () => { const e = L.beschuldige(S, p); app.speichern(); app.ende(e.art); }; } };
     const unbekannt = Object.keys(L.PERSONEN).length - S.getroffen.length;
     return { titel: 'Ich beschuldige …', html: `<p>${rest === 1 ? 'Du hast noch <b>einen</b> Versuch.' : `Du hast noch <b>${rest}</b> Versuche.`}</p><div class="personen">${S.getroffen.map(q => `<button data-p="${q}">${app.kopf(q)}${NAMEN[q]}</button>`).join('')}</div>${unbekannt ? '<p class="leise">Vielleicht leben im Haus noch mehr Menschen.</p>' : ''}`, an: w => je(w, '[data-p]', b => app.zeige('verdacht', b.dataset.p)) }; },
 
-  ende: (app, art) => { const E = ENDEN[art], S = app.S, weiter = art === 'daneben' || art === 'nils', b = L.beweise(S); if (!weiter) app.vergiss();
+  endeFilm: app => ANSICHT.ende(app, 'bestes', true),
+
+  ende: (app, art, film = false) => { const E = ENDEN[art], S = app.S, weiter = art === 'daneben' || art === 'nils', b = L.beweise(S); if (!weiter) app.vergiss();
     const liste = ['glueck', 'geloest', 'bestes'].includes(art) ? `<ul><li>Beweis Tür: ${b.tuer ? 'erbracht' : 'fehlt'}</li><li>Beweis Eis: ${b.eis ? 'erbracht' : 'fehlt'}</li><li>Beweis Motiv: ${b.motiv ? 'erbracht' : 'fehlt'}</li><li>Standuhr: ${S.f.uhr ? 'läuft' : 'steht still'}</li></ul>` : '';
-    return { titel: E.titel, fest: !weiter, html: E.text.map(t => `<p>${t}</p>`).join('') + liste + `<p class="reihe mitte"><button id="fort" class="rot">${weiter ? 'Weiter ermitteln' : 'Neuer Anfang'}</button></p>`,
-      an: w => { app.ton(['glueck', 'geloest', 'bestes'].includes(art) ? 'gut' : art === 'verloren' ? 'dreizehn' : 'schlecht'); w.querySelector('#fort').onclick = () => { if (weiter) { app.schliesse(); app.zeichne(); } else { app.neu(); app.schliesse(); app.titel(); } }; } }; },
+    return { titel: E.titel, fest: !weiter, html: (film ? '<p>Der Fall ist vollständig gelöst.</p><details class="schlussgeschichte"><summary>Schlussgeschichte lesen</summary>' + E.text.map(t => `<p>${t}</p>`).join('') + '</details>' : E.text.map(t => `<p>${t}</p>`).join('')) + liste + `<p class="reihe mitte"><button id="fort" class="rot">${weiter ? 'Weiter ermitteln' : 'Neuer Anfang'}</button></p>`,
+      an: w => { if (!film) app.ton(['glueck', 'geloest', 'bestes'].includes(art) ? 'gut' : art === 'verloren' ? 'dreizehn' : 'schlecht'); w.querySelector('#fort').onclick = () => { if (weiter) { app.schliesse(); app.zeichne(); } else { app.neu(); app.schliesse(); app.titel(); } }; } }; },
 
   menue: app => ({ titel: 'Menü', html: `<h3>Schwierigkeit</h3><p>${schalter(app.S.modus)}</p><p>${app.S.modus === 'schwer' ? 'Schon der erste falsche Verdacht beendet den Fall.' : 'Ein falscher Verdacht ist erlaubt, der zweite beendet den Fall.'}</p>${app.S.fehler ? '<p class="leise">Einmal lagst du schon daneben. Der nächste Fehler beendet den Fall.</p>' : ''}<h3>Ton</h3><p><button id="ton">${app.opt.ton ? 'Ton ausschalten' : 'Ton einschalten'}</button></p>${app.S.modus === 'leicht' ? '<h3>Hilfe</h3><p><button data-a="zeigen">Anklickbares kurz zeigen</button></p>' : ''}<h3>Fall</h3><p id="neustart"><button id="vorn">Von vorn beginnen</button></p><p class="leise">Gespeichert wird automatisch in diesem Browser. Tipps gibt der Kuckuck im Flur.</p>`,
     an: w => { je(w, '[data-modus]', b => { app.optionen({ modus: b.dataset.modus }); app.erneut(); }); w.querySelector('#ton').onclick = () => { app.optionen({ ton: !app.opt.ton }); app.erneut(); }; w.querySelector('#vorn').onclick = () => { w.querySelector('#neustart').innerHTML = 'Alles löschen, auch die Notizen? <button id="wirklich" class="rot">Ja, von vorn</button>'; w.querySelector('#wirklich').onclick = () => app.start(false); }; } }),
 };
+
