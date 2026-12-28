@@ -66,7 +66,7 @@ const app = {
     $('#spiel').hidden = false; schliesse(); zeichne(true); vorladen();
     if (!weiter) {
       app.speichern();
-      introFilm($('#intro-film'), opt.ton, () => {}, () => app.spiele([
+      introFilm($('#intro-film'), opt.ton, weg => { if (weg) app.spiele([{ sag: ['jetzt', 'Vor der Standuhr liegt jemand auf dem Boden. Den sehe ich mir zuerst an.'] }]); }, () => app.spiele([
       { sag: ['', 'Dienstagabend. Ein Anruf ohne Namen, eine Adresse: Haus Immerda. Die Haustür fällt hinter Ihnen ins Schloss.'] },
       { sag: ['jetzt', 'Jetzt. Kommissarin Henrike Jetzt. Ist hier jemand?'] },
       { sag: ['kuckuck', 'Kommt darauf an, wann.'] },
