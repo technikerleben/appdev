@@ -6,6 +6,7 @@ import { RAEUME, buehne } from './raeume.js';
 import { szene, kopf, icon, haus } from './kunst.js';
 import { ton, stelleTon } from './ton.js';
 import { ANSICHT, schalter, gross } from './ansichten.js';
+import { BILDER } from './bilder.js';
 import { introFilm, abschlussFilm } from './intro.js';
 
 const $ = s => document.querySelector(s), blatt = $('#blatt'), rolle = $('#rolle');
@@ -62,7 +63,7 @@ const app = {
   start(weiter) {
     app.vorbei = false;
     if (!weiter) { app.neu(); app.vorbei = false; app.flurX = RAEUME.flur.start + 150; }
-    $('#spiel').hidden = false; schliesse(); zeichne(true);
+    $('#spiel').hidden = false; schliesse(); zeichne(true); vorladen();
     if (!weiter) {
       app.speichern();
       introFilm($('#intro-film'), opt.ton, () => {}, () => app.spiele([
@@ -78,6 +79,15 @@ const app = {
   vergiss() { app.vorbei = true; schreib(KEY, null); },
 };
 
+// Alle Bilder nacheinander im Hintergrund laden: Ein neuer Raum ist dann sofort da, auch bei langsamem oder verlorenem Netz
+let vorrat;
+async function vorladen() {
+  if (vorrat) return; vorrat = [];
+  for (const u of new Set(Object.entries(BILDER).filter(([, v]) => v).sort(([a], [b]) => b.startsWith('raum/') - a.startsWith('raum/')).map(([, v]) => v))) {
+    const b = new Image(); vorrat.push(b);
+    await new Promise(r => { b.onload = b.onerror = r; b.src = u; });
+  }
+}
 function schliesse() { if (blatt.open) blatt.close(); app.ansicht = null; }
 
 let alterRaum;
