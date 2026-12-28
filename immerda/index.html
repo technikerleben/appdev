@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <!-- Feste Basis, damit relative Pfade mit und ohne Schrägstrich am Ende funktionieren -->
+  <base href="/immerda/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1d1626">
+  <title>Kommissarin Jetzt und das Haus Immerda</title>
+  <meta name="description" content="Ein skurriler Krimi zum Selberlösen: ein Haus, neun Orte, jedes Zimmer eine andere Zeit.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e8a93a' stroke='%231d1626' stroke-width='2' d='M7 30 9 5l15-3 2 28z'/%3E%3Ccircle cx='21' cy='17' r='2' fill='%231d1626'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/bangers-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/spiel.js"></script>
+</head>
+<body>
+  <main id="spiel" hidden>
+    <header id="kopf">
+      <h1 id="ort"></h1>
+      <nav>
+        <button data-a="karte">Karte</button>
+        <button data-a="buch">Notizbuch</button>
+        <button data-a="verdacht" class="rot">Beschuldigen</button>
+        <button data-a="menue">Menü</button>
+        <button data-a="vollbild" class="voll" aria-label="Vollbild" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="auf" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="ab" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
+      </nav>
+    </header>
+    <section id="buehne">
+      <div id="rolle"></div>
+      <button class="pfeil links" data-a="links" aria-label="Nach links">◀</button>
+      <button class="pfeil rechts" data-a="rechts" aria-label="Nach rechts">▶</button>
+      <button class="umdrehen" data-a="umdrehen" hidden><span aria-hidden="true">↻</span> Umdrehen</button>
+      <div id="aktiv" role="status"></div>
+      <div id="wahl" hidden></div>
+      <button id="rede" hidden></button>
+    </section>
+    <footer id="tasche"><div id="inventar" aria-label="Gegenstände"></div></footer>
+  </main>
+  <dialog id="blatt"></dialog>
+  <dialog id="intro-film" aria-label="Vorspann: Ankunft im Haus Immerda">
+    <video playsinline preload="none" aria-label="Introfilm mit Untertiteln"></video>
+    <button type="button" autofocus>Intro überspringen</button>
+  </dialog>
+  <dialog id="finale-film" aria-label="Finale: Montag">
+    <video playsinline preload="none" aria-label="Finale mit Untertiteln"></video>
+    <p class="film-status" role="status" aria-live="polite">Das Finale wird geladen …</p>
+    <div class="film-aktionen">
+      <button type="button" data-film-start hidden>Finale abspielen</button>
+      <button type="button" data-film-skip autofocus>Finale überspringen</button>
+    </div>
+  </dialog>
+  <noscript>Dieses Spiel braucht JavaScript.</noscript>
+</body>
+</html>
+
+

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kepler 03 · Kharon IV</title>
+<link rel="preload" href="/letzter-orbit/art/orbit.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/letzter-orbit/art/ausruestung.webp" as="image">
+<link rel="preload" href="/letzter-orbit/art/suit.webp" as="image">
+<link rel="stylesheet" href="/letzter-orbit/game.css">
+<link rel="stylesheet" href="/letzter-orbit/kapitel-4/flight.css">
+<script defer src="/letzter-orbit/terrain.js"></script>
+<script defer src="/letzter-orbit/graphics.js"></script>
+<script defer src="/letzter-orbit/equipment.js"></script>
+<script defer src="/letzter-orbit/klang.js"></script>
+<script defer src="/letzter-orbit/settings.js"></script>
+<script defer src="/letzter-orbit/voice.js"></script>
+<script defer src="/letzter-orbit/systems.js"></script>
+<script defer src="/letzter-orbit/switchboard.js"></script>
+<script defer src="/letzter-orbit/oxygen.js"></script>
+<script defer src="/letzter-orbit/kharon.js"></script>
+<script defer src="/letzter-orbit/chapter.js"></script>
+<script defer src="/letzter-orbit/kapitel-3/plan.js"></script>
+<script defer src="/letzter-orbit/rescue.js"></script>
+<script defer src="/letzter-orbit/examination.js"></script>
+<script defer src="/letzter-orbit/cabinet.js"></script>
+<script defer src="/letzter-orbit/tankstand.js"></script>
+<script defer src="/letzter-orbit/liege.js"></script>
+<script defer src="/letzter-orbit/deck.js"></script>
+<script defer src="/letzter-orbit/controls.js"></script>
+<script defer src="/letzter-orbit/kapitel-4/view.js"></script>
+<script defer src="/letzter-orbit/kapitel-4/flight.js"></script>
+<script defer src="/letzter-orbit/game.js"></script>
+<script defer src="/letzter-orbit/intro.js"></script>
+</head>
+<body>
+<aside id="saveNotice" role="alert" hidden>
+<span id="saveText"></span>
+<button id="reloadSave" hidden>Stand neu laden</button>
+<button id="recoverSave" hidden>Spielstand reparieren</button>
+</aside>
+<main id="game">
+<header>
+<h1><canvas width="42" height="28" id="logo"></canvas>KEPLER <em>03</em></h1>
+<div id="location"><i data-icon="pin"></i><span id="place"></span></div>
+<button id="stats" title="Anzugdisplay öffnen (A)" aria-label="Anzugdisplay öffnen"><i data-icon="helmet"></i><span id="suitName">Anzug</span><span>O₂</span><span id="gauge"></span><span id="air"></span><i data-icon="cell"></i><span id="energy"></span></button>
+<button id="flightStats" aria-label="Flugbuch" hidden><i data-icon="helmet"></i><span id="crew">3 / 3</span><span id="booklabel">Flugbuch</span></button>
+<nav>
+<button id="voice" aria-label="Sprachausgabe einschalten" aria-pressed="false" title="Sprachausgabe"><i data-icon="talk"></i></button>
+<button id="sound" aria-label="Ton einschalten" title="Geräusche"></button>
+<button id="full" aria-label="Vollbild" title="Vollbild"><i data-icon="full"></i></button>
+<button id="menu" aria-label="Bordmenü" title="Bordmenü"><i data-icon="menu"></i></button>
+</nav>
+</header>
+<section id="viewport"><section id="world" aria-label="Spielwelt">
+<div id="scene"><canvas id="canvas" width="960" height="400"></canvas>
+<section id="exam" aria-label="Ennas Bein untersuchen" hidden>
+ <div id="examArt" aria-hidden="true">
+  <div class="recovery"></div>
+  <div class="glove left"></div>
+  <div class="glove right"></div>
+  <div class="glove gesture"></div>
+ </div>
+ <canvas id="fuseArt" width="1920" height="784" aria-hidden="true" hidden></canvas>
+ <div id="examLines" role="status" aria-live="polite" aria-atomic="true"></div>
+</section>
+<div id="points"></div></div>
+<div id="speech" role="status" hidden></div>
+</section>
+<button class="pan" id="west" aria-label="Nach links schauen" hidden>‹</button><button class="pan" id="east" aria-label="Nach rechts schauen" hidden>›</button>
+<button id="skip" hidden>Überspringen ›</button></section>
+<section id="deck">
+<div id="line">
+<div id="action" aria-live="polite"></div>
+<button id="detect" title="Interaktive Stellen anzeigen (Leertaste)" aria-expanded="false" aria-controls="targets"><i data-icon="pin"></i>Ziele</button>
+<button id="ari"><i data-icon="bot"></i>ARI<span> fragen</span></button>
+</div>
+<div class="tools">
+<button id="inspect" aria-pressed="false"><i data-icon="look"></i>Ansehen</button>
+<div id="items" class="pocket" role="group" aria-label="Inventar"></div>
+<div id="choices" class="pocket" role="group" aria-label="Ausrüstung und Instrumente" hidden></div>
+<button id="more" aria-controls="verbs" aria-expanded="false">Mehr</button>
+</div>
+<div id="verbs" role="group" aria-label="Weitere Aktionen" hidden></div>
+<div id="goal" role="status" hidden></div>
+<div id="targets" role="group" aria-label="Interaktive Stellen" hidden></div>
+</section>
+</main>
+<dialog id="dialog"><div id="content"></div></dialog>
+</body></html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <!-- Feste Basis, damit relative Pfade mit und ohne Schrägstrich am Ende funktionieren -->
+  <base href="/inseln/">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#33241b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Drei Küsten">
+  <title>Drei Küsten</title>
+  <meta name="description" content="Ein gemütliches Aufbauspiel fürs Hochformat: drei Steilküsten, ein Schiff, und keine Insel hat alles.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%232f85a0' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23f0e6cc' d='M4 3h7v6H4z'/%3E%3Cpath fill='%23c4532f' d='M4 5h7v2H4z'/%3E%3Cpath fill='%2333241b' d='M7 2h1v9H7zM2 10h12v1h-1v1h-1v1H4v-1H3v-1H2z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main id="spiel">
+    <header id="kopf">
+      <div id="zeile">
+        <h1 id="ort">Drei Küsten</h1>
+        <p id="zeit"></p>
+        <button id="tempo" type="button" data-a="tempo"></button>
+        <button id="menue" type="button" data-a="menue" aria-label="Menü"><i></i><i></i><i></i></button>
+      </div>
+      <div id="waren"></div>
+    </header>
+    <div id="sicht">
+      <canvas id="bild" aria-hidden="true"></canvas>
+      <div id="stellen"></div>
+      <button id="hoehe" type="button" data-a="hoehe" hidden></button>
+      <div id="meldung" role="status" aria-live="polite"></div>
+    </div>
+    <div id="ansage" class="nurvorlesen" role="status" aria-live="polite"></div>
+    <div id="fuss">
+      <button id="auftrag" type="button" data-a="auftrag"></button>
+      <nav id="wahl" aria-label="Ansicht"></nav>
+    </div>
+    <div id="schleier" data-a="zu" hidden></div>
+    <section id="blatt" role="dialog" aria-modal="true" aria-labelledby="blatttitel" tabindex="-1" hidden></section>
+    <div id="drehen"><p>Drei Küsten spielt man im Hochformat.<br>Dreh dein Handy, die Zeit steht solange still.</p></div>
+  </main>
+  <noscript>Dieses Spiel braucht JavaScript.</noscript>
+</body>
+</html>

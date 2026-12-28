@@ -1,0 +1,133 @@
+@font-face { font-family: Bangers; src: url(fonts/bangers-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+/* In Bangers sehen 1 und 7 fast gleich aus. Ziffern kommen deshalb überall aus Comic Neue. */
+@font-face { font-family: Bangers; src: url(fonts/comic-neue-latin-700-normal.woff2) format("woff2"); unicode-range: U+30-39; font-display: swap; }
+@font-face { font-family: "Comic Neue"; src: url(fonts/comic-neue-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Comic Neue"; font-weight: 700; src: url(fonts/comic-neue-latin-700-normal.woff2) format("woff2"); font-display: swap; }
+:root { --tusche: #1d1626; --papier: #fff8e6; --gelb: #f7c93e; --rot: #d3322b; --lila: #4b2f6b; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; background: var(--tusche); color: var(--tusche); font: 400 17px/1.4 "Comic Neue", "Comic Sans MS", sans-serif; overscroll-behavior: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: var(--papier); border: 3px solid var(--tusche); border-radius: 5px 9px 4px 10px; padding: 7px 13px; min-height: 44px; font-weight: 700; touch-action: manipulation; }
+@media (hover: hover) { button:hover { background: var(--gelb); } .rot:hover { background: #a9211c; } #rede:hover { background: var(--papier); } #rede.erzaehlt:hover { background: #ffe9a8; } }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 4px solid #2aa7ff; outline-offset: 2px; }
+h1, h2, h3 { font-family: Bangers, sans-serif; font-weight: 400; letter-spacing: .03em; line-height: 1.1; margin: 0; }
+.rot { background: var(--rot); color: #fff; }
+
+#spiel { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#kopf { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: 7px 10px; background: var(--gelb); border-bottom: 4px solid var(--tusche); }
+#ort { font-size: 1.6rem; transform: rotate(-1.2deg); } #ort small { font: 700 .85rem "Comic Neue"; letter-spacing: 0; margin-left: 6px; }
+nav { display: flex; gap: 6px; flex-wrap: wrap; } nav button { padding: 4px 10px; }
+.voll svg { width: 22px; height: 22px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 3; } .voll .ab, .voll.drin .auf { display: none; } .voll.drin .ab { display: inline; }
+#buehne { position: relative; overflow: hidden; }
+#rolle { position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; display: flex; scrollbar-width: none; } #rolle::-webkit-scrollbar { display: none; }
+#szene { height: 100%; flex: none; margin: auto; display: block; }
+/* Ob es etwas zu tun gibt, verrät erst der Klick: In den Räumen bleibt der Mauszeiger immer gleich. Den Rahmen gibt es nur für die Tastatur und die Hilfe im Menü. */
+#rolle { cursor: default; user-select: none; -webkit-user-select: none; }
+.ding { outline: none; -webkit-tap-highlight-color: transparent; }
+.feld { fill: transparent; stroke: none; }
+  .ding:focus-visible .feld, .zeigen .feld { stroke: #fff; stroke-width: 6; stroke-dasharray: 12 9; fill: #ffffff22; }
+.pfeil { position: absolute; top: 42%; min-width: 44px; height: 60px; padding: 0; opacity: .92; } .links { left: 6px; } .rechts { right: 6px; }
+.umdrehen { position: absolute; top: 8px; right: 8px; z-index: 1; padding: 4px 12px; } .umdrehen span { font-size: 1.2em; line-height: 1; }
+.dreh { animation: dreh .28s ease-out; } @keyframes dreh { from { transform: scaleX(.05); } }
+#wahl { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: 5px; background: var(--papier); border: 4px solid var(--tusche); border-radius: 14px 9px 16px 8px; padding: 9px; min-width: 170px; max-width: 250px; box-shadow: 5px 6px 0 #1d162699; }
+#wahl b { font: 1.2rem Bangers; letter-spacing: .03em; padding: 0 4px; }
+#rede { position: absolute; z-index: 4; left: 50%; bottom: 10px; width: min(760px, calc(100% - 20px)); transform: translateX(-50%); display: flex; gap: 12px; align-items: center; text-align: left; background: var(--papier); border: 4px solid var(--tusche); border-radius: 16px 10px 18px 9px; padding: 10px 14px; font-weight: 400; font-size: 1.08rem; box-shadow: 5px 6px 0 #1d162699; }
+#rede svg, #rede img { width: 74px; height: 92px; flex: none; } #rede b { display: block; font: 1.15rem Bangers; letter-spacing: .03em; color: var(--rot); } #rede i { margin-left: auto; font-style: normal; font-weight: 700; align-self: end; }
+#rede.erzaehlt { background: #ffe9a8; }
+#rede[data-platz^=oben] { top: 10px; bottom: auto; } #rede[data-platz$=links] { left: 10px; transform: none; } #rede[data-platz$=rechts] { left: auto; right: 10px; transform: none; }
+#tasche { background: var(--lila); border-top: 4px solid var(--tusche); padding: 6px 8px; min-height: 86px; }
+/* Liegt über der Bühne: So bleibt das Spielbild gleich groß, wenn ein Gegenstand gewählt ist */
+#aktiv:not(:empty) { position: absolute; z-index: 2; top: 6px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 12px); display: flex; align-items: center; gap: 8px; color: #fff; background: var(--lila); border: 3px solid var(--tusche); border-radius: 10px; padding: 4px 6px 4px 12px; } #aktiv span { flex: 1; } #aktiv button { color: var(--tusche); min-height: 44px; padding: 3px 10px; }
+#inventar { display: flex; gap: 6px; overflow-x: auto; } #inventar p { color: #d9c9ea; margin: 14px 6px; }
+#inventar button { width: 66px; height: 66px; flex: none; padding: 4px; } #inventar button[aria-pressed=true] { background: var(--gelb); box-shadow: 0 0 0 3px #fff; } #inventar svg, #inventar img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+
+dialog { border: 5px solid var(--tusche); border-radius: 18px 11px 20px 10px; background: var(--papier); color: inherit; padding: 18px; width: min(720px, calc(100vw - 20px)); max-width: none; max-height: calc(100dvh - 20px); overflow: auto; }
+dialog::backdrop { background: #1d1626c9; }
+dialog > header { display: flex; justify-content: space-between; align-items: start; gap: 12px; margin-bottom: 12px; } dialog h2 { font-size: 1.8rem; min-width: 0; overflow-wrap: anywhere; } dialog > header button { flex: none; }
+dialog p { margin: 8px 0; }
+.reihe { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .mitte { justify-content: center; }
+.liste { display: grid; gap: 8px; } .liste button { text-align: left; }
+.leise { color: #665a6e; } .meldung { min-height: 1.5em; font-weight: 700; color: var(--rot); }
+.gross { font: 2.2rem Bangers; letter-spacing: .12em; }
+dialog input[type=text], dialog textarea, dialog select { width: 100%; background: #fff; border: 3px solid var(--tusche); border-radius: 6px; padding: 9px; font-size: 1.05rem; min-height: 44px; }
+dialog svg { max-width: 100%; display: block; }
+.zug { width: 52px; border-radius: 6px; padding: 0; background: linear-gradient(#0000 0 0), var(--papier); } .zug span { display: block; width: 6px; margin: 0 auto; background: var(--tusche); } .zug u { display: block; text-decoration: none; background: var(--gelb); border: 3px solid var(--tusche); border-radius: 50%; width: 30px; height: 30px; margin: 0 auto 8px; line-height: 24px; }
+.stift { width: 34px; height: 90px; background: #8f5a3c; border: 3px solid var(--tusche); border-radius: 6px 6px 2px 2px; text-align: center; color: #fff; transition: transform .15s; align-self: end; } .stift.hoch { transform: translateY(-34px); background: var(--rot); } .stifte { padding-top: 40px; }
+.rad { display: grid; justify-items: center; } .rad output { font: 2.6rem Bangers; background: #fff; border: 3px solid var(--tusche); width: 60px; text-align: center; margin: 4px 0; }
+.bahnen { display: flex; justify-content: center; } .bahnen button { padding: 0; width: 19%; max-width: 110px; border-radius: 0; margin-left: -3px; background: #cfc2ae; }
+.rahmen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 8px; } .rahmen button { border: 0; background: none; padding: 2px; font-size: .9rem; line-height: 1.15; } .rahmen button:disabled { opacity: .75; }
+.bildrahmen { display: grid; place-items: center; width: 100%; max-width: 170px; margin: 0 auto; aspect-ratio: 380/314; padding: 11% 10%; background: url(bilder/rahmen.webp) center/100% 100% no-repeat; color: #f3e3c8; font: 1.7rem Bangers; transform: rotate(-3deg); } .rahmen button:nth-child(even) .bildrahmen { transform: rotate(4deg); } .bildrahmen svg, .bildrahmen img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.fotos button { width: 92px; padding: 4px; font-size: .85rem; } .fotos svg, .fotos img { width: 70px; height: 84px; margin: auto; display: block; } button.an { background: var(--gelb); box-shadow: 0 0 0 3px var(--rot); }
+.seite { background: #fff; border: 3px solid var(--tusche); padding: 12px; margin: 8px 0; line-height: 2.1; } .wort { min-height: 34px; padding: 1px 5px; border-width: 0 0 2px; border-radius: 0; background: none; font-weight: 400; } .wort.da { background: var(--gelb); }
+.reiter { margin-bottom: 12px; } .reiter [aria-selected=true] { background: var(--gelb); }
+.notiz { border-left: 6px solid var(--gelb); padding: 4px 10px; margin: 9px 0; } .notiz small { color: #665a6e; display: block; } .notiz p { white-space: pre-wrap; overflow-wrap: anywhere; margin: 2px 0; }
+table { border-collapse: collapse; width: 100%; } th, td { border: 2px solid var(--tusche); padding: 5px; text-align: center; } th:first-child { text-align: left; } td button { width: 100%; padding: 0; border: 0; background: none; font-size: 1.4rem; }
+.personen { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 9px; } .personen button { text-align: center; } .personen svg, .personen img { width: 90px; height: 110px; margin: auto; display: block; }
+.probe { display: grid; grid-template-columns: 1fr 1.4fr; align-items: center; gap: 8px; width: 100%; text-align: left; margin: 6px 0; } .probe svg { width: 100%; background: #123c44; } div.probe { font-weight: 700; padding: 7px 13px; }
+/* Startbild: quer steht die Tafel rechts neben dem Haus, hochkant liegt sie auf dem Weg davor */
+dialog:has(#titel) { width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; padding: 0; background: #451530; overflow: hidden; }
+#titel { display: grid; grid-template-columns: minmax(0, 1fr) clamp(270px, 30vw, 400px); grid-template-rows: 1fr auto auto 1fr; height: 100%; text-align: center; }
+#titel picture { grid-row: 1 / -1; min-height: 0; } #titel picture img { width: 100%; height: 100%; object-fit: cover; object-position: 12% 50%; display: block; }
+#titel .kopfzeile { grid-area: 2 / 2; padding: 0 18px; color: #fff6e4; } #titel .tafel { grid-area: 3 / 2; padding: 0 18px; color: #fff6e4; } #titel .tafel .leise { color: inherit; opacity: .85; } #titel button { color: var(--tusche); } #titel button.rot, #titel .tafel button[aria-pressed=true] { color: #fff; }
+#titel .quelle { margin: 10px 0 0; font-size: .8rem; }
+#titel h1 { font-size: clamp(1.9rem, 4.2vw, 3.3rem); transform: rotate(-2deg); text-shadow: 3px 3px 0 var(--rot); } #titel h1 span { display: block; font-size: .6em; text-shadow: none; }
+@media (orientation: landscape) and (max-height: 500px) { #titel h1 { font-size: 1.75rem; } #titel p { margin: 6px 0; font-size: .95rem; } #titel .kopfzeile p { display: none; } #titel .tafel { padding: 0 10px; } #titel .reihe button { padding: 5px 10px; font-size: .95rem; } #weiter ~ #neu { order: 1; } }
+@media (orientation: portrait) { #titel { grid-template: auto 1fr auto / minmax(0, 1fr); position: relative; } #titel picture { position: absolute; inset: -5% 0 5%; } #titel .kopfzeile, #titel .tafel { position: relative; grid-column: 1; } #titel .kopfzeile { grid-row: 1; padding-top: max(20px, env(safe-area-inset-top)); } #titel .tafel { grid-row: 3; padding: 8px 12px max(14px, env(safe-area-inset-bottom)); background: #451530; } #titel h1 { font-size: clamp(2.1rem, 11vw, 4.4rem); } #titel p { margin: 6px 0; } }
+.schalter { display: inline-flex; border: 3px solid var(--tusche); border-radius: 8px; overflow: hidden; } .schalter button { border: 0; border-radius: 0; } .schalter [aria-pressed=true] { background: var(--tusche); color: #fff; }
+.karte { border: 3px solid var(--tusche); border-radius: 6px; width: 100%; height: auto; } @media (orientation: landscape) { .karte { width: min(100%, (100dvh - 190px) * 1.52); margin: 0 auto; } } .karte text { font-family: Bangers; letter-spacing: 1px; pointer-events: none; } .karte .raum[data-k] { cursor: pointer; outline: none; } .karte .raum[data-k]:focus-visible .flaeche { stroke: #2aa7ff; stroke-width: 12; }
+.wolken.auf { animation: aufdecken 1.6s .35s ease-in both; pointer-events: none; } @keyframes aufdecken { to { opacity: 0; transform: translate(90px, -120px) scale(1.12); visibility: hidden; } } .wolken { transform-box: fill-box; transform-origin: center; }
+.nadel { pointer-events: none; animation: nadel .7s ease-in-out infinite alternate; } @keyframes nadel { to { transform: translateY(-10px); } }
+.pendel { animation: pendel 1.6s ease-in-out infinite alternate; transform-origin: 103px 176px; } @keyframes pendel { from { transform: rotate(5deg); } to { transform: rotate(-5deg); } }
+.kopf { animation: nick 3.4s ease-in-out infinite alternate; } @keyframes nick { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg) translateY(2px); } }
+.feuer { animation: flacker .5s steps(2) infinite alternate; } @keyframes flacker { to { transform: translateY(2px) skewX(1.5deg); } }
+.dampf { animation: dampf 2.4s ease-in-out infinite alternate; } @keyframes dampf { to { transform: translateY(-8px); opacity: .5; } }
+@media (max-width: 600px) { #buehne:has(#aktiv:not(:empty)) .umdrehen { top: 72px; } #ort { font-size: 1.35rem; } nav { width: 100%; } nav { flex-wrap: nowrap; gap: 4px; } nav button { flex: 1 1 auto; padding: 2px 3px; font-size: .84rem; border-width: 2px; } #rede { font-size: 1rem; } #rede svg, #rede img { width: 58px; height: 74px; } dialog { padding: 13px; } th, td { font-size: .85rem; } .zug { width: 46px; } }
+@media (max-height: 480px) { #tasche { min-height: 62px; padding: 4px 8px; } #inventar button { width: 48px; height: 48px; min-height: 48px; } #inventar p { margin: 8px 6px; } #kopf { padding: 3px 8px; } #ort { font-size: 1.25rem; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .wolken.auf { display: none; } }
+
+.ich { pointer-events: none; }
+#rede img { object-fit: contain; }
+.notiz [aria-pressed=true] { background: var(--gelb); }
+.sorten { margin-bottom: 12px; } .sorten button { padding: 4px 10px; } .sorten [aria-pressed=true] { background: var(--tusche); color: var(--papier); }
+.ding[data-id="gerda"] .bild, .ding[data-id="leopold"] .bild, .ding[data-id="uwe"] .bild, .ding[data-id="lola"] .bild, .ding[data-id="nils"] .bild, .ding[data-id="ilvy"] .bild { transform-box: fill-box; transform-origin: 50% 100%; animation: wippen 4s ease-in-out infinite alternate; } @keyframes wippen { from { transform: rotate(-.7deg); } to { transform: rotate(.7deg); } }
+dialog .reihe img { max-width: 100%; }
+
+dialog input[type=range] { height: 44px; }
+.orte small { font-weight: 400; margin-left: 6px; }
+/* Buchchiffre: Zahlen und Klartext bleiben beim Blättern stehen */
+.kleb { position: sticky; top: -18px; z-index: 1; background: var(--papier); padding: 8px 0 4px; border-bottom: 3px solid var(--tusche); } .kleb p { margin: 2px 0; }
+@media (max-width: 380px) { dialog h2 { font-size: 1.5rem; } }
+@media (max-width: 600px), (orientation: landscape) and (max-height: 480px) { .karte .jahr { display: none; } .karte .name { font-size: 52px; stroke: #f3e6d0; stroke-width: 18px; stroke-linejoin: round; paint-order: stroke; transform: translateY(14px); } }
+/* Handy quer: Bedienung links, Gegenstände rechts, dazwischen die volle Höhe für den Raum. In Fenstern steht das Bild neben der Bedienung. */
+@media (orientation: landscape) and (max-height: 480px) {
+  #spiel { grid-template: minmax(0, 1fr) / 108px minmax(0, 1fr) 72px; }
+  #kopf { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: start; padding: 6px; gap: 8px; border-bottom: 0; border-right: 4px solid var(--tusche); overflow-y: auto; }
+  #ort { font-size: 1rem; overflow-wrap: anywhere; } #ort small { display: block; margin: 2px 0 0; font-size: .74rem; }
+  nav { flex-direction: column; flex-wrap: nowrap; gap: 5px; } nav button { padding: 2px; font-size: .86rem; border-width: 2px; }
+  #tasche { display: contents; }
+  #inventar { grid-area: 1 / 3; flex-direction: column; align-items: center; overflow: hidden auto; padding: 6px 4px; background: var(--lila); border-left: 4px solid var(--tusche); } #inventar p { margin: 4px 0; font-size: .7rem; text-align: center; }
+  #buehne { grid-area: 1 / 2; } #aktiv:not(:empty) { left: 6px; transform: none; }
+  dialog { width: min(820px, calc(100vw - 20px)); padding: 10px 14px; } dialog > header { margin-bottom: 6px; } dialog h2 { font-size: 1.5rem; } dialog p { margin: 5px 0; } .kleb { top: -10px; padding-top: 4px; }
+  .zwei { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 16px; align-items: start; } .zwei > .schaubild { grid-column: 1; grid-row: 1 / span 3; } .zwei > :not(.schaubild) { grid-column: 2; }
+  svg.schaubild { width: auto !important; height: calc(100dvh - 110px); max-width: 60vw; } .rahmen.schaubild { width: 350px; } .rahmen .bildrahmen { width: 96px; } .ahnen h3 { display: none; } .ahnen p { font-size: .92rem; } .fotos { gap: 5px; } .fotos button { width: 74px; font-size: .74rem; padding: 2px; } .fotos svg, .fotos img { width: 42px; height: 48px; }
+  .paare { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; } .paare .reihe > span { width: 48px !important; }
+  .bahnen svg { height: calc(100dvh - 190px); margin: auto; } .probe svg { height: 46px; } button.probe { padding: 3px 13px; } .orte button { padding: 3px 8px; font-size: .92rem; }
+}
+
+
+/* Vorspann: auch im Hochformat vollständig sichtbar, ohne geräuschvollen Autostart. */
+:is(#intro-film, #finale-film) { position: fixed; inset: 0; margin: 0; padding: 0; width: 100%; height: 100dvh; max-height: none; max-width: none; border: 0; border-radius: 0; background: var(--tusche); overflow: hidden; }
+:is(#intro-film, #finale-film)[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; align-items: center; }
+:is(#intro-film, #finale-film)::backdrop { background: var(--tusche); }
+:is(#intro-film, #finale-film) video { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+:is(#intro-film, #finale-film) button { justify-self: end; margin: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 12px; }
+
+
+/* Finale: Ladefortschritt und manueller Start bei blockiertem Autoplay. */
+#finale-film .film-status { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 1rem; text-align: center; color: var(--papier, #fff4e3); pointer-events: none; }
+#finale-film .film-aktionen { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; padding: 8px max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 12px; }
+#finale-film .film-aktionen button { margin: 0; }
+#finale-film [hidden] { display: none; }
+.schlussgeschichte summary { cursor: pointer; }

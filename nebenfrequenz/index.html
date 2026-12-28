@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#110e0b">
+<title>Nebenfrequenz · NF 72</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23182121'/%3E%3Cpath d='M4 20h6l4-11 7 22 5-18 4 7h6' stroke='%23f8bd70' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/nebenfrequenz/radio.css">
+<script defer src="/nebenfrequenz/texte.js"></script>
+<script defer src="/nebenfrequenz/radio.js"></script>
+</head>
+<body>
+<main>
+<section id="radio" aria-label="Nebenfrequenz · Weltempfänger NF 72">
+<div class="feet"></div>
+<div class="case"><div class="face">
+<div class="glass">
+<div class="meter">
+<svg viewBox="0 0 180 106" aria-hidden="true">
+<path d="M17 51 Q90 -5 163 51" stroke="#382d23" fill="none" stroke-width="1.4"/>
+<path d="M129 31 Q148 38 163 51" stroke="#b74019" fill="none" stroke-width="4"/>
+<g id="marks"></g>
+<text x="90" y="52" text-anchor="middle" font-size="12" font-weight="bold" letter-spacing="2">SIGNAL</text>
+<text x="90" y="68" text-anchor="middle" font-size="10">dB</text>
+<path id="pointer" d="M88.5 124L89.4 15H90.6L91.5 124Z" fill="#26160c"/>
+<path d="M53 109Q90 58 127 109" fill="#26211b"/>
+</svg>
+</div>
+<div class="tuner" id="scale" aria-hidden="true">
+<div class="numbers"></div><div class="ticks"></div>
+<div class="legend"><b>UKW</b><span>BREMEN</span><span>LEIPZIG</span><span>BERLIN</span><span>WIEN</span><span>BASEL</span><b>MHz</b></div>
+<div class="fine"></div><div class="needle"></div>
+</div></div>
+<header><h1><svg viewBox="0 0 50 28" aria-hidden="true"><path d="M0 14H9L14 5L21 23L28 5L35 23L40 14H50" stroke="currentColor" fill="none" stroke-width="4"/></svg>Nebenfrequenz</h1><span>WELTEMPFÄNGER <b>NF 72</b></span></header>
+<div class="strip">
+<div class="speaker" aria-hidden="true"></div>
+<div class="control power">
+<button id="power" aria-label="Radio einschalten" aria-pressed="false" title="Ein / Aus"><i></i>
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 5a8.6 8.6 0 1 0 10 0M12 2v10"/></svg></button>
+<span>NETZ</span></div>
+<div class="control volume"><div id="vol" class="knob" tabindex="0" role="slider" aria-label="Lautstärke" aria-valuemin="0" aria-valuemax="100"><div class="disk"></div></div><span>LAUTSTÄRKE</span></div>
+<div class="control seek">
+<output id="freq" aria-label="Frequenz"></output>
+<div><button id="back" aria-label="Vorheriger Sender" title="Suchlauf links"></button><button id="next" aria-label="Nächster Sender" title="Suchlauf rechts"></button></div><span>SUCHLAUF</span></div>
+<div class="control tuning"><div id="tune" class="knob" tabindex="0" role="slider" aria-label="Abstimmung in Megahertz" aria-valuemin="87" aria-valuemax="108"><div class="disk"></div></div><span>ABSTIMMUNG</span></div>
+</div></div></div>
+</section>
+<nav aria-label="Zubehör">
+<button id="cc" aria-pressed="false" title="Untertitel" aria-label="Untertitel">CC</button>
+<button id="how" title="Bedienungsanleitung" aria-label="Bedienungsanleitung">?</button>
+<button id="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 20V5q0-2 2-2h12v15H7a2 2 0 0 0 0 4h12M9 3v15M12 8h4"/></svg>Frequenzbuch</button>
+</nav>
+<div id="sub"><span></span></div>
+<div id="notice" role="status"></div>
+<dialog id="paper">
+<form method="dialog"><button class="close" aria-label="Schließen">×</button></form>
+<section id="help">
+<small>NF 72 &nbsp; / &nbsp; GEBRAUCHSANWEISUNG</small><h2>Empfang</h2>
+<p>Schalte das Radio mit <strong>Netz</strong> ein. Zieh den großen Knopf nach links oder rechts. Du kannst auch direkt auf die Skala tippen.</p>
+<p>Mit dem <strong>Suchlauf</strong> findest du den nächsten Sender. Für feine Schritte nimm das Mausrad oder die Pfeiltasten. Ein Schritt entspricht 0,1 MHz.</p>
+<p>Zieh am linken Drehknopf, um die Lautstärke zu ändern. <strong>CC</strong> blendet Untertitel ein.</p>
+<p>Im <strong>Frequenzbuch</strong> kannst du dir eine Frequenz mit einer Notiz merken. Tippe später auf die Zahl, um wieder dorthin zu wechseln.</p>
+<p>Die Sender laufen weiter, wenn du wegdrehst. Einige hörst du nur nachts.</p>
+<small>HÖRSPIEL · SYNTHETISCHE STIMMEN · PIPER</small>
+</section>
+<section id="journal">
+<small>NF 72 &nbsp; / &nbsp; EMPFANGSNOTIZEN</small><h2>Frequenzbuch</h2>
+<form id="notes"><label for="entry"></label>
+<textarea id="entry" rows="2" maxlength="500" placeholder="Was hast du gehört?"></textarea>
+<button type="submit">Eintragen</button></form>
+<div id="records"></div><p id="storage">Deine Notizen bleiben auf diesem Gerät.</p>
+</section>
+</dialog>
+</main></body></html>

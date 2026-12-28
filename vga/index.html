@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asterion – Das verstummte Signal</title>
+<link rel="stylesheet" href="/vga/style.css"><script defer src="/vga/game.js"></script>
+</head>
+<body>
+<main class="shell">
+<header class="mast"><div class="brand"><div class="mark" aria-hidden="true">◆</div><div><h1>ASTERION</h1><p>Das verstummte Signal</p></div></div><div class="head-actions"><button id="sound" aria-pressed="false">Ton aus</button><button id="labToggle" aria-expanded="false">Grafiklabor</button><button id="reset">Neustart</button></div></header>
+<div class="layout">
+<section class="game" aria-label="Spiel">
+<div class="scene-head"><div class="location"><span class="dot"></span><strong id="roomName">Brücke</strong><span id="deck">Deck 1</span></div><span id="status" class="status"></span></div>
+<div class="scene" id="scene"><canvas id="canvas" width="320" height="240" aria-label="Pixelgrafik des aktuellen Raums"></canvas><div id="hotspots" class="hotspots"></div><div class="hoverLabel" id="hoverLabel" hidden></div></div>
+<div class="dialog" role="status" aria-live="polite"><span class="portrait" aria-hidden="true">MV</span><div><div class="speaker" id="speaker">MIRA VOSS · TECHNIK</div><p id="message"></p></div></div>
+<div class="controls"><div><h2>Aktion</h2><div class="verbs" id="verbs"></div></div><div><h2>Inventar</h2><div id="inventory" class="inventory"></div></div></div>
+</section>
+<aside class="sidebar"><section class="panel quest"><h2>MISSION <span id="progress"></span></h2><p id="objective"></p><div class="meter"><div id="meterFill"></div></div><ol id="tasks"></ol><button class="hint" id="hint">Hinweis</button></section>
+<section class="panel map"><h2>SCHIFFSPLAN</h2><div class="decks" id="map"></div><p class="fine">Wähle einen Raum, um mit dem Lift dorthin zu fahren.</p></section><section class="panel log"><h2>BORDLOG</h2><div id="log"></div></section></aside>
+</div>
+<section class="panel lab" id="lab" hidden><div class="lab-title"><div><h2>VGA-GRAFIKLABOR</h2><p>320 × 240 Pixel · 8-Bit-Farbindex · 256 Paletteneinträge</p></div><button id="pause">Animation pausieren</button></div><div class="lab-grid"><div><label for="speed">Farbrotation: <output id="rate">1,0×</output></label><input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"><label class="check"><input id="showHotspots" type="checkbox"> Hotspots anzeigen</label><label class="check"><input id="previewPower" type="checkbox"> Normalbetrieb simulieren (ohne Spielfortschritt)</label></div><div><h3>Aktive Farbgruppen</h3><div id="palette"></div></div><div><h3>Positionswerkzeug</h3><p class="fine">Klicke ins Bild, um Koordinaten und den Farbindex des Hintergrundpixels zu sehen.</p><output id="coords">–</output><button id="export">Szenendaten als JSON</button></div></div></section>
+<footer>Eigenständiger Adventure-Prototyp · Version 0.1 · Lokaler Spielstand</footer>
+</main>
+</body></html>
