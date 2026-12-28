@@ -29,7 +29,7 @@ const FENSTER = { desktop: { viewport: { width: 1280, height: 720 } }, hoch: { v
   const raeder = async code => { for (let i = 0; i < code.length; i++) for (let n = 0; n < +code[i]; n++) await p.click(`[data-r="${i}"][data-d="1"]`); await p.click('#pruef'); await lesen(); };
 
   await p.goto(`http://localhost:${server.address().port}/immerda?debug`); await foto('01-titel');
-  await p.click('#neu'); if (await p.locator('#intro-film[open]').count()) await p.click('#intro-film button'); await lesen();
+  await p.click('#neu'); if (await p.locator('#intro-film[open]').count()) await p.click('#intro-film button'); assert.match(await p.textContent('#rede'), /Standuhr|Immerda/); await lesen();
   // Die Sprechblase lässt Kork frei
   await ding('kork'); assert(await p.evaluate(() => { const r = document.querySelector('#rede').getBoundingClientRect(), k = document.querySelector('[data-id=kork] .feld').getBoundingClientRect(); return r.height > 0 && (r.bottom <= k.top + 1 || r.top >= k.bottom - 1); }), 'Sprechblase verdeckt Kork'); await lesen(); await foto('02-flur');
   await tu('standuhr'); await tu('pfuetze', 'ansehen'); await tu('t_kueche');
