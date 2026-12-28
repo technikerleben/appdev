@@ -27,6 +27,13 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; } nav button { padding: 4px 10px
 #rolle { cursor: default; user-select: none; -webkit-user-select: none; }
 .ding { outline: none; -webkit-tap-highlight-color: transparent; }
 .feld { fill: transparent; stroke: none; }
+.schacht { display: none; }
+.schacht-offen .schacht { display: inline; }
+.klappenblatt { transform-origin: 226px 155px; transform: scaleX(.24) skewY(7deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .aufklappen .klappenblatt { animation: aufklappen .32s ease-out; }
+  @keyframes aufklappen { from { transform: none; } }
+}
   .ding:focus-visible .feld, .zeigen .feld { stroke: #fff; stroke-width: 6; stroke-dasharray: 12 9; fill: #ffffff22; }
 .pfeil { position: absolute; top: 42%; min-width: 44px; height: 60px; padding: 0; opacity: .92; } .links { left: 6px; } .rechts { right: 6px; }
 .umdrehen { position: absolute; top: 8px; right: 8px; z-index: 1; padding: 4px 12px; } .umdrehen span { font-size: 1.2em; line-height: 1; }

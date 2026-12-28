@@ -81,6 +81,7 @@ function figur(wer, h) {
 // --- Dinge. Jede Funktion zeichnet in ein Feld b × h ab (0,0). ---
 const tuerblatt = (f, extra = '', v = 12) => (b, h) => kasten(-8, -8, b + 16, h + 8, '#33233a', v, 8, 6) + kasten(4, 8, b - 8, h - 8, f, v, 8) + punkt(b - 24, h * .55, 8, '#f0c23c') + (typeof extra === 'function' ? extra(b, h) : extra);
 const DING = {
+  durchreiche: (b, h) => kasten(0, 0, b, h, '#956448', 5, 3) + kasten(12, 16, b - 24, h - 29, '#b88666', 4, 3) + punkt(b / 2, h / 2, 8, '#b25e40'),
   t_flur: tuerblatt('#7b5aa6', (b, h) => wort(b / 2 + 4, h * .3, 'FLUR', 30, '#ffe9a8', -7), -10),
   t_kueche: tuerblatt('#7fd0c0', (b, h) => oval(b / 2 + 8, h * .28, 36, 40, '#fff3b8')),
   t_herren: tuerblatt('#8a5227', (b, h) => [0, 1].map(i => kasten(28, 40 + i * 145, b - 56, 115, '#6e3d1b', 6, 4, 4)).join(''), -14),
@@ -191,6 +192,19 @@ const teil = (k, x, y, b, h, dreh = 0, sonst = '') => BILDER[k] ? `<image href="
 const liegend = (x, y, b, h) => BILDER['icon/platte'] ? `<image href="${BILDER['icon/platte']}" x="${x}" y="${y}" width="${b}" height="${h}" preserveAspectRatio="none"/>` : `<ellipse cx="${x + b / 2}" cy="${y + h / 2}" rx="${b / 2}" ry="${h / 2}" fill="#1b1b22"/>`;
 // Dinge aus mehreren Bildern
 const BAU = {
+  // Die beiden Holzklappen haben dieselben Scharniere. Dahinter liegt
+  // ein Ausschnitt des Speiseaufzugs aus dem Flur mit dem geknoteten Seil.
+  durchreiche: { braucht: ['ding/aufzug', 'kueche/durchreiche', 'herren/durchreiche'], art: (S, b, h, k) =>
+    `<svg width="${b}" height="${h}" viewBox="0 0 277 300">
+      ${bild(k, 277, 300)}
+      <g class="schacht">
+        <clipPath id="klappenrand"><path d="M46 66 Q140 57 226 54 L227 263 L40 263 Z"/></clipPath>
+        <g clip-path="url(#klappenrand)">
+          ${teil('ding/aufzug', -26, 13, 410, 274)}
+          <g class="klappenblatt" clip-path="url(#klappenrand)">${bild(k, 277, 300)}</g>
+        </g>
+      </g>
+    </svg>` },
   // Die Tür ist gespiegelt: So sitzt das Loch links, und die Klinke zeigt wie gemalt nach rechts auf das Türblatt
   tapete: { braucht: ['teil/t_draussen', 'teil/tapete', 'raum/flur'], art: (S, b, h) => S.f.tapete
     ? `<g transform="matrix(-1 0 0 1 201 0)">${teil('teil/t_draussen', 0, 0, 201, h)}</g>` + (S.f.auf_draussen ? teil('icon/klinke', 37, 162, 62, 66) : '') + teil('teil/tapete', 160, 62, 112, 295, 3)
@@ -260,7 +274,7 @@ export function szene(raum, S, knopf) {
     if (da && !da(S)) continue;
     saat = 1000 + [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 99991;
     const eigenes = raum + '/' + id, k = eigenes in BILDER ? eigenes : FIGUREN.includes(id) ? 'figur/' + id : 'ding/' + (ZUSTAND[id]?.(S) || id);
-    const art = BAU[id]?.braucht.every(t => BILDER[t]) ? BAU[id].art(S, b, h) : BILDER[k] === '' ? AUFDRUCK[id]?.(S) || '' : (BILDER[k] ? `${DAHINTER[id]?.(S) || ''}<g class="bild"${STELL[id] ? ` transform="${STELL[id]}"` : ''}>${bild(k, b, h)}</g>${AUFDRUCK[id]?.(S) || ''}` : '') || (FIGUREN.includes(id) ? figur(id)(b, h) : DING[id](b, h, S));
+    const art = BAU[id]?.braucht.every(t => BILDER[t]) ? BAU[id].art(S, b, h, k) : BILDER[k] === '' ? AUFDRUCK[id]?.(S) || '' : (BILDER[k] ? `${DAHINTER[id]?.(S) || ''}<g class="bild"${STELL[id] ? ` transform="${STELL[id]}"` : ''}>${bild(k, b, h)}</g>${AUFDRUCK[id]?.(S) || ''}` : '') || (FIGUREN.includes(id) ? figur(id)(b, h) : DING[id](b, h, S));
     g += knopf(id, typeof name === 'function' ? name(S) : name, `<g transform="translate(${x} ${y})">${art}<rect class="feld" x="-4" y="-4" width="${b + 8}" height="${h + 8}"/></g>`);
   }
   return `<svg id="szene" viewBox="0 0 ${R.breite} 600" data-breite="${R.breite}" role="group" aria-label="Raum">${DEFS}${g}</svg>`;

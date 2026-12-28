@@ -13,11 +13,13 @@ export const RAEUME = {
   ] },
   // Nach den Raumbildern in bilder/ ausgerichtet.
   kueche: { breite: 1000, dinge: [
+    ['durchreiche', 'Mintgrüne Durchreiche', 463, 266, 102, 110],
     ['t_flur', 'Zum Flur', 10, 80, 150, 455], ['kalender', 'Kalender', 162, 103, 90, 118], ['kuehl', 'Kühlschrank', 140, 248, 135, 262], ['hochzeit', 'Hochzeitsfoto', 258, 83, 130, 142],
     ['haken', 'Haken', 398, 122, 145, 135], ['herd', 'Topf auf dem Herd', 278, 262, 170, 260], ['gerda', 'Gerda', 580, 178, 168, 375],
     ['muehle', 'Kaffeemühle', 902, 262, 72, 86], ['pudding', 'Puddingpackung', 757, 277, 60, 66], ['glas', 'Puddingglas', 829, 284, 56, 60, S => !S.f.glas], ['zettel', 'Einkaufszettel', 880, 378, 78, 90],
   ] },
   herren: { breite: 1000, dinge: [
+    ['durchreiche', 'Durchreiche aus Eiche', 680, 144, 110, 119],
     ['t_flur', 'Zum Flur', 10, 75, 150, 460], ['kamin', 'Kamin mit Findling', 240, 140, 275, 370], ['spieluhr', 'Spieluhr', 158, 285, 92, 62],
     ['visite', 'Visitenkarten', 136, 345, 128, 45], ['leopold', 'Leopold', 438, 165, 229, 395], ['post', 'Briefe und Brieföffner', 655, 285, 100, 52], ['bauplan', 'Bauplan', 705, 338, 90, 108], ['eisschrank', 'Eisschrank', 810, 85, 170, 450],
   ] },

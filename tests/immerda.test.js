@@ -195,3 +195,24 @@ test('Immerda: Die Kommissarin erscheint nur als Porträt in den Dialogen der R�
   }
   assert.ok(K.kopf('jetzt').includes(B.BILDER['kopf/jetzt']));
 });
+
+test('Die Durchreichen verbinden beide Jahre in jeder Reihenfolge, auch nach dem Laden', async () => {
+  const { L, K } = await lade();
+  for (const folge of [['kueche', 'herren'], ['herren', 'kueche']]) {
+    let S = L.neu('schwer');
+    for (const [i, raum] of folge.entries()) {
+      assert.ok(L.reise(S, raum));
+      const svg = K.szene(raum, S, (id, name, art) => art);
+      assert.ok(svg.includes('bilder/durchreiche_' + raum + '.webp'));
+      const out = L.tu(S, 'durchreiche', 'ansehen');
+      assert.ok(out.some(e => e.ton === 'aufzug'));
+      assert.match(out.find(e => e.sag).sag[1], raum === 'kueche' ? /Goldpapier/ : /Kaffeekrümel.*Vanille/);
+      assert.strictEqual(out.filter(e => e.sag?.[0] === 'jetzt').length, i);
+      assert.ok(L.tu(S, 'durchreiche', 'benutzen').some(e => e.sag?.[1].includes('Pudding')));
+      S = L.lade(JSON.stringify(S));
+    }
+    assert.ok(!L.tu(S, 'durchreiche', 'ansehen').some(e => e.sag?.[0] === 'jetzt'));
+    assert.strictEqual(S.gehoert.filter(g => g.text.includes('1893 nach 1958')).length, 1);
+    assert.strictEqual(L.fortschritt(S), 0);
+  }
+});

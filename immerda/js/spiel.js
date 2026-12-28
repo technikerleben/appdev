@@ -27,6 +27,7 @@ const app = {
   spiele(out, danach) { app.warte.push(...out, ...(danach ? [{ dann: danach }] : [])); app.speichern(); if ($('#rede').hidden) app.weiter(); },
   weiter() {
     const rede = $('#rede'); rede.hidden = true;
+    rolle.classList.remove('aufklappen');
     while (app.warte.length) {
       const e = app.warte.shift();
       if (e.sag) {
@@ -37,11 +38,15 @@ const app = {
         rede.hidden = false; rede.focus({ preventScroll: true });
         zeichne(); platziere(wer); return;
       }
-      if (e.ton) ton(e.ton);
+      if (e.ton) {
+        ton(e.ton);
+        if (e.ton === 'aufzug' && app.ziel === 'durchreiche') rolle.classList.add('schacht-offen', 'aufklappen');
+      }
       if (e.geh) { app.gewaehlt = null; zeichne(true); }
       if (e.zeig) { zeichne(); app.zeige(e.zeig, e.x); }
       if (e.dann) e.dann();
     }
+    rolle.classList.remove('schacht-offen');
     app.ziel = null; zeichne(); hinweisZumFinale();
   },
   zeige(name, x) {

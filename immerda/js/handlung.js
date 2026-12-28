@@ -2,6 +2,7 @@
 import { offen, hat, vollstaendig } from './logik.js';
 
 const nur = t => ({ ansehen: (S, z) => z.ich(t) });
+const mitfahren = (S, z) => z.ton('aufzug').ich('Für einen Brief reicht es. Für eine Kommissarin müsste ich mindestens zwei Wochen auf Pudding verzichten.');
 const tuer = (r, zu) => ({ benutzen: (S, z) => offen(S, r) ? z.geh(r) : zu(S, z.bemerke(r)) });
 const eis = (id, t) => ({ ansehen: (S, z) => z.ich(t), nehmen: (S, z) => S.f.laborprobe?.includes(id) || hat(S, id) ? z.ich('Von diesem Eis habe ich schon eine Probe.') : z.nimm(id).ich('Ein Splitter Eis für den Beweisbeutel.') });
 
@@ -21,7 +22,24 @@ export const AKTION = {
   pfuetze: { ansehen: (S, z) => { S.f.pfuetze = true; z.ich('Eine Pfütze ohne Glas, ohne Eimer, ohne undichtes Rohr. Darin schwimmt ein langes, drahtiges Haar.'); },
     nehmen: (S, z) => { S.f.pfuetze = true; z.ich('Beweisbeutel sind für Flüssigkeiten ungeeignet. Mein Dienstwagen riecht heute noch nach dem letzten Versuch. Ich brauche ein Glas.'); } },
   kuckuck: { ansehen: (S, z) => z.ton('kuckuck').sag('kuckuck', 'Ich komme nur zur vollen Stunde raus. Ich habe nichts gesehen. Schreiben Sie das auf.'), tipp: (S, z) => z.zeig('tipps') },
-  aufzug: { ansehen: (S, z) => z.ton('aufzug').sag('', 'Ein alter Speiseaufzug. Der Schacht riecht nach Vanille. Auf dem Brett liegen Kaffeekrümel und ein Splitter Goldpapier.', true) },
+  aufzug: {
+    ansehen: (S, z) => z.ton('aufzug').sag('', 'Ein alter Speiseaufzug. Der Schacht riecht nach Vanille. Auf dem Brett liegen Kaffeekrümel und ein Splitter Goldpapier.', true)
+      .ich('Merkwürdig. Das Haus hat doch gar nicht so viele Stockwerke, wie dieses Seil lang ist.'),
+    benutzen: mitfahren,
+  },
+  durchreiche: {
+    ansehen(S, z) {
+      const kueche = S.raum === 'kueche';
+      z.ton('aufzug').sag('', kueche
+        ? 'Hinter der Durchreiche führt ein Seil nach oben und unten. Auf dem Brett liegt ein winziger Schnipsel Goldpapier.'
+        : 'Ein alter Speiseaufzug. Auf dem Brett liegen Kaffeekrümel. Es riecht nach Vanille.', true);
+      const neu = !S.f['durchreiche_' + S.raum];
+      S.f['durchreiche_' + S.raum] = true;
+      if (neu && S.f.durchreiche_kueche && S.f.durchreiche_herren)
+        z.sag('jetzt', 'Derselbe Kupfergriff, dieselbe Kerbe. Der Aufzug fährt von 1893 nach 1958. Und zurück.', true);
+    },
+    benutzen: mitfahren,
+  },
   standuhr: { ansehen(S, z) {
     S.f.standuhr = true;
     if (vollstaendig(S)) return z.zeig('abschluss');

@@ -14,6 +14,8 @@ export const BILDER = {
   'raum/draussen': 'bilder/draussen.webp',
   'raum/labor': 'bilder/labor.webp',
   'raum/kammer': 'bilder/kammer.webp',
+  'kueche/durchreiche': 'bilder/durchreiche_kueche.webp',
+  'herren/durchreiche': 'bilder/durchreiche_herren.webp',
   // Steht schon auf dem Raumbild
   'ding/t_flur': '', 'ding/kalender': '', 'ding/kuehl': '', 'ding/hochzeit': '', 'ding/haken': '', 'ding/herd': '', 'ding/pudding': '', 'ding/zettel': '', 'ding/visite': '', 'ding/spieluhr': '', 'ding/kamin': '', 'ding/post': '', 'ding/bauplan': '', 'ding/eisschrank': '', 'ding/kleiderleine': '', 'ding/plattenspieler': '', 'ding/pass': '', 'ding/muesli': '', 'ding/triangel': '', 'ding/zauberkasten': '', 'ding/autogramm': '', 'ding/grammophon': '', 'ding/koffer': '', 'ding/klassenfoto': '', 'ding/computer': '', 'ding/lexikon': '', 'ding/stuhl': '', 'ding/findling': '', 'ding/loch': '', 'ding/eiswand': '', 'ding/fenster': '', 'ding/bohrkerne': '', 'ding/geraet': '', 'ding/leerbild': '', 'ding/mantel': '', 'ding/tagebuch': '', 'ding/schluesselbrett': '',
   // Türen und Dinge, die verschwinden oder sich ändern
