@@ -130,7 +130,7 @@ function panel(tab='status'){
    note((s.room==='hangar'?'Hier · ':'')+'Hangar','Durch das offene Tor am oberen Ende des Stegs.')
   }
   if(s.plotted)note('Weg ins Wrack','Hangar rechts → Außenschleuse → Versorgungsflur. Links zur Krankenstation, rechts zum Maschinenraum. Aus dem Flur geht es unten zurück.');
-  if(prefs.hints&&s.log.includes('trace'))note('Signalquelle',s.unlocked?'Flugschreiber der KEPLER.':'In der Silberschlucht.')
+  if(s.log.includes('trace'))note('Signalquelle',s.unlocked?'Flugschreiber der KEPLER.':'In der Silberschlucht.')
  }else if(tab==='scan'){
   const found=scans(),known=s.log.includes(activeSite());
   const scope=element('div',body,'scope');
@@ -146,7 +146,7 @@ function panel(tab='status'){
    else note('Akku leer','Lade in Kapsel 03 oder an den Reserveflaschen bei Kapsel 07.')
   }else btn(body,known?'Messung wiederholen':'Umgebung scannen  ·  15 %',()=>{dialog.close();survey()},'primary');
   if(s.room==='canyon'&&kharonReady())btn(body,seen('silent')?'Klopfprobe am Fels':'Sender untersuchen',()=>{dialog.close();visit(nearby().find(o=>o.id==='beacon'))});
-  if(prefs.hints&&found.length===3)btn(body,'Messungen mit ARI vergleichen',()=>{dialog.close();signalTalk()});
+  if(found.length===3)btn(body,'Messungen mit ARI vergleichen',()=>{dialog.close();signalTalk()});
   else if(prefs.hints&&found.length)note('Offene Messorte',Object.keys(sites).filter(id=>!found.includes(sites[id])).map(id=>s.log.includes(id)?rooms[id]:'Unbesuchter Ort').join(' · '))
  }else{
   for(const id of [...s.log].reverse())note(String(s.log.indexOf(id)+1).padStart(2,'0')+'  /  '+records[id][0],observation(id));
@@ -182,7 +182,7 @@ function drawMap(el){
   g.font=(s.done?16:20)+'px Orbit,monospace';g.textAlign='center';
   g.fillText(known?rooms[id]:'?',x,y+40)
  }
- if(prefs.hints&&!s.done&&s.log.includes('trace')){
+ if(!s.done&&s.log.includes('trace')){
   g.fillStyle=gold;g.fillText('Signal',591,191);g.fillRect(586,150,9,9)
  }
 }
@@ -210,24 +210,27 @@ function flightTalk(){
   ['Zurück zum Funk',ari]
  ],'Funk beenden')
 }
+// Comparing the finished surveys is part of the story in both modes.
+// Without hints, ARI reports the source and the choice, never the solution.
 function signalTalk(){
- if(!prefs.hints)return;
- if(seen('silent'))return popup('ARI / Silberschlucht',records[seen('counterbeat')?'counterbeat':'silent'][1],[['Zurück zum Funk',ari]],'Funk beenden');
- if(s.unlocked)return popup('ARI / Flugschreiber','Der zweite Sender gehört zur KEPLER. Beim vierten Takt hört er zu. Und ich hatte mich schon auf außerirdisches Radio gefreut.',[['Zurück zum Funk',ari]],'Funk beenden');
+ if(!prefs.hints&&scans().length<3)return;
+ const radio=prefs.hints?[['Zurück zum Funk',ari]]:[];
+ if(seen('silent'))return popup('ARI / Silberschlucht',records[seen('counterbeat')?'counterbeat':'silent'][1],radio,'Funk beenden');
+ if(s.unlocked)return popup('ARI / Flugschreiber','Der zweite Sender gehört zur KEPLER. Beim vierten Takt hört er zu. Und ich hatte mich schon auf außerirdisches Radio gefreut.',radio,'Funk beenden');
  const found=scans();
  if(found.length<3){
   const clue=found.length?'Alle elf Sekunden kommt ein Signal. Miss an allen drei Orten, damit ich die Quelle finden kann.':'Alle elf Sekunden knackst es im Empfänger. Der Scanner könnte herausfinden, woher das kommt.';
-  return popup('ARI / Nebensignal',clue,[['Scanner aufrufen',()=>panel('scan')],['Zurück zum Funk',ari]],'Funk beenden')
+  return popup('ARI / Nebensignal',clue,[['Scanner aufrufen',()=>panel('scan')],...radio],'Funk beenden')
  }
  record('trace');save();
  if(s.log.includes('warn')||s.log.includes('wait')){
   const entry=s.log.includes('warn')?'warn':'wait';
-  return popup('ARI / Nebensignal',entry==='warn'?'Jona hat die Warnung gehört. Du kannst den Sender jetzt einfach öffnen.':'Jeder vierte Impuls fehlt. Das Muster wiederholt sich. Ich habe die Aufnahme gesichert.',[['Position anzeigen',()=>panel('map')],['Zurück zum Funk',ari]],'Funk beenden')
+  return popup('ARI / Nebensignal',entry==='warn'?'Jona hat die Warnung gehört. Du kannst den Sender jetzt einfach öffnen.':(prefs.hints?'Jeder vierte Impuls fehlt. Das Muster wiederholt sich. ':'Das Muster wiederholt sich. ')+'Ich habe die Aufnahme gesichert.',[['Position anzeigen',()=>panel('map')],...radio],'Funk beenden')
  }
  const result='Die Schirmpilze blitzen auf, bevor der Empfänger reagiert. Das Radar hat den Sender gefunden. Er liegt unten in der Schlucht.';
  const choices=s.done?[
   ['Warne Sieben vor dem Abstieg.',()=>{record('warn');save();signalTalk()}],
   ['Zeichne erst das Muster auf.',()=>{record('wait');save();signalTalk()}]
- ]:[['Wo liegt die Quelle?',()=>panel('map')],['Zurück zum Funk',ari]];
+ ]:[['Wo liegt die Quelle?',()=>panel('map')],...radio];
  popup('ARI / Ortung',result+(s.done?' Was soll ich tun?':' Sobald wir Sieben erreichen, können wir die Position weitergeben.'),choices,'Funk beenden')
 }

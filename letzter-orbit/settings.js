@@ -2,11 +2,13 @@
 // Preferences belong to this browser, independent of both campaign checkpoints.
 const preferences=(()=>{
  const key='letzter-orbit.options.v1';
- const values={hints:true,effects:false,music:true,voice:false,effectsLevel:80,musicLevel:45,voiceLevel:100};
+ const values={hints:true,effects:false,music:true,voice:false,soundChosen:false,effectsLevel:80,musicLevel:45,voiceLevel:100};
  let saved=true;
  try{
   values.voice=localStorage.getItem('letzter-orbit.speech')==='on';
   const data=JSON.parse(localStorage.getItem(key)||'{}');
+  // Options saved before the first-start choice existed already are a choice.
+  if(localStorage.getItem(key))values.soundChosen=true;
   for(const name of Object.keys(values)){
    const v=data?.[name];
    if(typeof values[name]==='boolean'?typeof v==='boolean':Number.isInteger(v)&&v>=0&&v<=100)values[name]=v
@@ -14,11 +16,12 @@ const preferences=(()=>{
  }catch{saved=false}
  function set(name,value){
   values[name]=value;
+  if(/^(effects|music)/.test(name))values.soundChosen=true;
   try{localStorage.setItem(key,JSON.stringify(values));saved=true}catch{saved=false}
   if(name==='music'||name==='musicLevel')syncMusic()
  }
  function syncMusic(){
-  // Future soundtrack elements opt in without affecting video or synthesized speech.
+  // Keep optional HTML tracks separate from the intro video.
   for(const track of document.querySelectorAll('audio[data-music]')){
    track.volume=values.musicLevel/100;track.muted=!values.music
   }
@@ -28,10 +31,10 @@ const preferences=(()=>{
 })();
 const prefs=preferences.values;
 
-// A single effects bus per page, including ambient wind on the surface.
+// One AudioContext, with separate gains for music and effects.
 // Restoring "on" waits for a user gesture on the new page.
 const effects=(()=>{
- let ac,master,wind,ambience=0;
+ let ac,master,wind,mix,room='',speaking=false;
  function paint(){
   const button=$('sound');
   button.innerHTML=icon(prefs.effects?'sound':'mute');
@@ -41,12 +44,13 @@ const effects=(()=>{
  }
  function update(){
   if(master)master.gain.value=prefs.effects?prefs.effectsLevel/100:0;
+  mix?.update(room,speaking);
+  setWind((soundRooms[room]?.[3]||0)*(speaking?.3:1));
   paint()
  }
  function setWind(level){
-  ambience=level;
   if(!ac)return;
-  if(!wind&&level){
+  if(!wind&&level&&prefs.effects){
    const buffer=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),samples=buffer.getChannelData(0);
    for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
    const source=ac.createBufferSource(),filter=ac.createBiquadFilter();
@@ -55,15 +59,22 @@ const effects=(()=>{
   }
   if(wind)wind.gain.setTargetAtTime(level,ac.currentTime,level ? .25 : .05)
  }
+ function scene(next){
+  if(!next)mix?.silence();
+  room=next;update()
+ }
+ function duck(active){speaking=active;update()}
  function activate(){
-  if(!prefs.effects)return;
+  if(document.hidden||(!prefs.effects&&!prefs.music))return;
   try{
    if(!ac){
     const Context=window.AudioContext||window.webkitAudioContext;
-    ac=new Context();master=ac.createGain();master.connect(ac.destination);update();setWind(ambience)
+    if(!Context){if(prefs.effects){preferences.set('effects',false);paint()}return}
+    ac=new Context();master=ac.createGain();master.connect(ac.destination);
+    mix=createSoundscape(ac,master);update()
    }
    if(ac.state!=='running')ac.resume().catch(()=>{});
-  }catch{preferences.set('effects',false);update()}
+  }catch{if(prefs.effects)preferences.set('effects',false);paint()}
  }
  function tone(hz=430,duration=.08,volume=.03){
   if(!prefs.effects||!ac||!master||!prefs.effectsLevel)return;
@@ -101,13 +112,30 @@ const effects=(()=>{
  function set(on){
   if(on&&!prefs.effectsLevel)preferences.set('effectsLevel',60);
   preferences.set('effects',on);update();
-  if(on){activate();tone(660)}else if(ac)ac.suspend().catch(()=>{})
+  if(on){activate();tone(660)}
  }
+ function cue(name,preview=false){
+  if(!prefs.music||!prefs.musicLevel)return;
+  activate();mix?.cue(name,preview)
+ }
+ function step(){
+  if(!prefs.effects||!prefs.effectsLevel)return;
+  mix?.step();tone(88+Math.random()*11,.11,.046)
+ }
+ function pause(){if(ac)ac.suspend().catch(()=>{})}
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else if(ac)activate()});
+ window.addEventListener('pagehide',pause);
+ window.addEventListener('pageshow',()=>{if(ac)activate()});
  for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,activate,true);
  $('sound').onclick=()=>{set(!prefs.effects);if(!ac)say('Geräusche sind hier nicht verfügbar.')};
  paint();
- return {set,setWind,tone,update,ignition}
+ return {set,scene,duck,cue,step,tone,update,ignition,stopMusic:()=>mix?.silence()}
 })();
+
+// The first start decides on room audio and music together. Voices stay separate.
+function chooseSound(on){
+ preferences.set('music',on);effects.set(on)
+}
 
 function openBoard(title,info,actions,refresh,back='Weiterspielen',onBack=null){
  speech.stop();$('speech').hidden=true;
@@ -162,25 +190,26 @@ function openBoard(title,info,actions,refresh,back='Weiterspielen',onBack=null){
   }
   function preview(){
    if(id==='voice'&&speech.enabled)speech.speak('Hier ist ARI. Hörst du mich?','ari');
-   if(id==='effects')effects.tone(550,.22,.07)
+   if(id==='effects')effects.tone(550,.22,.07);
+   if(id==='music')effects.cue('heim',true)
   }
   mute.onclick=()=>{
    const on=!prefs[id];
    if(on&&id==='music'&&!prefs.musicLevel)preferences.set('musicLevel',60);
    if(id==='effects')effects.set(on);
    else if(id==='voice'){speech.set(on);preview()}
-   else preferences.set(id,on);
+   else{preferences.set(id,on);effects.update();if(on)preview()}
    paint();feedback(on&&!prefs[id]?'Dieser Ton ist hier nicht verfügbar.':'')
   };
   slider.oninput=()=>{
    preferences.set(id+'Level',Number(slider.value));
-   if(id==='effects')effects.update();
+   if(id!=='voice')effects.update();
    if(id==='voice')speech.stop();
    paint();feedback()
   };
   slider.onchange=preview;
   paint();
-  if(id==='music')add(panel,'small','pending','Musik kommt später. Deine Einstellung wird vorgemerkt.');
+  if(id==='music')add(panel,'small','pending','Kurze Musikstücke bei der Klopfprobe und der Heimkehr. Die Raumklänge gehören zu „Geräusche“.');
   if(unavailable)add(panel,'small','pending','Dieser Browser unterstützt keine Sprachausgabe.')
  }
  if(info)add(panel,'p','saveInfo',info);

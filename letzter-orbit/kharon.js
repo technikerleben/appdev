@@ -73,7 +73,7 @@ function beatPanel(){
   if(seen('counterbeat')){dialog.close();return cameraTalk()}
   if(draft==='0000'){status.textContent='Ganz still. Setze mindestens einen Schlag.';return}
   s.lastKnocks=draft;
-  if(replyBeats(draft)===initialBeats)record('counterbeat');
+  if(replyBeats(draft)===initialBeats){record('counterbeat');effects.cue('spur')}
   save();paint(true)
  },'beatTest');
  if(prefs.hints)button(foot,'ARI fragen',()=>{if(!seen('counterbeat'))status.textContent='Schau dir eine Spalte an. Was machen die Pilze, wenn du dort klopfst? Und was in einer Pause?'});

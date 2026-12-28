@@ -22,10 +22,10 @@ const speech=(()=>{
  }
  function stop(){
   if(!current)return;
-  current=null;synth.cancel()
+  current=null;effects.duck(false);synth.cancel()
  }
  function fail(){
-  current=null;set(false);
+  current=null;effects.duck(false);set(false);
   const message='Sprachausgabe nicht verfügbar. Prüfe die deutsche Stimme in den Spracheinstellungen deines Geräts.';
   if(dialog.open){
    const note=document.createElement('p');note.textContent=message;$('content').append(note)
@@ -43,7 +43,7 @@ const speech=(()=>{
   const lines=Array.isArray(text)?text:[[role,text]];
   const chunks=lines.flatMap(([part,line])=>sentences(line).map(sentence=>[part,sentence]));
   function next(){
-   if(!chunks.length){current=null;return}
+   if(!chunks.length){current=null;effects.duck(false);return}
    try{
     refresh();
     const [speaker,sentence]=chunks.shift();
@@ -59,13 +59,13 @@ const speech=(()=>{
     u.onend=()=>{if(current===u)next()};
     u.onerror=e=>{
      if(current!==u)return;
-     current=null;
+     current=null;effects.duck(false);
      if(!['canceled','interrupted'].includes(e.error))fail()
     };
     synth.speak(u)
    }catch{fail()}
   }
-  next()
+  effects.duck(true);next()
  }
  if(supported){
   refresh();

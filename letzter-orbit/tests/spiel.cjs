@@ -15,7 +15,7 @@ function run(checkScene){
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
  const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],activeElement:{tagName:"BODY"},addEventListener(k,fn){if(k==="keydown")this.keydown=fn}},localStorage:{getItem:k=>k==='letzter-orbit.1'?(state||null):settingsStore[k],setItem:(k,v)=>{if(k==='letzter-orbit.1')state=v;else settingsStore[k]=v}},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
  context.location={assign(){assert.fail('Unexpected navigation')}};
- for(const script of ['terrain.js','graphics.js','equipment.js','settings.js','voice.js','systems.js','switchboard.js','oxygen.js','kharon.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','cabinet.js','tankstand.js','liege.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ for(const script of ['terrain.js','graphics.js','equipment.js','klang.js','settings.js','voice.js','systems.js','switchboard.js','oxygen.js','kharon.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','cabinet.js','tankstand.js','liege.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  if(checkScene)return checkScene(context,doc);
  const play=(...keys)=>{
  for(const id of keys){
@@ -150,7 +150,8 @@ for(const air of [43,44,75,76]){
   assert.equal(click().room,'canyon');assert.equal(click().air,air);
   assert.equal(click('Zurück','cross','Zu den Reserveflaschen').air,100)
  }else{
-  click(air===44?'Direkt zum Hangar':'Leitung öffnen','gate');
+  if(air===44)click('Direkt zum Hangar','gate');
+  else click('Leitung öffnen','valve','Weiter','gate');
   assert.equal(click().air,22);
   assert.equal(click.doc.stats.dataset.low,'true');
   assert.equal(click('leave','bank','tanks').air,100)
@@ -162,6 +163,13 @@ assert.equal(click().air,80);
 click=run();click('stats','Karte','Logbuch','×','bank');
 assert.equal(click().air,80);assert(!click().log.includes('supply'));
 click('cross','Leitung öffnen');click=run();click('gate');
+assert.equal(click().room,'bridge');assert.equal(click().air,80);
+click('valve');assert.equal(click().air,48);
+assert.equal(click.doc.content.children[1].children[0].textContent,'Enna');
+click('Weiter');const opened=state;
+// Turning back after opening keeps the line and spends nothing else.
+click=run();click('bank');assert.equal(click().air,48);assert(click().log.includes('supply'));
+state=opened;click=run();click('gate');
 assert.equal(click().air,26);assert(click().log.includes('supply'));
 assert.deepEqual(click().bag,atBridge.bag);
 const viaValve=state;
@@ -521,13 +529,13 @@ assert(click.doc.targets.hidden&&click.doc.ari.hidden&&click.doc.detect.hidden);
 assert.deepEqual(JSON.parse(state).log,JSON.parse(atStart).log);
 run((context,doc)=>{
  const ev=code=>vm.runInContext(code,context);
- ev("document.keydown({key:' ',code:'Space',preventDefault(){}});toggleShow();ari();signalTalk();jobHelp();flightTalk()");
+ ev("document.keydown({key:' ',code:'Space',preventDefault(){}});toggleShow();ari();jobHelp();flightTalk()");
  assert(!doc.dialog.open&&doc.targets.hidden&&doc.detect.hidden&&doc.ari.hidden);
  assert(!ev('show')&&doc.points.children.length>0&&doc.targets.children.length===0);
  function texts(node){return [node.textContent,...(node.children||[]).flatMap(texts)].join(' ')}
- for(const route of ["terminal()","boarding()","s.log.push('s1');sevenRadio()","crewTalk('jona')","panel('scan')","panel('log')"]){
+ for(const route of ["terminal()","boarding()","s.log.push('s1');sevenRadio()","crewTalk('jona')","panel('scan')","panel('log')","signalTalk()"]){
   ev(route);assert(doc.dialog.open);
-  assert.doesNotMatch(texts(doc.content),/ARI fragen|Messungen mit ARI vergleichen|jeden vierten Takt|ARI hat die drei/);
+  assert.doesNotMatch(texts(doc.content),/ARI fragen|Zurück zum Funk|jeden vierten Takt|ARI hat die drei/);
   doc.dialog.close()
  }
 });

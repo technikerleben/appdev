@@ -44,7 +44,7 @@ const journal3={
  c1:'Von links nach rechts blinken die Rohre ein-, zwei- und dreimal. Das mittlere Rohr ist gesperrt.',
  c2:'Am Heck der MÖWE führen drei Striche ins Schiff und ein Strich zurück zum Tank.',
  c3:'Der Test ist gelungen. Der Hebel am Tank ist frei.',c4:'Die MÖWE ist vollgetankt. Beide Schläuche sind ab.',
- e1:'Enna ist auf ihrem Platz, Jona sitzt vorne. Jetzt bin ich dran.',e2:'Drei von drei. Die MÖWE hat Startfreigabe.'
+ e1:'Enna ist auf ihrem Platz, Jona sitzt vorne. Jetzt bin ich dran.',e2:'Drei von drei. Der Bordcomputer hat uns alle erfasst.'
 };
 for(const n of plan.nodes)records[n.id]=[n.name,journal3[n.id]];
 // Fitted parts count towards the puzzle even after leaving the inventory.
@@ -110,7 +110,7 @@ function rescueGoal(tip=false){
  }
  if(examining&&!seen('a0'))return tip?rescueHint('a0'):'Finde heraus, wie es Enna geht.';
  if(examining)return 'Ennas Bein ist versorgt. Geh zurück in die Schleuse.';
- if(seen('e2'))return s.room==='pit'?'Alle drei sind an Bord. Übernimm das Steuer der MÖWE.':'Die Startfreigabe liegt vor. Kehre zum Cockpit der MÖWE im Hangar zurück.';
+ if(seen('e2'))return s.room==='pit'?'Alle drei sind an Bord. Übernimm das Steuer der MÖWE.':'Alle drei Plätze sind erfasst. Kehre zum Cockpit der MÖWE im Hangar zurück.';
  if(s.room==='lock'&&ready('a0'))return tip?rescueHint('a0'):'Untersuche Ennas Bein, bevor ihr sie auf die Liege hebt.';
  const job=plan.nodes.find(n=>ready(n.id));
  if(tip)return rescueHint(job.id);
@@ -181,7 +181,7 @@ function crewTalk(who){
  if(who==='enna')remember('metEnna');else remember('metJona');
  if(s.metEnna&&s.metJona)complete('s2');
  const lines=who==='enna'?[
-  ['enna',seen('supply')?'Du hast da draußen das Ventil aufgedreht, oder? Ich hab endlich aufgehört, auf meine Anzeige zu starren.':
+  ['enna',seen('supply')?'Seit du das Ventil aufgedreht hast, starre ich nicht mehr auf meine Anzeige. Danke.':
    seen('enna')?'Du hast versprochen, mich abzuholen.':'Da bist du ja. Jona wollte mich schon tragen.'],
   ['suit','Ich sehe mir erst dein Bein an. Wie kriegen wir dich in die MÖWE, ohne dass du aufstehen musst?'],
   ['enna','Klapp den dritten Sitz um. Da passen die Kufen von deiner Liege rein. Den Griff findest du unterm Sitz.'],
@@ -290,8 +290,8 @@ function flightOptions(){
  return seen('e2')&&s.room==='pit'?[['Ans Steuer',takeControls]]:[]
 }
 function finale(){
- popup('MÖWE / Startfreigabe',[
-  ['ari','Drei von drei. Startfreigabe erteilt.'],
+ popup('MÖWE / Besatzung',[
+  ['ari','Drei Personen erfasst. Für die Startfreigabe fehlen noch Gurte und Kurs.'],
   ['enna','So. Jetzt kannst du mich auf die Liste setzen.'],
   ['suit','Da standest du die ganze Zeit.'],
   ['radio','Und wer fliegt?'],

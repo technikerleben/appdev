@@ -94,6 +94,13 @@ function drawDeck(g,s,p,t,glow,lamp){
    if(!seen('a2'))gear(g,'splint',66,87,21,27);
    else gear(g,'flap',67,88,21,26);
    if(!seen('b1'))gear(g,'reg',358,98,22,23);
+   if(!calmScenery?.matches){
+    // Sweep across the small monitor without covering the painted trace.
+    const x=350+(a*10)%32;
+    r(x,59,.8,23,'#acfff763');
+    glow(x,71,6,aqua,.37);
+    reflection(g,a,365,156,22,aqua)
+   }
    glow(367,71,21,aqua,.23+.14*Math.cos(a*4))
   }
   if(!s.bedOut&&!move)bed(216,151);
