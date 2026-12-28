@@ -56,7 +56,7 @@ dialog > header { display: flex; justify-content: space-between; align-items: st
 dialog p { margin: 8px 0; }
 .reihe { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } .mitte { justify-content: center; }
 .liste { display: grid; gap: 8px; } .liste button { text-align: left; }
-.leise { color: #665a6e; } .meldung { min-height: 1.5em; font-weight: 700; color: var(--rot); }
+.leise { color: #665a6e; } .quelle { font-size: .75rem; } .meldung { min-height: 1.5em; font-weight: 700; color: var(--rot); }
 .gross { font: 2.2rem Bangers; letter-spacing: .12em; }
 dialog input[type=text], dialog textarea, dialog select { width: 100%; background: #fff; border: 3px solid var(--tusche); border-radius: 6px; padding: 9px; font-size: 1.05rem; min-height: 44px; }
 dialog svg { max-width: 100%; display: block; }
