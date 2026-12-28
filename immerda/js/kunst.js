@@ -191,8 +191,9 @@ const teil = (k, x, y, b, h, dreh = 0, sonst = '') => BILDER[k] ? `<image href="
 const liegend = (x, y, b, h) => BILDER['icon/platte'] ? `<image href="${BILDER['icon/platte']}" x="${x}" y="${y}" width="${b}" height="${h}" preserveAspectRatio="none"/>` : `<ellipse cx="${x + b / 2}" cy="${y + h / 2}" rx="${b / 2}" ry="${h / 2}" fill="#1b1b22"/>`;
 // Dinge aus mehreren Bildern
 const BAU = {
+  // Die Tür ist gespiegelt: So sitzt das Loch links, und die Klinke zeigt wie gemalt nach rechts auf das Türblatt
   tapete: { braucht: ['teil/t_draussen', 'teil/tapete', 'raum/flur'], art: (S, b, h) => S.f.tapete
-    ? teil('teil/t_draussen', 0, 0, 201, h) + (S.f.auf_draussen ? teil('icon/klinke', 116, 172, 62, 66) : '') + teil('teil/tapete', 160, 62, 112, 295, 3)
+    ? `<g transform="matrix(-1 0 0 1 201 0)">${teil('teil/t_draussen', 0, 0, 201, h)}</g>` + (S.f.auf_draussen ? teil('icon/klinke', 37, 162, 62, 66) : '') + teil('teil/tapete', 160, 62, 112, 295, 3)
     : `<svg x="22" y="14" width="206" height="${h - 24}" viewBox="784 113 206 ${h - 24}"><image href="${BILDER['raum/flur']}" width="2600" height="600" preserveAspectRatio="xMidYMid slice" transform="matrix(1 0 0 -1 0 ${226 + h - 24})"/></svg>` + linie([[22, h - 10], [20, 130], [22, 14], [228, 14], [230, 200], [228, h - 10]], 2, '#5b4a4a77', 1) + [[60, h - 34], [84, h - 20]].map(([x, y]) => pf(`M${x} ${y}q22 -12 44 0t44 0`, 'none', 3, '#7fa9c4')).join('') },
   ahnen: { braucht: ['teil/rahmen'], art: () => [0, 1, 2, 3, 4, 5].map(i => teil('teil/rahmen', (i % 3) * 79, (i / 3 | 0) * 112 + [4, 16, 0][i % 3], 78, 88, [-9, 6, -4, 8, -7, 10][i])).join('') },
 };
