@@ -244,7 +244,7 @@ document.addEventListener('fullscreenchange', vollknopf);
 
 function titel() {
   const alt = L.lade(lies(KEY));
-  blatt.innerHTML = `<div id="titel">${haus()}<div class="kopfzeile"><h1>Kommissarin Jetzt <span>und das Haus Immerda</span></h1><p>Ein Haus, ein Verbrechen. In jedem Zimmer eine andere Zeit.</p></div><div class="tafel"><p>${schalter(opt.modus)}</p><p class="leise" id="modustext"></p><div class="reihe mitte">${alt ? '<button id="weiter">Weiterspielen</button>' : ''}<button id="neu" class="rot">${alt ? 'Von vorn beginnen' : 'Fall übernehmen'}</button><button id="titelvoll" data-a="vollbild" hidden>Vollbild</button></div><p class="leise quelle">Geräusche: elevenlabs.io</p></div></div>`;
+  blatt.innerHTML = `<div id="titel">${haus()}<div class="kopfzeile"><h1>Kommissarin Jetzt <span>und das Haus Immerda</span></h1><p>Ein Haus, ein Verbrechen. In jedem Zimmer eine andere Zeit.</p></div><div class="tafel"><p>${schalter(opt.modus)}</p><p class="leise" id="modustext"></p><div class="reihe mitte">${alt ? '<button id="weiter">Weiterspielen</button>' : ''}<button id="neu" class="rot">${alt ? 'Von vorn beginnen' : 'Fall übernehmen'}</button><button id="titelvoll" data-a="vollbild" hidden>Vollbild</button></div></div></div>`;
   blatt.dataset.fest = '1'; app.ansicht = null;
   if (!blatt.open) blatt.showModal();
   const text = () => { $('#modustext').textContent = modusText(opt.modus); };
