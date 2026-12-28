@@ -195,6 +195,8 @@ const BAU = {
     : `<svg x="22" y="14" width="206" height="${h - 24}" viewBox="784 113 206 ${h - 24}"><image href="${BILDER['raum/flur']}" width="2600" height="600" preserveAspectRatio="xMidYMid slice" transform="matrix(1 0 0 -1 0 ${226 + h - 24})"/></svg>` + linie([[22, h - 10], [20, 130], [22, 14], [228, 14], [230, 200], [228, h - 10]], 2, '#5b4a4a77', 1) + [[60, h - 34], [84, h - 20]].map(([x, y]) => pf(`M${x} ${y}q22 -12 44 0t44 0`, 'none', 3, '#7fa9c4')).join('') },
   ahnen: { braucht: ['teil/rahmen'], art: () => [0, 1, 2, 3, 4, 5].map(i => teil('teil/rahmen', (i % 3) * 79, (i / 3 | 0) * 112 + [4, 16, 0][i % 3], 78, 88, [-9, 6, -4, 8, -7, 10][i])).join('') },
 };
+// Was hinter einem Bild mit Lücken liegt: beim Perlenvorhang ein dunkler Durchgang
+const DAHINTER = { t_wohn: () => `<path d="M34 38L176 24L170 160L184 340L24 340L28 160Z" fill="#160d1a"/>` };
 const AUFDRUCK = {
   kuckuck: () => linie([[75, 117], [75, 101]], 4) + linie([[75, 117], [85, 122]], 4),
   standuhr: S => [...Array(13)].map((_, i) => punkt(102 + Math.sin(i / 13 * 6.283) * 34, 101 - Math.cos(i / 13 * 6.283) * 36, 2.6)).join('')
@@ -241,7 +243,7 @@ export function szene(raum, S, knopf) {
     if (da && !da(S)) continue;
     saat = 1000 + [...id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 99991;
     const eigenes = raum + '/' + id, k = eigenes in BILDER ? eigenes : FIGUREN.includes(id) ? 'figur/' + id : 'ding/' + (ZUSTAND[id]?.(S) || id);
-    const art = BAU[id]?.braucht.every(t => BILDER[t]) ? BAU[id].art(S, b, h) : BILDER[k] === '' ? AUFDRUCK[id]?.(S) || '' : (BILDER[k] ? `<g class="bild">${bild(k, b, h)}</g>${AUFDRUCK[id]?.(S) || ''}` : '') || (FIGUREN.includes(id) ? figur(id)(b, h) : DING[id](b, h, S));
+    const art = BAU[id]?.braucht.every(t => BILDER[t]) ? BAU[id].art(S, b, h) : BILDER[k] === '' ? AUFDRUCK[id]?.(S) || '' : (BILDER[k] ? `${DAHINTER[id]?.() || ''}<g class="bild">${bild(k, b, h)}</g>${AUFDRUCK[id]?.(S) || ''}` : '') || (FIGUREN.includes(id) ? figur(id)(b, h) : DING[id](b, h, S));
     g += knopf(id, typeof name === 'function' ? name(S) : name, `<g transform="translate(${x} ${y})">${art}<rect class="feld" x="-4" y="-4" width="${b + 8}" height="${h + 8}"/></g>`);
   }
   return `<svg id="szene" viewBox="0 0 ${R.breite} 600" data-breite="${R.breite}" role="group" aria-label="Raum">${DEFS}${g}${ich}</svg>`;
@@ -269,7 +271,7 @@ export function icon(id) { saat = 321; const [k, schrift] = BESCHRIFTET[id] || [
 
 // Titelbild
 export function haus() {
-  if (['raum/flur', 'ding/t_herren', 'ding/standuhr', 'ding/t_kueche', 'ding/kork', 'figur/jetzt'].every(k => BILDER[k])) return `<svg viewBox="0 0 700 470" aria-hidden="true"><svg width="700" height="470" viewBox="900 60 700 470" preserveAspectRatio="none"><image href="${BILDER['raum/flur']}" width="2600" height="600" preserveAspectRatio="xMidYMid slice"/></svg>${teil('ding/t_kueche', 24, 48, 190, 354)}${teil('ding/standuhr', 236, 8, 185, 408)}${teil('ding/t_herren', 440, 44, 210, 360)}${teil('ding/kork', 60, 352, 290, 108)}${teil('figur/jetzt', 408, 110, 150, 350)}</svg>`;
+  if (BILDER['titel/quer']) return `<picture>${BILDER['titel/hoch'] ? `<source media="(orientation: portrait)" srcset="${BILDER['titel/hoch']}">` : ''}<img src="${BILDER['titel/quer']}" alt=""></picture>`;
   saat = 99;
   const f = (x, y, c) => kasten(x, y, 54, 66, c, j(10), j(8));
   return `<svg viewBox="0 0 600 420" aria-hidden="true">${DEFS}${punkt(500, 80, 40, '#fff1cf')}${form([[120, 400], [96, 190], [470, 160], [500, 398]], '#d9783a', 7)}${raster([[380, 170], [470, 162], [498, 398], [400, 398]])}${form([[60, 206], [180, 70], [300, 20], [420, 60], [530, 170]], '#4b2f6b', 7)}${form([[380, 60], [376, 0], [420, 4], [424, 76]], '#8c4f24', 6)}${f(150, 220, '#7fd0c0')}${f(240, 210, '#f9e27d')}${f(400, 196, '#ff9ad5')}${f(150, 310, '#a8e0f5')}${f(404, 296, '#5ff0d8')}${oval(296, 116, 34, 34, '#fff1cf', 6)}${linie([[296, 116], [296, 94]], 5)}${linie([[296, 116], [314, 124]], 5)}${kasten(262, 286, 84, 114, '#7b5aa6', 14, 8, 6)}${punkt(336, 350, 6, '#f0c23c')}${linie([[20, 400], [580, 396]], 7)}</svg>`;
