@@ -211,7 +211,7 @@ export const ANSICHT = {
     };
   },
 
-  menue: app => ({ titel: 'Menü', html: `<h3>Schwierigkeit</h3><p>${schalter(app.S.modus)}</p><p>${modusText(app.S.modus)}</p><h3>Ton</h3><p><button id="ton">${app.opt.ton ? 'Ton ausschalten' : 'Ton einschalten'}</button></p>${app.S.modus === 'leicht' ? '<h3>Hilfe</h3><p><button data-a="zeigen">Anklickbares kurz zeigen</button></p>' : ''}<h3>Fall</h3><p id="neustart"><button id="vorn">Von vorn beginnen</button></p><p class="leise">Gespeichert wird automatisch in diesem Browser. Tipps gibt der Kuckuck im Flur.</p>`,
+  menue: app => ({ titel: 'Menü', html: `<h3>Schwierigkeit</h3><p>${schalter(app.S.modus)}</p><p>${modusText(app.S.modus)}</p><h3>Ton</h3><p><button id="ton">${app.opt.ton ? 'Ton ausschalten' : 'Ton einschalten'}</button></p>${app.S.modus === 'leicht' ? '<h3>Hilfe</h3><p><button data-a="zeigen">Anklickbares kurz zeigen</button></p>' : ''}<h3>Fall</h3><p id="neustart"><button id="vorn">Von vorn beginnen</button></p><p class="leise">Gespeichert wird automatisch in diesem Browser. Tipps gibt der Kuckuck im Flur.</p><p class="leise quelle">Geräusche: elevenlabs.io</p>`,
     an: w => { je(w, '[data-modus]', b => { app.optionen({ modus: b.dataset.modus }); app.erneut(); }); w.querySelector('#ton').onclick = () => { app.optionen({ ton: !app.opt.ton }); app.erneut(); }; w.querySelector('#vorn').onclick = () => { w.querySelector('#neustart').innerHTML = 'Alles löschen, auch die Notizen? <button id="wirklich" class="rot">Ja, von vorn</button>'; w.querySelector('#wirklich').onclick = () => app.start(false); }; } }),
 };
 
