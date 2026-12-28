@@ -101,7 +101,8 @@ export const ANSICHT = {
       const mitte = [p.e.reduce((s, q) => s + q[0], 0) / p.e.length, p.e.reduce((s, q) => s + q[1], 0) / p.e.length];
       const decke = !da || frisch ? `<g class="wolken${frisch ? ' auf' : ''}">${wolken(k, p, st)}${st && !da ? `<text x="${mitte[0]}" y="${mitte[1] + 44}" font-size="130" text-anchor="middle" fill="#4b2f6b">?</text>` : ''}</g>` : '';
       return st ? `<g class="raum" ${geht ? `data-k="${k}" role="button" tabindex="0"` : 'role="img"'} aria-label="${da ? L.ORTE[k] : 'Unbekannter Raum'}">${schild}${decke}${flaeche}</g>` : decke; });
-    const hier = P[S.raum].nadel;
+    // Im Flur steht die Nadel dort, wo man gerade ist: oben vor der Nordwand, unten vor der Südwand, nie auf dem Schild
+    const hier = S.raum === 'flur' ? app.flurOrt() : P[S.raum].nadel;
     return { titel: 'Korks Hausplan', html: `<div class="zwei"><svg class="karte schaubild" viewBox="0 0 1536 1010">${teil('plan', 0, 0, 1536, 1024)}${teil('kompass', 1375, 745, 135, 160)}${g.join('')}<g class="nadel">${teil('nadel', hier[0] - 33, hier[1] - 98, 66, 98)}</g></svg><div><p>Tippe auf einen Raum, um hinzugehen. Die rote Nadel zeigt, wo du bist.</p><div class="reihe orte">${Object.keys(P).filter(k => S.orte[k] === 'bekannt' && k !== S.raum).map(k => `<button data-k="${k}">${L.ORTE[k]}<small>${jahr(k)}</small></button>`).join('')}</div></div></div>`,
       an: w => { if (neu.length) { neu.forEach(k => S.f['plan_' + k] = true); app.speichern(); }
         je(w, '[data-k]', b => app.reise(b.dataset.k)); w.querySelectorAll('[data-k]').forEach(b => b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); app.reise(b.dataset.k); } }); } }; },

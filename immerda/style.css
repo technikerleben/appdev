@@ -27,6 +27,8 @@ nav { display: flex; gap: 6px; flex-wrap: wrap; } nav button { padding: 4px 10px
 .feld { fill: transparent; stroke: none; }
   .ding:focus-visible .feld, .zeigen .feld { stroke: #fff; stroke-width: 6; stroke-dasharray: 12 9; fill: #ffffff22; }
 .pfeil { position: absolute; top: 42%; min-width: 44px; height: 60px; padding: 0; opacity: .92; } .links { left: 6px; } .rechts { right: 6px; }
+.umdrehen { position: absolute; top: 8px; right: 8px; z-index: 1; padding: 4px 12px; } .umdrehen span { font-size: 1.2em; line-height: 1; }
+.dreh { animation: dreh .28s ease-out; } @keyframes dreh { from { transform: scaleX(.05); } }
 #wahl { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: 5px; background: var(--papier); border: 4px solid var(--tusche); border-radius: 14px 9px 16px 8px; padding: 9px; min-width: 170px; max-width: 250px; box-shadow: 5px 6px 0 #1d162699; }
 #wahl b { font: 1.2rem Bangers; letter-spacing: .03em; padding: 0 4px; }
 #rede { position: absolute; z-index: 4; left: 50%; bottom: 10px; width: min(760px, calc(100% - 20px)); transform: translateX(-50%); display: flex; gap: 12px; align-items: center; text-align: left; background: var(--papier); border: 4px solid var(--tusche); border-radius: 16px 10px 18px 9px; padding: 10px 14px; font-weight: 400; font-size: 1.08rem; box-shadow: 5px 6px 0 #1d162699; }
@@ -72,7 +74,7 @@ dialog:has(#titel) { width: 100vw; height: 100dvh; max-height: none; border: 0; 
 .karte { border: 3px solid var(--tusche); border-radius: 6px; width: 100%; height: auto; } @media (orientation: landscape) { .karte { width: min(100%, (100dvh - 190px) * 1.52); margin: 0 auto; } } .karte text { font-family: Bangers; letter-spacing: 1px; pointer-events: none; } .karte .raum[data-k] { cursor: pointer; outline: none; } .karte .raum[data-k]:focus-visible .flaeche { stroke: #2aa7ff; stroke-width: 12; }
 .wolken.auf { animation: aufdecken 1.6s .35s ease-in both; pointer-events: none; } @keyframes aufdecken { to { opacity: 0; transform: translate(90px, -120px) scale(1.12); visibility: hidden; } } .wolken { transform-box: fill-box; transform-origin: center; }
 .nadel { pointer-events: none; animation: nadel .7s ease-in-out infinite alternate; } @keyframes nadel { to { transform: translateY(-10px); } }
-.pendel { animation: pendel 1.6s ease-in-out infinite alternate; transform-origin: 107px 186px; } @keyframes pendel { from { transform: rotate(8deg); } to { transform: rotate(-8deg); } }
+.pendel { animation: pendel 1.6s ease-in-out infinite alternate; transform-origin: 103px 176px; } @keyframes pendel { from { transform: rotate(5deg); } to { transform: rotate(-5deg); } }
 .kopf { animation: nick 3.4s ease-in-out infinite alternate; } @keyframes nick { from { transform: rotate(-2deg); } to { transform: rotate(2.5deg) translateY(2px); } }
 .feuer { animation: flacker .5s steps(2) infinite alternate; } @keyframes flacker { to { transform: translateY(2px) skewX(1.5deg); } }
 .dampf { animation: dampf 2.4s ease-in-out infinite alternate; } @keyframes dampf { to { transform: translateY(-8px); opacity: .5; } }
