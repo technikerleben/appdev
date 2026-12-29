@@ -99,7 +99,7 @@ function rescueHint(id){
  if(id==='c2')return 'Sieh dir die Tankklappe links am Heck der MÖWE an.';
  if(id==='c3')return 'Benutze den Tankstand. Drei Striche zur Fähre, einer zurück. Dann „Test“.';
  if(id==='c4')return s.pumping?'Drücke den gelben Hebel im Maschinenraum zurück.':'Ziehe den gelben Hebel im Maschinenraum.';
- if(id==='e1')return 'Rede mit Enna auf der Plattform im Hangar. Sie gibt das Zeichen zum Einfahren.';
+ if(id==='e1')return loading.goal(true);
  if(id==='e2')return 'Benutze den Sitzplan im Cockpit. Ändere „Fracht“ in „Rettungsliege“ und starte den Besatzungstest.';
  return plan.byId[id].hint
 }
@@ -118,7 +118,7 @@ function rescueGoal(tip=false){
  if(!seen('s2'))return rescueHint('s2');
  if(!seen('s4'))return 'Bringe im Versorgungsflur das Licht wieder zum Laufen.';
  if(!ready('e1')&&!seen('e1'))return 'Noch offen · '+plan.groups.slice(1,4).filter(([id])=>nextJob(id)).map(([,name])=>name).join(' · ');
- return seen('e1')?'Steige ins Cockpit und zähle die Besatzung durch.':'Enna wartet auf der Ladeplattform. Frag sie, ob es losgehen kann.'
+ return seen('e1')?'Steige ins Cockpit und zähle die Besatzung durch.':loading.goal(false)
 }
 function crewHelpOptions(){return prefs.hints?[['ARI fragen',jobHelp]]:[]}
 function jobHelp(){
@@ -152,7 +152,7 @@ function clue3(id){
   c2:'Die Rohre enden an der MÖWE. Ihre Richtung erkennst du dort.',
   c3:'Die Pfeile vom Heck findest du im Logbuch. Achte auf die Zahl der Striche.',
   c4:s.pumping?'Voll ist gut. Aber die Schläuche müssen noch ab.':'Die Sperre am Hebel ist weg.',
-  e1:'Alle drei Lampen sind an. Wer gibt das Zeichen zum Einsteigen?',
+  e1:loading.goal(false),
   e2:'Wir sind zu dritt. Wen hat der Computer im Cockpit vergessen?'
  })[id]
 }
@@ -266,12 +266,7 @@ function boarding(){
   popup('Ladeplattform / Noch offen',missing.map(([,text])=>text).join('|'),crewHelpOptions(),'Weiter');
   return gauge3(3-missing.length,3)
  }
- popup('Plattform / Drei grüne Lampen',[
-  ['suit','Liege fest. Luft für drei. Tanks voll, Schläuche ab. Enna?'],
-  ['enna','Siehst du, Jona? Genau die richtige Größe fürs Handgepäck.'],
-  ['radio','Ich werde nie wieder etwas über den dritten Sitz sagen.'],
-  ['enna','Sehr gut. Fahr mich rein.']
- ],[['Plattform hochfahren',()=>rollBed('lift')]],'Warte noch')
+ loading.open()
 }
 function seatPlan(note){
  if(seen('e2'))return finale();
@@ -307,7 +302,6 @@ function rollBed(mode){
 }
 function finishBed(mode){
  person.transport=null;$('game').inert=false;
- if(mode==='lift'){complete('e1');say('Beide an Bord. Ich steige vorn ins Cockpit.');return}
  if(mode){
   if(!complete('a4'))return;
   enter('hangar',205,1);
@@ -419,8 +413,8 @@ function rescueObjects(){
   ...(seen('s4')?[
    spot('stern','Tankklappe',[114,65,44,32],150,'open','Zwei Pfeile. Einer führt zur Fähre, der andere von ihr weg.',stern),
    spot('port','Sauerstoffanschluss',[304,99,26,32],289,s.connected&&!seen('b4')?'push':'look',seen('b4')?'Der Zeiger steht im grünen Feld.':s.connected?'Das Set ist angeschlossen. Die Prüftaste leuchtet gelb.':'Eine dreieckige Buchse für die Luft am dritten Platz.',oxygen),
-   spot('lift','Ladehebel',[350,111,34,45],389,'use','Drei Lampen. Liege, Luft und Treibstoff.',boarding),
-   ...(seen('a4')&&!seen('e1')?[enna([229,112,72,48],224),jona([330,98,20,59],306)]:[])
+   spot('lift',s.cargo?.path&&!seen('e1')?'Nachprobe':'Ladehebel',[350,111,34,45],389,'use',s.cargo?.path?'Die Kartusche ist leer. Die Liege steht an den Anschlägen.':'Drei Lampen. Liege, Luft und Treibstoff.',boarding),
+   ...(seen('a4')&&!seen('e1')&&!s.cargo?.path?[enna([229,112,72,48],224),jona([330,98,20,59],306)]:[])
   ]:[])
  ]
 }

@@ -11,9 +11,10 @@ Beim ersten Start wählst du „Mit Spielton“ oder „Leise spielen“. Die Wa
 - Nach der Bergung des Speicherchips kannst du den Sender am Flugschreiber abschalten und die Schirmpilze am Ufer untersuchen. Für die Klopfprobe braucht der Scanner einmalig 15 % Akku. Stelle die vier Takte ein und vergleiche das Licht mit dem Ziel. Du kannst später wiederkommen. Der Versuch kostet keinen Sauerstoff.
 - Enna und Jona haben unterschiedliche Pläne für die Außenkamera. Wenn du dich entscheidest, findest du nach der Besatzungsmeldung auf der ALBATROS eine zusätzliche Szene am Funkgerät und einen Eintrag im Flugbuch. Das Flugbuch nennt den Inhalt erst, wenn du die Aufnahme angesehen oder angehört hast. Die Rückkehr ist auf jedem Weg möglich.
 - Kapitel III „Drei Plätze, zwei Anschlüsse“ beginnt am Handrad ganz rechts im Hangar, sobald die Startzeit berechnet ist. Finde Jona und Enna und bereite die MÖWE auf den Abflug vor. ARI kennt die offenen Aufgaben. Sobald alle drei Personen erfasst sind, übernimmst du mit „Ans Steuer“ den Flug. Wenn du noch weiter erkunden möchtest, kehre dafür später ins Cockpit zurück.
-- Kapitel IV „Kurs nach Hause“ beginnt direkt in der MÖWE. Enna beschreibt über den Bordfunk, wo ihr Gurt nachgibt. Lass Jona den passenden Verschluss sichern und wähle am Radar eine sichere Flugbahn. Erst danach gibt es die Startfreigabe. Auch die mittleren Beschriftungen „Radar“ und „Bordfunk“ lassen sich antippen. „Flug starten“ löst den Aufstieg aus der Cockpitperspektive aus. Das Cockpit vibriert, unterstützte Geräte geben zusätzlich kurze Impulse. „Überspringen“ führt direkt in den Orbit. Die Systemeinstellung für reduzierte Bewegung lässt die Sequenz aus.
+- Für die Verladung brauchst du zwei Bergungsteile. Schau in Kapsel 03 unter die Rückenlehne und an Kapsel 07 rechts neben den Ausstieg. Du kannst später zurückkehren. Die Teile belegen keine Plätze im Rucksack. Am Ladehebel probierst du aus, wie du die Leitung am Heck befestigen und Enna über den Spalt bringen kannst. Bis zur Bestätigung kannst du beides umlegen.
+- Kapitel IV „Kurs nach Hause“ beginnt direkt in der MÖWE. Enna beschreibt über den Bordfunk, wo ihr Gurt nachgibt. Lass Jona den passenden Verschluss sichern und wähle am Radar eine sichere Flugbahn. Erst danach gibt es die Startfreigabe. Auch die mittleren Beschriftungen „Radar“ und „Bordfunk“ lassen sich antippen. „Flug starten“ löst den Aufstieg aus der Cockpitperspektive aus. Das Cockpit vibriert, unterstützte Geräte geben zusätzlich kurze Impulse. „Überspringen“ und reduzierte Bewegung lassen die Schubentscheidung bestehen. Je nach Befestigung meldet sich Jona oder Enna. Ein Fehlversuch führt zurück ins Cockpit. Ein alter Spielstand ohne Teilewahl behält seinen bisherigen Startablauf.
 - Alle vier Kapitel verwenden dieselbe Seite und einen gemeinsamen Spielstand. Nur bei leerem Speicherplatz kann ein früherer Flug aus der separaten Vorschau übernommen werden. Ein gespeichertes Spiel am Boden hat immer Vorrang. Das alte Lesezeichen führt ins Hauptspiel.
-- Beim Öffnen der Seitentür entsteht ein Kontrollpunkt für Kapitel III. Mit „Kapitel neu starten“ kommst du zum Handrad zurück. Unterbrochene Fahrten der Liege beginnen am letzten sicheren Ort.
+- Beim Öffnen der Seitentür entsteht ein Kontrollpunkt für Kapitel III. Mit „Kapitel neu starten“ kommst du zum Handrad zurück. Beim Transport zur Ladeplattform geht es nach einem Abbruch am letzten sicheren Ort weiter. Sobald du den Hub bestätigt hast, setzt ein Neuladen bei der Nachprobe an. Den bereits abgeschlossenen Teil der Prüfung musst du nicht wiederholen.
 - Die drei Zeitansagen von Jona folgen den erledigten Aufgaben für die Ladeplattform. Die Reihenfolge ist frei. Es gibt keinen Countdown und du kannst dir beim Spielen beliebig viel Zeit lassen.
 - Ein alter Spielstand bleibt gültig. Beim ersten Abstieg wird zusätzlich ein Kontrollpunkt für „Kapitel neu starten“ angelegt. „Ganzes Spiel neu starten“ löscht nach Bestätigung auch Kapitel I.
 
@@ -44,6 +45,7 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 - `kharon.js` steuert den Sender, die Klopfprobe und die Kamerawahl. Das Ergebnis wird zusammen mit der Besatzungsmeldung in `kapitel-4/flight.js` ausgewertet.
 - `chapter.js` ergänzt die Schauplätze, den Funkverkehr und die Reparaturrätsel des zweiten Kapitels.
 - `rescue.js` steuert die Rettung, die Gespräche und den Sitzplan. `deck.js` zeichnet die Crew, die Liege und die beweglichen Teile im Schiff.
+- `laden.js` steuert die Teilewahl und die Nachprobe. `ladebild.js` zeichnet die Verladung und die beiden Instrumente für den Aufstieg. Die [Regieprobe](planung/verladung.html) spielt beide Wege unabhängig vom Spielstand ab.
 - `systems.js` enthält Anzugdisplay, Umgebungsmessungen, Logbuch, Kartenansicht und Dialoge mit ARI.
 - `terrain.js` bestimmt die begehbaren Flächen, die Hindernisse und die kürzeste Verbindung über die sichtbaren Eckpunkte.
 - `voice.js` nutzt die Web Speech API und bevorzugt Geräte-Stimmen. Stimmenangebot und Netzwerkbedarf hängen vom Browser und vom Betriebssystem ab.
@@ -59,7 +61,7 @@ Vom Stammverzeichnis des Repositorys mit einem statischen HTTP-Server starten, b
 
 ## Rätselbaum und Tests
 
-Der [interaktive Rätselbaum](kapitel-3/) enthält die Lösungen und einen Wegeplan. Die Simulation läuft unabhängig vom Spielstand. Beide verwenden dieselben Voraussetzungen und Inventarregeln aus `kapitel-3/plan.js`.
+Der [interaktive Rätselbaum](kapitel-3/) enthält die Lösungen und einen Wegeplan. Die Simulation läuft unabhängig vom Spielstand. Die Simulation fasst die Verladung im Schritt „Ennas Platz“ zusammen. Die einzelnen Bergungen, die neun Zuordnungen und der einmalige Hub werden im Spiel geprüft.
 
 Mit `node kapitel-3/pruefen.cjs` lassen sich alle erreichbaren Kombinationen abgeschlossener Stationen auf Sackgassen, fehlende Gegenstände und das Limit von sechs Inventarplätzen prüfen.
 

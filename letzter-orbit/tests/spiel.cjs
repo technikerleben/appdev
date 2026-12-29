@@ -15,7 +15,7 @@ function run(checkScene){
  for(const m of html.matchAll(/id="(\w+)"/g))doc[m[1]]=new Element('div');
  const context=vm.createContext({console,window:{addEventListener(){}},document:{getElementById:k=>doc[k],createElement:k=>new Element(k),querySelectorAll:()=>[],activeElement:{tagName:"BODY"},addEventListener(k,fn){if(k==="keydown")this.keydown=fn}},localStorage:{getItem:k=>k==='letzter-orbit.1'?(state||null):settingsStore[k],setItem:(k,v)=>{if(k==='letzter-orbit.1')state=v;else settingsStore[k]=v}},Image:class {naturalWidth=1920},requestAnimationFrame:cb=>raf=cb});
  context.location={assign(){assert.fail('Unexpected navigation')}};
- for(const script of ['terrain.js','graphics.js','equipment.js','klang.js','settings.js','voice.js','systems.js','switchboard.js','oxygen.js','kharon.js','chapter.js','kapitel-3/plan.js','rescue.js','examination.js','cabinet.js','tankstand.js','liege.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
+ for(const script of ['terrain.js','graphics.js','equipment.js','klang.js','settings.js','voice.js','systems.js','switchboard.js','oxygen.js','kharon.js','chapter.js','kapitel-3/plan.js','ladebild.js','laden.js','rescue.js','examination.js','cabinet.js','tankstand.js','liege.js','deck.js','controls.js','kapitel-4/view.js','kapitel-4/flight.js','game.js'])vm.runInContext(fs.readFileSync(script,'utf8'),context);
  if(checkScene)return checkScene(context,doc);
  const play=(...keys)=>{
  for(const id of keys){
@@ -48,6 +48,8 @@ assert.equal(click('scanner','growth').energy,50);
 assert.equal(click('back','scanner','rotor').energy,35);
 assert.equal(click('pod').energy,100);
 click('ari','Was sagen die Messungen?','Scanner aufrufen','Umgebung scannen  ·  15 %');
+click('runners','Lehne abstützen','runners');
+assert(click().log.includes('runnerPair'));assert.equal(click().bag.length,2);
 const ready=state;
 click('stats','Scanner','Messungen mit ARI vergleichen','Warne Sieben vor dem Abstieg.','Position anzeigen','Logbuch','×');
 assert(click().log.includes('warn'));
@@ -59,7 +61,7 @@ console.log('Migration, panel, energy, surveys and both ARI branches OK')
 const savedWait=state;
 click('out','ridge','relay','In die Silberschlucht absteigen','Seil aushaken','seven','Kann ich Enna sprechen?','Zurück zu Jona','Was braucht die Fähre?','Verstanden');
 assert(click().chapter2);assert.equal(click().air,80);
-click('beacon','Takt 4 · Pause','tool','beacon','tool','plate');
+click('cylinder','beacon','Takt 4 · Pause','tool','beacon','tool','plate');
 assert(click().bag.includes('core')&&click().bag.includes('cable'));
 assert.equal(click('cross','Direkt zum Hangar','gate','core','cockpit','power').room,'hangar');
 assert(!click().installed&&!click.doc.dialog.open);
@@ -314,7 +316,28 @@ click=run();click('patient','Zeig mir das Bein','Bein ansehen','tool','ties','ex
 check('a0');assert(!click().log.includes('a4'));
 click('patient','Warte noch','jona','Gemeinsam zur MÖWE','Verstanden');
 const afterTransport=state;
-click('patient','Plattform hochfahren','cockpit');
+const loadA=['Joch bewegen lassen','Heck','Lift','Enna fragen','Lift auslösen','Überspringen','Liege verriegeln','Anschluss prüfen','Joch erneut bewegen','Prüfung abschließen'];
+// Beide Reihenfolgen, unvollständige Vorschau und Wiederaufnahme nach dem Hub.
+click('patient','Joch bewegen lassen','Rampe','Lift');
+assert(!click.doc.content.children[1].children[2].children.some(b=>b.textContent==='Enna fragen'));
+click('Klammer','Enna fragen','Noch warten','Heck','Lift','Enna fragen','Noch warten','Zurück zum Hangar');
+assert(!click().cargo.path);
+click=run();assert.equal(click().cargo.rails,1);assert.equal(click().cargo.ram,2);
+click('lift','Rampe','Klammer','Enna fragen','Klammer schließen und schieben');
+assert.equal(click().cargo.path,'B');check('clampWay');assert(!click().log.includes('e1'));
+click=run();click('cockpit','Liege verriegeln','Zurück zum Hangar');
+click=run();assert.equal(click().cargo.stage,1);
+click('lift','Anschluss prüfen','Joch erneut bewegen','Prüfung abschließen','cockpit');
+check('e1');assert.equal(click().log.filter(id=>id==='clampWay').length,1);
+assert(!click().log.includes('liftWay'));
+const withoutParts=JSON.parse(afterTransport);
+withoutParts.log=withoutParts.log.filter(id=>!['runnerPair','seatProp','ramCell'].includes(id));
+state=JSON.stringify(withoutParts);click=run();
+click('lift','Joch bewegen lassen','Zurück zum Hangar','leave','bank','cylinder','tanks','climb','back','pod','runners','Lehne abstützen','runners');
+check('ramCell');check('runnerPair');assert.equal(click().bag.length,2);
+click('out','ridge','down','cross','Direkt zum Hangar','gate','lift',...loadA.slice(1));
+check('liftWay');check('e1');
+state=afterTransport;click=run();click('patient',...loadA,'cockpit');
 check('e1');assert.equal(click().room,'pit');
 run((context,doc)=>{
  doc.menu.onclick();
@@ -353,7 +376,7 @@ click('cabExit','tool','belt','link','fuse','turnFuse','socket','checkPower','ca
 click('toengine','pipes','Zum Schiff · –','Zum Schiff · I','Zum Schiff · II','Zurück · –','Test','Tankstand verlassen');
 assert(!click().log.includes('c3'));
 click('tohall','tolock','tohangar','scanner','stern','hold','hold','wheel','tohall','tomed','locker','Kurze Beinschiene nehmen','bed','Beinschiene','Polster','Haltegriff','Fußende','Zur Schleuse schieben','patient','Gemeinsam zur MÖWE','Verstanden');
-check('a4');click('lift','Weiter','leave','bank','spare','spare','tanks','cross','Direkt zum Hangar','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','Tankstand verlassen','lever','lever','Verstanden','tohall','tolock','tohangar','pack','port','port','Verstanden','lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
+check('a4');click('lift','Weiter','leave','bank','spare','spare','tanks','cross','Direkt zum Hangar','gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','Tankstand verlassen','lever','lever','Verstanden','tohall','tolock','tohangar','pack','port','port','Verstanden','lift',...loadA,'cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
 check('e2');console.log('Full Chapter III with compact actions, hints =',hints,'OK');
 click('Ans Steuer');assert.equal(click().flight.room,'pit');
 }
@@ -451,7 +474,7 @@ const previousTransport=JSON.parse(afterTransport);
 previousTransport.log=previousTransport.log.filter(id=>!['a0','examStart','toeColor','toeTest','toeFeeling','wrapping'].includes(id));
 state=JSON.stringify(previousTransport);click=run();check('a0');check('a4');
 click=run();assert.equal(click().log.filter(id=>id==='a0').length,1);
-click('lift','Plattform hochfahren','cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
+click('lift',...loadA,'cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.');
 check('e2');
 console.log('Chapter III: examination, consent and migration before and after transfer OK');
 // The extra supply never replaces the bottle and changes Enna's reply.
@@ -484,7 +507,7 @@ for(const order of ['abc','acb','bac','bca','cab','cba']){
   if(branch==='a')assert.equal(click().room,'hangar');
   assert(!click.doc.dialog.open);assert.equal(click().room,'hangar')
  }
- click('lift','Plattform hochfahren','cockpit');check('e1')
+ click('lift',...loadA,'cockpit');check('e1')
 }
 console.log('Chapter III: Jona calls at 31, 18 and 6 minutes in all six orders, no replay after reload OK');
 state=atStart;

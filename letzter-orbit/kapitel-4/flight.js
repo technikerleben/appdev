@@ -337,8 +337,44 @@ function startFilm(kind){
  }
  $('game').classList.add('film');$('skip').hidden=false;$('skip').focus();$('points').replaceChildren();ping(kind==='launch'?90:170,.72)
 }
+// The warning is a choice even if animation is disabled or skipped.
+function warning(skip){
+ const A=s.cargo.path==='A',current=film;
+ current.engine?.update(0);current.waiting=true;
+ const lines=A?[['radio','Ich seh jetzt zwei.'],['suit','Zwei was?'],['radio','Weiße Striche. Eben war’s einer.']]:
+  [['enna','Die Nadel fällt.'],['suit','Wie weit?'],['enna','An meinem Strich vorbei. Sie fällt noch.']];
+ function retry(){
+  if(!film||film!==current)return;
+  current.engine?.stop();film=null;
+  if(current.haptic)try{window.navigator.vibrate(0)}catch{}
+  $('game').classList.remove('film');$('skip').hidden=true;
+  refreshFlight();say(A?'Die Striche driften auseinander. Zurück zur Flugplanung.':'Der Druck fällt weiter. Zurück zur Flugplanung.')
+ }
+ function correct(){
+  if(current!==film)return;
+  current.corrected=true;
+  const text=A?'Wieder einer.':'Da ist sie wieder.';
+  box(A?'Heckspiegel':'Leitungsdruck',[[A?'radio':'enna',text]],[['Weiterfliegen',()=>{
+   current.waiting=false;
+   if(skip)endFilm()
+  }]],null);
+  instrument(false)
+ }
+ function instrument(failed){
+  const pic=document.createElement('canvas');pic.width=1440;pic.height=675;
+  pic.className='flightCheck';pic.setAttribute('role','img');
+  pic.setAttribute('aria-label',A?(failed?'Versetzte Markierungen':'Markierungen deckungsgleich'):(failed?'Druck unter der Marke':'Druck stabil'));
+  $('content').append(pic);loading.art.paint(pic,'gauge',A,failed);
+  dialog.classList.add('flightWarning')
+ }
+ const actions=A?[['Schub halten',retry],['Schub zurücknehmen',correct]]:
+  [['Schub begrenzen',correct],['Weiter beschleunigen',retry]];
+ box(A?'Heckspiegel':'Leitungsdruck',lines,actions,null);instrument(true)
+}
 function endFilm(){
  if(!film)return;
+ if(film.waiting)return;
+ if(film.kind==='launch'&&s.cargo?.path&&!film.corrected)return warning(true);
  const kind=film.kind;film.engine?.stop();
  if(film.haptic)try{window.navigator.vibrate(0)}catch{}
  film=null;$('game').classList.remove('film');$('skip').hidden=true;
@@ -482,6 +518,15 @@ function frameFlight(time){
  const dt=previousFrame===undefined?0:Math.min(120,time-previousFrame);previousFrame=time;
  if(!document.hidden&&!dialog.open){
   sceneTime+=dt;
+  if(film?.waiting){
+   // Escape closes the native dialog. Reoffer its decision instead of bypassing it.
+   film.waiting=false;
+   if(film.corrected)endFilm();else warning(true);
+   return
+  }
+  if(film?.kind==='launch'&&s.cargo?.path&&!film.corrected&&sceneTime-film.start>=.65*film.len){
+   warning(false);return
+  }
   if(film?.engine)film.engine.update((sceneTime-film.start)/film.len);
   if(film?.kind==='transfer')trackActor(transferX((sceneTime-film.start)/film.len));
   if(film&&sceneTime-film.start>=film.len)endFilm();

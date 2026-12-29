@@ -126,7 +126,7 @@ const plan = (() => {
 
  step('e1','Ennas Platz','hangar',['a4','b4','c4'],
   'Jona wartet am Ladehebel. An der Plattform leuchten drei Haken. Enna zeigt auf die Kufen und grinst.',
-  'Enna die drei Anzeigen vorlesen und ihr das Zeichen zum Einfahren überlassen. Gemeinsam mit Jona die Plattform hochfahren. Die Liege gleitet in die Halterung an Sitz drei.',
+  'Leitung unter Bewegung prüfen. Schienenpaar und Kartusche auf Heck und Transportweg verteilen. Enna fragen und erst dann den Hub auslösen. Liege verriegeln, Anschluss und Leitung erneut prüfen.',
   'Enna schließt ihren Anzug an die Flasche an. Jona steigt über dieselbe Plattform ein. Die drei Namensfelder erscheinen an der Cockpitluke.',
   'Ein früher Versuch zeigt genau die fehlenden Freigaben. Solange die Tankleitungen hängen, bleibt der Ladeweg gesperrt.',
   'Prüfe Liege, Sauerstoff-Set und abgekoppelte Tankleitung. Dann sprich Enna am Ladehebel an.');

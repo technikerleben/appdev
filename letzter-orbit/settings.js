@@ -109,6 +109,17 @@ const effects=(()=>{
    }
   }
  }
+ // Short mechanical cues share the effects channel, including mute and ducking.
+ function loadingSound(kind){
+  if(!prefs.effects||!ac||!master||!prefs.effectsLevel)return;
+  const air=kind==='air',wheel=kind==='wheels',duration=air?.68:wheel?.22:.18;
+  const src=ac.createBufferSource(),filter=ac.createBiquadFilter(),amp=ac.createGain();
+  const buf=ac.createBuffer(1,Math.floor(ac.sampleRate*duration),ac.sampleRate),data=buf.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=(2*Math.random()-1)*Math.pow(1-i/data.length,air?1:3);
+  src.buffer=buf;filter.type='bandpass';filter.frequency.value=air?2950:wheel?1090:kind==='clamp'?670:270;
+  amp.gain.value=air?.16:.26;src.connect(filter).connect(amp).connect(master);src.start();
+  if(!air)tone(wheel?995:kind==='lock'?127:88,duration,wheel?.022:.08)
+ }
  function set(on){
   if(on&&!prefs.effectsLevel)preferences.set('effectsLevel',60);
   preferences.set('effects',on);update();
@@ -129,7 +140,7 @@ const effects=(()=>{
  for(const event of ['pointerdown','keydown','click'])document.addEventListener(event,activate,true);
  $('sound').onclick=()=>{set(!prefs.effects);if(!ac)say('Geräusche sind hier nicht verfügbar.')};
  paint();
- return {set,scene,duck,cue,step,tone,update,ignition,stopMusic:()=>mix?.silence()}
+ return {set,scene,duck,cue,step,tone,update,loadingSound,ignition,stopMusic:()=>mix?.silence()}
 })();
 
 // The first start decides on room audio and music together. Voices stay separate.

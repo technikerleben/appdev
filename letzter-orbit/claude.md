@@ -4,13 +4,23 @@ Diese Datei ist der gemeinsame Arbeitsplan für `appdev/letzter-orbit`. Lies vor
 
 ## Übergabe · 29.12.2026 · Codex
 
-**Phase 4 von 8 abgeschlossen.** Der [Bild- und Tonplan](bild-und-ton.md) ordnet allen 51 Szenen des [Drehbuchs](dramaturgie.md) vorhandene Quellen, neue Ansichten, Bewegungen und Ton zu. Grundlage sind [Bestand](bestandsaufnahme.md) und [Rätselwege](raetsellogik.md). Projektstand auf `main` zu Beginn von Phase 4 war `5bf7a43`. Beide Studien liegen getrennt vom Spiel in `planung/`. Der Wracksteg-Branch bleibt separat.
+**Phase 5 läuft. Der erste spielbare Abschnitt ist integriert.** Auf Basis von `main` bei `f8a9da1` sind die beiden Bergungen, der Bewegungstest, R06 bis R07 und die zugehörige Schubentscheidung aus A03 oder B03 spielbar. Die Hauptseite verwendet weiterhin den gemeinsamen Kampagnenspeicher. Der Wracksteg-Branch bleibt separat.
 
-- **Schwerpunkt Verladung** – [Beide Wege abspielen](planung/verladung.html). Die Seitenansicht hält Enna und beide Helfer im Bild. Beim Lift bleibt der Handkontakt bis nach der Antwort des Sanitäters bestehen. Auf den Schienen geht Jona am Fußende voraus. Die Rollen erreichen die Anschläge nacheinander. Die anschließende Verriegelung und Druckprobe in R07 sind Aufgaben für die Spielenden.
-- **Geprüft** – In Chromium mit simulierter Touchbedienung beide Animationen und die zwölf Zustände der [Sichtprobe](planung/nahproben.html) bei 320 × 568, 390 × 844, 568 × 320 und 844 × 390 aufgerufen. Den Ausschnitt und die Handposition am kleinen Zeh korrigiert. [Messwerte und Grenzen](bild-und-ton.md#sichtprobe-und-grenzen). Die Leseprobe für 2.000 Szenenfolgen und der Abgleich der 51 Szenen mit 46 Projektverweisen bestanden. Nur den Pfad von `art/intro.mp4` im Git-Baum geprüft. Die Tests für Spielablauf, drei vollständige Kampagnen, Introsteuerung und beide Tonprüfungen liefen durch. Sie betreffen die bisherige Spielfassung.
-- **Nächster Schritt** – Phase 5 mit dem Transport von R06 bis R07 beginnen. Gemeinsame Totale der gebrochenen Rampe, sichtbare Laufstege, echte Ladebucht und das Schließen der Klammer ausarbeiten. Vorschau und Bestätigung trennen. Beide Wege bis zur Nachprobe umsetzen. Abbruch vor dem Hub, Neuladen danach, reduzierte Bewegung und Rückkehr zur Fähre prüfen. Den alten Spielstand ohne Teilewahl separat berücksichtigen.
-- **Weiter offen** – Die räumliche Verbindung der beiden Zugänge ist ein Vorschlag. Vor der Überarbeitung des Hinwegs die Rückwegreserve bis 03, 64 % direkt oder 76 % mit 12 % Ventilkosten, die drei Bergungsteile und die Ablösung der alten Mast-, Verteiler- und Tankaufgabe klären. Siehe [Prüfergebnisse](raetsellogik.md#prüfergebnisse).
-- **Später im Spiel prüfen** – Speichern und Wiederaufnahme mitten im Gespräch, beide Tippmodi, Originalintro, Sprachausgabe, echte Geräte und Erstspiel ohne Lösungswissen. Siehe [manuelle Prüfliste](review.md#noch-manuell-zu-prüfen).
+- **Weg durch die Szene** – In Kapsel 03 die Lehne abstützen und die Schienen mitnehmen. Am rechten Ausstieg von 07 die Kartusche bergen. Beide Funde sind im Logbuch und am Ladehebel sichtbar. Nach Liege, Sauerstoff und Treibstoff den Hebel bedienen. Bei der Probe gibt es neun Kombinationen. Nur Schienen am Heck plus Kartusche am Lift oder Schienen auf der Rampe plus Kartusche an der Klammer erlauben die Freigabe.
+- **Enna an Bord** – [Steuerung](laden.js), [Zeichnung](ladebild.js), [Darstellung](laden.css). Die [Regieprobe](planung/verladung.html) teilt den Zeichencode mit dem Spiel. Die Ladebucht hat eigene Spanten, Fenster, Anschläge und Riegel. Bei A löst Enna die Hand vor der Fahrt über die Schwelle. Bei B schließt die Klammer im Bildausschnitt. Beide Wege führen zur Nachprobe. Der [Bild- und Tonplan](bild-und-ton.md) beschreibt den ursprünglichen Entwurf.
+- **Speicherregel** – `s.cargo.rails` und `ram` speichern je 0 für frei, 1 für Heck oder 2 für den Transportweg. Erst nach Ennas Zusage und Spielerbestätigung hält `path` den ausgelösten Hub fest. Der zugehörige Logeintrag und `stage: 0` gehören zur selben Momentaufnahme. Die folgenden Stufen 1 bis 3 speichern Verriegelung, Anschluss und Jochprobe. Erst der Abschluss setzt `e1`. Bestehende Stände mit `e1` ohne Wegwahl bleiben ohne nachträgliche Zuordnung spielbar. Wer die Teile vor der Verladung verpasst hat, kann sie nachholen.
+- **Geprüft** – Sieben Testaufrufe für Spiel, drei Kampagnen, Kapitel III und IV, Introsteuerung und beide Tonprüfungen bestanden. In Chromium mit simulierter Touchbedienung beide Wege mit Abbruch, Pause, Rückkehr, Neuladen, Standbildern und Schubfehler geprüft. Die Oberfläche der Teilewahl bei 320 × 568, 390 × 844, 568 × 320, 844 × 390 und 1280 × 790 kontrolliert. Der separate HTML-Test beginnt am Ladehebel mit beiden Teilen und hält nur temporäre Daten. Beide Wege darin bis in den Orbit geprüft.
+- **Nächster Abschnitt** – Den ersten Besuch im Hangar mit der Crew und der Diagnose verbinden. Z01 und Z02 vor der bisherigen Startzeitberechnung erreichbar machen. Die Messkurve und den Spiegel unabhängig auswerten. Den Halter selbst markieren lassen. Dann R04 mit Manschette, Winde und Joch an die vorhandene Bewegungsprobe anschließen. Für die neuen Abhängigkeiten einen getrennten Spielstand mit Rückweg in die bisherige Kampagne vorbereiten. Siehe [Rätsellogik](raetsellogik.md) und [Drehbuch](dramaturgie.md).
+- **Noch offen** – Die bisherige Kampagne behält vorerst Funkmast, Verteiler, Betankung, große Flaschen an 07, bisherige Luftkosten und das Ende auf der ALBATROS. Das neue Peilglas und der Fangrahmen folgen später. Auch das Umsetzen aus der Nische auf die Liege braucht noch einen eigenen Übergang. Offene Gerätetests, Browserstimmen und Originalintro bleiben in der [Prüfliste](review.md#noch-manuell-zu-prüfen).
+
+## Phase 5 · Erster spielbarer Abschnitt · erledigt
+
+1. Schienen in 03 und Kartusche in 07 als Bergungsteile außerhalb des Inventars anbieten. Rückweg für alte Spielstände erhalten.
+2. Am Ladehebel die undichte Leitung bei Bewegung zeigen. Beide Teile frei anlegen, prüfen und umlegen.
+3. Ennas Einwilligung einholen. Die Bestätigung speichert die einmalige Auslösung und die sichere Ankunft zusammen.
+4. Beide Verladungen mit Bewegung oder als Standbilder zeigen. Danach die Liege verriegeln, den Anschluss prüfen und Jona das Joch bewegen lassen.
+5. Die Befestigung beim Aufstieg wieder aufgreifen. Bestehende Spielstände ab Sitzplan ohne nachträgliche Wegwahl fortsetzen.
+6. Beide Wege, Unterbrechungen, Rückwege und die bestehende Kampagne prüfen.
 
 ## Gesamtplan für Kepler 03
 
@@ -20,7 +30,7 @@ Diese Datei ist der gemeinsame Arbeitsplan für `appdev/letzter-orbit`. Lies vor
 | 2. Rätsellogik und Abhängigkeiten | Pflichtwege, Alternativen, Ressourcen, Rückwege und Sackgassen prüfen | Abgeschlossen |
 | 3. Dramaturgie und Dialoge | Figurenwissen, Hinweise, Entscheidungen und Schluss auf den gewählten Rätselweg abstimmen | Abgeschlossen |
 | 4. Grafiken und Animationen | Bestehende und fehlende Ansichten, Zustandsbilder, Bewegung und Ton je Szene zuordnen | Abgeschlossen |
-| 5. Technische Umsetzung | Abgestimmte Änderungen in spielbaren Abschnitten umsetzen, Spielstände berücksichtigen | Als Nächstes |
+| 5. Technische Umsetzung | Abgestimmte Änderungen in spielbaren Abschnitten umsetzen, Spielstände berücksichtigen | In Arbeit |
 | 6. Spielbarkeit testen | Alternative Reihenfolgen, Geräte, Speichern und Erstspiel ohne Lösungswissen prüfen | Offen |
 | 7. Kritisches Review | Befunde nach Auswirkung und Belegen ordnen | Offen |
 | 8. Überarbeiten und veröffentlichen | Befunde bearbeiten, erneut testen und Veröffentlichung nach Auftrag durchführen | Offen |

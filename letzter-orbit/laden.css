@@ -1,0 +1,72 @@
+dialog.cargo{padding:0;width:min(97vw,900px);max-width:100vw;max-height:97dvh;color:#ffeedb;background:#12172c;border:1px solid #53667c;font:clamp(15px,2.1vh,18px)/1.32 system-ui,sans-serif}
+.cargoPicture{image-rendering:auto;width:100%;margin:auto;max-width:calc((97dvh - 321px)*2.133)}
+.cargoPanel{padding:12px 16px}
+.cargoPanel h2{color:#ffb978;font:600 1.12em system-ui;margin:0 0 .28em}
+.cargoPanel .cargoNote{margin:0 0 .65em;min-height:2.65em}
+.cargoActions,.cargoGroup{display:flex;gap:6px;flex-wrap:wrap}
+.cargoRow,.cargoGroup{display:flex;align-items:center}
+.cargoRow{width:100%;gap:8px;justify-content:space-between}
+.cargoRow>b{font-size:.92em;min-width:9em}
+.cargoRow span{color:#ffaf75}
+.cargoGroup{flex:auto;flex-wrap:nowrap}
+.cargo .cargoActions button{margin:0;min-height:44px;width:auto;flex:1;justify-content:center;text-align:center;padding:6px 9px;border-radius:4px;color:#f4f3ff}
+.cargo .cargoActions button[aria-pressed=true]{color:#98ffef;background:#13404a;border-color:#65d5c6}
+.cargo .cargoActions .cargoGo{color:#101428;background:#93f8de;font-weight:bold}
+.cargo .cargoActions button:hover{border-color:white}
+.cargoFilm .cargoPicture{max-width:calc((97dvh - 165px)*2.133)}
+.cargoFilm .cargoNote{font-size:1.12em;text-align:center;min-height:2.7em}
+@media(max-width:510px){
+ .cargoPanel{padding:10px}
+ .cargoRow{display:block}
+ .cargoRow span{float:right}
+ .cargoGroup{margin:3px 0}
+ .cargoRow>b{font-size:14px}
+ .cargo .cargoActions button{font-size:14px}
+ .cargoPicture{max-width:calc((97dvh - 374px)*2.133)}
+}
+@media(orientation:landscape) and (max-height:580px){
+ dialog.cargo{width:min(99vw,1150px)}
+ .cargo:not(.cargoFilm) #content{display:grid;grid-template-columns:1fr minmax(305px,46%);align-items:center}
+ .cargoPicture{max-width:none}
+ .cargoPanel{padding:7px 10px}
+ .cargoPanel h2{font-size:16px}
+ .cargoPanel .cargoNote{font-size:14px;min-height:auto;margin-bottom:5px}
+ .cargoRow{display:block}
+ .cargoGroup{margin-top:2px}
+ .cargo .cargoActions button{font-size:14px;padding:4px}
+ .cargoFilm .cargoPicture{max-width:calc((97dvh - 111px)*2.133)}
+ .cargoFilm h2{display:none}
+ .cargoFilm .cargoNote{font-size:15px;min-height:2.6em}
+}
+dialog.flightWarning{display:block;width:min(95vw,680px);padding:12px 18px;font:clamp(16px,2.1vh,20px)/1.3 system-ui,sans-serif}
+dialog.flightWarning:not([open]){display:none}
+.flightWarning #content{display:flex;flex-direction:column}
+.flightWarning .flightCheck{order:-1;width:min(100%,52vh);margin:0 auto 10px;image-rendering:auto}
+.flightWarning #content p{margin:3px 0}
+.flightWarning #content button{min-height:44px}
+@media (orientation:landscape) and (max-height:530px){
+ dialog.flightWarning{width:97vw;padding:8px}
+ .flightWarning #content{display:grid;grid-template-columns:40% 1fr;gap:3px 12px}
+ .flightWarning .flightCheck{grid-row:1/9;width:100%;align-self:center}
+ .flightWarning #content>:not(canvas){grid-column:2;margin:0}
+}
+dialog.boardingConsent{width:min(97vw,740px);font:clamp(15px,2vh,18px)/1.32 system-ui;padding:12px}
+.boardingConsent #content{display:flex;flex-direction:column}
+.boardingConsent .cargoConsent{order:-1;width:min(100%,69dvh);align-self:center;image-rendering:auto;margin-bottom:8px}
+.boardingConsent #content p{margin:2px 0}
+.boardingConsent button{min-height:44px}
+@media (orientation:landscape) and (max-height:520px){
+ dialog.boardingConsent{width:98vw;padding:6px 12px}
+ .boardingConsent #content{display:grid;grid-template-columns:37% 1fr;gap:0 10px}
+ .boardingConsent .cargoConsent{grid-row:1/14;width:100%}
+ .boardingConsent #content>:not(canvas){grid-column:2}
+ .boardingConsent #content h2{margin-bottom:3px}
+ .boardingConsent #content button{margin-top:3px;padding:3px 6px}
+}
+@media (orientation:landscape) and (max-height:380px){
+ dialog.boardingConsent{max-height:98dvh!important}
+ .boardingConsent #content{grid-template-columns:37% 30% 1fr;gap:0 6px}
+ .boardingConsent .cargoConsent{grid-row:1/8;grid-column:1}
+ .boardingConsent #content>:is(h2,p){grid-column:2/4;font-size:14px}
+ .boardingConsent #content>button{grid-column:auto;grid-row:8;font-size:14px;text-align:center;justify-content:center}
+}

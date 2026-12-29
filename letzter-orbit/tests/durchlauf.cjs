@@ -74,7 +74,7 @@ function campaign({hints,route,camera,film}){
  assert(read('prefs.soundChosen'));assert.equal(read('prefs.music'),film);
  if(!hints)play('menu','Mit Tipps','Weiterspielen');
  assert.equal(read('prefs.hints'),hints);
- play('tool','hose','pod','An die Arbeit','hose','pump','box','scanner','radar');
+ play('tool','hose','pod','An die Arbeit','hose','pump','box','scanner','radar','runners','Lehne abstützen','runners');
  play('stats','Scanner','Umgebung scannen  ·  15 %');
  play('out','cord','rod','@cord');
  play('scanner','rotor');
@@ -89,7 +89,7 @@ function campaign({hints,route,camera,film}){
  if(!hints)assert.doesNotMatch(doc.content.children.map(n=>n.textContent).join(' '),/vierte|Zurück zum Funk/);
  play('Position anzeigen','×');
  assert.equal(state().log.includes('warn'),warn);assert.equal(state().log.includes('wait'),!warn);
- play('down','Seil aushaken','seven','Kann ich Enna sprechen?');
+ play('down','Seil aushaken','cylinder','seven','Kann ich Enna sprechen?');
  const heard=()=>doc.content.children.flatMap(n=>n.children.filter(c=>typeof c==='string')).join(' ');
  assert.match(heard(),/Funken/);assert.doesNotMatch(heard(),/Kupferband|Blech/);
  assert.equal(!!find(doc.content,'Wo finde ich Ersatz?'),hints);
@@ -146,7 +146,9 @@ function campaign({hints,route,camera,film}){
   play('Direkt zum Hangar');
  }
  play('gate','wheel','tohall','tomed','tool','cart','reg','bottle','tohall','toengine','pipes','Test','Tankstand verlassen',
-  'lever','lever','Verstanden','tohall','tolock','tohangar','pack','port','port','Verstanden','lift','Plattform hochfahren',
+  'lever','lever','Verstanden','tohall','tolock','tohangar','pack','port','port','Verstanden','lift','Joch bewegen lassen',
+  ...(valve?['Rampe','Klammer']:['Heck','Lift']),'Enna fragen',valve?'Klammer schließen und schieben':'Lift auslösen',
+  'Überspringen','Liege verriegeln','Anschluss prüfen','Joch erneut bewegen','Prüfung abschließen',
   'cockpit','seats','03 · Fracht','Besatzungstest','Hier. Alle an Bord.','Ans Steuer');
  assert.equal(state().flight.room,'pit');
  air.push(state().air);
@@ -159,6 +161,9 @@ function campaign({hints,route,camera,film}){
  assert(doc.skip.hidden&&!state().flight.log.includes('seat'));
  play('Bordfunk','Mitte','Flug starten');
  if(film)tick(150);else play('skip');
+ assert.equal(state().flight.room,'pit');
+ play(valve?'Schub begrenzen':'Schub zurücknehmen','Weiterfliegen');
+ if(film)tick(150);
  assert.equal(state().flight.room,'orbit');
  play('Landefunk','Schleuse wählen','Schleuse B','Andocken','Ausrichten','Rechts drehen','Rechts drehen','Rechts drehen','Andocken');
  play('Plattform','Schrank','Schmale Schienen nehmen','Schienen','Plattform','Nach links','Pult','Multitool','Plattform','Pult','Liege herüberholen');

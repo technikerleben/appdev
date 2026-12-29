@@ -44,6 +44,7 @@ function chapterObjects(){
  if(s.room==='canyon')return [
   obj('climb','Hochebene',[0,8,42,158],32,'go','Ein Sicherungsseil mit automatischer Winde. Der Aufstieg kostet 12 % Sauerstoff.','exit up'),
   obj('seven','Kapsel 07',[81,44,96,112],165,'use','Unten an der Luke blinkt der Funkhörer. Die Spuren zweier Menschen führen zum Steg. Eine Spur schleift.'),
+  ...(!seen('e1')&&!seen('ramCell')?[obj('cylinder','Kartusche am Ausstieg',[175,95,36,49],209,'take','Ein Türkolben. Auf der Kartusche steht „Ein Hub“.')]:[]),
   obj('tanks','Reserveflaschen',[47,98,34,52],78,'use','Zwei Sauerstoffflaschen und eine Ladebuchse. Mein Anzug hat denselben Anschluss.'),
   obj('river','Silberfluss',[217,75,111,75],263,'look','Das Wasser dampft. Wer den schmalen Wartungssteg da drüben gebaut hat, verdient eine Gehaltserhöhung.'),
   ...(kharonReady()?[obj('caps','Schirmpilze',[295,137,40,34],316,'use',seen('silent')?'Die Lampe ist aus. Unter den Steinen leuchtet es weiter.':'Die Pilze neben dem Flugschreiber blinken mit der Lampe.')]:[]),

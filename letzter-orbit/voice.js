@@ -80,5 +80,5 @@ const speech=(()=>{
   else say('Sprachausgabe aus.',true)
  };
  paint();
- return {speak,stop,set,supported,get enabled(){return enabled}}
+ return {speak,stop,set,supported,get enabled(){return enabled},get speaking(){return !!current}}
 })();

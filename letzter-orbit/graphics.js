@@ -429,6 +429,14 @@ function render(s,p,t){
   if(s.installed)lamp(268,106,true)
  }else if(room==='pod'){
   lamp(89,64,s.pump);
+  if(!seen('e1')&&!seen('runnerPair')){
+   for(const x of [308,344]){
+    g.fillStyle='#291e2e';g.fillRect(x,57,6,40);
+    g.fillStyle='#e3b777';g.fillRect(x+1,57,3,40);
+    for(let i=61;i<97;i+=7){g.fillStyle='#251829';g.fillRect(x+1,i,3,2)}
+   }
+   if(seen('seatProp'))gear(g,'arm',316,65,21,30)
+  }
   if(!calmScenery?.matches){
    reflection(g,a,413,159,40,'#68eaff');
    if(!s.pump)for(let i=0;i<8;i++){

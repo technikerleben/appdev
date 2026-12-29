@@ -21,6 +21,7 @@ function validSave(value){
   value.bag.every(k=>Object.hasOwn(items,k))&&
   [value.x,value.y,value.air].every(Number.isFinite)&&
   (value.log==null||Array.isArray(value.log))&&
+  (!value.cargo||loading.valid(value.cargo))&&
   (!value.flight||validFlight(value.flight))&&
   (!value.checkpoint||validSave(value.checkpoint))&&(!value.rescueSave||validSave(value.rescueSave))
 }
@@ -350,6 +351,7 @@ function nearby(){
  obj('cord','Fallschirm',[353,54,125,101],375,'take','Die Seide ist zerrissen. Ein paar der Leinen sehen noch gut aus.'),
  obj('ridge','Hochebene',[449,152,31,42],449,'go','Hinter den Felsen führt ein Pfad nach oben.','exit')];
  case 'pod':return [
+ ...(!seen('e1')&&!seen('runnerPair')?[obj('runners','Rückenlehne',[300,42,61,55],275,'use','Unter der Lehne liegen zwei gerade Schienen. Der Sitz drückt noch darauf.')]:[]),
  obj('pump','Sauerstoffgenerator',[5,33,99,120],128,'use',s.pump?'Die neue Leitung ist dicht.':'Der rote Schlauch ist gerissen. Draußen an der Kapsel habe ich so einen gesehen.'),
  obj('radar','Radar',[162,84,96,66],258,'use','Das Radar hat die letzten Funksignale gespeichert. Ich kann sie auf den Scanner übertragen.'),
  obj('window','Sichtfenster',[149,43,127,38],224,'look','Die Scheibe ist heil. Ungewöhnlich für ein Bauteil dieses Schiffes.'),
@@ -443,6 +445,7 @@ function figureHeight(p){
  return sceneHeight(s.room,p)
 }
 function handle(id,v,item){
+ if(id==='runners'||id==='cylinder')return loading.recover(id,v,item);
  if(s.plotted){
   const o=nearby().find(o=>o.id===id);
   if(o?.allowed)return rescueAction(o,item,v)
@@ -565,6 +568,7 @@ function frame(t){
  }
  const dt=previous?Math.min(800,t-previous):0;previous=t;
  if(repairing&&!document.hidden)paintCabinet(t);
+ if(loading.playing)loading.frame(document.hidden?0:dt);
  if(dialog.open||document.hidden||examining||repairing){
   // Finish the lever movement even if the player immediately opens a menu.
   if(!document.hidden&&s.room==='engine'&&leverPose&&leverPose.value!==Number(!!s.pumping))render(s,person,now);

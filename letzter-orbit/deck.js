@@ -1,7 +1,6 @@
 'use strict';
-const transportDuration=mode=>mode==='lift'?3400:mode?2100:3200;
+const transportDuration=mode=>mode?2100:3200;
 function transportX(mode,f){
- if(mode==='lift')return 269;
  if(mode)return 231-306*f*f;
  return f<.53?216+335*(f/.53)**1.4:54+195*(f-.53)/.47
 }
@@ -127,7 +126,13 @@ function drawDeck(g,s,p,t,glow,lamp){
   pumpLever(g,!!s.pumping,t);
   glow(429,78,40,gold,.16+.15*Math.sin(a*2));glow(340,92,15,gold,ready('c4')?.6:0)
  }else if(room==='canyon'){
-  rampLocker(g,s)
+  rampLocker(g,s);
+  if(!seen('e1')&&!seen('ramCell')){
+   shadowUnder(g,188,144,14);
+   g.save();g.translate(190,122);g.rotate(.26);
+   gear(g,'pivot',-11,-17,22,38);r(-7,-3,15,4,gold);r(-5,9,10,3,silver);
+   g.restore()
+  }
  }else if(room==='hangar'){
   const powered=seen('s4'),aboard=seen('e1');
   gear(g,seen('s1')?'open':'closed',435,74,45,72);
@@ -155,45 +160,21 @@ function drawDeck(g,s,p,t,glow,lamp){
    l(x-1,75+dir,x+1,75-dir,1,white);
    l(x+1,75-dir,x+3,75+dir,1,white)
   }
-  const lifting=mode==='lift';
-  const ramp=(start,end)=>Math.max(0,Math.min(1,(f-start)/(end-start)));
-  const rise=lifting?ramp(0,.41)-ramp(.72,1):0,y=154-37*rise;
-  const entry=lifting?ramp(.38,.72):0;
-  // The pit stays visible throughout. Only the scissor mechanism moves.
+  const aboardNow=aboard||!!s.cargo?.path;
+  const raised=s.cargo?.path==='A';
   shadowUnder(g,269,165,61,4);
-  if(lifting){
-   const opening=Math.min(ramp(0,.25),1-ramp(.78,1));
-   const width=Math.round(44*opening);
-   g.save();g.beginPath();g.rect(269-width,69,width*2,51);g.clip();
-   gear(g,'open',225,69,88,51);g.restore();
-   for(const dir of [-1,1]){
-    const x=269+dir*width;
-    r(x,71,2,47,silver);r(x,76,2,6,gold);
-    l(269+dir*40,160,269-dir*38,y,5,ink);
-    l(269+dir*40,159,269-dir*38,y,3,gray);
-    l(269+dir*40,159,269-dir*38,y,1,silver)
+  if(raised){
+   for(const sign of [-1,1]){
+    l(269-45*sign,160,269+45*sign,119,5,ink);
+    l(269-45*sign,159,269+45*sign,118,2,silver)
    }
   }
-  gear(g,'lift',209,y-9,120,21);
-  if(!powered||aboard)r(219,155,100,8,'#080e23aa');
-  if(seen('a4')&&!aboard){
-   if(entry<1){
-    g.save();
-    if(lifting){
-     g.globalAlpha=1-Math.max(0,entry-.64)/.36;
-     g.beginPath();g.rect(198,42+entry*31,142,130);g.clip();
-     g.translate(269,y-entry*7);g.scale(1-.48*entry,1-.48*entry);g.translate(-269,-y)
-    }
-    bed(269,y,true);g.restore()
-   }
-   const follow=lifting?ramp(.42,.84):0;
-   if(follow<1){
-    g.save();g.translate(340-66*follow,151-46*follow);
-    g.scale(1-.62*follow,1-.62*follow);g.globalAlpha=1-Math.max(0,follow-.75)*4;
-    crew(0,0,'jona',lifting?1:0,-1,151);g.restore()
-   }
+  gear(g,'lift',209,raised?109:145,120,21);
+  if(s.cargo?.path==='B')for(const y of [125,132]){
+   l(210,152+(y-125),274,y,4,ink);l(210,152+(y-125),274,y,2,silver)
   }
-  if(lifting)crew(p.x,p.y,'player',0,-1);
+  if(!powered||aboardNow)r(219,155,100,8,'#080e23aa');
+  if(seen('a4')&&!aboardNow){bed(269,154,true);crew(340,151,'jona',0,-1)}
   shadowUnder(g,362,157,13);
   gear(g,'panel',351,115,22,42);
   if(!powered){r(356,117,11,5,ink);return}
