@@ -12,6 +12,8 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Nicht geprüft:** echtes iPad.
 - **Bauschritt 2 fertig (29.12.):** drei Gierschflecken (14 Felder), Kittmesser unter dem mittleren Fleck, 6 alte kaputte Scheiben plus alle, die beim Abreißen von grünem Efeu springen. Fensterglas gibt es im Einkauf. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760), auch mit altem Spielstand. Noch nicht auf einem echten Gerät geprüft.
 - **Behoben (29.12.):** Die hohe Trefferfläche der Beete verdeckte Ziele dahinter. Streift der Tipp nur den Raum über einem Beet, zählt jetzt, was dahinter liegt.
+- **Beetansicht (29.12., Wunsch von Christoph):** Ein Tipp auf ein freies Beet zeigt es bildschirmfüllend, Samen, Gießen, Ernten, Einkauf und Schlafen stehen daneben. Kleinster Abstand der Pflanzplätze auf 740 × 340 rund 65 Pixel, auf 390 × 760 rund 55.
+- **App-Prüfer (29.12.):** Ein ganzes Spiel nur mit nachgestellten Fingertipps bis Tag 8 (alles frei, alle Scheiben heil), dazu Störversuche. Behoben: verdeckte Statusanzeige hochkant, versehentliches Pflanzen neben dem Beet, Samenbeutel ohne Schließen-Knopf und ungefragtes Aufspringen, Pfeiltasten nach dem Einkauf. Bewusst belassen: Tipps bis 8 Pixel neben einem Knopf lösen ihn aus (Toleranz des Browsers).
 - **Als Nächstes:** Rückmeldung zu Bauschritt 2 und 3 abwarten, dann Bauschritt 4 (mehrere Spielstände mit Leitidee, Export).
 
 ## Das Spiel
@@ -88,6 +90,8 @@ Version 1 ist gelungen, wenn drei Spielstände nach einer Stunde sichtbar versch
 **Zeit:** Ein Spieltag soll 5 Minuten dauern, Schlafen springt zum nächsten Morgen. Bisher vergeht der Tag nur durch Schlafen.
 
 **Raum:** Hauptschiff 14 × 8 Bodenplatten, Quergiebel 5 × 3. Sechs Beete für je 10 Pflanzen (5 × 2), weitere Beete kommen mit der Bauansicht. Startgeld 40 Münzen.
+
+**Beetansicht:** `nah` ist das gezeigte Beet oder `null`, `nahk` der Weg der Kamera (0–1), `nahw` die Drehung ums Beet. Wände, Dach, Figur und Ranken sind so lange ausgeblendet, ebenso Pflanzen in den Nachbarbeeten derselben Seite. Tipps landen in `nahTipp`, die Regeln bleiben in `beetTipp`. Mit Gießkanne oder Erntekorb in der Hand wirkt ein Tipp in der Übersicht weiter direkt aufs ganze Beet, ohne die Ansicht zu öffnen. Gepflanzt wird nur in der Beetansicht.
 
 **Aufbau der Ansicht:** Jede Wand und Dachfläche ist ein eigenes Stück in `STUECKE` mit einer Richtung nach außen. Zeigt sie zur Kamera, verschwindet sie ganz, samt Scheiben und Efeu, und man kann dort nichts antippen. Nur der niedrige Ziegelsockel bleibt stehen. Durchsichtige Reste sind ausdrücklich nicht gewünscht. Villa und Bäume verschwinden, wenn sie im Weg stehen (`kulisse`). Neues an einer Wand immer an `STUECKE[…].voll` hängen, nicht an die Szene. Herausgezoomt sieht man das ganze Haus, nah dran folgt die Kamera der Figur. Am PC drehen auch die Pfeiltasten.
 

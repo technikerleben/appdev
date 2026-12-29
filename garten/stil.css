@@ -66,4 +66,16 @@ button.rund.klein{min-width:36px;width:36px;height:36px;min-height:36px;backgrou
 @media(max-height:470px){#shop{padding:6px}.tablet{padding:7px;border-radius:18px}.leiste{padding:2px 10px}.karte img{height:66px;width:66px}.verkauf{grid-template-columns:minmax(0,1fr) 200px}#links{top:58px}#beutel{top:58px;max-height:calc(100% - 66px)}.leiste input{flex-basis:120px}}
 
 /* Hochkant: Leiste schmaler, damit nichts über den Rand ragt */
-@media(max-width:560px){#oben{gap:6px;inset:8px 8px auto}#stand{white-space:normal;font-size:14px;line-height:1.2;padding:6px 10px;flex:1}#tools{gap:4px;flex:none}#tools button{min-width:42px;width:42px}#knoepfe button{padding:0 9px}#unten{inset:auto 8px 8px}#links{left:8px}}
+@media(max-width:560px){#oben{gap:6px;inset:8px 8px auto;flex-wrap:wrap;justify-content:end}#stand{font-size:14px;line-height:1.2;padding:6px 10px;margin-right:auto}#tools{gap:4px;flex:none}#tools button{min-width:42px;width:42px}#knoepfe button{padding:0 9px}#unten{inset:auto 8px 8px}#links{left:8px;top:100px}#beutel{left:8px;top:100px}#oben::after{content:'';order:1;flex-basis:100%}#tools{order:2}}
+
+/* Beetansicht: Leiste rechts, hochkant unten */
+.kopf{display:flex;align-items:center;gap:4px}.kopf h2,.kopf>b{flex:1}.kopf button{border:0;background:none;font-size:28px;line-height:1;border-radius:12px;padding:0;min-width:46px}
+#nah{--breit:clamp(214px,30vw,300px);position:absolute;inset:0 0 0 auto;width:var(--breit);z-index:2;background:var(--panel);border-left:2px solid var(--ink);padding:6px 10px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px}
+#nah .kopf>b{text-align:center;font-size:19px;white-space:nowrap}
+#nah .paar{display:grid;grid-template-columns:1fr 1fr;gap:7px}#nah .paar button{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;padding:0 6px;gap:6px}
+#nah button[aria-pressed=true],#nah .paar button:active{background:var(--on);color:var(--ont)}
+#nahsamen{flex:1;overflow:auto;align-content:start;min-height:0}#nahsamen p{margin:4px;font-size:15px}#nahsamen span{line-height:1.15}
+body.nah :is(#links,#tools,#knoepfe){display:none}
+body.nah #unten{right:calc(clamp(214px,30vw,300px) + 12px)}
+@media(orientation:portrait){#nah{inset:auto 0 0;width:auto;height:42%;border-left:0;border-top:2px solid var(--ink)}body.nah #unten{right:8px;bottom:calc(42% + 8px)}#nahsamen{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+@media(max-height:430px){#nah{gap:4px;padding-top:2px}#nah .paar button{min-height:44px}#nahsamen img{width:40px;height:40px}}

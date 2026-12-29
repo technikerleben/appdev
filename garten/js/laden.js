@@ -26,7 +26,7 @@ export function laden(spiel){
   if(b.id==='kaufen'){const k=korb;korb={};zu();return spiel.bestellt(k)}karten()});
  const beutelZu=()=>{beutel.hidden=true};
  function beutelAuf(){const g=spiel.g(),l=Object.entries(g.samen),h=spiel.inHand();beutel.hidden=false;
-  beutel.innerHTML=`<h2>Samenbeutel</h2><div class="tuetchen">${l.map(([k,n])=>`<button data-samen="${k}" aria-pressed="${k===h}">${spiel.bild(k)}<span>${kurz(k)}</span><b>${n}</b></button>`).join('')||'<p>Der Beutel ist leer. Im Einkauf gibt es Nachschub.</p>'}</div>${h?'<button id="weglegen" class="zettel">Samen weglegen</button>':''}${anzahl(g.ernte)?`<p>Im Erntekorb: ${Object.entries(g.ernte).map(([k,n])=>`${n}× ${rein(kurz(k))}`).join(', ')}. Bring ihn zur Kiste an der Doppeltür.</p>`:''}`}
- beutel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;beutelZu();spiel.nimm(b.dataset.samen??null)});
+  beutel.innerHTML=`<div class="kopf"><h2>Samenbeutel</h2><button id="beutelzu" aria-label="Samenbeutel schließen">×</button></div><div class="tuetchen">${l.map(([k,n])=>`<button data-samen="${k}" aria-pressed="${k===h}">${spiel.bild(k)}<span>${kurz(k)}</span><b>${n}</b></button>`).join('')||'<p>Der Beutel ist leer. Im Einkauf gibt es Nachschub.</p>'}</div>${h?'<button id="weglegen" class="zettel">Samen weglegen</button>':''}${anzahl(g.ernte)?`<p>Im Erntekorb: ${Object.entries(g.ernte).map(([k,n])=>`${n}× ${rein(kurz(k))}`).join(', ')}. Bring ihn zur Kiste an der Doppeltür.</p>`:''}`}
+ beutel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;beutelZu();if(b.id!=='beutelzu')spiel.nimm(b.dataset.samen??null)});
  addEventListener('keydown',e=>{if(e.key==='Escape'){if(!el.hidden)zu();else beutelZu()}});
  return{auf,zu,beutelAuf,beutelZu,istAuf:()=>!el.hidden,beutelOffen:()=>!beutel.hidden}}
