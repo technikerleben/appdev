@@ -4,20 +4,21 @@ Diese Datei ist der gemeinsame Arbeitsplan für `appdev/letzter-orbit`. Lies vor
 
 ## Übergabe · 29.12.2026 · Codex
 
-**Phase 1 von 8 abgeschlossen.** Die [Bestandsaufnahme](bestandsaufnahme.md) erfasst das vollständige Spiel auf `main` bei `bb7636a`. Sie trennt den spielbaren Stand vom Entwurf „Ein Flug reicht“ und vom separaten Wracksteg-Branch.
+**Phase 2 von 8 abgeschlossen.** Der [Vergleich der Rätselwege](raetsellogik.md) baut auf der [Bestandsaufnahme](bestandsaufnahme.md) auf. Geprüft wurde der Projektstand `a89bc71` gegen den Entwurf „Ein Flug reicht“. Nur Dokumentation und ein eigenständiges Prüfmodell wurden ergänzt. Der Wracksteg-Branch bleibt separat.
 
-- **Ergebnis** – Vier Kapitel, Räume, Rätsel, Inventar, Figuren, Spielmechaniken, Grafiken, Animationen und Ton dokumentiert. In dieser Phase wurden nur Markdown-Dateien geändert.
-- **Geprüft** – Alle sieben [Testaufrufe](bestandsaufnahme.md#prüfstand) bestanden. Drei simulierte Kampagnen erreichen die Heimkehr. Chromium konnte 29 Bilder und sechs MP3-Dateien dekodieren. Der Abruf der Intro-MP4 brach ab. Die Filmsteuerung ist simuliert geprüft.
-- **Offen** – Originalfilm, reale Geräte, Sprachausgabe und Ersttest ohne Lösungswissen. Die manuelle Prüfliste bleibt für die Testphase erhalten.
-- **Nächster Schritt** – Phase 2 mit der [Prüfung der Rätselabhängigkeiten](bestandsaufnahme.md#anschluss-an-phase-2) beginnen. Zuerst klären, wie die Crew vor dem berechneten Startfenster erreichbar sein könnte und welche Rückwege mit knapper Luft bestehen. Die Ergebnisse für Bestand und Entwurf getrennt festhalten.
+- **Ergebnis** – Zugang zur Crew über Spur oder Nahsignal, Diagnose und Kurs lassen sich unabhängig beginnen. Der Hub legt den Reparaturweg fest. Nachholbare Sichtungen und ein freier Rückweg bis zum Start verhindern Sackgassen.
+- **Geprüft** – Vier Testaufrufe der bestehenden Fassung einschließlich dreier vollständiger Kampagnen bestanden. Das [Planungsmodell](planung/phase-2-pruefen.cjs) prüft Wege, 32.607 Aufgabenstände, 72 Konstellationen bei der Teilewahl und 28 Fälle nach dem Hub. [Ergebnisse und Grenzen](raetsellogik.md#prüfergebnisse)
+- **Vorschläge, noch offen** – Ohne große Flaschen an 07 bis 03 reservieren. Als Variante 64 % direkt, 76 % mit Ventil und 12 % Ventilkosten. Drei Bergungsteile separat führen. Die alte Mast-, Stromverteiler- und Tankaufgabe im Entwurf als Pflicht ablösen. Diese Annahmen vor der Umsetzung mit dem gewählten Rätselweg abgleichen.
+- **Nächster Schritt** – Phase 3 mit einer Szenenfolge für „Crew zuerst“ und „Diagnose zuerst“ beginnen. Je Szene dokumentieren, wer was weiß, welche Beobachtung die Spielenden selbst machen und wie ARI mit und ohne Tipps reagiert. Anschließend beide Warnzeichen im Aufstieg, die optionale Kamerafolge und Ennas Schlussfrage am Fangrahmen ausarbeiten.
+- **Weiter offen aus Phase 1** – Originallauf des Introfilms, echte Geräte, Sprachausgabe und Ersttest ohne Lösungswissen. Die manuelle Prüfliste steht im [Review](review.md#noch-manuell-zu-prüfen).
 
 ## Gesamtplan für Kepler 03
 
 | Phase | Ergebnis | Stand |
 | --- | --- | --- |
 | 1. Bestandsaufnahme | Spielbare Inhalte, Medien, Technik, Prüfstand und Entwürfe voneinander abgrenzen | Abgeschlossen |
-| 2. Rätsellogik und Abhängigkeiten | Pflichtwege, Alternativen, Ressourcen, Rückwege und Sackgassen prüfen | Als Nächstes |
-| 3. Dramaturgie und Dialoge | Figurenwissen, Hinweise, Entscheidungen und Schluss auf den gewählten Rätselweg abstimmen | Offen |
+| 2. Rätsellogik und Abhängigkeiten | Pflichtwege, Alternativen, Ressourcen, Rückwege und Sackgassen prüfen | Abgeschlossen |
+| 3. Dramaturgie und Dialoge | Figurenwissen, Hinweise, Entscheidungen und Schluss auf den gewählten Rätselweg abstimmen | Als Nächstes |
 | 4. Grafiken und Animationen | Bestehende und fehlende Ansichten, Zustandsbilder, Bewegung und Ton je Szene zuordnen | Offen |
 | 5. Technische Umsetzung | Abgestimmte Änderungen in spielbaren Abschnitten umsetzen, Spielstände berücksichtigen | Offen |
 | 6. Spielbarkeit testen | Alternative Reihenfolgen, Geräte, Speichern und Erstspiel ohne Lösungswissen prüfen | Offen |
@@ -47,6 +48,7 @@ Alle Befehle im Ordner `letzter-orbit` ausführen.
 
 | Bereich | Befehl |
 | --- | --- |
+| Rätselentwurf, unabhängig vom Spiel | `node planung/phase-2-pruefen.cjs` |
 | Spielablauf und Speichern | `node tests/spiel.cjs` und `node tests/durchlauf.cjs` |
 | Rätselwege und Inventar in Kapitel III | `node kapitel-3/pruefen.cjs` |
 | Übergang zu Kapitel IV und Heimreise | `node kapitel-4/pruefen.cjs` |
