@@ -125,7 +125,7 @@ Randvermerk in anderer, älterer Hand: *„Funken. So nannten sie es schon zu Gr
 Diese gehören auf den Rand des Dokuments, in anderer Tinte und anderer Hand als der Haupttext:
 
 - Oben rechts, Aktenzeichen: **St/YG — Neuf. 1029 · Best. 1039**
-- Am Rand von § 2, später nachgetragen: *„Zählung fortlaufend seit 1030. H-1 bis H-16 bewirkt."*
+- Am Rand von § 2, später nachgetragen: *„Zählung fortlaufend seit 1031. H-1 bis H-16 bewirkt."*
 - Am Rand von § 3, deutlich jüngere Tinte: *„Verwaltung Nord ab 1041 — L. St."*
 - Am Rand von § 5, mit Bleistift oder Kohle, fast verwischt: *„10. Travia"*
 - Unterer Rand, von anderer Hand: *„Zweitstück nicht im Hause."*
@@ -138,7 +138,7 @@ Diese gehören auf den Rand des Dokuments, in anderer Tinte und anderer Hand als
 
 Der Name **Yol-Ghurmak** steht zweimal im Text, ohne Probe und ohne Deutung. Das ist die Enthüllung, mehr braucht es nicht.
 
-Die Zählung geht auf. In § 1 d) steht, dass die Lieferungszählung mit der Neufassung von 1029 beginnt, der Randvermerk nennt den Beginn 1030 und sechzehn bewirkte Lieferungen. Wer rechnet, kommt auf **H-17 als die siebzehnte Lieferung seit 1030** und damit auf einen Takt von einer Lieferung pro Jahr. Wer weiterrechnet, kommt auf die Zahl der Verschleppten: zwischen fünf und neun pro Jahr, seit siebzehn Jahren.
+Die Zählung geht auf. In § 1 d) steht, dass die Lieferungszählung mit der Neufassung von 1029 beginnt, der Randvermerk nennt den Beginn 1031 und sechzehn bewirkte Lieferungen. Wer rechnet, kommt auf **H-17 als die siebzehnte Lieferung seit 1031** und damit auf einen Takt von einer Lieferung pro Jahr. Wer weiterrechnet, kommt auf die Zahl der Verschleppten: zwischen fünf und neun pro Jahr, seit sechzehn Jahren, also mindestens achtzig.
 
 Der Randvermerk **„Verwaltung Nord ab 1041 — L. St."** ist der Beleg gegen Leomar. Er ist nicht Vertragspartei von 1039, aber er verwaltet den nördlichen Teil seit 1041 und hat mit eigener Hand auf dieser Urkunde quittiert.
 

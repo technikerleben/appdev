@@ -33,7 +33,7 @@ Lass es die Helden selbst finden. Der Hafenmeister wird nicht darauf zeigen.
 > Fracht: versiegelt. Nicht zu öffnen, nicht zu zählen.
 > Auszahlung über das Kontor, nicht über die Hafenkasse.
 >
-> Boron 1043 · A. Harkson
+> Travia 1043 · A. Harkson
 
 ### Meisterinfos
 
