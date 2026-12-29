@@ -109,7 +109,7 @@ body.bau :is(#links,#tools,#knoepfe){display:none}
 
 /* Samenbuch */
 #buch{color:inherit;width:min(820px,calc(100vw - 20px));max-width:none;height:min(620px,calc(100dvh - 16px));max-height:none;padding:6px 14px 12px;overflow:hidden}
-#buch[open]{display:flex;flex-direction:column;gap:8px}#buch:not(:has(nav)){height:auto;max-height:calc(100dvh - 16px)}#buch::backdrop{background:rgb(40 28 14/.5)}
+#buch[open]{display:flex;flex-direction:column;gap:8px}#buch:not(:has(nav)){height:fit-content;max-height:calc(100dvh - 16px)}#buch::backdrop{background:rgb(40 28 14/.5)}
 #buch h2{margin:0;font-size:22px;line-height:1.15}#buch h2 small{font-size:15px;font-weight:400;white-space:nowrap}#buch p{margin:0 0 6px;font-size:16px}
 #buch nav{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:4px}#buch nav button{flex:none;min-height:44px;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;white-space:nowrap}#buch nav button[aria-pressed=true]{background:var(--on);color:var(--ont)}
 #buch .sorten{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:7px;align-content:start;overscroll-behavior:contain}
