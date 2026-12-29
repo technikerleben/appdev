@@ -1,9 +1,10 @@
 /* Spielregeln fürs Gärtnern, ohne Grafik: pflanzen, gießen, ernten, verkaufen, bestellen, Nacht.
    Alles arbeitet auf einem einfachen Datenobjekt g, das im Spielstand gesichert wird. */
 import {ARTEN} from './sorten.js';
+import {ORTE} from './bau.js';
 export const PLAETZE=10,BEETZAHL=6;
 export const art=k=>ARTEN[k.slice(0,2)];
-export const neuerGarten=()=>({geld:40,samen:{ra010:4,ba010:2,to010:1,sl010:1,ri111:1,da411:1},ernte:{},kiste:{},bestellt:{},paket:{},besitz:{},material:{},heil:false,gegossen:0,beete:Array.from({length:BEETZAHL},()=>Array(PLAETZE).fill(null))});
+export const neuerGarten=()=>({geld:40,samen:{ra010:4,ba010:2,to010:1,sl010:1,ri111:1,da411:1},ernte:{},kiste:{},bestellt:{},paket:{},besitz:{},material:{},heil:false,gegossen:0,orte:ORTE.map(o=>[...o]),beete:Array.from({length:BEETZAHL},()=>Array(PLAETZE).fill(null))});
 const plus=(o,k,n=1)=>{o[k]=(o[k]||0)+n;if(o[k]<=0)delete o[k]};
 export const anzahl=o=>Object.values(o).reduce((a,b)=>a+b,0);
 
@@ -55,6 +56,8 @@ export const GIERSCH=[[0,7],[1,7],[2,7],[3,7],[4,7],[4,6],[7,1],[8,1],[7,2],[8,2
 const FLECK=[0,0,0,0,0,0,1,1,1,1,1,2,2,2],abstand=(i,j)=>Math.hypot(GIERSCH[i][0]-GIERSCH[j][0],GIERSCH[i][1]-GIERSCH[j][1]);
 /* Ein Stich mit der Grabegabel: das angetippte Feld und bis zu zwei nahe im selben Fleck */
 export function gierschGraben(l,i){const w=l.map((z,j)=>z===0&&FLECK[j]===FLECK[i]&&abstand(i,j)<2.3?j:-1).filter(j=>j>=0).sort((a,b)=>abstand(i,a)-abstand(i,b)).slice(0,3);for(const j of w)l[j]=-1;return w}
+/* Felder, die der Giersch noch hat oder zurückholen kann */
+export const gierschLand=l=>GIERSCH.filter((_,i)=>l.some((z,j)=>z===0&&FLECK[j]===FLECK[i]));
 /* Jeden zweiten Morgen erobert jeder Fleck ein freies Nachbarfeld zurück. Ein ganz geräumter Fleck bleibt weg. */
 export function gierschNacht(l,tag,gesperrt=-1){if(tag%2)return[];const neu=[];
  for(const f of[0,1,2]){const j=l.findIndex((z,j)=>z===-1&&FLECK[j]===f&&j!==gesperrt&&l.some((y,i)=>y===0&&FLECK[i]===f&&abstand(i,j)===1));if(j>=0)neu.push(j)}

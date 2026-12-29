@@ -16,6 +16,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **App-Prüfer (29.12.):** Ein ganzes Spiel nur mit nachgestellten Fingertipps bis Tag 8 (alles frei, alle Scheiben heil), dazu Störversuche. Behoben: verdeckte Statusanzeige hochkant, versehentliches Pflanzen neben dem Beet, Samenbeutel ohne Schließen-Knopf und ungefragtes Aufspringen, Pfeiltasten nach dem Einkauf. Bewusst belassen: Tipps bis 8 Pixel neben einem Knopf lösen ihn aus (Toleranz des Browsers).
 - **Klang (29.12., Wunsch von Christoph):** 12 kurze Geräusche und je eine leise Hintergrundschleife für Tag und Nacht, erzeugt mit ElevenLabs. Ablauf im Browser geprüft, Klangbild und Lautstärke warten auf Rückmeldung.
 - **Wünsche von Christoph (29.12., abends):** Hintergrund- und Aktionsgeräusche haben getrennte Schalter (`st.hinter`, `st.ton`). Im Einkauf legt „+10“ zehn Stück einer Sorte in den Korb, „Leeren“ räumt ihn aus.
+- **Baumodus (29.12., Wunsch von Christoph):** Der Knopf „Bauen“ zeigt den Grundriss von oben. Leere Beete lassen sich verschieben, neue kosten 50 Münzen. Laufwege müssen frei bleiben und sind dabei grün markiert. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760), mit der Maus am PC und mit einem alten Spielstand. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung zu Bauschritt 2 und 3 abwarten, dann Bauschritt 4 (mehrere Spielstände mit Leitidee, Export).
 
 ## Das Spiel
@@ -82,7 +83,7 @@ Ziel: ganzer Ordner unter 3 MB, erstes Laden unter 600 KB. `tests/garten.test.js
 | 2 | Ganzer Raum mit Giersch, Kittmesser und Scheibentausch | Fertig, wartet auf Rückmeldung |
 | 3 | Pflanzen, gießen, ernten, verkaufen, Saatgut im Versandhandel bestellen | Spielbar, wartet auf Rückmeldung |
 | 4 | Fünf Spielstände mit Name und Leitidee, Sichern als Datei | Offen |
-| 5 | Bauansicht mit 10 Deko-Teilen, Rückgängig über 20 Schritte | Offen |
+| 5 | Bauansicht mit 10 Deko-Teilen, Rückgängig über 20 Schritte | Beete verschieben und neu bauen fertig, Deko und Rückgängig offen |
 | 6 | Regentonne und Tropfschlauch | Offen |
 | 7 | Kreuzen und Samenbuch | Offen |
 | 8 | Klang, Feinschliff, Test auf allen Geräten | Klang eingebaut, Rest offen |
@@ -93,7 +94,14 @@ Version 1 ist gelungen, wenn drei Spielstände nach einer Stunde sichtbar versch
 
 **Zeit:** Ein Spieltag soll 5 Minuten dauern, Schlafen springt zum nächsten Morgen. Bisher vergeht der Tag nur durch Schlafen.
 
-**Raum:** Hauptschiff 14 × 8 Bodenplatten, Quergiebel 5 × 3. Sechs Beete für je 10 Pflanzen (5 × 2), weitere Beete kommen mit der Bauansicht. Startgeld 40 Münzen.
+**Raum:** Hauptschiff 14 × 8 Bodenplatten, Quergiebel 5 × 3. Sechs Beete für je 10 Pflanzen (5 × 2), weitere bis höchstens zwölf im Baumodus. Startgeld 40 Münzen.
+
+**Baumodus:** `bauAn` schaltet ihn, `bau` ist das gewählte Beet samt Probeplatz, `bauk` der Weg der Kamera. Die Regeln stehen in `js/bau.js`:
+
+- Verschieben ist kostenlos und geht nur, wenn dieses eine Beet unbepflanzt ist. Andere Beete dürfen bepflanzt sein. Beete mit Ackerwinde bleiben stehen, bis die Wurzel heraus ist.
+- **Laufwege bleiben frei (Vorgabe von Christoph, 29.12.):** Vom Eingang aus muss man jedes Beet, Kiste, Paket und alte Tür erreichen, und kein größeres Stück Boden darf abgeschnitten werden. Beete dürfen aneinanderstoßen.
+- Kein Beet auf Wildwuchs oder auf Boden, den der Giersch noch zurückholen kann.
+- Plätze liegen auf einem Raster von 30 cm. Der Spielstand merkt sie in `garten.orte`, parallel zu `garten.beete`. Neue Beete nur hinten anhängen.
 
 **Beetansicht:** `nah` ist das gezeigte Beet oder `null`, `nahk` der Weg der Kamera (0–1), `nahw` die Drehung ums Beet. Wände, Dach, Figur und Ranken sind so lange ausgeblendet, ebenso Pflanzen in den Nachbarbeeten derselben Seite. Tipps landen in `nahTipp`, die Regeln bleiben in `beetTipp`. Mit Gießkanne oder Erntekorb in der Hand wirkt ein Tipp in der Übersicht weiter direkt aufs ganze Beet, ohne die Ansicht zu öffnen. Gepflanzt wird nur in der Beetansicht.
 
@@ -143,7 +151,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Ein Test prüft das. Farbe, Größe und Form ändern den Preis noch nicht.
 
-**Kosten:** Scheibe mit Kitt 8, Beetfeld 5, Regentonne 60, Tropfschlauch für 6 Felder 90, Deko 5–30. Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
+**Kosten:** Scheibe mit Kitt 8, neues Beet 50, Regentonne 60, Tropfschlauch für 6 Felder 90, Deko 5–30. Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
 
 **Startsaatgut, bis es Leitideen gibt:** 4 Radieschen, 2 Basilikum, je 1 Tomate, Schnittlauch, Ringelblume und Dahlie.
 
@@ -184,6 +192,7 @@ Technik wird frei, wenn man die Arbeit oft genug selbst gemacht hat. Jede Automa
 | `js/sorten.js` | Arten und Merkmale als Daten |
 | `js/pflanze.js` | Baut Pflanzen aus einer Kennung |
 | `js/regeln.js` | Regeln fürs Gärtnern und Bestellen, ohne Grafik, mit Tests |
+| `js/bau.js` | Regeln für den Baumodus und Laufwege, ohne Grafik, mit Tests |
 | `js/laden.js` | Einkauf und Samenbeutel |
 | `js/bilder.js` | Malt Warenbilder zur Laufzeit |
 | `js/zeichnen.js` | Gemeinsamer Look: Tonstufen, Pinsel, Tuschelinien, Formen |
@@ -200,7 +209,7 @@ Technik wird frei, wenn man die Arbeit oft genug selbst gemacht hat. Jede Automa
 - **`<base href="/garten/">`** in jeder HTML-Datei, sonst brechen die Pfade ohne Schrägstrich am Ende.
 - **tree.js 1.1.0 lädt Blatt- und Rindenbilder nach.** Fehlt eines, werden Blätter zu eckigen Flächen, ohne Absturz. Bei neuen tree.js-Pflanzen auf 404 achten und das Bild in `werkzeug/bau.mjs` ergänzen.
 - **Grafik:** `WebGPURenderer` mit Rückfall auf WebGL2. Ruckelt es, senkt `schonen()` erst die Schattenrate, dann die Auflösung.
-- **Spielstand:** `localStorage`, Schlüssel `gewaechshaus_2`, der alte `gewaechshaus_ecke_1` wird übernommen. Neue Felder in `frisch()` ergänzen. Efeu- und Beetplätze (`PLATZ`, `BEETE`) nur hinten anhängen, sonst passen alte Spielstände nicht mehr.
+- **Spielstand:** `localStorage`, Schlüssel `gewaechshaus_2`, der alte `gewaechshaus_ecke_1` wird übernommen. Neue Felder in `frisch()` ergänzen. Efeu- und Beetplätze (`PLATZ`, `ORTE` in `bau.js`) nur hinten anhängen, sonst passen alte Spielstände nicht mehr.
 - **Fertige Modelle:** Derzeit keine. Geprüfte freie Quellen (CC0), falls nötig: Quaternius, Kenney, KayKit. Das gekaufte „Garden Essentials Pack“ dürfte nicht in ein öffentliches Repo.
 
 ## Veröffentlichen
