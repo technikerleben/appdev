@@ -5,6 +5,7 @@ import { NAMEN, DINGE } from './texte.js';
 import { RAEUME, buehne } from './raeume.js';
 import { szene, kopf, icon, haus } from './kunst.js';
 import { ton, stelleTon, raumton, ladeToene } from './ton.js';
+import { sprich, still, stelleStimme, wecke, blattText } from './stimme.js';
 import { ANSICHT, schalter, modusText, gross } from './ansichten.js';
 import { BILDER } from './bilder.js';
 import { introFilm } from './intro.js';
@@ -16,9 +17,12 @@ const lies = k => { try { return localStorage.getItem(k); } catch { return null;
 const schreib = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* privat: spielt ohne Speichern */ } };
 export const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-let opt = { ton: true, modus: 'leicht' };
+let opt = { ton: true, stimme: false, modus: 'leicht' };
 try { opt = { ...opt, ...JSON.parse(lies(OPT) || '{}') }; } catch { /* Standard */ }
-stelleTon(opt.ton);
+stelleTon(opt.ton); stelleStimme(opt.stimme);
+
+// Nahaufnahmen mit viel Text bekommen bei eingeschaltetem Vorlesen einen eigenen Knopf
+const LESBAR = ['tagebuch', 'laeuten', 'lexikon', 'tipps', 'ende'];
 
 const app = {
   S: L.neu(opt.modus), gewaehlt: null, warte: [], ansicht: null,
@@ -26,7 +30,7 @@ const app = {
   // Ereignisse aus der Logik nacheinander zeigen
   spiele(out, danach) { app.warte.push(...out, ...(danach ? [{ dann: danach }] : [])); app.speichern(); if ($('#rede').hidden) app.weiter(); },
   weiter() {
-    const rede = $('#rede'); rede.hidden = true;
+    const rede = $('#rede'); rede.hidden = true; still();
     rolle.classList.remove('aufklappen');
     while (app.warte.length) {
       const e = app.warte.shift();
@@ -36,7 +40,7 @@ const app = {
         rede.innerHTML = `${wer ? kopf(wer) : ''}<span>${wer ? `<b>${NAMEN[wer]}</b>` : ''}${esc(text)}</span><i aria-hidden="true">▶</i>`;
         if (blatt.open) schliesse();
         rede.hidden = false; rede.focus({ preventScroll: true });
-        zeichne(); platziere(wer); return;
+        zeichne(); platziere(wer); sprich(wer, text); return;
       }
       if (e.ton) {
         ton(e.ton);
@@ -52,21 +56,23 @@ const app = {
   zeige(name, x) {
     app.ansicht = [name, x];
     const a = ANSICHT[name](app, x);
-    blatt.innerHTML = `<header><h2>${gross(a.titel)}</h2>${a.fest ? '' : '<button data-a="zu">Schließen</button>'}</header>${a.html}`;
+    still();
+    blatt.innerHTML = `<header><h2>${gross(a.titel)}</h2>${opt.stimme && LESBAR.includes(name) ? '<button data-a="lies">Vorlesen</button>' : ''}${a.fest ? '' : '<button data-a="zu">Schließen</button>'}</header>${a.html}`;
     blatt.dataset.fest = a.fest ? '1' : '';
     if (!blatt.open) blatt.showModal();
     blatt.scrollTop = 0; a.an?.(blatt);
+    if (a.sagt) sprich(...a.sagt);
   },
   erneut() { const y = blatt.scrollTop; app.zeige(...app.ansicht); blatt.scrollTop = y; },
-  schliesse, zeichne, esc, icon, kopf, ton,
+  schliesse, zeichne, esc, icon, kopf, ton, sprich,
   reise(r) { schliesse(); if (L.reise(app.S, r)) { app.gewaehlt = null; ton('tuer'); app.speichern(); zeichne(true); } },
-  optionen(o) { opt = { ...opt, ...o }; if (o.modus) app.S.modus = o.modus; stelleTon(opt.ton); schreib(OPT, JSON.stringify(opt)); if (!$('#spiel').hidden) app.speichern(); },
+  optionen(o) { opt = { ...opt, ...o }; if (o.modus) app.S.modus = o.modus; stelleTon(opt.ton); stelleStimme(opt.stimme); schreib(OPT, JSON.stringify(opt)); if (!$('#spiel').hidden) app.speichern(); },
   get opt() { return opt; },
   // Stelle im Flur in den Pixeln von karte.webp
   flurOrt() { const t = (app.flurX ?? 850) / RAEUME[buehne(app.S)].breite, x = 90 + (app.S.sued ? 1 - t : t) * 1330; return [x > 380 && x < 1110 ? (x < 748 ? 380 : 1110) : x, app.S.sued ? 672 : 615]; },
   neu() { app.S = L.neu(opt.modus); app.reiter = 'notizen'; app.bearbeite = app.sorte = null; app.flurX = alterRaum = undefined; app.gewaehlt = null; app.warte = []; $('#rede').hidden = true; app.vorbei = true; schreib(KEY, null); },
   start(weiter) {
-    app.vorbei = false;
+    app.vorbei = false; wecke();
     if (!weiter) { app.neu(); app.vorbei = false; app.flurX = RAEUME.flur.start + 150; }
     $('#spiel').hidden = false; schliesse(); zeichne(true); vorladen(); ladeToene();
     if (weiter) hinweisZumFinale();
@@ -119,7 +125,7 @@ async function vorladen() {
     await new Promise(r => { b.onload = b.onerror = r; b.src = u; });
   }
 }
-function schliesse() { if (blatt.open) blatt.close(); app.ansicht = null; }
+function schliesse() { still(); if (blatt.open) blatt.close(); app.ansicht = null; }
 
 let alterRaum;
 function zeichne(neu) {
@@ -208,6 +214,7 @@ function daneben(e) {
 
 const AKT = {
   zu: () => { const a = app.ansicht; schliesse(); if (a?.[0] === 'titel') titel(); zeichne(); },
+  lies: () => { const k = blatt.querySelector('[data-a=lies]'), aus = () => { k.textContent = 'Vorlesen'; }; if (k.textContent === 'Stopp') { still(); return aus(); } if (sprich('', blattText(blatt), aus)) k.textContent = 'Stopp'; },
   zeigen: () => { schliesse(); rolle.classList.add('zeigen'); setTimeout(() => rolle.classList.remove('zeigen'), 1800); },
   karte: () => app.S.f.kork ? app.zeige('karte') : app.spiele([{ sag: ['jetzt', 'Ich habe noch keinen Plan vom Haus. Vielleicht hat der Herr auf dem Boden einen.'] }]),
   buch: () => { ton('papier'); app.zeige('notizbuch'); }, menue: () => app.zeige('menue'),
@@ -235,7 +242,7 @@ document.addEventListener('keydown', e => {
   if (d && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#rede').hidden ? tippe(d) : app.weiter(); }
   if (e.key === 'Escape' && !blatt.open) { $('#wahl').hidden = true; if (app.gewaehlt) { app.gewaehlt = null; zeichne(); } }
 });
-blatt.addEventListener('cancel', e => { if (blatt.dataset.fest) e.preventDefault(); else { app.ansicht = null; setTimeout(zeichne); } });
+blatt.addEventListener('cancel', e => { if (blatt.dataset.fest) e.preventDefault(); else { still(); app.ansicht = null; setTimeout(zeichne); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && !$('#spiel').hidden) app.speichern(); });
 
 // Vollbild gibt es nur, wo der Browser es erlaubt (nicht auf dem iPhone)

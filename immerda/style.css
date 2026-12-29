@@ -160,3 +160,4 @@ dialog input[type=range] { height: 44px; }
 #finale-film .film-aktionen button { margin: 0; }
 #finale-film [hidden] { display: none; }
 .schlussgeschichte summary { cursor: pointer; }
+#blatt header [data-a=lies] { margin-left: auto; }
