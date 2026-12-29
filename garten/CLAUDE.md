@@ -20,7 +20,8 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Baumodus (29.12., Wunsch von Christoph):** Der Knopf „Bauen“ zeigt den Grundriss von oben. Leere Beete lassen sich verschieben, neue kosten 50 Münzen. Laufwege müssen frei bleiben und sind dabei grün markiert. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760), mit der Maus am PC und mit einem alten Spielstand. Noch nicht auf einem echten Gerät geprüft.
 - **Menü (29.12., Wunsch von Christoph):** Ein Knopf „Menü“ ersetzt die Knöpfe für Geräusche und Neustart. Darin: Hintergrund, Aktionen, Vollbild, Neustart mit Sicherheitsfrage, fünf Speicherstände. Der Pflanzknopf ist eine Schaufel statt der Schere. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760), auch mit einem alten Spielstand von Tag 70. Noch nicht auf einem echten Gerät geprüft.
 - **Behoben (29.12.):** Quer lag beim Öffnen der Beetansicht manchmal ein Samen unter dem Finger und wurde ungefragt gewählt.
-- **Als Nächstes (Reihenfolge von Christoph, 29.12.):** erst Züchterei, dann Wasser und Strom.
+- **Züchterei (29.12., Wunsch von Christoph):** Kreuzen, eigene Samen und Samenbuch, siehe Spielregeln. Hochkant stehen die Knöpfe links in zwei Spalten, damit der vierte kein Beet verdeckt. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760), auch mit einem alten Spielstand. Noch nicht auf einem echten Gerät geprüft.
+- **Als Nächstes (Reihenfolge von Christoph, 29.12.):** Wasser und Strom.
 
 ## Das Spiel
 
@@ -62,7 +63,7 @@ Eine Sorte ist eine Kennung aus fünf Zeichen: `to210` = Tomate, orange, mittel,
 | Blumen | Ringelblume (24), Dahlie (63), Kosmee (24), Sonnenblume (24), Mohn (30), Margerite (18) |
 | Obst | Erdbeere (18) |
 
-**Im Shop:** zwei Grundsorten je Art (`HANDEL` in `sorten.js`). Alle übrigen Sorten stecken im Überraschungstütchen (`selten`), später entstehen sie auch durch Kreuzen oder als Fund. Von Christoph bestätigt am 29.12.2026.
+**Im Shop:** zwei Grundsorten je Art (`HANDEL` in `sorten.js`). Alle übrigen Sorten stecken im Überraschungstütchen (`selten`), oder entstehen durch Kreuzen. Von Christoph bestätigt am 29.12.2026.
 
 ## Größenbudget
 
@@ -74,7 +75,7 @@ Ziel: ganzer Ordner unter 3 MB, erstes Laden unter 600 KB. `tests/garten.test.js
 | `lib/textures` (Blatt- und Rindenbilder) | rund 70 KB |
 | `schrift/` | 47 KB |
 | `ton/` (12 Geräusche, 2 Schleifen) | rund 0,5 MB, lädt erst nach dem ersten Tippen |
-| Spielcode mit allen Sorten | siehe `js/`, zusammen unter 90 KB |
+| Spielcode mit allen Sorten | siehe `js/`, zusammen unter 150 KB |
 
 - Keine Fotos, keine 3D-Modelldateien, solange der Code dasselbe leisten kann.
 - Vor jeder neuen Datei über 50 KB: Nutzen und Größe hier eintragen.
@@ -89,7 +90,7 @@ Ziel: ganzer Ordner unter 3 MB, erstes Laden unter 600 KB. `tests/garten.test.js
 | 4 | Fünf Spielstände mit Name und Leitidee, Sichern als Datei | Fünf Speicherstände fertig, Name, Leitidee und Datei offen |
 | 5 | Bauansicht mit 10 Deko-Teilen, Rückgängig über 20 Schritte | Beete verschieben und neu bauen fertig, Deko und Rückgängig offen |
 | 6 | Regentonne und Tropfschlauch | Offen |
-| 7 | Kreuzen und Samenbuch | Offen |
+| 7 | Kreuzen und Samenbuch | Fertig, wartet auf Rückmeldung |
 | 8 | Klang, Feinschliff, Test auf allen Geräten | Klang eingebaut, Rest offen |
 
 Version 1 ist gelungen, wenn drei Spielstände nach einer Stunde sichtbar verschieden aussehen.
@@ -170,7 +171,13 @@ Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine L
 
 **Leitideen (Schritt 4):** Sie bestimmen nur das Startsaatgut, gesperrt wird nichts. Kräutergarten 4 Basilikum und 2 Schnittlauch, Blumenzucht 4 Ringelblumen und 1 Dahlie, Gemüselabor 4 Radieschen und 2 Tomaten, Frei je 1 Samen der sechs Arten oben.
 
-**Kreuzen:** Nur innerhalb einer Art. Ursprünglich geplant waren bei Tomaten drei Merkmale mit je zwei Ausprägungen (rot vor gelb, rund vor länglich, hoch vor buschig). Mit den neuen Sorten muss die Vererbung für mehrere Farben und drei Größen in Schritt 7 neu festgelegt werden. Eine neu entdeckte Sorte bringt einmalig 20 Münzen.
+**Züchterei:** Die Regeln stehen in `js/zucht.js`, das Ausreifen in `js/regeln.js`. In der Beetansicht erscheinen „Kreuzen“ und „Samen ziehen“, sobald dort etwas reif ist.
+
+- **Samen ziehen** (`ausreifen`, `p.reift`): Eine reife Pflanze bleibt zwei Nächte stehen, gibt zwei Samen ihrer Sorte und macht dann Platz. Erntekorb und Ernte lassen sie stehen. Sie ist violett markiert, ein zweiter Tipp bricht ab.
+- **Kreuzen** (`g.kreuz`): zwei reife Pflanzen verschiedener Sorten derselben Art, auch aus verschiedenen Beeten. Höchstens drei Kreuzungen am Tag, sonst wären 20 Münzen je neuer Sorte die beste Einnahme. Am Morgen liegt je ein Samen im Beutel.
+- **Vererbung:** Jedes Merkmal kommt von einem Elternteil. Manche Farbpaare ergeben zu 40 % eine dritte Farbe (`MISCH`, von Hand festgelegt), klein und groß zu 40 % mittel. Mit 20 % ändert sich ein Merkmal zufällig.
+- **Glücksschutz** (`g.leer`): Nach drei Kreuzungen ohne neue Sorte bringt die nächste sicher eine, die den Eltern ähnelt. Alle 63 Tomaten brauchen im Mittel rund 200 Kreuzungen.
+- **Samenbuch** (`g.buch`, `js/buch.js`): Was man besitzt, steht darin, auch aus alten Spielständen. 20 Münzen gibt es nur für gekreuzte Sorten, sonst wären Überraschungstütchen ein Geschäft. Eigene Namen gibt es für alles, was der Einkauf nicht führt.
 
 ## Versandhandel
 
@@ -205,6 +212,8 @@ Technik wird frei, wenn man die Arbeit oft genug selbst gemacht hat. Jede Automa
 | `js/sorten.js` | Arten und Merkmale als Daten |
 | `js/pflanze.js` | Baut Pflanzen aus einer Kennung |
 | `js/regeln.js` | Regeln fürs Gärtnern und Bestellen, ohne Grafik, mit Tests |
+| `js/zucht.js` | Regeln fürs Kreuzen und Samenbuch, ohne Grafik, mit Tests |
+| `js/buch.js` | Samenbuch und Anzeige neuer Sorten |
 | `js/bau.js` | Regeln für den Baumodus und Laufwege, ohne Grafik, mit Tests |
 | `js/laden.js` | Einkauf und Samenbeutel |
 | `js/menue.js` | Menü mit Geräuschen, Vollbild, Neustart und Speicherständen |

@@ -2,9 +2,10 @@
    Alles arbeitet auf einem einfachen Datenobjekt g, das im Spielstand gesichert wird. */
 import {ARTEN,selten} from './sorten.js';
 import {ORTE} from './bau.js';
+import {buchen,reifen} from './zucht.js';
 export const PLAETZE=10,BEETZAHL=6;
 export const art=k=>ARTEN[k.slice(0,2)];
-export const neuerGarten=()=>({geld:40,samen:{ra010:4,ba010:2,to010:1,sl010:1,ri111:1,da411:1},ernte:{},kiste:{},bestellt:{},paket:{},besitz:{},material:{},heil:false,gegossen:0,geduengt:[],gruen:0,orte:ORTE.map(o=>[...o]),beete:Array.from({length:BEETZAHL},()=>Array(PLAETZE).fill(null))});
+export const neuerGarten=()=>({geld:40,samen:{ra010:4,ba010:2,to010:1,sl010:1,ri111:1,da411:1},ernte:{},kiste:{},bestellt:{},paket:{},besitz:{},material:{},heil:false,gegossen:0,geduengt:[],gruen:0,buch:{},kreuz:[],leer:0,orte:ORTE.map(o=>[...o]),beete:Array.from({length:BEETZAHL},()=>Array(PLAETZE).fill(null))});
 const plus=(o,k,n=1)=>{o[k]=(o[k]||0)+n;if(o[k]<=0)delete o[k]};
 export const anzahl=o=>Object.values(o).reduce((a,b)=>a+b,0);
 
@@ -28,6 +29,11 @@ export const kompostpreis=korb=>Object.entries(korb).reduce((s,[k,n])=>s+(WAREN[
 
 export const reif=p=>p.tage>=art(p.k).tage;
 export const durstig=p=>!reif(p)&&!p.nass;
+/* Ausreifen für Samen: p.reift zählt die Nächte herunter. So lange lassen Ernte und Korb die Pflanze stehen. */
+export const REIFEZEIT=2,SAMEN=2;
+export const erntereif=p=>reif(p)&&!p.reift;
+/* Schaltet das Ausreifen an oder wieder aus. Ergebnis: true, wenn die Pflanze jetzt Samen ansetzt */
+export function ausreifen(g,b,i){const p=g.beete[b][i];if(!p||!reif(p))return false;if(p.reift){delete p.reift;return false}p.reift=REIFEZEIT;return true}
 export const nochTage=p=>Math.max(0,art(p.k).tage-p.tage);
 /* Wuchs 0–1 für die Zeichnung. Nach einer Ernte bleibt das Grün stehen, nur die Früchte wachsen nach. */
 export function wuchs(p){const a=art(p.k);return p.ernten?.58+.42*Math.min(1,(p.tage-(a.tage-a.abstand))/a.abstand):.14+.86*Math.min(1,p.tage/a.tage)}
@@ -38,8 +44,8 @@ export function giessen(g,b,i=0){const n=g.besitz.kanne?PLAETZE:6,ab=j=>Math.abs
  const l=g.beete[b].map((p,j)=>p&&durstig(p)?j:-1).filter(j=>j>=0).sort((x,y)=>ab(x)-ab(y)).slice(0,n);
  for(const j of l){const p=g.beete[b][j];p.nass=true;p.welk=false}g.gegossen+=l.length;return l.length}
 /* Erntet alle reifen Pflanzen derselben Art im Beet */
-export function ernten(g,b,i){const q=g.beete[b][i];if(!q||!reif(q))return 0;let n=0;
- g.beete[b].forEach((p,j)=>{if(!p||!reif(p)||p.k.slice(0,2)!==q.k.slice(0,2))return;const a=art(p.k);plus(g.ernte,p.k);n++;if(p.ernten<a.weitere){p.ernten++;p.tage=a.tage-a.abstand;p.nass=false}else{g.beete[b][j]=null;g.gruen++}});return n}
+export function ernten(g,b,i){const q=g.beete[b][i];if(!q||!erntereif(q))return 0;let n=0;
+ g.beete[b].forEach((p,j)=>{if(!p||!erntereif(p)||p.k.slice(0,2)!==q.k.slice(0,2))return;const a=art(p.k);plus(g.ernte,p.k);n++;if(p.ernten<a.weitere){p.ernten++;p.tage=a.tage-a.abstand;p.nass=false}else{g.beete[b][j]=null;g.gruen++}});return n}
 /* Mit dem Erntekorb: alles Reife im Beet, egal welche Art */
 export function ernteBeet(g,b){let n=0;for(let i=0;i<PLAETZE;i++)n+=ernten(g,b,i);return n}
 /* Das Grün von je vier abgeernteten Pflanzen ergibt einen Kompost. Ergebnis: wie viel neu dazukommt */
@@ -51,10 +57,10 @@ export function verkaufen(g){const n=anzahl(g.ernte);for(const k in g.ernte)plus
 export const kistenwert=g=>Object.entries(g.kiste).reduce((s,[k,n])=>s+(art(k).erloes+(g.heil?1:0))*n,0);
 /* kompost: Vorrat des Spielers. Abziehen muss ihn der Aufrufer */
 export function bestellen(g,korb,kompost=0){const s=summe(korb);if(!s||s>g.geld||kompostpreis(korb)>kompost||Object.keys(korb).some(k=>WAREN[k]?.bald))return false;g.geld-=s;for(const k in korb)plus(g.bestellt,k,korb[k]);return true}
-export function auspacken(g,zufall){const p={...g.paket};for(let i=p.tuete||0;i-->0;)plus(p,selten(zufall));delete p.tuete;const l=Object.entries(p);for(const[k,n]of l)WAREN[k]?.menge?plus(g.material,k,n):WAREN[k]?g.besitz[k]=true:plus(g.samen,k,n);g.paket={};return l}
+export function auspacken(g,zufall){const p={...g.paket};for(let i=p.tuete||0;i-->0;)plus(p,selten(zufall));delete p.tuete;const l=Object.entries(p);for(const[k,n]of l)WAREN[k]?.menge?plus(g.material,k,n):WAREN[k]?g.besitz[k]=true:plus(g.samen,k,n);g.paket={};buchen(g);return l}
 /* Über Nacht: Gegossenes wächst, Trockenes welkt, die Kiste wird bezahlt, das Paket kommt */
-export function nacht(g){const r={erloes:kistenwert(g),paket:anzahl(g.bestellt)>0,welk:0,reif:0,geschenk:false};
- g.beete.forEach((b,i)=>{const schub=g.geduengt.includes(i)?2:1;let gewirkt=false;for(const p of b){if(!p||reif(p))continue;if(p.nass){p.tage=Math.min(art(p.k).tage,p.tage+schub);gewirkt=true;if(reif(p))r.reif++}else{p.welk=true;r.welk++}p.nass=false}
+export function nacht(g,zufall=Math.random){const r={erloes:kistenwert(g),paket:anzahl(g.bestellt)>0,welk:0,reif:0,geschenk:false,samen:[],kreuz:reifen(g,zufall)};
+ g.beete.forEach((b,i)=>{const schub=g.geduengt.includes(i)?2:1;let gewirkt=false;for(const p of b){if(!p)continue;if(reif(p)){/* Ausgereift: Die Pflanze gibt ihre Samen und macht Platz */if(p.reift&&!--p.reift){plus(g.samen,p.k,SAMEN);r.samen.push(p.k);b[b.indexOf(p)]=null;g.gruen++}continue}if(p.nass){p.tage=Math.min(art(p.k).tage,p.tage+schub);gewirkt=true;if(reif(p))r.reif++}else{p.welk=true;r.welk++}p.nass=false}
   /* Ohne Wasser bleibt der Dünger für die nächste Nacht liegen */
   if(gewirkt)g.geduengt=g.geduengt.filter(j=>j!==i)});
  g.geld+=r.erloes;g.kiste={};for(const k in g.bestellt)plus(g.paket,k,g.bestellt[k]);g.bestellt={};
