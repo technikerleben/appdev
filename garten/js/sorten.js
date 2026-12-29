@@ -1,0 +1,28 @@
+/* Saatgut als reine Daten. Eine Sorte ist nur eine Kennung wie "to210":
+   Art (2 Buchstaben) + je eine Ziffer für Farbe, Größe und Form. Kein Bild, kein Modell.
+   Neue Farbe oder Art: hier eine Zeile ergänzen. Reihenfolge der Listen NIE ändern, nur anhängen,
+   sonst zeigen alte Spielstände andere Sorten. */
+export const GROESSE=[['klein',.68],['mittel',1],['groß',1.4]];
+const TOMATE=[['rot',0xd6402b],['gelb',0xf2c230],['orange',0xee8428],['rosa',0xe0728a],['grün',0x8fb344],['schwarzrot',0x5e2430],['weiß',0xf0e6c4]];
+const BLUETE=[['weiß',0xf7efe0],['gelb',0xf5c542],['orange',0xf08a24],['rot',0xc93a30],['rosa',0xe67a9c],['violett',0x8c5ac0],['weinrot',0x7a2340]];
+/* bau: welche Bauform pflanze.js verwendet. hoch: Höhe ausgewachsen in Feldern. */
+export const ARTEN={
+ to:{name:'Tomate',gruppe:'Gemüse',bau:'stab',hoch:1.35,teil:'Frucht',farben:TOMATE,formen:['rund','länglich','gerippt']},
+ pa:{name:'Paprika',gruppe:'Gemüse',bau:'stab',hoch:.85,teil:'Frucht',farben:[['rot',0xcc3326],['gelb',0xf0bf2d],['orange',0xe87a24],['grün',0x4f8a35],['violett',0x5b3566]],formen:['block','spitz']},
+ ra:{name:'Radieschen',gruppe:'Gemüse',bau:'knolle',hoch:.4,teil:'Knolle',farben:[['rot',0xcf2f55],['weiß',0xf2ead8],['violett',0x7d3f8c],['gelb',0xe3b94a]],formen:['rund','länglich']},
+ sa:{name:'Salat',gruppe:'Gemüse',bau:'rosette',hoch:.32,teil:'Blatt',farben:[['hellgrün',0xa3c653],['dunkelgrün',0x55882f],['rotbraun',0x8a4038],['gesprenkelt',0x9a8a4a]],formen:['Kopf','Pflück']},
+ ba:{name:'Basilikum',gruppe:'Kräuter',bau:'busch',hoch:.5,teil:'Blatt',farben:[['grün',0x5c9a38],['violett',0x5d3458],['hellgrün',0x94bd4c]],formen:['breitblättrig','feinblättrig']},
+ sl:{name:'Schnittlauch',gruppe:'Kräuter',bau:'horst',hoch:.6,teil:'Blüte',farben:[['violett',0xb08ad0],['weiß',0xf2ecdf],['rosa',0xe39ab4]],formen:['fein','kräftig']},
+ la:{name:'Lavendel',gruppe:'Kräuter',bau:'aehre',hoch:.7,teil:'Blüte',farben:[['blauviolett',0x6f62b8],['hellblau',0x8fa6d8],['rosa',0xd99ab8],['weiß',0xf0ebe0]],formen:['schlank','Schopf']},
+ ri:{name:'Ringelblume',gruppe:'Blumen',bau:'blume',hoch:.6,teil:'Blüte',farben:[BLUETE[1],BLUETE[2],['aprikose',0xf0b070],['kupfer',0xb85a28]],formen:['einfach','gefüllt']},
+ da:{name:'Dahlie',gruppe:'Blumen',bau:'blume',hoch:.95,teil:'Blüte',farben:BLUETE,formen:['einfach','gefüllt','Kaktus']},
+ ko:{name:'Kosmee',gruppe:'Blumen',bau:'blume',hoch:1.05,teil:'Blüte',farben:[BLUETE[0],BLUETE[4],BLUETE[6],BLUETE[1]],formen:['einfach','gefüllt']},
+ so:{name:'Sonnenblume',gruppe:'Blumen',bau:'blume',hoch:1.6,teil:'Blüte',farben:[BLUETE[1],BLUETE[2],['rostrot',0x9a3d22],['zitronengelb',0xf5e27a]],formen:['einfach','gefüllt']},
+ mo:{name:'Mohn',gruppe:'Blumen',bau:'blume',hoch:.8,teil:'Blüte',farben:[BLUETE[3],BLUETE[2],BLUETE[4],BLUETE[0],BLUETE[5]],formen:['einfach','gefüllt']}
+};
+export const kennung=(art,f,g,m)=>`${art}${f}${g}${m}`;
+export function lies(k){const art=ARTEN[k.slice(0,2)],[f,g,m]=[...k.slice(2)].map(Number);
+ if(!art?.farben[f]||!GROESSE[g]||!art.formen[m])throw new Error('Unbekannte Sorte: '+k);
+ return{k,art,farbe:art.farben[f][1],farbname:art.farben[f][0],mass:GROESSE[g][1],groesse:GROESSE[g][0],form:m,formname:art.formen[m]}}
+export const alleSorten=art=>{const a=ARTEN[art],l=[];a.farben.forEach((_,f)=>GROESSE.forEach((_,g)=>a.formen.forEach((_,m)=>l.push(kennung(art,f,g,m)))));return l};
+export const beschreibe=k=>{const s=lies(k);return`${s.art.name}, ${s.farbname}, ${s.groesse}, ${s.formname}`};

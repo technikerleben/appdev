@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Das alte Gewächshaus</title>
+<!-- Feste Basis, damit relative Pfade mit und ohne Schrägstrich am Ende funktionieren -->
+<base href="/garten/">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4dfae">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="stil.css"></head><body>
+<div id="welt"></div>
+<div id="oben"><span id="stand" class="zettel">Tag 1</span><div id="tools" aria-label="Werkzeuge"></div></div>
+<div id="unten"><p id="text" class="zettel" aria-live="polite">Das Gewächshaus wird aufgebaut …</p>
+<div id="knoepfe" hidden>
+<button id="licht" class="zettel" aria-label="Zwischen Tag und Nacht wechseln"></button>
+<button id="schlaf" class="zettel"><svg viewBox="0 0 24 24"><path d="M3 19V6M3 15h18v4M21 15v-2q0-3-3-3h-7v5M7 10.500h.01"/></svg><span>Schlafen</span></button>
+<button id="ton" class="zettel" aria-label="Ton an oder aus"></button>
+<button id="neu" class="zettel" aria-label="Neu anfangen"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6M7 2v5h5"/></svg></button>
+</div></div>
+<div id="dunkel" aria-hidden="true"></div>
+<div id="dreh"><p>Quer gehalten siehst du mehr vom Gewächshaus.</p><button id="egal" class="zettel">Trotzdem hochkant spielen</button></div>
+<script src="js/start.js"></script>
+<script type="module" src="js/spiel.js"></script>
+</body></html>

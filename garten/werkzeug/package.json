@@ -1,0 +1,12 @@
+{
+  "name": "garten-werkzeug",
+  "private": true,
+  "type": "module",
+  "description": "Packt three.js und tree.js zu lib/grafik.js. Nur nötig, wenn sich eine Bibliothek ändert.",
+  "scripts": { "bau": "node bau.mjs" },
+  "devDependencies": {
+    "@casmo/tree.js": "1.1.0",
+    "esbuild": "0.28.0",
+    "three": "0.187.0"
+  }
+}

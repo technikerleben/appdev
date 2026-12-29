@@ -1,0 +1,32 @@
+@font-face{font-family:'Averia Serif Libre';font-weight:400;font-display:swap;src:url(schrift/averia-serif-libre-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Averia Serif Libre';font-weight:700;font-display:swap;src:url(schrift/averia-serif-libre-latin-700-normal.woff2) format('woff2')}
+/* Eine feste Papier-und-Tusche-Palette für die Bedienung, bei Nacht dunkel */
+:root{color-scheme:light;--bg:#f4dfae;--ink:#3a2817;--panel:#fff3d3;--on:#a3421f;--ont:#fff}
+body.nacht{--bg:#0d2129;--ink:#f3ead2;--panel:#17343b;--on:#e9b65c;--ont:#1b1608}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 'Averia Serif Libre',Georgia,serif;overflow:hidden;position:relative;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#welt canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none;outline:none}
+.zettel{background:var(--panel);border:2px solid var(--ink);border-radius:14px 18px 12px 20px;transition:background .8s,color .8s}
+#oben{position:absolute;inset:10px 12px auto;display:flex;justify-content:space-between;align-items:start;gap:8px;pointer-events:none}
+#stand{padding:7px 14px;white-space:nowrap}
+#tools{display:flex;gap:6px}
+#tools i{width:44px;height:44px;display:grid;place-items:center;position:relative}
+#tools i.fehlt svg{opacity:.28}
+#tools i.neu{background:var(--on);color:var(--ont)}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+#unten{position:absolute;inset:auto 12px 10px;display:flex;align-items:end;gap:10px;pointer-events:none}
+#text{flex:1;margin:0;padding:10px 16px;max-width:560px;min-height:48px}
+#knoepfe{display:flex;gap:6px;margin-left:auto;pointer-events:auto}
+button{font:inherit;color:inherit;min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 11px;cursor:pointer}
+button:active{background:var(--on);color:var(--ont)}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+#schlaf.ruf{background:var(--on);color:var(--ont)}
+#dunkel{position:absolute;inset:0;background:#0a1418;opacity:0;pointer-events:none;transition:opacity .7s;display:grid;place-items:center;color:#f3ead2;font-size:34px}
+#dunkel.an{opacity:1;pointer-events:auto}
+#dreh{display:none;position:absolute;inset:0;background:var(--bg);place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}
+#dreh button{margin:auto}
+@media (orientation:portrait) and (pointer:coarse) and (max-width:600px){body:not(.egal) #dreh{display:grid}}
+@media(max-width:680px){#unten{flex-direction:column;align-items:stretch}#knoepfe{margin-left:0;justify-content:end}#text{flex:none}}
+@media(max-height:430px){body{font-size:15px}#text{padding:7px 14px;min-height:44px}}
