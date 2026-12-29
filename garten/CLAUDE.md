@@ -26,7 +26,7 @@ Du hast eine alte Villa gekauft und erweckst ihr überwuchertes Gewächshaus zu 
 | Thema | Entschieden |
 | --- | --- |
 | Geräte | iPad quer, Smartphone quer, PC. Hochkant geht mit Hinweis |
-| Ansicht | 3D, schräg von oben, mit Figur. Tippen zum Laufen und Handeln. 360° drehbar, die Wand im Weg wird ausgeblendet |
+| Ansicht | 3D, schräg von oben, mit Figur. Tippen zum Laufen und Handeln. 360° drehbar, die Wand oder Dachfläche im Weg verschwindet ganz |
 | Gewächshaus | Hauptschiff mit steilem Satteldach, Quergiebel mit Doppeltür, Ziegelsockel, Kamin, First mit Zierspitzen, gepflasterter Vorplatz mit Buchskugeln. Vorbild: zwei Fotos klassischer Glashäuser |
 | Stil | „Bilderbuch“ bei Tag, „Verwunschen“ bei Nacht. Der Spieler schaltet frei um, unabhängig von den Spieltagen |
 | Sortenvielfalt | Sorten unterscheiden sich durch Farbe, Größe und Form von Frucht oder Blüte. Sie sind Daten, keine Dateien |
@@ -49,7 +49,7 @@ Eine Sorte ist eine Kennung aus fünf Zeichen: `to210` = Tomate, orange, mittel,
 | Kräuter | Basilikum (18), Schnittlauch (18), Lavendel (24) |
 | Blumen | Ringelblume (24), Dahlie (63), Kosmee (24), Sonnenblume (24), Mohn (30) |
 
-**Im Shop:** zwei Grundsorten je Art (`HANDEL` in `sorten.js`). Alle übrigen Sorten sollen durch Kreuzen oder als Fund entstehen. Die Auswahl ist ein Vorschlag von Claude, Christoph hat sie noch nicht bestätigt.
+**Im Shop:** zwei Grundsorten je Art (`HANDEL` in `sorten.js`). Alle übrigen Sorten entstehen durch Kreuzen oder als Fund. Von Christoph bestätigt am 29.12.2026.
 
 ## Größenbudget
 
@@ -86,7 +86,7 @@ Version 1 ist gelungen, wenn drei Spielstände nach einer Stunde sichtbar versch
 
 **Raum:** Hauptschiff 14 × 8 Bodenplatten, Quergiebel 5 × 3. Sechs Beete für je 10 Pflanzen (5 × 2), weitere Beete kommen mit der Bauansicht. Startgeld 40 Münzen.
 
-**Aufbau der Ansicht:** Jede Wand und Dachfläche ist ein eigenes Stück in `STUECKE` mit einer Richtung nach außen. Zeigt sie zur Kamera, wird sie samt Scheiben und Efeu zum feinen Drahtbild, und man kann dort nichts antippen. Villa und Bäume verschwinden, wenn sie im Weg stehen (`kulisse`). Neues an einer Wand immer an `STUECKE[…].voll` hängen, nicht an die Szene. Herausgezoomt sieht man das ganze Haus, nah dran folgt die Kamera der Figur. Am PC drehen auch die Pfeiltasten.
+**Aufbau der Ansicht:** Jede Wand und Dachfläche ist ein eigenes Stück in `STUECKE` mit einer Richtung nach außen. Zeigt sie zur Kamera, verschwindet sie ganz, samt Scheiben und Efeu, und man kann dort nichts antippen. Nur der niedrige Ziegelsockel bleibt stehen. Durchsichtige Reste sind ausdrücklich nicht gewünscht. Villa und Bäume verschwinden, wenn sie im Weg stehen (`kulisse`). Neues an einer Wand immer an `STUECKE[…].voll` hängen, nicht an die Szene. Herausgezoomt sieht man das ganze Haus, nah dran folgt die Kamera der Figur. Am PC drehen auch die Pfeiltasten.
 
 **Idee, noch nicht entschieden:** Der Kamin könnte später zu einem Ofen gehören, der das Gewächshaus heizt.
 
@@ -186,6 +186,6 @@ Technik wird frei, wenn man die Arbeit oft genug selbst gemacht hat. Jede Automa
 
 ## Veröffentlichen
 
-Live ist, was auf `main` liegt: `appdev-pi.vercel.app/garten`. Größere Umbauten auf einem Branch bauen, Vercel erzeugt dazu eine Vorschau. Auf `main` nur nach Auftrag von Christoph.
+Live ist, was auf `main` liegt: `appdev-pi.vercel.app/garten`. Größere Umbauten auf einem Branch bauen, Vercel erzeugt dazu eine Vorschau. Geprüfte Zwischenstände von `garten/` dürfen direkt auf `main` (von Christoph erlaubt am 29.12.2026). Vorher `npm test` und einen Spieltest im Browser ausführen. Für andere Ordner gilt das nicht.
 
 Spieltest ohne Zeichnen: `spiel.ren.render` durch `(s,c)=>{c.updateMatrixWorld()}` ersetzen, dann läuft das Spiel auch ohne Grafikkarte in voller Geschwindigkeit.

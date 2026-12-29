@@ -35,18 +35,17 @@ const BLATT=[0x86ad45,0x6c9a3c,0xa3be57];
 /* ---------- 3 Welt ---------- */
 /* Grundriss nach den Referenzbildern: Hauptschiff 14 × 8 mit Satteldach, davor ein Quergiebel mit Doppeltür.
    Die Kamera kreist frei. Jede Wand und jede Dachfläche ist ein eigenes Stück mit Außenrichtung.
-   Zeigt sie zur Kamera, wird sie durch ein Drahtbild ersetzt, samt Scheiben und Efeu. */
+   Zeigt sie zur Kamera, verschwindet sie ganz, samt Scheiben und Efeu. Nur der niedrige Ziegelsockel bleibt. */
 const LX=14,LZ=8,PX=5,PB=5,PZ=11,TRAUF=3.3,NEIG=.86,FIRST=TRAUF+LZ/2*NEIG,PFIRST=TRAUF+PB/2*NEIG,PM=PX+PB/2,r=rng(11);
 const PFOSTEN=[0,1.18,2.36,3.54,4.72,6.1,7.28,8.46,9.64,10.82,12,13,14],WZ=LZ/7;
 const drin=(x,z)=>x>0&&x<LX&&z>0&&z<LZ||x>PX&&x<PX+PB&&z>0&&z<PZ;
 const BEETE=[[3.1,2.55],[3.1,4.35],[10.9,2.55],[10.9,6.15],[3.1,6.15],[10.9,4.35]];
-const drahtMat=new T.MeshBasicNodeMaterial({color:F.rahmen,transparent:true,depthWrite:false,opacity:.5});
 const glasMat=new T.MeshBasicNodeMaterial({color:0xd6ecdc,transparent:true,opacity:.2,side:T.DoubleSide,depthWrite:false});
 /* nx, nz: Richtung nach außen. ab: ab welchem Winkel das Stück ausgeblendet wird (Dach früher als Wand) */
-const STUECKE={};
-function stueck(name,nx,nz,ab,satz,extra,glas){const voll=new T.Group(),draht=new T.Mesh(mergeGeometries([...satz.l.values()].flat()),drahtMat);satz.bau(voll);extra?.bau(voll);draht.renderOrder=7;scene.add(voll,draht);
+const STUECKE={},FIRSTE=[];
+function stueck(name,nx,nz,ab,satz,extra,glas){const voll=new T.Group();satz.bau(voll);extra?.bau(voll);scene.add(voll);
  if(glas){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(glas,3));voll.add(new T.Mesh(g,glasMat))}
- return STUECKE[name]={nx,nz,ab,voll,draht,zu:null}}
+ return STUECKE[name]={nx,nz,ab,voll,zu:null}}
 const viereck=(a,b,c,d)=>[a,b,c,a,c,d].flat();
 {const s=new Satz(),R=F.rahmen,t=.05;
  /* Bodenplatte und Ziegelsockel bleiben immer stehen */
@@ -70,16 +69,16 @@ const viereck=(a,b,c,d)=>[a,b,c,a,c,d].flat();
   stueck(q<0?'pw':'po',q,0,.1,w,null,viereck([x,H,LZ],[x,H,PZ],[x,E,PZ],[x,E,LZ]));
   d.stab([x,E,LZ],[PM,PFIRST,kz],.06,R).stab([x,E,PZ],[PM,PFIRST,PZ],.07,R);for(const z of[8.75,9.5,10.25])d.stab([x,E,z],[PM,PFIRST,z],.03,R);
   stueck(q<0?'pdw':'pdo',q,0,-.2,d,null,[x,E,LZ,PM,PFIRST,kz,PM,PFIRST,PZ,x,E,LZ,PM,PFIRST,PZ,x,E,PZ])}
- {const w=new Satz();for(const q of[-1,1])w.stab([PM+q*.85,0,PZ],[PM+q*.85,E+(PB/2-.85)*NEIG,PZ],.06,R).stab([PM+q*1.7,H,PZ],[PM+q*1.7,E+(PB/2-1.7)*NEIG,PZ],.035,R);w.stab([PX,E,PZ],[PX+PB,E,PZ],.055,R).stab([PM-.85,2.5,PZ],[PM+.85,2.5,PZ],.05,R);
+ {const w=new Satz();for(const q of[-1,1])w.stab([PM+q*.85,0,PZ],[PM+q*.85,E+(PB/2-.85)*NEIG,PZ],.06,R).stab([PM+q*1.7,H,PZ],[PM+q*1.7,E+(PB/2-1.7)*NEIG,PZ],.035,R);for(const q of[-1,1])w.stab([PM+q*PB/2,H,PZ],[PM+q*PB/2,E,PZ],.055,R).stab([PM+q*PB/2,E,PZ],[PM,PFIRST,PZ],.07,R);w.stab([PX,E,PZ],[PX+PB,E,PZ],.055,R).stab([PM-.85,2.5,PZ],[PM+.85,2.5,PZ],.05,R);
   stueck('pf',0,1,.1,w,null,[...viereck([PX,H,PZ],[PM-.85,H,PZ],[PM-.85,E,PZ],[PX,E,PZ]),...viereck([PM+.85,H,PZ],[PX+PB,H,PZ],[PX+PB,E,PZ],[PM+.85,E,PZ]),PX,E,PZ,PX+PB,E,PZ,PM,PFIRST,PZ])}
  /* Dach des Hauptschiffs: hintere und vordere Fläche */
  {const w=new Satz(),v=new Satz(),h=(E+FIRST)/2;for(const x of PFOSTEN){if(x&&x<LX)w.stab([x,E,0],[x,FIRST,LZ/2],.038,R);const im=x>PX&&x<PX+PB,z=im?Math.min(LZ,LZ/2+(FIRST-(PFIRST-Math.abs(x-PM)*NEIG))/NEIG):LZ;if(x&&x<LX)v.stab([x,FIRST,LZ/2],[x,FIRST-(z-LZ/2)*NEIG,z],.038,R)}
   w.stab([0,h,LZ/4],[LX,h,LZ/4],.03,R);stueck('dn',0,-1,-.2,w,null,viereck([0,E,0],[LX,E,0],[LX,FIRST,LZ/2],[0,FIRST,LZ/2]));stueck('ds',0,1,-.2,v,null,[...viereck([0,FIRST,LZ/2],[PX,FIRST,LZ/2],[PX,E,LZ],[0,E,LZ]),...viereck([PX+PB,FIRST,LZ/2],[LX,FIRST,LZ/2],[LX,E,LZ],[PX+PB,E,LZ])])}
- /* Firste mit Zierspitzen bleiben immer sichtbar */
- s.stab([0,FIRST,LZ/2],[LX,FIRST,LZ/2],.09,R).stab([PM,PFIRST,PZ],[PM,PFIRST,kz],.07,R);
- for(let x=.35;x<LX;x+=.7)s.stab([x,FIRST,LZ/2],[x,FIRST+.34,LZ/2],.018,R).add(kugel(.05,8),R,x,FIRST+.36,LZ/2);
+ /* Ein First ist da, solange eine seiner beiden Dachflächen zu sehen ist */
+ {const f=new Satz(),q=new Satz();f.stab([0,FIRST,LZ/2],[LX,FIRST,LZ/2],.09,R);for(let x=.35;x<LX;x+=.7)f.stab([x,FIRST,LZ/2],[x,FIRST+.34,LZ/2],.018,R).add(kugel(.05,8),R,x,FIRST+.36,LZ/2);q.stab([PM,PFIRST,PZ],[PM,PFIRST,kz],.07,R);
+  for(const[z,a,b]of[[f,'dn','ds'],[q,'pdw','pdo']]){const g=z.bau(new T.Group());scene.add(g);FIRSTE.push([g,a,b])}}
  /* Doppeltür, weit offen */
- for(const q of[-1,1]){const g=new Satz(),d=new T.Group();g.add(kiste(.8,.85,.07),R,-q*.4,.45,0).add(kiste(.8,.08,.07),R,-q*.4,2.42,0).add(kiste(.07,2.4,.07),R,-q*.04,1.25,0).add(kiste(.07,2.4,.07),R,-q*.76,1.25,0).add(kiste(.04,1.6,.05),R,-q*.4,1.65,0).add(kiste(.8,.04,.05),R,-q*.4,1.65,0).add(kugel(.05,8),0xe0b54a,-q*.7,1.05,.07);g.bau(d);d.position.set(PM+q*.85,0,PZ+.05);d.rotation.y=q*2.05;scene.add(d)}
+ for(const q of[-1,1]){const g=new Satz(),d=new T.Group();g.add(kiste(.8,.85,.07),R,-q*.4,.45,0).add(kiste(.8,.08,.07),R,-q*.4,2.42,0).add(kiste(.07,2.4,.07),R,-q*.04,1.25,0).add(kiste(.07,2.4,.07),R,-q*.76,1.25,0).add(kiste(.04,1.6,.05),R,-q*.4,1.65,0).add(kiste(.8,.04,.05),R,-q*.4,1.65,0).add(kugel(.05,8),0xe0b54a,-q*.7,1.05,.07);g.bau(d);d.position.set(PM+q*.85,0,PZ+.05);d.rotation.y=q*2.05;STUECKE.pf.voll.add(d)}
  /* Beete */
  for(const[x,z]of BEETE){for(const q of[-1,1])s.add(kiste(2.7,.42,.1),F.holz,x,.23,z+q*.6).add(kiste(.1,.42,1.25),F.holz,x+q*1.34,.23,z);s.add(kiste(2.6,.34,1.12),F.erde,x,.2,z)}
  /* Pflanztisch am rechten Giebel, Regentonne, Töpfe im Eingang */
@@ -218,7 +217,7 @@ function licht(){const n=weich(nacht);hell=WAND.reduce((a,i)=>a+klar[i],0)/WAND.
  mix(scene.background,TAG.bg,NACHT.bg,n);scene.fog.color.copy(scene.background);
  mix(hemi.color,TAG.himmel,NACHT.himmel,n);mix(hemi.groundColor,TAG.boden,NACHT.boden,n);hemi.intensity=(TAG.h+(NACHT.h-TAG.h)*n)*(.78+.34*hell);
  mix(sonne.color,TAG.sonne,NACHT.sonne,n);gegen.color.copy(hemi.color);gegen.intensity=1.15-.75*n;sonne.intensity=TAG.s+(NACHT.s-TAG.s)*n;
- mix(glasMat.color,TAG.glas,NACHT.glas,n);mix(drahtMat.color,F.rahmen,0x1d3a3a,n);lampe.intensity=34*n;glut.color.set(0xfff0c0).lerp(c2.set(0xffd27a),n);hof.material.opacity=.55*n;hof.visible=n>.01;fensterMat.a.emissiveIntensity=n;bluetenMat.emissiveIntensity=.45*n;
+ mix(glasMat.color,TAG.glas,NACHT.glas,n);lampe.intensity=34*n;glut.color.set(0xfff0c0).lerp(c2.set(0xffd27a),n);hof.material.opacity=.55*n;hof.visible=n>.01;fensterMat.a.emissiveIntensity=n;bluetenMat.emissiveIntensity=.45*n;
  for(const s of scheiben){const k=s.platz<0?1:klar[s.platz];mix(c1,TAG.trueb,NACHT.trueb,n);s.m.material.color.copy(c1).lerp(mix(new T.Color(),TAG.glas,NACHT.glas,n),k);s.m.material.opacity=.7-.4*k;s.riss.visible=s.alt||(s.platz>=0&&st.riss[s.platz]&&s.m.position.y<2);s.riss.material.color.set(n>.5?0xbfdfe6:0xffffff)}
  for(const s of strahlen){mix(s.m.material.color,TAG.strahl,NACHT.strahl,n);s.m.material.opacity=(TAG.st+(NACHT.st-TAG.st)*n)*klar[s.platz];s.m.visible=klar[s.platz]>.01}
  fliegen.forEach(f=>f.visible=n>.05)}
@@ -321,9 +320,10 @@ let takt=0;
 const blick=V(6.9,1.9,4.9),M=new T.Matrix4();let vorher=performance.now(),lauf=0;
 function bild(t){schonen(t-vorher);if(stufe&&++takt%4===0)ren.shadowMap.needsUpdate=true;const dt=Math.min(.05,(t-vorher)/1000);vorher=t;
  const w=innerWidth,h=innerHeight,g=ren.getSize(new T.Vector2());if(g.x!==w||g.y!==h){ren.setSize(w,h);cam.aspect=w/h}
- const d=Math.max(32,38/Math.max(cam.aspect,.5))/zoom,a=Math.PI/4+winkel,e=.56,k=weich((zoom-1)/.5);const mitte=blick.clone().lerp(V(fig.position.x*.8+1.3,1.2,fig.position.z*.75+.6),k);drahtMat.opacity=.42-.32*weich((zoom-.95)/.7);
+ const d=Math.max(32,38/Math.max(cam.aspect,.5))/zoom,a=Math.PI/4+winkel,e=.56,k=weich((zoom-1)/.5);const mitte=blick.clone().lerp(V(fig.position.x*.8+1.3,1.2,fig.position.z*.75+.6),k);
  for(const k of gedrueckt)winkel+=TASTE[k]*dt*1.8;if(!finger.size&&!ruhig&&Math.abs(schwung)>.0004){winkel+=schwung;schwung*=Math.exp(-dt*5)}else if(finger.size)schwung*=Math.exp(-dt*9);
- const kx=Math.sin(a),kzz=Math.cos(a);for(const n in STUECKE){const q=STUECKE[n],p=q.nx*kx+q.nz*kzz,zu=q.zu===null?p>q.ab:q.zu?p>q.ab-.05:p>q.ab+.05;if(zu!==q.zu){q.zu=zu;q.voll.visible=!zu;q.draht.visible=zu}}
+ const kx=Math.sin(a),kzz=Math.cos(a);for(const n in STUECKE){const q=STUECKE[n],p=q.nx*kx+q.nz*kzz,zu=q.zu===null?p>q.ab:q.zu?p>q.ab-.05:p>q.ab+.05;if(zu!==q.zu){q.zu=zu;q.voll.visible=!zu}}
+ for(const[f,a,b]of FIRSTE)f.visible=STUECKE[a].voll.visible||STUECKE[b].voll.visible;
  for(const q of kulisse.l)q.o.visible=Math.cos(a-q.r)<q.ab;gegen.position.set(7+kx*13,9,4+kzz*13);
  cam.position.set(mitte.x+Math.sin(a)*Math.cos(e)*d,mitte.y+Math.sin(e)*d,mitte.z+Math.cos(a)*Math.cos(e)*d);cam.lookAt(mitte);cam.updateProjectionMatrix();scene.fog.near=d+9;scene.fog.far=d+34;
  /* Laufen */
