@@ -4,7 +4,8 @@ export const HEBEL_ZIEL = [2, 0, 2],
   HEBEL_START = [1, 2, 0],
   CODE_ZIEL = [3, 5, 2, 4];
 export const WORT = 'PENG',
-  TASTEN = ['N', 'G', 'E', 'P'];
+  LEER = '____',
+  BUCHSTABEN = ['A', 'E', 'G', 'N', 'P', 'U']; // jede der vier Tasten blättert durch diese Auswahl
 export const SCHILDER = ['G', 'E', 'N', 'P']; // Blume, Mond, Herz, Stern
 export const SAVE_KEY = 'wichtel-alarm-spielstand-v2';
 export const fertig = () => CHAINS.filter((c) => S.f['ok_' + c]).length;
@@ -17,7 +18,7 @@ export const S = {
   pop: new Set(),
   newItem: null,
   hint: Object.fromEntries(CHAINS.map((c) => [c, 0])),
-  f: { lev: [...HEBEL_START], code: [0, 0, 0, 0], eingabe: '' },
+  f: { lev: [...HEBEL_START], code: [0, 0, 0, 0], eingabe: LEER },
   voice: true,
 };
 export const has = (i) => S.inv.includes(i);
@@ -37,10 +38,9 @@ export function repair(data, items) {
     Array.isArray(a) && a.length === n && a.every((i) => Number.isInteger(i) && i >= 0 && i <= max);
   if (!valid(f.lev, 3, 2)) f.lev = [...HEBEL_START];
   if (!valid(f.code, 4, 9)) f.code = [0, 0, 0, 0];
-  if (typeof f.eingabe !== 'string' || !/^[PENG]{0,4}$/.test(f.eingabe) || new Set(f.eingabe).size !== f.eingabe.length)
-    f.eingabe = '';
+  if (typeof f.eingabe !== 'string' || f.eingabe.length !== 4 || [...f.eingabe].some((l) => l !== '_' && !BUCHSTABEN.includes(l)))
+    f.eingabe = LEER;
   if (f.eingabe === WORT) f.ok_buchstaben = true;
-  if (f.eingabe.length === 4 && !f.ok_buchstaben) f.eingabe = '';
   if (f.lev.every((v, i) => v === HEBEL_ZIEL[i])) f.ok_hebel = true;
   if (f.code.every((v, i) => v === CODE_ZIEL[i])) f.ok_code = true;
   if (f.ok_hebel) f.lev = [...HEBEL_ZIEL];

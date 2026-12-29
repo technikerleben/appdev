@@ -298,13 +298,19 @@ def test(browser, mobile, url):
         if mobile:
             click(".letterkey >> nth=1")
             shot("pad")
-        for i in [0, 0, 1, 0, 2, 3]:
+        assert pg.locator(".letterkey").all_text_contents() == ["?"] * 4
+        for i in range(4):
             click(".letterkey >> nth=" + str(i))
             idle()
-        assert state("f.eingabe") == ""
-        for i in [3, 2, 0, 1]:
-            click(".letterkey >> nth=" + str(i))
-            idle()
+        assert state("f.eingabe") == "AAAA"
+        pg.wait_for_selector('#say:has-text("noch nicht")', timeout=6000)
+        idle()
+        for i, n in enumerate([4, 1, 3, 2]):
+            for _ in range(n):
+                click(".letterkey >> nth=" + str(i))
+                idle()
+            shot("letters" + str(i))
+        assert state("f.ok_buchstaben")
         for i, n in enumerate([3, 5, 2, 4]):
             for _ in range(n):
                 click(".codebtn >> nth=" + str(i))
