@@ -19,6 +19,9 @@ export const DING={
  kuebel:[1.3,s=>{s.add(kiste(1.2,.75,1.2),H,0,.4,0).add(kiste(1.3,.1,1.3),0xb07a48,0,.8,0).add(kiste(1.05,.03,1.05),E,0,.86,0)}],
  ampel:[1.75,s=>{s.add(rohr(.45,.25,.34),0x7a5a3c,0,.35,0).add(rohr(.42,.42,.02),E,0,.53,0);for(const a of[0,2.1,4.2])s.stab([Math.cos(a)*.43,.5,Math.sin(a)*.43],[0,1.6,0],.015,0x3a2817)}],
  tonne:[1.9,s=>s.add(rohr(.52,.46,1.2,20),Bl,0,.6,0).add(ring(.51,.035),G,0,.3,0,Math.PI/2).add(ring(.51,.035),G,0,.9,0,Math.PI/2).stab([.1,1.9,-.2],[.1,1.2,-.2],.06,G)],
+ pumpe:[1,s=>s.add(kiste(1,.12,.62),H,0,.06,0).add(rohr(.24,.24,.7,16),Bl,-.05,.4,0,0,0,Math.PI/2).add(rohr(.28,.28,.1,16),0x3a636d,-.4,.4,0,0,0,Math.PI/2).add(rohr(.28,.28,.1,16),0x3a636d,.3,.4,0,0,0,Math.PI/2).add(rohr(.08,.08,.4),G,.12,.75,0).add(kugel(.07),0xffc93c,-.08,.67,.02)],
+ lampe:[1.5,s=>s.stab([-.75,0,0],[-.75,1.35,0],.04,G).stab([.75,0,0],[.75,1.35,0],.04,G).add(kiste(1.7,.1,.34),G,0,1.38,0).add(kiste(1.5,.07,.24),0xff9fd8,0,1.3,0)],
+ helfer:[1.4,s=>{s.add(kiste(.72,.5,.6),0xe0b54a,0,.45,0).add(kiste(.46,.2,.06),0x2e3b40,0,.5,.31);for(const x of[-.11,.11])s.add(kugel(.055),0x9fe8d0,x,.5,.35);for(const x of[-.4,.4])for(const z of[-.18,.2])s.add(rohr(.17,.17,.1,14),0x4a3526,x,.17,z,0,0,Math.PI/2);s.add(rohr(.36,.27,.26,16),0xb98245,0,.84,0).add(ring(.36,.04),0x8a5a2c,0,.97,0,Math.PI/2).stab([.3,.7,-.2],[.3,1.3,-.2],.02,S).add(kugel(.06),0xa3421f,.3,1.33,-.2)}],
  schlauch:[1.1,s=>{for(let i=0;i<4;i++)s.add(ring(.34+i*.1,.05),i%2?0x2f5a45:0x3f7a5c,0,.4+i*.02,0,Math.PI/2)}],
  solar:[1.5,s=>{s.add(kiste(1.6,.07,1),0x274a6b,0,.8,0,.6);for(let i=-2;i<3;i++)s.add(kiste(.02,.085,1),0x9fc0d4,i*.32,.8,0,.6);for(const x of[-.7,.7])s.stab([x,.02,-.4],[x,1.08,-.42],.04,S)}]};
 export function warenbilder(ren){

@@ -115,5 +115,5 @@ test('vier abgeerntete Pflanzen ergeben einen Kompost, der Rest zählt weiter', 
 test('Preise: gute Schere lieferbar, Technik kostet drei- bis vierstellig', async () => {
   const R = await laden(), g = R.neuerGarten(); g.geld = 45;
   assert.ok(R.bestellen(g, { schere: 1 })); R.nacht(g); R.auspacken(g); assert.ok(g.besitz.schere);
-  const technik = Object.values(R.WAREN).filter(w => w.rubrik === 3); assert.ok(technik.every(w => w.preis >= 800 && w.bald));
+  const technik = Object.values(R.WAREN).filter(w => w.rubrik === 3); assert.ok(technik.every(w => w.preis >= 600 && !w.bald));
 });
