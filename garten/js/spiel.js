@@ -14,10 +14,10 @@ const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- 1 Spielstand ---------- */
 const FACH='gewaechshaus_2',ALT='gewaechshaus_ecke_1',EFEU=10,WINDE=4;
-const frisch=()=>({tag:1,nacht:false,efeu:Array(EFEU).fill('gruen'),gewarnt:Array(EFEU).fill(false),riss:Array(EFEU).fill(false),winde:Array(WINDE).fill(0),gabel:false,kompost:0,ton:true,tuer:false,garten:Garten.neuerGarten()});
+const frisch=()=>({tag:1,nacht:false,efeu:Array(EFEU).fill('gruen'),gewarnt:Array(EFEU).fill(false),riss:Array(EFEU).fill(false),winde:Array(WINDE).fill(0),giersch:Array(Garten.GIERSCH.length).fill(0),ganz:[],gabel:false,messer:false,kompost:0,ton:true,tuer:false,garten:Garten.neuerGarten()});
 let st=frisch();
 /* Listen dürfen wachsen: Fehlendes wird mit dem Anfangszustand aufgefüllt. Die Nummern bestehender Plätze nie ändern. */
-try{const a=JSON.parse(localStorage.getItem(FACH)??localStorage.getItem(ALT));if(Array.isArray(a?.efeu)){const neu=a.efeu.length<EFEU;for(const k of['efeu','gewarnt','riss','winde'])a[k]=st[k].map((v,i)=>a[k]?.[i]??v);if(neu)a.fertig=false;st={...st,...a}}}catch{}
+try{const a=JSON.parse(localStorage.getItem(FACH)??localStorage.getItem(ALT));if(Array.isArray(a?.efeu)){const neu=a.efeu.length<EFEU||!a.giersch;for(const k of['efeu','gewarnt','riss','winde','giersch'])a[k]=st[k].map((v,i)=>a[k]?.[i]??v);if(neu)a.fertig=false;a.garten={...st.garten,...a.garten};st={...st,...a}}}catch{}
 const sichern=()=>{try{localStorage.setItem(FACH,JSON.stringify(st))}catch{}};
 
 /* ---------- 2 Bühne ---------- */
@@ -139,7 +139,11 @@ const efeu=PLATZ.map((p,i)=>{
 const scheiben=[];
 const scheibe=(w,h,x,y,z,ry,platz)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicNodeMaterial({transparent:true,side:T.DoubleSide,depthWrite:false}));m.position.set(x,y,z);m.rotation.y=ry;STUECKE[ry?'x':'z'].voll.add(m);
  const s=[];for(const[a,b,c,d]of[[-.5,.3,-.1,.05],[-.1,.05,.5,.2],[-.1,.05,.1,-.5],[-.1,.05,-.3,-.5],[-.1,.05,.1,.5]])s.push(new Satz().stab([a*w,b*h,.02],[c*w,d*h,.02],.011,1).l.get(1)[0]);
- const riss=new T.Mesh(mergeGeometries(s),new T.MeshBasicNodeMaterial({color:0xffffff}));m.add(riss);scheiben.push({m,riss,platz,alt:scheiben.length%6===1})};
+ const riss=new T.Mesh(mergeGeometries(s),new T.MeshBasicNodeMaterial({color:0xffffff}));m.add(riss);scheiben.push({m,riss,platz,w:ry?'x':'z',alt:scheiben.length%6===1})};
+/* Kaputt sind alte Schäden und Scheiben, die beim Abreißen von grünem Efeu sprangen. st.ganz merkt sich die ersetzten (Nummer in scheiben). */
+const kaputt=i=>{const s=scheiben[i];return!st.ganz.includes(i)&&(s.alt||s.platz>=0&&!!st.riss[s.platz]&&s.m.position.y<2)};
+const erreichbar=i=>{const p=scheiben[i].platz;return p<0||st.efeu[p]==='weg'};
+const kaputte=()=>scheiben.map((_,i)=>i).filter(kaputt);
 const naechster=(w,a)=>{let b=-1,d=1.25;PLATZ.forEach((p,i)=>{const q=Math.abs((w==='z'?p.x:p.z)-a);if(p.w===w&&!p.tuer&&q<d)d=q,b=i});return b};
 for(const y of[1.4,2.67]){PFOSTEN.slice(1).forEach((x,i)=>{const a=PFOSTEN[i],m=(a+x)/2;if(i!==4)scheibe(x-a-.08,1.2,m,y,0,0,naechster('z',m))});for(let i=0;i<7;i++)scheibe(WZ-.08,1.2,0,y,(i+.5)*WZ,Math.PI/2,naechster('x',(i+.5)*WZ))}
 scheibe(1,1.7,5.41,1.7,.0,0,2);
@@ -154,6 +158,13 @@ PLATZ.forEach((p,i)=>{if(p.w==='b')return;for(const d of[-.55,.45]){const g=new 
 const blattMat=toon(0xffffff,{side:T.DoubleSide}),bluetenMat=toon(0xffffff,{side:T.DoubleSide,emissive:0x9cc7d8,emissiveIntensity:0});
 const winde=BEETE.slice(0,WINDE).map(([bx,bz])=>{const l=[],b=[];for(let k=0;k<9;k++){let x=(r()-.5)*2.2,z=(r()-.5)*.8,a=r()*6.3;for(let i=0;i<24;i++){a+=(r()-.5)*.8;x+=Math.cos(a)*.1;z+=Math.sin(a)*.08;const y=.12+Math.abs(Math.sin(i*.3+k))*.42;l.push({p:V(x,y,z),q:dreh(.7+r(),r()*6.3,0),s:.19+r()*.09,c:BLATT[r()*3|0]});if(i%7===3)for(let q=0;q<5;q++)b.push({p:V(x,y+.1,z),q:dreh(.85,q*1.257,0),s:.17,c:0xfff6f4})}}
  const g=new T.Group();g.add(haufen(HERZ,blattMat,l),haufen(ZIPFEL,bluetenMat,b));g.position.set(bx,.36,bz);scene.add(g);return{g,x:bx,z:bz,s:1,ziel:1}});
+
+/* Giersch auf dem Boden, je Feld ein Netz, dazwischen ein paar weiße Dolden */
+const OVAL=blattform([[0,0],[.3,.25],[.34,.55],[0,1]]);
+const giersch=Garten.GIERSCH.map(([gx,gz],k)=>{const q=rng(90+k),l=[];for(let i=0;i<46;i++){const a=q()*6.3,d=Math.sqrt(q())*.58;l.push({p:V(Math.cos(a)*d,.05+q()*.26,Math.sin(a)*d),q:dreh(.75+q()*.6,q()*6.3,0),s:.25+q()*.17,c:BLATT[q()*3|0]})}
+ for(let d=0;d<2;d++){const x=(q()-.5)*.6,z=(q()-.5)*.6,y=.42+q()*.12;for(let i=0;i<7;i++)l.push({p:V(x,y,z),q:dreh(1.2,i*.9,0),s:.13,c:0xfbf6e6})}
+ const g=haufen(OVAL,blattMat,l);g.position.set(gx+.5,0,gz+.5);scene.add(g);return{g,x:gx+.5,z:gz+.5,s:1,ziel:1}});
+const messerNetz=new T.Group();{const s=new Satz();DING.messer[1](s);const g=s.bau(new T.Group());g.scale.setScalar(.62);g.rotation.set(Math.PI/2,0,.9);messerNetz.add(g);const m=giersch[Garten.MESSERFELD];messerNetz.position.set(m.x-.1,.12,m.z-.15);scene.add(messerNetz)}
 
 /* Pflanzen in den Beeten: je 5 × 2 Plätze. inHand ist der gewählte Samen. */
 const saat=new Beet(scene);let inHand=null,werkzeug=null; /* werkzeug: schere, kanne, korb, gabel oder null. Ohne Auswahl tut ein Tipp, was gerade passt. */
@@ -187,7 +198,7 @@ const fig=new T.Group(),teil={};scene.add(fig);
  nimm('rumpf',0,0,0,s=>s.add(rohr(.2,.25,.55,14),jean,0,.8,0).add(rohr(.17,.215,.22,14),hemd,0,1.12,0).add(kugel(.2),haut,0,1.4,0).add(kugel(.21),0x6a3b22,0,1.39,-.05).add(rohr(.4,.42,.04,22),0xe6c069,0,1.52,0).add(rohr(.17,.22,.17,16),0xe6c069,0,1.61,0));
  for(const[n,x]of[['al',-.23],['ar',.23]])nimm(n,x,1.16,0,s=>s.add(rohr(.06,.06,.4,8),hemd,0,-.18,0).add(kugel(.075),haut,0,-.42,0));
  const h=gabelForm();h.rotation.set(0,0,-Math.PI/2);h.position.set(0,-.5,.1);h.visible=false;teil.ar.add(h);teil.gabel=h;
- for(const[k,m,y]of[['kanne',.42,-.72],['schere',.3,-.78],['korb',.36,-.78]]){const s=new Satz();DING[k][1](s);const g=s.bau(new T.Group());g.scale.setScalar(m);g.position.set(0,y,.12);g.rotation.y=-Math.PI/2;g.visible=false;teil.ar.add(g);teil[k]=g}}
+ for(const[k,m,y]of[['kanne',.42,-.72],['schere',.3,-.78],['korb',.36,-.78],['messer',.42,-.8]]){const s=new Satz();DING[k][1](s);const g=s.bau(new T.Group());g.scale.setScalar(m);g.position.set(0,y,.12);g.rotation.y=-Math.PI/2;g.visible=false;teil.ar.add(g);teil[k]=g}}
 fig.position.set(PM,.04,9.6);fig.rotation.y=-2.6;
 
 /* Wegsuche auf einem 25-cm-Raster */
@@ -219,7 +230,7 @@ function licht(){const n=weich(nacht);hell=WAND.reduce((a,i)=>a+klar[i],0)/WAND.
  mix(hemi.color,TAG.himmel,NACHT.himmel,n);mix(hemi.groundColor,TAG.boden,NACHT.boden,n);hemi.intensity=(TAG.h+(NACHT.h-TAG.h)*n)*(.78+.34*hell);
  mix(sonne.color,TAG.sonne,NACHT.sonne,n);gegen.color.copy(hemi.color);gegen.intensity=1.15-.75*n;sonne.intensity=TAG.s+(NACHT.s-TAG.s)*n;
  mix(glasMat.color,TAG.glas,NACHT.glas,n);lampe.intensity=34*n;glut.color.set(0xfff0c0).lerp(c2.set(0xffd27a),n);hof.material.opacity=.55*n;hof.visible=n>.01;fensterMat.a.emissiveIntensity=n;bluetenMat.emissiveIntensity=.45*n;
- for(const s of scheiben){const k=s.platz<0?1:klar[s.platz];mix(c1,TAG.trueb,NACHT.trueb,n);s.m.material.color.copy(c1).lerp(mix(new T.Color(),TAG.glas,NACHT.glas,n),k);s.m.material.opacity=.7-.4*k;s.riss.visible=s.alt||(s.platz>=0&&st.riss[s.platz]&&s.m.position.y<2);s.riss.material.color.set(n>.5?0xbfdfe6:0xffffff)}
+ scheiben.forEach((s,i)=>{const ka=kaputt(i),k=(s.platz<0?1:klar[s.platz])*(ka?.6:1),ziel=ka&&werkzeug==='messer'&&erreichbar(i);mix(c1,TAG.trueb,NACHT.trueb,n);s.m.material.color.copy(c1).lerp(mix(new T.Color(),TAG.glas,NACHT.glas,n),k);s.m.material.opacity=.7-.4*k;if(ziel){s.m.material.color.set(0xffc93c);s.m.material.opacity=.72}s.riss.visible=ka;s.riss.material.color.set(ziel?0x5a3823:n>.5?0xbfdfe6:0xffffff)});
  for(const s of strahlen){mix(s.m.material.color,TAG.strahl,NACHT.strahl,n);s.m.material.opacity=(TAG.st+(NACHT.st-TAG.st)*n)*klar[s.platz];s.m.visible=klar[s.platz]>.01}
  fliegen.forEach(f=>f.visible=n>.05)}
 
@@ -239,16 +250,28 @@ const vor=o=>o.w==='z'?[o.x,.85]:o.w==='x'?[.85,o.z]:[o.x-.2,o.z+1];
 function kappen(i){const o=efeu[i];if(st.efeu[i]!=='gruen')return ziehen(i);st.efeu[i]='gekappt';klang('schnipp');sag('Gekappt. Über Nacht vertrocknet der Efeu und lässt das Glas los.')}
 function ziehen(i){const o=efeu[i],z=st.efeu[i];if(z==='weg')return;
  if(i!==5&&z!=='trocken'&&!st.gewarnt[i]){st.gewarnt[i]=true;klang('knirsch');o.zitter=1;return sag(z==='gekappt'?'Noch sitzt er fest, das Glas knirscht. Bis morgen warten?':'Das Glas knirscht! Der Efeu hält die Scheiben fest. Besser zuerst unten am Stamm kappen.')}
- const riss=i!==5&&z!=='trocken';st.efeu[i]='weg';st.kompost++;o.fall=.0001;wirbel(PLATZ[i],z==='trocken'?[0xa08a3c,0x8a5f33,0xb99a4c]:[0x3f7034,0x568b3a,0x7ba044],1.9);klang('raschel');
+ const riss=i!==5&&z!=='trocken';st.efeu[i]='weg';setTimeout(()=>{pruefeGlas();sichern()},0);st.kompost++;o.fall=.0001;wirbel(PLATZ[i],z==='trocken'?[0xa08a3c,0x8a5f33,0xb99a4c]:[0x3f7034,0x568b3a,0x7ba044],1.9);klang('raschel');
  if(i===5){sag('Unter dem Efeu liegt eine Grabegabel! Tippe darauf, um sie aufzuheben.');return klang('fund')}
- if(riss){st.riss[i]=true;klang('klirr');sag('Licht fällt herein, aber beim Reißen sind Scheiben gesprungen. Sie lassen sich später ersetzen.')}
+ if(riss){st.riss[i]=true;klang('klirr');sag('Licht fällt herein, aber beim Reißen sind Scheiben gesprungen. Mit einem Kittmesser lassen sie sich ersetzen.')}
  else{klang('licht');sag(i===2?'Eine Tür! Dahinter liegt noch ein Flügel des Gewächshauses.':'Der Efeu löst sich sauber, und Licht fällt herein.')}}
 function graben(k){if(st.winde[k]!==0)return;const w=winde[k];w.ziel=0;wirbel({x:w.x,z:w.z},BLATT,2);
  if(st.gabel){st.winde[k]=-1;st.kompost++;klang('erde');sag('Mit der Wurzel ausgehoben. Jetzt ist das Beet frei zum Pflanzen.')}
  else{st.winde[k]=st.tag+2;klang('raschel');sag('Abgerissen, aber die Wurzel steckt noch in der Erde. Dafür bräuchtest du eine Grabegabel.')}}
+/* Giersch: nur mit der Grabegabel, ein Stich nimmt bis zu drei Felder */
+function gierschTipp(i){if(!st.gabel)return sag('Giersch! Die Wurzeln kriechen unter den Platten. Ohne Grabegabel ist da nichts zu machen.');
+ const w=Garten.gierschGraben(st.giersch,i);for(const j of w){giersch[j].ziel=0;wirbel({x:giersch[j].x,z:giersch[j].z},BLATT,1)}st.kompost+=w.length;klang('erde');
+ if(w.includes(Garten.MESSERFELD)&&!st.messer){klang('fund');return sag('Unter dem Giersch liegt ein Kittmesser! Tippe darauf, um es aufzuheben.')}
+ sag(st.giersch.every(z=>z===-1)?'Der letzte Giersch ist weg, und er kommt nicht wieder.':'Ausgegraben. Räume den Fleck ganz, sonst kriecht der Giersch zurück.')}
+/* Scheiben ersetzen mit Kittmesser und Fensterglas aus dem Einkauf */
+function scheibeTipp(i){const g=st.garten;if(!kaputt(i))return;if(!st.messer)return sag('Diese Scheibe ist kaputt. Zum Ersetzen brauchst du ein Kittmesser. Vielleicht liegt eines unter dem Giersch.');
+ if(!g.material.glas)return sag('Dafür fehlt dir Fensterglas. Du bekommst es im Einkauf beim Werkzeug.');
+ if(!--g.material.glas)delete g.material.glas;st.ganz.push(i);klang('licht');const p=scheiben[i].m.getWorldPosition(V(0,0,0));for(let q=0;q<14;q++)flug.push({p:V(p.x+(Math.random()-.5)*.9,p.y+(Math.random()-.5),p.z+(Math.random()-.5)*.9),v:V((Math.random()-.5)*.8,.6,(Math.random()-.5)*.8),a:0,s:.08,t:1,c:0xfff2b0});while(flug.length>70)flug.shift();
+ pruefeGlas();licht();const n=kaputte().length;sag(g.heil?'Die letzte Scheibe sitzt! Unter heilem Glas wird die Ernte schöner und bringt je Stück eine Münze mehr.':`Eingesetzt und verkittet. Noch ${n===1?'eine Scheibe ist':n+' Scheiben sind'} kaputt.`)}
+/* Heil ist das Haus erst, wenn kein Efeu mehr eine Scheibe verdeckt und keine kaputt ist */
+function pruefeGlas(){st.garten.heil=!kaputte().length&&WAND.every(i=>st.efeu[i]==='weg')}
 function schlafen(){if(schlafend)return;schlafend=true;pfad=[];tun=null;const d=$('dunkel');d.textContent='Tag '+(st.tag+1);d.classList.add('an');
- setTimeout(()=>{st.tag++;let t=0,w=0;st.efeu.forEach((z,i)=>{if(z==='gekappt'){st.efeu[i]='trocken';t++}});st.winde.forEach((z,k)=>{if(z>0&&st.tag>=z){st.winde[k]=0;winde[k].ziel=1;w++}});const n=Garten.nacht(st.garten);if(n.erloes)klang('muenze');
-  const m=[n.erloes&&`Deine Ernte hat ${muenzen(n.erloes)} gebracht.`,n.paket&&(n.geschenk?'Vor der Tür liegen zwei Samentütchen, ein Geschenk der Nachbarn.':'An der Doppeltür steht ein Paket.'),n.reif&&(n.reif===1?'Eine Pflanze ist reif.':`${n.reif} Pflanzen sind reif.`)+' Nimm den Erntekorb.',n.welk&&(n.welk===1?'Eine Pflanze hat Durst.':`${n.welk} Pflanzen haben Durst.`),w&&'Die Ackerwinde ist wieder ausgetrieben. Ihre Wurzel muss heraus.',t&&'Der gekappte Efeu ist trocken und lässt sich abziehen.'].filter(Boolean);
+ setTimeout(()=>{st.tag++;let t=0,w=0;st.efeu.forEach((z,i)=>{if(z==='gekappt'){st.efeu[i]='trocken';t++}});st.winde.forEach((z,k)=>{if(z>0&&st.tag>=z){st.winde[k]=0;winde[k].ziel=1;w++}});const gn=Garten.gierschNacht(st.giersch,st.tag,st.messer?-1:Garten.MESSERFELD);gn.forEach(j=>giersch[j].ziel=1);const n=Garten.nacht(st.garten);if(n.erloes)klang('muenze');
+  const m=[n.erloes&&`Deine Ernte hat ${muenzen(n.erloes)} gebracht.`,n.paket&&(n.geschenk?'Vor der Tür liegen zwei Samentütchen, ein Geschenk der Nachbarn.':'An der Doppeltür steht ein Paket.'),n.reif&&(n.reif===1?'Eine Pflanze ist reif.':`${n.reif} Pflanzen sind reif.`)+' Nimm den Erntekorb.',n.welk&&(n.welk===1?'Eine Pflanze hat Durst.':`${n.welk} Pflanzen haben Durst.`),gn.length&&'Der Giersch ist ein Stück zurückgekrochen.',w&&'Die Ackerwinde ist wieder ausgetrieben. Ihre Wurzel muss heraus.',t&&'Der gekappte Efeu ist trocken und lässt sich abziehen.'].filter(Boolean);
   sag(m.slice(0,3).join(' ')||'Ein neuer Morgen im Gewächshaus.');maleBeete();anzeige();sichern();d.classList.remove('an');schlafend=false},1300)}
 /* Ein Tipp aufs Beet: pflanzen, ernten oder gießen, je nachdem, was gerade passt */
 function beetTipp(b,i){const g=st.garten,p=g.beete[b][i],durst=g.beete[b].some(q=>q&&Garten.durstig(q));
@@ -262,21 +285,22 @@ function beetTipp(b,i){const g=st.garten,p=g.beete[b][i],durst=g.beete[b].some(q
  if(!Garten.anzahl(g.samen))return sag('Freie, lockere Erde. Samen bekommst du im Einkauf.');
  sag('Freie, lockere Erde. Wähle einen Samen aus dem Beutel.');shop.beutelAuf()}
 function kisteTipp(){const g=st.garten,n=Garten.verkaufen(g);if(n)klang('erde');sag(n?`Alles in der Kiste. Morgen früh liegen ${muenzen(Garten.kistenwert(g))} bereit.`:Garten.anzahl(g.kiste)?`In der Kiste liegt Ernte für ${muenzen(Garten.kistenwert(g))}. Sie wird über Nacht abgeholt.`:'Die Verkaufskiste. Leg deine Ernte hinein, am nächsten Morgen ist sie bezahlt.')}
-function paketTipp(){const l=Garten.auspacken(st.garten);klang('fund');sag('Ausgepackt: '+l.map(([k,n])=>Garten.WAREN[k]?warenname(k):`${n}× ${warenname(k)}`).join(', ')+'.')}
+function paketTipp(){const l=Garten.auspacken(st.garten);klang('fund');sag('Ausgepackt: '+l.map(([k,n])=>Garten.WAREN[k]&&!Garten.WAREN[k].menge?warenname(k):`${n}× ${warenname(k)}`).join(', ')+'.')}
 const ware=warenbilder(ren);
 const shop=laden({g:()=>st.garten,bild:ware.hol,inHand:()=>inHand,zu(){},
- nimm(k){inHand=k;if(k)werkzeug=null;maleBeete();anzeige();sag(k?`${warenname(k)} in der Hand. Tippe auf einen freien Platz im Beet.`:'Samen weggelegt.')},
+ nimm(k){inHand=k;if(k)werkzeug=null;licht();maleBeete();anzeige();sag(k?`${warenname(k)} in der Hand. Tippe auf einen freien Platz im Beet.`:'Samen weggelegt.')},
  bestellt(k){if(Garten.bestellen(st.garten,k)){klang('muenze');sag('Bestellt! Morgen früh steht das Paket an der Doppeltür.')}anzeige();sichern()}});
 $('shopauf').onclick=()=>{if(!schlafend)shop.auf()};$('beutelauf').onclick=()=>shop.beutelOffen()?shop.beutelZu():shop.beutelAuf();
 /* Oben rechts: Werkzeug in die Hand nehmen, noch ein Tipp legt es weg */
-function greifen(id){const w=WERK.find(q=>q[3]===id);if(!w[2]())return sag(`${w[0]}: noch nicht gefunden. Vielleicht liegt es unter dem Bewuchs.`);
- werkzeug=werkzeug===id?null:id;inHand=null;maleBeete();anzeige();const n=st.garten.beete.flat().filter(p=>p&&Garten.durstig(p)).length;
- sag(!werkzeug?`${w[0]} weggelegt.`:id==='kanne'?(n?`Gießkanne in der Hand. ${n===1?'Eine Pflanze hat':n+' Pflanzen haben'} Durst, sie sind blau markiert. Tippe auf das Beet.`:'Gießkanne in der Hand. Im Moment hat keine Pflanze Durst.'):id==='korb'?(k=>k?`Erntekorb in der Hand. ${k===1?'Eine Pflanze ist':k+' Pflanzen sind'} reif und golden markiert. Tippe auf das Beet.`:Garten.anzahl(st.garten.ernte)?'Im Moment ist nichts mehr reif. Bring die Ernte zur Holzkiste an der Doppeltür.':'Erntekorb in der Hand. Im Moment ist noch nichts reif.')(st.garten.beete.flat().filter(p=>p&&Garten.reif(p)).length):id==='schere'?'Gartenschere in der Hand. Tippe auf Efeu an der Wand, um ihn unten zu kappen.':'Grabegabel in der Hand. Tippe auf ein Beet mit Ackerwinde.')}
+const muenzenlos=n=>!n?'kein Glas':n===1?'eine Glasscheibe':n+' Glasscheiben';
+function greifen(id){const w=WERK.find(q=>q[3]===id);if(!w[2]())return sag(`${w[0]}: noch nicht gefunden. ${id==='messer'?'Vielleicht liegt es unter dem Giersch.':'Unter dem Efeu am Boden glänzt etwas.'}`);
+ werkzeug=werkzeug===id?null:id;inHand=null;maleBeete();licht();anzeige();const n=st.garten.beete.flat().filter(p=>p&&Garten.durstig(p)).length;
+ sag(!werkzeug?`${w[0]} weggelegt.`:id==='kanne'?(n?`Gießkanne in der Hand. ${n===1?'Eine Pflanze hat':n+' Pflanzen haben'} Durst, sie sind blau markiert. Tippe auf das Beet.`:'Gießkanne in der Hand. Im Moment hat keine Pflanze Durst.'):id==='korb'?(k=>k?`Erntekorb in der Hand. ${k===1?'Eine Pflanze ist':k+' Pflanzen sind'} reif und golden markiert. Tippe auf das Beet.`:Garten.anzahl(st.garten.ernte)?'Im Moment ist nichts mehr reif. Bring die Ernte zur Holzkiste an der Doppeltür.':'Erntekorb in der Hand. Im Moment ist noch nichts reif.')(st.garten.beete.flat().filter(p=>p&&Garten.reif(p)).length):id==='schere'?'Gartenschere in der Hand. Tippe auf Efeu an der Wand, um ihn unten zu kappen.':id==='messer'?(k=>k?`Kittmesser in der Hand, ${muenzenlos(st.garten.material.glas)} im Vorrat. ${k===1?'Eine Scheibe ist':k+' Scheiben sind'} kaputt, frei liegende leuchten golden.`:'Kittmesser in der Hand. Alle Scheiben sind heil.')(kaputte().length):'Grabegabel in der Hand. Tippe auf Giersch oder auf ein Beet mit Ackerwinde.')}
 $('tools').onclick=e=>{const b=e.target.closest('button');if(b&&!schlafend)greifen(b.dataset.werk)};
 /* Was die Figur in der Hand hält */
-function zeigTeil(id){const w=typeof id==='string'?id:werkzeug??(st.gabel&&!inHand?'gabel':'');for(const k of['gabel','kanne','schere','korb'])teil[k].visible=k===w}
+function zeigTeil(id){const w=typeof id==='string'?id:werkzeug??(st.gabel&&!inHand?'gabel':'');for(const k of['gabel','kanne','schere','korb','messer'])teil[k].visible=k===w}
 function tropfen(b){st.garten.beete[b].forEach((p,i)=>{if(!p?.nass)return;const[x,z]=platz(b,i);for(let q=0;q<5;q++)flug.push({p:V(x+(Math.random()-.5)*.3,1.1+Math.random()*.7,z+(Math.random()-.5)*.3),v:V(0,-.6,0),a:Math.PI,s:.085,t:1.1,c:0x9fdcf2})});while(flug.length>70)flug.shift()}
-const WERK=[['Gartenschere','<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16 17 3M16 16 7 3"/>',()=>1,'schere'],['Gießkanne','<path d="M6 10h9v10H6zM15 15l6-6M19 7l3 3M8 10c0-6 6-6 6 0"/>',()=>1,'kanne'],['Erntekorb','<path d="M3 11h18l-2 9H5zM7 11q0-7 5-7t5 7M9 14v3M12 14v3M15 14v3"/>',()=>1,'korb'],['Grabegabel','<path d="M12 2v10M9 2h6M6 21v-6q0-3 6-3t6 3v6M10 21v-8M14 21v-8"/>',()=>st.gabel,'gabel'],['Kittmesser','<path d="M9 2h6v8H9zM10 10l-2 10 7-3 -1-7"/>',()=>0,'messer']];
+const WERK=[['Gartenschere','<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16 17 3M16 16 7 3"/>',()=>1,'schere'],['Gießkanne','<path d="M6 10h9v10H6zM15 15l6-6M19 7l3 3M8 10c0-6 6-6 6 0"/>',()=>1,'kanne'],['Erntekorb','<path d="M3 11h18l-2 9H5zM7 11q0-7 5-7t5 7M9 14v3M12 14v3M15 14v3"/>',()=>1,'korb'],['Grabegabel','<path d="M12 2v10M9 2h6M6 21v-6q0-3 6-3t6 3v6M10 21v-8M14 21v-8"/>',()=>st.gabel,'gabel'],['Kittmesser','<path d="M9 2h6v8H9zM10 10l-2 10 7-3 -1-7"/>',()=>st.messer,'messer']];
 function anzeige(){const g=st.garten;$('stand').textContent=`Tag ${st.tag} · ${muenzen(g.geld)} · ${st.kompost} Kompost`;
  if(inHand&&!g.samen[inHand]){inHand=null;maleBeete()}
  $('beutelauf').innerHTML=inHand?`${ware.hol(inHand)}<b>${g.samen[inHand]}×</b>`:`<svg viewBox="0 0 24 24"><path d="M6 8h12l1.500 9q.5 4-4 4h-7q-4.500 0-4-4zM8 8q-2-3 0-5h8q2 2 0 5M12 18v-4M12 14q-3 0-3-3 3 0 3 3"/></svg><b>${Garten.anzahl(g.samen)}</b>`;
@@ -286,7 +310,7 @@ function anzeige(){const g=st.garten;$('stand').textContent=`Tag ${st.tag} · ${
  $('ton').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z${st.ton?'M16 9q2 3 0 6M19 6q4 6 0 12':'M17 9l5 6M22 9l-5 6'}"/></svg>`;$('ton').setAttribute('aria-pressed',st.ton);
  $('schlaf').classList.toggle('ruf',st.efeu.filter(z=>z==='gekappt').length>2||st.efeu.includes('gekappt')&&!WAND.some(i=>st.efeu[i]==='gruen'));document.body.classList.toggle('nacht',st.nacht);
  efeu.forEach((o,i)=>{if(o.schnitt)o.schnitt.visible=st.efeu[i]!=='gruen'&&st.efeu[i]!=='weg'});
- if(st.efeu.every(z=>z==='weg')&&st.winde.every(z=>z===-1)&&!st.fertig){st.fertig=true;setTimeout(()=>sag('Das ganze Gewächshaus ist frei. Sieh dir das Licht an, auch bei Nacht. Und die Tür?'),3200)}}
+ if(st.efeu.every(z=>z==='weg')&&st.winde.every(z=>z===-1)&&st.giersch.every(z=>z===-1)&&!st.fertig){st.fertig=true;setTimeout(()=>sag('Das ganze Gewächshaus ist frei. Sieh dir das Licht an, auch bei Nacht. Und die Tür?'),3200)}}
 
 /* ---------- 8 Eingabe ---------- */
 const ziele=[],unsicht=new T.MeshBasicNodeMaterial({visible:false});
@@ -306,7 +330,15 @@ function beetUnter(gilt,umkreis=1.1){let best=-1,d=1e9;const q=V(0,0,0);
  strahl.ray.at((.38-strahl.ray.origin.y)/strahl.ray.direction.y,q);d=umkreis;BEETE.forEach(([x,z],b)=>{if(!gilt(b))return;const a=Math.hypot(Math.max(0,Math.abs(x-q.x)-1.35),Math.max(0,Math.abs(z-q.z)-.6));if(a<d)d=a,best=b});return best}
 ziel(1.1,.9,.95,9.3,.4,10.25,()=>1,()=>geh(8.5,9.6,kisteTipp,V(9.3,0,10.25)));
 ziel(1.1,.9,1,5.95,.4,10.3,()=>Garten.anzahl(st.garten.paket)>0,()=>geh(6.7,9.6,paketTipp,V(5.95,0,10.3)));
-ziel(1.7,.5,1.1,6,.25,3.6,()=>st.efeu[5]==='weg'&&!st.gabel,()=>geh(5.8,4.5,()=>{st.gabel=true;klang('fund');sag('Grabegabel gefunden! Damit bekommst du die Ackerwinde samt Wurzel aus den Beeten.')},V(6,0,3.6)));
+ziel(1.7,.5,1.1,6,.25,3.6,()=>st.efeu[5]==='weg'&&!st.gabel,()=>geh(5.8,4.5,()=>{st.gabel=true;klang('fund');sag('Grabegabel gefunden! Damit gräbst du Giersch und Ackerwinde samt Wurzel aus.')},V(6,0,3.6)));
+giersch.forEach((o,i)=>ziel(1,.5,1,o.x,.25,o.z,()=>st.giersch[i]===0,()=>geh(o.x,o.z,()=>gierschTipp(i))));
+ziel(1,.5,1,messerNetz.position.x,.25,messerNetz.position.z,()=>st.giersch[Garten.MESSERFELD]===-1&&!st.messer,()=>geh(messerNetz.position.x-.5,messerNetz.position.z+.4,()=>{st.messer=true;klang('fund');sag('Kittmesser gefunden! Mit Fensterglas aus dem Einkauf ersetzt du damit kaputte Scheiben.')},messerNetz.position));
+/* Scheiben: antippbar, sobald sie kaputt und frei sind */
+const scheibeGeh=i=>{const s=scheiben[i],p=s.m.position;s.w==='z'?geh(p.x,.85,()=>scheibeTipp(i),V(p.x,0,0)):geh(.85,p.z,()=>scheibeTipp(i),V(0,0,p.z))};
+scheiben.forEach((s,i)=>{const p=s.m.position,z=s.w==='z';ziel(z?1.15:.12,1.2,z?.12:1.12,p.x,p.y,p.z,()=>kaputt(i)&&erreichbar(i)&&STUECKE[s.w].voll.visible,()=>scheibeGeh(i))});
+/* Mit dem Kittmesser zählt die nächste kaputte Scheibe, mit der Gabel das nächste Gierschfeld */
+function scheibeUnter(){let b=-1,d=.95;const q=V(0,0,0);scheiben.forEach((s,i)=>{if(!kaputt(i)||!erreichbar(i)||!STUECKE[s.w].voll.visible)return;const a=strahl.ray.distanceToPoint(q.copy(s.m.position));if(a<d)d=a,b=i});return b}
+function gierschUnter(){let b=-1,d=1;const q=strahl.ray.at((.15-strahl.ray.origin.y)/strahl.ray.direction.y,V(0,0,0));giersch.forEach((o,i)=>{if(st.giersch[i]!==0)return;const a=Math.hypot(o.x-q.x,o.z-q.z);if(a<d)d=a,b=i});return b}
 ziel(1.2,2.6,.3,5.41,1.3,.1,()=>st.efeu[2]==='weg'&&STUECKE.z.voll.visible,()=>geh(5.41,.8,()=>{st.tuer=true;klang('knirsch');sag('Die Tür klemmt noch. Durch das Glas siehst du Farne, so hoch wie du selbst.')},V(5.41,0,0)));
 ziel(1.1,1.2,1.1,13.1,.6,7,()=>1,()=>geh(12.2,7.3,()=>sag('Eine alte Regentonne, noch ohne Zulauf.'),V(13.1,0,7)));
 ziel(1,1.3,2.1,13.35,.65,4.5,()=>1,()=>geh(12.6,4.5,()=>sag('Der Pflanztisch. Die Töpfe sind leer, aber heil.'),V(13.35,0,4.5)));
@@ -315,12 +347,18 @@ const strahl=new T.Raycaster(),maus=new T.Vector2();
 function tippen(x,y){if(schlafend)return;if(shop.beutelOffen())return shop.beutelZu();const b=ren.domElement.getBoundingClientRect();maus.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);strahl.setFromCamera(maus,cam);
  /* Mit Werkzeug oder Samen in der Hand zählt zuerst, wofür sie gedacht sind */
  const da=ziele.filter(z=>z.da()),zeige=(x,z)=>{ring.position.set(x,.45,z);ring.userData.t=1};
+ if(werkzeug==='messer'){const i=scheibeUnter();if(i>=0)return scheibeGeh(i)}
+ if(werkzeug==='gabel'&&beetUnter(b=>b<WINDE&&st.winde[b]===0,.15)<0){const i=gierschUnter();if(i>=0){const o=giersch[i];zeige(o.x,o.z);return geh(o.x,o.z,()=>gierschTipp(i))}}
  const wofuer=inHand?beetFrei:werkzeug==='kanne'||werkzeug==='korb'?b=>beetFrei(b)&&st.garten.beete[b].some(p=>p):werkzeug==='gabel'?b=>b<WINDE&&st.winde[b]===0:null;
  if(wofuer){const b=beetUnter(wofuer);if(b>=0){zeige(...BEETE[b]);return beetGeh(b)}}
  const wahl=werkzeug==='schere'?da.filter(z=>z.m.userData.efeu):da;
  let t=strahl.intersectObjects(wahl.map(z=>z.m),false)[0]??strahl.intersectObjects(da.map(z=>z.m),false)[0];if(!t)return;
- if(t.object.userData.beet>=0){const b=beetUnter(()=>true,.3);if(b>=0){zeige(...BEETE[b]);return beetGeh(b)}}
-const z=ziele.find(q=>q.m===t.object);ring.position.copy(t.point).setY(Math.max(.07,t.point.y));ring.userData.t=1;ring.position.y=.08;z.f?z.f():geh(t.point.x,t.point.z)}
+ if(t.object.userData.beet>=0){const b=beetUnter(()=>true,.3);if(b>=0){zeige(...BEETE[b]);return beetGeh(b)}
+  /* Der Strahl streift nur den Raum über dem Beet: gemeint ist, was dahinter liegt */
+  const rest=da.filter(z=>!(z.m.userData.beet>=0)),h=strahl.intersectObjects(rest.map(z=>z.m),false)[0];
+  if(h&&!rest.find(q=>q.m===h.object).f){const n=beetUnter(()=>true,.7);if(n>=0){zeige(...BEETE[n]);return beetGeh(n)}}
+  if(h)t=h}
+ const z=ziele.find(q=>q.m===t.object);ring.position.copy(t.point).setY(Math.max(.07,t.point.y));ring.userData.t=1;ring.position.y=.08;z.f?z.f():geh(t.point.x,t.point.z)}
 const ring=new T.Mesh(new T.RingGeometry(.2,.27,28).rotateX(-Math.PI/2),new T.MeshBasicNodeMaterial({color:0xffffff,transparent:true,depthWrite:false}));ring.userData.t=0;scene.add(ring);
 let winkel=0,schwung=0,zoom=innerHeight<480?2.1:1.55;const finger=new Map();let start=null,abstand=0;
 const el=ren.domElement;
@@ -336,7 +374,7 @@ $('licht').onclick=()=>{st.nacht=!st.nacht;anzeige();sichern()};$('schlaf').oncl
 let sicher=0;$('neu').onclick=()=>{if(performance.now()-sicher<4000){st={...frisch(),ton:st.ton};sichern();location.reload()}else{sicher=performance.now();sag('Wirklich neu anfangen? Dann tippe noch einmal auf den Pfeil.')}};
 
 /* ---------- 9 Schleife ---------- */
-winde.forEach((w,k)=>{w.s=w.ziel=st.winde[k]===0?1:0});
+winde.forEach((w,k)=>{w.s=w.ziel=st.winde[k]===0?1:0});giersch.forEach((w,k)=>{w.s=w.ziel=st.giersch[k]===0?1:0});
 efeu.forEach((o,i)=>{o.welk=st.efeu[i]==='trocken'?1:0});
 /* Leistungsschutz: ruckelt es, erst Schatten seltener rechnen, dann Auflösung senken */
 let bilder=0,zeit=0,stufe=0;const dichte0=ren.getPixelRatio();
@@ -363,15 +401,15 @@ function bild(t){schonen(t-vorher);if(stufe&&++takt%4===0)ren.shadowMap.needsUpd
    if(o.stamm)o.stamm.scale.y=Math.max(.01,1-s);if(q===1){o.pf.removeFromParent();o.pf.dispose();if(o.stamm){o.stamm.removeFromParent();o.schnitt.removeFromParent();o.schnitt.visible=false}o.pf=null}}});
  let neuLicht=false;PLATZ.forEach((_,i)=>{if(st.efeu[i]==='weg'&&klar[i]<1){klar[i]=Math.min(1,klar[i]+dt/1.6);neuLicht=true}});
  const nz=st.nacht?1:0;if(nacht!==nz){nacht+=Math.sign(nz-nacht)*Math.min(Math.abs(nz-nacht),dt/(ruhig?.01:1.2));neuLicht=true}if(neuLicht)licht();
- winde.forEach(o=>{o.s+=(o.ziel-o.s)*Math.min(1,dt*5);const s=Math.max(.001,o.s);o.g.visible=s>.02;o.g.scale.set(1,s,1)});
- gabel.visible=!st.gabel;glanz.visible=!st.gabel;glanz.material.opacity=ruhig?.6:.25+.6*Math.max(0,Math.sin(t*.0032))**3;
+ [...winde,...giersch].forEach(o=>{o.s+=(o.ziel-o.s)*Math.min(1,dt*5);const s=Math.max(.001,o.s);o.g.visible=s>.02;o.g.scale.set(1,s,1)});
+ gabel.visible=!st.gabel;const frei9=st.giersch[Garten.MESSERFELD]===-1&&!st.messer;messerNetz.visible=frei9;glanz.visible=!st.gabel||frei9;st.gabel?glanz.position.set(messerNetz.position.x,.5,messerNetz.position.z):glanz.position.set(6.3,.55,3.4);glanz.material.opacity=ruhig?.6:.25+.6*Math.max(0,Math.sin(t*.0032))**3;
  if(flug.length||flugNetz.userData.an){for(let i=0;i<70;i++){const o=flug[i];if(o){o.t+=dt;o.v.y-=dt*3;o.v.multiplyScalar(1-dt*1.3);o.p.addScaledVector(o.v,dt);o.a+=dt*4;if(o.p.y<.1){o.p.y=.1;o.v.set(0,0,0);o.a-=dt*4}flugNetz.setMatrixAt(i,M.compose(o.p,dreh(o.a,o.a*.7,0),V(1,1,1).multiplyScalar(o.s*weich((2.6-o.t)*2)+.0001)));flugNetz.setColorAt(i,c1.set(o.c))}else flugNetz.setMatrixAt(i,M.makeScale(0,0,0))}
   for(let i=flug.length;i--;)if(flug[i].t>2.6)flug.splice(i,1);flugNetz.userData.an=flug.length>0;flugNetz.instanceMatrix.needsUpdate=true;flugNetz.instanceColor.needsUpdate=true}
  if(nacht>.05)fliegen.forEach((f,i)=>{const b=f.userData.b,q=ruhig?0:t;f.position.set(b[0]+Math.sin(q/1700+i)*.5,b[1]+Math.sin(q/1100+i*2)*.3,b[2]+Math.cos(q/1900+i)*.5);f.material.opacity=nacht*(.45+.55*Math.sin(q/500+i*1.7)**2)});
  if(ring.userData.t>0){ring.userData.t-=dt*1.8;const q=Math.max(0,ring.userData.t);ring.material.opacity=q*.9;ring.scale.setScalar(1.7-q*.7)}ring.visible=ring.userData.t>0;
  if(ware.offen())ware.arbeite();
  ren.render(scene,cam)}
-licht();maleBeete();anzeige();$('knoepfe').hidden=$('links').hidden=false;
+pruefeGlas();licht();maleBeete();anzeige();$('knoepfe').hidden=$('links').hidden=false;
 sag(st.tag>1||st.kompost?'Willkommen zurück im Gewächshaus.':'Alles zugewachsen. Unter dem Efeu am Boden glänzt etwas. Tippe darauf.');
 window.spiel={st:()=>st,platz,saat,ziele,cam,ren,fig};
 ren.setAnimationLoop(bild);

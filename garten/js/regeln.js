@@ -3,14 +3,15 @@
 import {ARTEN} from './sorten.js';
 export const PLAETZE=10,BEETZAHL=6;
 export const art=k=>ARTEN[k.slice(0,2)];
-export const neuerGarten=()=>({geld:40,samen:{ra010:4,ba010:2,to010:1,sl010:1,ri111:1,da411:1},ernte:{},kiste:{},bestellt:{},paket:{},besitz:{},gegossen:0,beete:Array.from({length:BEETZAHL},()=>Array(PLAETZE).fill(null))});
+export const neuerGarten=()=>({geld:40,samen:{ra010:4,ba010:2,to010:1,sl010:1,ri111:1,da411:1},ernte:{},kiste:{},bestellt:{},paket:{},besitz:{},material:{},heil:false,gegossen:0,beete:Array.from({length:BEETZAHL},()=>Array(PLAETZE).fill(null))});
 const plus=(o,k,n=1)=>{o[k]=(o[k]||0)+n;if(o[k]<=0)delete o[k]};
 export const anzahl=o=>Object.values(o).reduce((a,b)=>a+b,0);
 
-/* Waren außer Saatgut. bald: noch nicht lieferbar, der Text nennt den Grund. einmal: nur einmal kaufen */
+/* Waren außer Saatgut. bald: noch nicht lieferbar, der Text nennt den Grund. einmal: nur einmal kaufen. menge: Verbrauchsware, landet im Material */
 export const WAREN={
  kanne:{rubrik:1,name:'Große Gießkanne',preis:30,text:'Gießt ein ganzes Beet auf einmal statt sechs Pflanzen.',einmal:true},
  schere:{rubrik:1,name:'Gute Gartenschere',preis:45,text:'Kappt zwei Efeustämme auf einem Weg.',bald:'Bald im Sortiment'},
+ glas:{rubrik:1,name:'Fensterglas mit Kitt',preis:8,text:'Ersetzt eine kaputte Scheibe. Dazu brauchst du das Kittmesser.',menge:true},
  topf:{rubrik:2,name:'Tontopf',preis:5,text:'Für eine Pflanze, überall aufzustellen.',bald:'Kommt mit der Bauansicht'},
  kuebel:{rubrik:2,name:'Holzkübel',preis:18,text:'Für hohe Pflanzen wie Sonnenblumen.',bald:'Kommt mit der Bauansicht'},
  ampel:{rubrik:2,name:'Hängeampel',preis:22,text:'Hängt am Dachbalken.',bald:'Kommt mit der Bauansicht'},
@@ -37,9 +38,9 @@ export function ernten(g,b,i){const q=g.beete[b][i];if(!q||!reif(q))return 0;let
 /* Mit dem Erntekorb: alles Reife im Beet, egal welche Art */
 export function ernteBeet(g,b){let n=0;for(let i=0;i<PLAETZE;i++)n+=ernten(g,b,i);return n}
 export function verkaufen(g){const n=anzahl(g.ernte);for(const k in g.ernte)plus(g.kiste,k,g.ernte[k]);g.ernte={};return n}
-export const kistenwert=g=>Object.entries(g.kiste).reduce((s,[k,n])=>s+art(k).erloes*n,0);
+export const kistenwert=g=>Object.entries(g.kiste).reduce((s,[k,n])=>s+(art(k).erloes+(g.heil?1:0))*n,0);
 export function bestellen(g,korb){const s=summe(korb);if(!s||s>g.geld||Object.keys(korb).some(k=>WAREN[k]?.bald))return false;g.geld-=s;for(const k in korb)plus(g.bestellt,k,korb[k]);return true}
-export function auspacken(g){const l=Object.entries(g.paket);for(const[k,n]of l)WAREN[k]?g.besitz[k]=true:plus(g.samen,k,n);g.paket={};return l}
+export function auspacken(g){const l=Object.entries(g.paket);for(const[k,n]of l)WAREN[k]?.menge?plus(g.material,k,n):WAREN[k]?g.besitz[k]=true:plus(g.samen,k,n);g.paket={};return l}
 /* Über Nacht: Gegossenes wächst, Trockenes welkt, die Kiste wird bezahlt, das Paket kommt */
 export function nacht(g){const r={erloes:kistenwert(g),paket:anzahl(g.bestellt)>0,welk:0,reif:0,geschenk:false};
  for(const b of g.beete)for(const p of b){if(!p||reif(p))continue;if(p.nass){p.tage++;if(reif(p))r.reif++}else{p.welk=true;r.welk++}p.nass=false}
@@ -47,3 +48,14 @@ export function nacht(g){const r={erloes:kistenwert(g),paket:anzahl(g.bestellt)>
  /* Niemand bleibt stecken: ohne Geld, Samen, Pflanzen und Ernte liegen zwei Tütchen vor der Tür */
  if(g.geld<3&&!anzahl(g.samen)&&!anzahl(g.ernte)&&!anzahl(g.paket)&&g.beete.every(b=>b.every(p=>!p))){plus(g.paket,'ra010',2);r.geschenk=r.paket=true}
  return r}
+
+/* Giersch wächst auf Bodenfeldern [x,z] in drei Flecken. Zustand je Feld: 0 bewachsen, -1 frei.
+   Reihenfolge nie ändern, nur hinten ergänzen. Unter MESSERFELD liegt das Kittmesser. */
+export const GIERSCH=[[0,7],[1,7],[2,7],[3,7],[4,7],[4,6],[7,1],[8,1],[7,2],[8,2],[8,3],[9,7],[10,7],[11,7]],MESSERFELD=9;
+const FLECK=[0,0,0,0,0,0,1,1,1,1,1,2,2,2],abstand=(i,j)=>Math.hypot(GIERSCH[i][0]-GIERSCH[j][0],GIERSCH[i][1]-GIERSCH[j][1]);
+/* Ein Stich mit der Grabegabel: das angetippte Feld und bis zu zwei nahe im selben Fleck */
+export function gierschGraben(l,i){const w=l.map((z,j)=>z===0&&FLECK[j]===FLECK[i]&&abstand(i,j)<2.3?j:-1).filter(j=>j>=0).sort((a,b)=>abstand(i,a)-abstand(i,b)).slice(0,3);for(const j of w)l[j]=-1;return w}
+/* Jeden zweiten Morgen erobert jeder Fleck ein freies Nachbarfeld zurück. Ein ganz geräumter Fleck bleibt weg. */
+export function gierschNacht(l,tag,gesperrt=-1){if(tag%2)return[];const neu=[];
+ for(const f of[0,1,2]){const j=l.findIndex((z,j)=>z===-1&&FLECK[j]===f&&j!==gesperrt&&l.some((y,i)=>y===0&&FLECK[i]===f&&abstand(i,j)===1));if(j>=0)neu.push(j)}
+ for(const j of neu)l[j]=0;return neu}

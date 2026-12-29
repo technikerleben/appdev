@@ -61,3 +61,25 @@ test('der Erntekorb nimmt alles Reife im Beet, Unreifes bleibt', async () => {
   assert.equal(g.beete[2][0], null); assert.equal(g.beete[2][2].ernten, 1); assert.equal(g.beete[2][3].tage, 1);
   assert.equal(R.ernteBeet(g, 2), 0);
 });
+
+test('Giersch: ein Stich nimmt höchstens drei Felder im selben Fleck', async () => {
+  const R = await laden(), l = R.GIERSCH.map(() => 0);
+  const w = R.gierschGraben(l, 0); assert.equal(w[0], 0); assert.ok(w.length <= 3);
+  assert.deepEqual(l.slice(6), R.GIERSCH.slice(6).map(() => 0));
+});
+
+test('Giersch kehrt nur auf Nachbarfelder zurück, ein geräumter Fleck bleibt frei', async () => {
+  const R = await laden(), l = R.GIERSCH.map(() => 0);
+  l[0] = -1; assert.deepEqual(R.gierschNacht(l, 3), []); assert.deepEqual(R.gierschNacht(l, 4), [0]); assert.equal(l[0], 0);
+  for (let i = 0; i < 6; i++) l[i] = -1;
+  for (let t = 2; t < 40; t++) R.gierschNacht(l, t);
+  assert.ok(l.slice(0, 6).every(z => z === -1)); assert.equal(l.length, R.GIERSCH.length);
+  l[R.MESSERFELD] = -1; assert.deepEqual(R.gierschNacht(l, 4, R.MESSERFELD), []);
+});
+
+test('Fensterglas wird gezählt, heiles Glas bringt je Stück eine Münze mehr', async () => {
+  const R = await laden(), g = R.neuerGarten();
+  assert.ok(R.bestellen(g, { glas: 3 })); assert.equal(g.geld, 16); R.nacht(g); R.auspacken(g);
+  assert.equal(g.material.glas, 3); assert.equal(g.besitz.glas, undefined);
+  g.kiste = { ra010: 2 }; const vorher = R.kistenwert(g); g.heil = true; assert.equal(R.kistenwert(g), vorher + 2);
+});

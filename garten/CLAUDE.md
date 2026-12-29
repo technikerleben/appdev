@@ -10,7 +10,9 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Rückmeldung von Christoph (29.12.):** Bauschritt 1 sieht gut aus und läuft flüssig, das Gewächshaus sollte größer sein. Umgesetzt nach zwei Referenzbildern.
 - **Rückmeldung vom Handy (29.12.):** Shop sieht gut aus, Warenbilder erscheinen, läuft flüssig mit vollen Beeten. Gießen ging nicht, weil die Werkzeugsymbole keine Knöpfe waren. Behoben.
 - **Nicht geprüft:** echtes iPad.
-- **Als Nächstes:** Rückmeldung zum Gärtnern abwarten, dann Rest von Bauschritt 2 (Giersch, Kittmesser, Scheibentausch).
+- **Bauschritt 2 fertig (29.12.):** drei Gierschflecken (14 Felder), Kittmesser unter dem mittleren Fleck, 6 alte kaputte Scheiben plus alle, die beim Abreißen von grünem Efeu springen. Fensterglas gibt es im Einkauf. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760), auch mit altem Spielstand. Noch nicht auf einem echten Gerät geprüft.
+- **Behoben (29.12.):** Die hohe Trefferfläche der Beete verdeckte Ziele dahinter. Streift der Tipp nur den Raum über einem Beet, zählt jetzt, was dahinter liegt.
+- **Als Nächstes:** Rückmeldung zu Bauschritt 2 und 3 abwarten, dann Bauschritt 4 (mehrere Spielstände mit Leitidee, Export).
 
 ## Das Spiel
 
@@ -71,7 +73,7 @@ Ziel: ganzer Ordner unter 3 MB, erstes Laden unter 600 KB. `tests/garten.test.js
 | Schritt | Ergebnis | Stand |
 | --- | --- | --- |
 | 1 | Eine zugewachsene Ecke: laufen, Efeu, Grabegabel, Licht | Fertig, positiv bewertet |
-| 2 | Ganzer Raum mit Giersch, Kittmesser und Scheibentausch | Raum fertig, Giersch, Kittmesser und Scheiben offen |
+| 2 | Ganzer Raum mit Giersch, Kittmesser und Scheibentausch | Fertig, wartet auf Rückmeldung |
 | 3 | Pflanzen, gießen, ernten, verkaufen, Saatgut im Versandhandel bestellen | Spielbar, wartet auf Rückmeldung |
 | 4 | Fünf Spielstände mit Name und Leitidee, Sichern als Datei | Offen |
 | 5 | Bauansicht mit 10 Deko-Teilen, Rückgängig über 20 Schritte | Offen |
@@ -97,11 +99,15 @@ Version 1 ist gelungen, wenn drei Spielstände nach einer Stunde sichtbar versch
 | --- | --- | --- |
 | Efeu | Hält Scheiben fest. Grün abgerissen springt das Glas, vorher warnt ein Knirschen | Unten kappen, eine Nacht trocknen lassen, abziehen |
 | Ackerwinde | Kommt nach dem Abreißen in 2 Tagen wieder | Mit der Grabegabel ausheben |
-| Giersch | Wächst alle 2 Tage auf ein freies Nachbarfeld, nie über seine Anfangsfläche hinaus | Ausgraben oder Wurzelsperre |
+| Giersch | Drei Flecken. Jeder erobert alle 2 Tage ein freies Nachbarfeld zurück, nie über seine Anfangsfläche hinaus. Ganz geräumt bleibt er weg | Grabegabel: ein Stich nimmt bis zu 3 Felder, je Feld 1 Kompost |
 
 Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. Wilde Ecken dürfen bleiben.
 
 **Werkzeuge:** Gartenschere und Gießkanne von Anfang an. Die Grabegabel liegt unter Efeu, das Kittmesser unter Giersch. Jedes Werkzeug liegt unter Bewuchs, den man schon entfernen kann.
+
+**Scheiben:** Mit dem Kittmesser in der Hand leuchten kaputte, frei liegende Scheiben golden. Ein Tipp setzt eine Scheibe aus dem Vorrat ein (`garten.material.glas`). `st.ganz` merkt sich die Nummern in `scheiben`, deshalb deren Reihenfolge nie ändern. Kaputte Scheiben sind trüber. Ist alles frei und heil (`garten.heil`), bringt jede verkaufte Ernte 1 Münze mehr. Die Zahl ist eine erste Setzung.
+
+**Wurzelsperre gestrichen (29.12.):** überflüssig, weil ein ganz geräumter Fleck wegbleibt.
 
 **Gärtnern**
 
@@ -129,7 +135,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Ein Test prüft das. Farbe, Größe und Form ändern den Preis noch nicht.
 
-**Kosten:** Scheibe mit Kitt 8, Beetfeld 5, Wurzelsperre 2, Regentonne 60, Tropfschlauch für 6 Felder 90, Deko 5–30. Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
+**Kosten:** Scheibe mit Kitt 8, Beetfeld 5, Regentonne 60, Tropfschlauch für 6 Felder 90, Deko 5–30. Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
 
 **Startsaatgut, bis es Leitideen gibt:** 4 Radieschen, 2 Basilikum, je 1 Tomate, Schnittlauch, Ringelblume und Dahlie.
 
