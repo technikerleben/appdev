@@ -4,13 +4,12 @@ Diese Datei ist der gemeinsame Arbeitsplan für `appdev/letzter-orbit`. Lies vor
 
 ## Übergabe · 29.12.2026 · Codex
 
-**Phase 3 von 8 abgeschlossen.** Das [Drehbuch „Ein Flug reicht“](dramaturgie.md) baut auf der [Bestandsaufnahme](bestandsaufnahme.md) und dem [Rätselentwurf](raetsellogik.md) auf. Ausgangspunkt war `main` bei `01b05cd`. Spiel, Medien und Spielstände blieben unverändert. Der Wracksteg-Branch bleibt separat.
+**Phase 4 von 8 abgeschlossen.** Der [Bild- und Tonplan](bild-und-ton.md) ordnet allen 51 Szenen des [Drehbuchs](dramaturgie.md) vorhandene Quellen, neue Ansichten, Bewegungen und Ton zu. Grundlage sind [Bestand](bestandsaufnahme.md) und [Rätselwege](raetsellogik.md). Projektstand auf `main` zu Beginn von Phase 4 war `5bf7a43`. Beide Studien liegen getrennt vom Spiel in `planung/`. Der Wracksteg-Branch bleibt separat.
 
-- **Dialoge** – 51 Szenen vom Absturz bis zum Fangrahmen. Fünf Fassungen des ersten Technikgesprächs berücksichtigen, was der Sanitäter schon gesehen hat. Der Durchgang mit `floskelfrei` kürzt Erklärungen und erhält Ennas „Gut“, Jonas Rückfragen und den Beamer aus dem Grundkurs.
-- **Regieentscheidungen im Entwurf** – Enna bemerkt die Berührung am kleinen Zeh. Im Aufstieg beobachtet Jona bei Weg A die Striche im Heckspiegel, Enna bei Weg B den Druck. Die Außenkamera bleibt frei wählbar. Das Sternenpaar aus dem Peilglas hilft beim Anflug. Die zwei Riegel der Luke lassen sich einzeln ablesen.
-- **Geprüft** – Die [Leseprobe](planung/phase-3-leseprobe.cjs) prüft 2.000 Szenenfolgen aus fünf Wissensständen, zwei Reparaturen, fünf Kameravarianten, zwei Zugängen, fünf Kursständen und je zwei Reihenfolgen für Gespräche und Abschlusskontrollen. Alle 51 Szenen sind vertreten. Die 28 [Hinweispaare](dramaturgie.md#ari-auf-nachfrage) verweisen auf vorhandene Szenen. Zwei Beispielfolgen stehen im [Leseschlüssel](dramaturgie.md#eine-folge-am-stück-lesen). Die Prüfung erfasst die Reihenfolge und ausgewählte Textbedingungen. Sie simuliert weder freie Unterbrechungen noch das Spiel.
-- **Weiter gültig** – Das [Prüfmodell](planung/phase-2-pruefen.cjs) lief erneut durch. [Ergebnisse und Grenzen](raetsellogik.md#prüfergebnisse) gelten weiter. Vor der Umsetzung die Rückwegreserve bis 03, die Luftkosten von 64 % direkt oder 76 % mit Ventil bei 12 % Ventilkosten, die drei Bergungsteile und die Ablösung der alten Mast-, Verteiler- und Tankaufgabe klären.
-- **Nächster Schritt** – Phase 4 mit den [Bildaufgaben je Szene](dramaturgie.md#offene-bildaufgaben-für-phase-4) beginnen. Erst vorhandene Ansichten und Tonquellen zuordnen. Dann festhalten, wo ein Ausschnitt oder eine bewegliche Ebene reicht und welche Motive neu entstehen müssen. Beim Tor, der Untersuchung und beiden Warnzeichen zuerst die Lesbarkeit auf dem Smartphone prüfen.
+- **Schwerpunkt Verladung** – [Beide Wege abspielen](planung/verladung.html). Die Seitenansicht hält Enna und beide Helfer im Bild. Beim Lift bleibt der Handkontakt bis nach der Antwort des Sanitäters bestehen. Auf den Schienen geht Jona am Fußende voraus. Die Rollen erreichen die Anschläge nacheinander. Die anschließende Verriegelung und Druckprobe in R07 sind Aufgaben für die Spielenden.
+- **Geprüft** – In Chromium mit simulierter Touchbedienung beide Animationen und die zwölf Zustände der [Sichtprobe](planung/nahproben.html) bei 320 × 568, 390 × 844, 568 × 320 und 844 × 390 aufgerufen. Den Ausschnitt und die Handposition am kleinen Zeh korrigiert. [Messwerte und Grenzen](bild-und-ton.md#sichtprobe-und-grenzen). Die Leseprobe für 2.000 Szenenfolgen und der Abgleich der 51 Szenen mit 46 Projektverweisen bestanden. Nur den Pfad von `art/intro.mp4` im Git-Baum geprüft. Die Tests für Spielablauf, drei vollständige Kampagnen, Introsteuerung und beide Tonprüfungen liefen durch. Sie betreffen die bisherige Spielfassung.
+- **Nächster Schritt** – Phase 5 mit dem Transport von R06 bis R07 beginnen. Gemeinsame Totale der gebrochenen Rampe, sichtbare Laufstege, echte Ladebucht und das Schließen der Klammer ausarbeiten. Vorschau und Bestätigung trennen. Beide Wege bis zur Nachprobe umsetzen. Abbruch vor dem Hub, Neuladen danach, reduzierte Bewegung und Rückkehr zur Fähre prüfen. Den alten Spielstand ohne Teilewahl separat berücksichtigen.
+- **Weiter offen** – Die räumliche Verbindung der beiden Zugänge ist ein Vorschlag. Vor der Überarbeitung des Hinwegs die Rückwegreserve bis 03, 64 % direkt oder 76 % mit 12 % Ventilkosten, die drei Bergungsteile und die Ablösung der alten Mast-, Verteiler- und Tankaufgabe klären. Siehe [Prüfergebnisse](raetsellogik.md#prüfergebnisse).
 - **Später im Spiel prüfen** – Speichern und Wiederaufnahme mitten im Gespräch, beide Tippmodi, Originalintro, Sprachausgabe, echte Geräte und Erstspiel ohne Lösungswissen. Siehe [manuelle Prüfliste](review.md#noch-manuell-zu-prüfen).
 
 ## Gesamtplan für Kepler 03
@@ -20,8 +19,8 @@ Diese Datei ist der gemeinsame Arbeitsplan für `appdev/letzter-orbit`. Lies vor
 | 1. Bestandsaufnahme | Spielbare Inhalte, Medien, Technik, Prüfstand und Entwürfe voneinander abgrenzen | Abgeschlossen |
 | 2. Rätsellogik und Abhängigkeiten | Pflichtwege, Alternativen, Ressourcen, Rückwege und Sackgassen prüfen | Abgeschlossen |
 | 3. Dramaturgie und Dialoge | Figurenwissen, Hinweise, Entscheidungen und Schluss auf den gewählten Rätselweg abstimmen | Abgeschlossen |
-| 4. Grafiken und Animationen | Bestehende und fehlende Ansichten, Zustandsbilder, Bewegung und Ton je Szene zuordnen | Als Nächstes |
-| 5. Technische Umsetzung | Abgestimmte Änderungen in spielbaren Abschnitten umsetzen, Spielstände berücksichtigen | Offen |
+| 4. Grafiken und Animationen | Bestehende und fehlende Ansichten, Zustandsbilder, Bewegung und Ton je Szene zuordnen | Abgeschlossen |
+| 5. Technische Umsetzung | Abgestimmte Änderungen in spielbaren Abschnitten umsetzen, Spielstände berücksichtigen | Als Nächstes |
 | 6. Spielbarkeit testen | Alternative Reihenfolgen, Geräte, Speichern und Erstspiel ohne Lösungswissen prüfen | Offen |
 | 7. Kritisches Review | Befunde nach Auswirkung und Belegen ordnen | Offen |
 | 8. Überarbeiten und veröffentlichen | Befunde bearbeiten, erneut testen und Veröffentlichung nach Auftrag durchführen | Offen |
@@ -51,6 +50,7 @@ Alle Befehle im Ordner `letzter-orbit` ausführen.
 | --- | --- |
 | Rätselentwurf, unabhängig vom Spiel | `node planung/phase-2-pruefen.cjs` |
 | Drehbuch, unabhängig vom Spiel | `node planung/phase-3-leseprobe.cjs` |
+| Szenenplan und Dateien im vollständigen Checkout | `node planung/phase-4-pruefen.cjs` |
 | Spielablauf und Speichern | `node tests/spiel.cjs` und `node tests/durchlauf.cjs` |
 | Rätselwege und Inventar in Kapitel III | `node kapitel-3/pruefen.cjs` |
 | Übergang zu Kapitel IV und Heimreise | `node kapitel-4/pruefen.cjs` |

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kepler 03 · Sichtprobe</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0e1e;color:#ffeeda;font:16px/1.35 system-ui}
+main{width:min(100%,760px);margin:auto;padding:8px}nav{display:flex;gap:6px;flex-wrap:wrap}
+button{color:inherit;background:#262943;border:1px solid #59637e;min-height:44px;padding:6px 12px;border-radius:6px;font:inherit;flex:auto}
+button[aria-pressed=true]{color:#10202a;background:#95f5e1}
+canvas{display:block;width:100%;margin:12px auto;background:#111426;border-radius:10px}
+p{min-height:3em;margin:8px 0}
+a{display:inline-block;color:#95f5e1;margin-top:12px}
+@media (orientation:landscape) and (max-height:520px){canvas{width:min(100%,calc((100dvh - 169px)*2.1));margin:4px auto}p{min-height:1.5em;margin:4px 0}main{padding:3px}a{margin-top:0}}
+</style>
+<main>
+<nav aria-label="Detail"><button>D02 · Tor</button><button>R01 · Zehen</button><button>A03 · Striche</button><button>B03 · Druck</button></nav>
+<canvas width="1008" height="480" aria-label="Zustandsvergleich"></canvas>
+<p aria-live="polite">Bilder werden geladen …</p>
+<nav aria-label="Zeitpunkt"><button>Vorher</button><button>Veränderung</button><button>Danach</button></nav>
+<a href="verladung.html">Zur Verladung</a>
+</main>
+<script src="nahproben.js"></script>
+</html>
