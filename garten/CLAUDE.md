@@ -5,10 +5,11 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 ## Stand · 29.12.2026
 
 - **Spielbar:** das ganze Gewächshaus freilegen (`/garten/`): 9 Efeuwände, Bodenefeu, 4 Beete mit Ackerwinde, 2 freie Beete. Dazu Grabegabel, Tür zum nächsten Flügel, Tag und Nacht, automatisches Speichern.
-- **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop Grünpost. 12 Arten mit 366 Sorten, davon 24 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
+- **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop „Einkauf“. 12 Arten mit 366 Sorten, davon 24 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
 - **Geprüft:** Spielablauf, Neuladen, Tag und Nacht, Quer- und Hochformat in Chromium mit WebGL2-Rückfall und den Sicherheitsregeln aus `vercel.json`. Regeln und Saatgutdaten mit `npm test` (`tests/garten*.test.js`).
 - **Rückmeldung von Christoph (29.12.):** Bauschritt 1 sieht gut aus und läuft flüssig, das Gewächshaus sollte größer sein. Umgesetzt nach zwei Referenzbildern.
-- **Nicht geprüft:** ob auch das größere Haus auf iPad und Smartphone flüssig läuft (rund 350.000 Dreiecke, mit voll bepflanzten Beeten 470.000), und ob die gemalten Warenbilder dort erscheinen.
+- **Rückmeldung vom Handy (29.12.):** Shop sieht gut aus, Warenbilder erscheinen, läuft flüssig mit vollen Beeten. Gießen ging nicht, weil die Werkzeugsymbole keine Knöpfe waren. Behoben.
+- **Nicht geprüft:** echtes iPad.
 - **Als Nächstes:** Rückmeldung zum Gärtnern abwarten, dann Rest von Bauschritt 2 (Giersch, Kittmesser, Scheibentausch).
 
 ## Das Spiel
@@ -104,7 +105,9 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 **Gärtnern**
 
-- Ein Tipp aufs Beet tut, was gerade passt: pflanzen (Samen in der Hand), reife Pflanzen derselben Art ernten oder gießen.
+- **Werkzeuge oben rechts sind Knöpfe:** antippen nimmt sie in die Hand, noch einmal legt sie weg. Mit der Gießkanne wird immer gegossen, durstige Pflanzen sind blau markiert. Mit der Schere genügt ein Tipp irgendwo auf den Efeu. Samen und Werkzeug schließen sich aus.
+- **Grund:** Auf dem Handy liegen die Pflanzplätze nur rund 10 Pixel auseinander. Alles Wichtige muss deshalb auch ohne genaues Zielen gehen. Mit Kanne, Samen oder Gabel in der Hand zählt nur das gemeinte Beet (`beetUnter`), auch wenn Tisch oder Ranken davor liegen. Auf flachen Bildschirmen rückt das Bild nach oben, damit die Knopfleiste kein Beet verdeckt.
+- Ohne Werkzeug in der Hand tut ein Tipp aufs Beet, was gerade passt: pflanzen (Samen in der Hand), reife Pflanzen derselben Art ernten oder gießen.
 - Nur gegossene Pflanzen wachsen über Nacht. Trockene welken, sterben aber nie. Reife Pflanzen brauchen kein Wasser und bleiben stehen, bis man sie erntet. Blumen dürfen also einfach blühen.
 - Die kleine Kanne reicht je Tipp für 6 Pflanzen, die große für das ganze Beet.
 - Die Ernte kommt in die Kiste an der Doppeltür. Am nächsten Morgen ist sie bezahlt.
@@ -138,7 +141,7 @@ Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine L
 
 Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look des Spiels passt. **Was man heute bestellt, kommt am nächsten Tag als Paket an.**
 
-- **Aufmachung, entschieden am 29.12.2026:** „Grünpost“, ein Onlineshop auf einem alten Tablet mit Suche, Rubriken, Karten und Warenkorb. Verworfen: Gartenkatalog und Samenschrank.
+- **Aufmachung, entschieden am 29.12.2026:** Onlineshop auf einem alten Tablet mit Suche, Rubriken, Karten und Warenkorb. Er heißt im Spiel **„Einkauf“** (Entwurfsname war „Grünpost“). Verworfen: Gartenkatalog und Samenschrank.
 - **Lieferbar:** 24 Samen und die große Gießkanne. Das Paket steht morgens an der Doppeltür.
 - **Schon sichtbar, noch nicht lieferbar:** gute Gartenschere, Tontopf, Holzkübel, Hängeampel, Zulauf für die Regentonne, Tropfschlauch, Solaranlage. Freischalten: in `WAREN` (`regeln.js`) das Feld `bald` entfernen und die Wirkung einbauen.
 - `bilder.js` malt die Warenbilder beim Öffnen mit der Grafik des Spiels. Gelingt das auf einem Gerät nicht, erscheint ein Farbtupfer als Ersatz.
@@ -167,7 +170,7 @@ Technik wird frei, wenn man die Arbeit oft genug selbst gemacht hat. Jede Automa
 | `js/sorten.js` | Arten und Merkmale als Daten |
 | `js/pflanze.js` | Baut Pflanzen aus einer Kennung |
 | `js/regeln.js` | Regeln fürs Gärtnern und Bestellen, ohne Grafik, mit Tests |
-| `js/laden.js` | Grünpost und Samenbeutel |
+| `js/laden.js` | Einkauf und Samenbeutel |
 | `js/bilder.js` | Malt Warenbilder zur Laufzeit |
 | `js/zeichnen.js` | Gemeinsamer Look: Tonstufen, Pinsel, Tuschelinien, Formen |
 | `js/start.js` | Meldung, falls das Spiel nicht startet |

@@ -46,7 +46,7 @@ export function teile(k,x,y,z,wuchs,samen,gib){
 export class Beet{
  constructor(szene){this.szene=szene;this.netz={};this.mat=toon(0xffffff,{side:T.DoubleSide});this.gruppe=new T.Group();szene.add(this.gruppe)}
  setze(pflanzen){const l={blatt:[],halm:[],zipfel:[],kugel:[],stiel:[],fleck:[]},flach=dreh(0,0,0);
-  for(const p of pflanzen){const f=p.fleck??(p.nass?0x3a2214:null);if(f!==null)l.fleck.push([V(p.x,p.y+.012,p.z),flach,V(p.nass?.23:.12,1,p.nass?.23:.12),f]);if(!p.k)continue;
+  for(const p of pflanzen){const f=p.fleck??(p.nass?0x3a2214:null);if(f!==null)l.fleck.push([V(p.x,p.y+.012,p.z),flach,V(p.nass||p.gross?.23:.12,1,p.nass||p.gross?.23:.12),f]);if(!p.k)continue;
    const kipp=p.welk?new T.Quaternion().setFromEuler(new T.Euler(.16,0,.2)):null;
    teile(p.k,p.x,p.y,p.z,p.wuchs,p.samen,(f,o,q,s,farbe)=>{if(kipp){o.x-=p.x;o.y-=p.y;o.z-=p.z;o.applyQuaternion(kipp);o.y*=.74;o.x+=p.x;o.y+=p.y;o.z+=p.z;q=kipp.clone().multiply(q);if(f==='blatt'||f==='halm')q.multiply(dreh(.55,0,0));farbe=c.set(farbe).lerp(c2.set(0xa8945a),.45).getHex()}l[f].push([o,q,s,farbe])})}
   const M=new T.Matrix4();this.zahl=0;

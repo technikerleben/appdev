@@ -1,4 +1,4 @@
-/* Grünpost, der Onlineshop auf dem alten Tablet, und der Samenbeutel */
+/* Einkauf, der Onlineshop auf dem alten Tablet, und der Samenbeutel */
 import {beschreibe,HANDEL,ARTEN} from './sorten.js';
 import {WAREN,art,preis,summe,anzahl} from './regeln.js';
 const RUB=['Saatgut','Werkzeug','Gefäße','Technik'],$=i=>document.getElementById(i);
@@ -17,7 +17,7 @@ export function laden(spiel){
   const s=summe(korb);$('korb').innerHTML=`<h2>Warenkorb</h2><ul>${Object.entries(korb).map(([k,n])=>`<li>${spiel.bild(k)}<span>${n}× ${kurz(k)}</span><button data-minus="${k}" class="rund klein" aria-label="Eins weniger">−</button></li>`).join('')||'<li>Noch leer</li>'}</ul><span>Bleiben ${muenzen(rest)}<br>Lieferung: morgen früh</span><button id="kaufen" ${s?'':'disabled'}>Bestellen${s?' · '+s:''}</button>`;
   el.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',!such&&i===rubrik))}
  function auf(){beutelZu();korb={};such='';el.hidden=false;
-  el.innerHTML=`<div class="tablet" role="dialog" aria-label="Grünpost"><div class="glas"><div class="leiste"><strong>Grünpost</strong><input id="such" type="search" placeholder="Suchen" aria-label="Suchen"><nav>${RUB.map((n,i)=>`<button data-rub="${i}">${n}</button>`).join('')}</nav><button id="shopzu" aria-label="Grünpost schließen">×</button></div><div class="verkauf"><div id="karten"></div><aside id="korb"></aside></div></div></div>`;
+  el.innerHTML=`<div class="tablet" role="dialog" aria-label="Einkauf"><div class="glas"><div class="leiste"><strong>Einkauf</strong><input id="such" type="search" placeholder="Suchen" aria-label="Suchen"><nav>${RUB.map((n,i)=>`<button data-rub="${i}">${n}</button>`).join('')}</nav><button id="shopzu" aria-label="Einkauf schließen">×</button></div><div class="verkauf"><div id="karten"></div><aside id="korb"></aside></div></div></div>`;
   karten();$('such').oninput=e=>{such=e.target.value.trim();karten()}}
  const zu=()=>{el.hidden=true;el.innerHTML='';spiel.zu()};
  el.addEventListener('click',e=>{if(e.target===el)return zu();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -26,7 +26,7 @@ export function laden(spiel){
   if(b.id==='kaufen'){const k=korb;korb={};zu();return spiel.bestellt(k)}karten()});
  const beutelZu=()=>{beutel.hidden=true};
  function beutelAuf(){const g=spiel.g(),l=Object.entries(g.samen),h=spiel.inHand();beutel.hidden=false;
-  beutel.innerHTML=`<h2>Samenbeutel</h2><div class="tuetchen">${l.map(([k,n])=>`<button data-samen="${k}" aria-pressed="${k===h}">${spiel.bild(k)}<span>${kurz(k)}</span><b>${n}</b></button>`).join('')||'<p>Der Beutel ist leer. In der Grünpost gibt es Nachschub.</p>'}</div>${h?'<button id="weglegen" class="zettel">Samen weglegen</button>':''}${anzahl(g.ernte)?`<p>Im Erntekorb: ${Object.entries(g.ernte).map(([k,n])=>`${n}× ${rein(kurz(k))}`).join(', ')}. Bring ihn zur Kiste an der Doppeltür.</p>`:''}`}
+  beutel.innerHTML=`<h2>Samenbeutel</h2><div class="tuetchen">${l.map(([k,n])=>`<button data-samen="${k}" aria-pressed="${k===h}">${spiel.bild(k)}<span>${kurz(k)}</span><b>${n}</b></button>`).join('')||'<p>Der Beutel ist leer. Im Einkauf gibt es Nachschub.</p>'}</div>${h?'<button id="weglegen" class="zettel">Samen weglegen</button>':''}${anzahl(g.ernte)?`<p>Im Erntekorb: ${Object.entries(g.ernte).map(([k,n])=>`${n}× ${rein(kurz(k))}`).join(', ')}. Bring ihn zur Kiste an der Doppeltür.</p>`:''}`}
  beutel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;beutelZu();spiel.nimm(b.dataset.samen??null)});
  addEventListener('keydown',e=>{if(e.key==='Escape'){if(!el.hidden)zu();else beutelZu()}});
  return{auf,zu,beutelAuf,beutelZu,istAuf:()=>!el.hidden,beutelOffen:()=>!beutel.hidden}}
