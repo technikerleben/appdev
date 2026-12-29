@@ -21,7 +21,10 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Menü (29.12., Wunsch von Christoph):** Ein Knopf „Menü“ ersetzt die Knöpfe für Geräusche und Neustart. Darin: Hintergrund, Aktionen, Vollbild, Neustart mit Sicherheitsfrage, fünf Speicherstände. Der Pflanzknopf ist eine Schaufel statt der Schere. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760), auch mit einem alten Spielstand von Tag 70. Noch nicht auf einem echten Gerät geprüft.
 - **Behoben (29.12.):** Quer lag beim Öffnen der Beetansicht manchmal ein Samen unter dem Finger und wurde ungefragt gewählt.
 - **Züchterei (29.12., Wunsch von Christoph):** Kreuzen, eigene Samen und Samenbuch, siehe Spielregeln. Hochkant stehen die Knöpfe links in zwei Spalten, damit der vierte kein Beet verdeckt. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760), auch mit einem alten Spielstand. Noch nicht auf einem echten Gerät geprüft.
-- **Als Nächstes (Reihenfolge von Christoph, 29.12.):** Wasser und Strom.
+- **Wasser und Strom (30.12., Wunsch von Christoph):** Zulauf, Tropfschlauch, Pumpe, Pflanzenlicht, Erntehelfer und Solarplatten sind lieferbar, siehe Spielregeln. Geschaltet wird unter „Technik“, der Knopf erscheint mit dem ersten Gerät. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760). Noch nicht auf einem echten Gerät geprüft.
+- **Paket-Hinweis (30.12., Wunsch von Christoph):** Ein geliefertes Paket meldet sich mit einem goldenen Knopf „Paket ist da“, auch in der Beetansicht. Ein Tipp führt die Figur hin und packt aus. Über dem Paket hüpft ein Pfeil.
+- **Behoben (30.12.):** Beim Start sprang die Kamera auf langsamen Geräten kurz in die Ansicht des Baumodus.
+- **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
 
@@ -89,7 +92,7 @@ Ziel: ganzer Ordner unter 3 MB, erstes Laden unter 600 KB. `tests/garten.test.js
 | 3 | Pflanzen, gießen, ernten, verkaufen, Saatgut im Versandhandel bestellen | Spielbar, wartet auf Rückmeldung |
 | 4 | Fünf Spielstände mit Name und Leitidee, Sichern als Datei | Fünf Speicherstände fertig, Name, Leitidee und Datei offen |
 | 5 | Bauansicht mit 10 Deko-Teilen, Rückgängig über 20 Schritte | Beete verschieben und neu bauen fertig, Deko und Rückgängig offen |
-| 6 | Regentonne und Tropfschlauch | Offen |
+| 6 | Regentonne, Tropfschlauch, Strom und Automatik | Fertig, wartet auf Rückmeldung |
 | 7 | Kreuzen und Samenbuch | Fertig, wartet auf Rückmeldung |
 | 8 | Klang, Feinschliff, Test auf allen Geräten | Klang eingebaut, Rest offen |
 
@@ -165,7 +168,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Ein Test prüft das. Farbe, Größe und Form ändern den Preis noch nicht.
 
-**Kosten:** Scheibe mit Kitt 8, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Dünger 5 und 3 Kompost, Zulauf für die Regentonne 800, Tropfschlauch 1400, Solaranlage 2800, Deko 5–30. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
+**Kosten:** Scheibe mit Kitt 8, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Dünger 5 und 3 Kompost, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, Solarplatte 700 (vier zusammen 2800), Deko 5–30. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
 
 **Startsaatgut, bis es Leitideen gibt:** 4 Radieschen, 2 Basilikum, je 1 Tomate, Schnittlauch, Ringelblume und Dahlie.
 
@@ -184,24 +187,30 @@ Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine L
 Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look des Spiels passt. **Was man heute bestellt, kommt am nächsten Tag als Paket an.**
 
 - **Aufmachung, entschieden am 29.12.2026:** Onlineshop auf einem alten Tablet mit Suche, Rubriken, Karten und Warenkorb. Er heißt im Spiel **„Einkauf“** (Entwurfsname war „Grünpost“). Verworfen: Gartenkatalog und Samenschrank.
-- **Lieferbar:** 36 Samen, Überraschungstütchen, große Gießkanne, gute Gartenschere, Fensterglas und Dünger. Das Paket steht morgens an der Doppeltür.
-- **Schon sichtbar, noch nicht lieferbar:** Tontopf, Holzkübel, Hängeampel, Zulauf für die Regentonne, Tropfschlauch, Solaranlage. Freischalten: in `WAREN` (`regeln.js`) das Feld `bald` entfernen und die Wirkung einbauen.
+- **Lieferbar:** 36 Samen, Überraschungstütchen, große Gießkanne, gute Gartenschere, Fensterglas, Dünger und die Technik. Das Paket steht morgens an der Doppeltür.
+- **Schon sichtbar, noch nicht lieferbar:** Tontopf, Holzkübel, Hängeampel. Freischalten: in `WAREN` (`regeln.js`) das Feld `bald` entfernen und die Wirkung einbauen.
 - `bilder.js` malt die Warenbilder beim Öffnen mit der Grafik des Spiels. Gelingt das auf einem Gerät nicht, erscheint ein Farbtupfer als Ersatz.
 
-## Technik-Baum
+## Wasser und Strom
 
-Technik wird frei, wenn man die Arbeit oft genug selbst gemacht hat. Jede Automatik lässt sich abschalten. Gestalten, Kreuzen und Pflanzenwahl bleiben Handarbeit.
+Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besitz` und `g.technik`. Neue Unterfelder von `g.technik` werden in alten Spielständen nicht von selbst ergänzt.
 
-| Stufe | Technik | Freischaltung | Version |
-| --- | --- | --- | --- |
-| 1 Handarbeit | Schere, Gießkanne, Grabegabel, Kittmesser | Start oder Fund | 1 |
-| 2 Mechanik | Regentonne | 20-mal gegossen | 1 |
-| 2 Mechanik | Tropfschlauch | Regentonne und 40-mal gegossen | 1 |
-| 2 Mechanik | Lüftungsklappen | Alle Scheiben eines Bereichs heil | später |
-| 3 Strom | Solaranlage, Akku, dann Pumpe, Klimaanlage, Pflanzenlicht | Dach repariert | später |
-| 4 Automatik | Sensoren, Gieß- und Jäteroboter | Klimaanlage und Akku | später |
+| Gerät | Strom je Tag | Wirkung |
+| --- | --- | --- |
+| Zulauf für die Regentonne | 0 | Beim Gießen wird das durstigste andere Beet mitgegossen (`mitgiessen`) |
+| Tropfschlauch, braucht den Zulauf | 0 | Gießt ein Beet nach Wahl |
+| Pumpe, braucht den Tropfschlauch | 5 | Der Schlauch gießt alle Beete |
+| Pflanzenlicht, je Beet eines | 6 | Doppelter Wuchs. Ohne wachsende Pflanzen kein Verbrauch |
+| Erntehelfer | 6 | Erntet abends alles Reife und bringt es samt Erntekorb zur Kiste. Samenpflanzen und ausgenommene Beete bleiben stehen |
+| Solarplatte, höchstens 4 | – | Liefert Strom für 9 Münzen |
 
-**Nicht in Version 1:** weitere Flügel, Außengelände, Strom, Roboter, Jahreszeiten, Schädlinge, Kundenwünsche.
+- **Ablauf der Nacht:** Strom prüfen, Helfer erntet, Schlauch gießt, Pflanzen wachsen, Erlös und Stromkosten werden verrechnet, Schlauch gießt für den neuen Tag. Der Helfer kommt abends, damit reife Pflanzen einen Tag lang zum Kreuzen bereitstehen.
+- **Keine Schulden:** Reicht das Geld nicht, stehen die letzten Geräte still (Reihenfolge: Pumpe, Helfer, Lampen).
+- **Vollausbau:** Pumpe, Helfer und vier Lampen brauchen 35, vier Platten liefern 36 und sind nach rund 80 Tagen bezahlt.
+- Pflanzen, Kreuzen und Gestalten bleiben Handarbeit.
+- **Später möglich:** Lüftungsklappen, Akku, Klimaanlage, Jäteroboter.
+
+**Nicht in Version 1:** weitere Flügel, Außengelände, Jahreszeiten, Schädlinge, Kundenwünsche.
 
 ## Dateien
 
@@ -214,6 +223,7 @@ Technik wird frei, wenn man die Arbeit oft genug selbst gemacht hat. Jede Automa
 | `js/regeln.js` | Regeln fürs Gärtnern und Bestellen, ohne Grafik, mit Tests |
 | `js/zucht.js` | Regeln fürs Kreuzen und Samenbuch, ohne Grafik, mit Tests |
 | `js/buch.js` | Samenbuch und Anzeige neuer Sorten |
+| `js/technik.js` | Fenster zum Schalten der Geräte und Verteilen auf die Beete |
 | `js/bau.js` | Regeln für den Baumodus und Laufwege, ohne Grafik, mit Tests |
 | `js/laden.js` | Einkauf und Samenbeutel |
 | `js/menue.js` | Menü mit Geräuschen, Vollbild, Neustart und Speicherständen |

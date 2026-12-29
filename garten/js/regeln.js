@@ -5,11 +5,13 @@ import {ORTE} from './bau.js';
 import {buchen,reifen} from './zucht.js';
 export const PLAETZE=10,BEETZAHL=6;
 export const art=k=>ARTEN[k.slice(0,2)];
-export const neuerGarten=()=>({geld:40,samen:{ra010:4,ba010:2,to010:1,sl010:1,ri111:1,da411:1},ernte:{},kiste:{},bestellt:{},paket:{},besitz:{},material:{},heil:false,gegossen:0,geduengt:[],gruen:0,buch:{},kreuz:[],leer:0,orte:ORTE.map(o=>[...o]),beete:Array.from({length:BEETZAHL},()=>Array(PLAETZE).fill(null))});
+/* lampen, solar: Anzahl im Besitz. licht: Beete mit Lampe. schlauch: Beet am Tropfschlauch. aus: abgeschaltete Geräte. ohne: Beete, die der Erntehelfer auslässt */
+export const neueTechnik=()=>({lampen:0,solar:0,licht:[],schlauch:null,aus:{pumpe:false,helfer:false},ohne:[]});
+export const neuerGarten=()=>({geld:40,samen:{ra010:4,ba010:2,to010:1,sl010:1,ri111:1,da411:1},ernte:{},kiste:{},bestellt:{},paket:{},besitz:{},material:{},heil:false,gegossen:0,geduengt:[],gruen:0,buch:{},kreuz:[],leer:0,technik:neueTechnik(),orte:ORTE.map(o=>[...o]),beete:Array.from({length:BEETZAHL},()=>Array(PLAETZE).fill(null))});
 const plus=(o,k,n=1)=>{o[k]=(o[k]||0)+n;if(o[k]<=0)delete o[k]};
 export const anzahl=o=>Object.values(o).reduce((a,b)=>a+b,0);
 
-/* Waren außer Saatgut. bald: noch nicht lieferbar, der Text nennt den Grund. einmal: nur einmal kaufen. menge: Verbrauchsware, landet im Material. kompost: kostet zusätzlich Kompost */
+/* Waren außer Saatgut. bald: noch nicht lieferbar, der Text nennt den Grund. einmal: nur einmal kaufen. braucht: diese Ware muss vorher da sein. zaehlt: Feld in g.technik, das mitzählt, hoechstens so viele. strom: Münzen am Tag. menge: Verbrauchsware, landet im Material. kompost: kostet zusätzlich Kompost */
 export const WAREN={
  tuete:{rubrik:0,name:'Über\u00adraschungs\u00adtütchen',preis:8,text:'Ein Samen einer seltenen Sorte, die es sonst nicht zu kaufen gibt.'},
  kanne:{rubrik:1,name:'Große Gießkanne',preis:30,text:'Gießt ein ganzes Beet auf einmal statt sechs Pflanzen.',einmal:true},
@@ -19,13 +21,40 @@ export const WAREN={
  topf:{rubrik:2,name:'Tontopf',preis:5,text:'Für eine Pflanze, überall aufzustellen.',bald:'Kommt mit der Bauansicht'},
  kuebel:{rubrik:2,name:'Holzkübel',preis:18,text:'Für hohe Pflanzen wie Sonnenblumen.',bald:'Kommt mit der Bauansicht'},
  ampel:{rubrik:2,name:'Hängeampel',preis:22,text:'Hängt am Dachbalken.',bald:'Kommt mit der Bauansicht'},
- tonne:{rubrik:3,name:'Zulauf für die Regentonne',preis:800,text:'Füllt die alte Tonne über Nacht.',bald:'Bald im Sortiment'},
- schlauch:{rubrik:3,name:'Tropfschlauch',preis:1400,text:'Gießt sechs Felder jeden Morgen.',bald:'Bald im Sortiment'},
- solar:{rubrik:3,name:'Solaranlage',preis:2800,text:'Strom für Pumpe und Pflanzenlicht.',bald:'Kommt, wenn das Dach repariert ist'}};
+ tonne:{rubrik:3,name:'Zulauf für die Regentonne',preis:800,text:'Füllt die alte Tonne. Beim Gießen reicht das Wasser gleich noch für ein zweites Beet.',einmal:true},
+ schlauch:{rubrik:3,name:'Tropf\u00adschlauch',preis:1400,text:'Gießt jeden Tag ein Beet deiner Wahl, ganz ohne Strom.',einmal:true,braucht:'tonne'},
+ pumpe:{rubrik:3,name:'Pumpe',preis:1200,strom:5,text:'Bringt den Tropfschlauch in alle Beete. Braucht Strom für 5 Münzen am Tag.',einmal:true,braucht:'schlauch'},
+ lampe:{rubrik:3,name:'Pflanzen\u00adlicht',preis:600,strom:6,text:'Ein Beet wächst doppelt so schnell. Braucht Strom für 6 Münzen am Tag.',zaehlt:'lampen',hoechstens:12},
+ helfer:{rubrik:3,name:'Erntehelfer',preis:1800,strom:6,text:'Erntet jeden Abend und bringt alles zur Kiste. Braucht Strom für 6 Münzen am Tag.',einmal:true},
+ solar:{rubrik:3,name:'Solarplatte',preis:700,text:'Liefert jeden Tag Strom für 9 Münzen.',zaehlt:'solar',hoechstens:4}};
 export const preis=id=>WAREN[id]?.preis??art(id).saat;
 export const summe=korb=>Object.entries(korb).reduce((s,[k,n])=>s+preis(k)*n,0);
 
 export const kompostpreis=korb=>Object.entries(korb).reduce((s,[k,n])=>s+(WAREN[k]?.kompost||0)*n,0);
+
+const unterwegs=(g,k)=>(g.bestellt[k]||0)+(g.paket[k]||0);
+/* Warum gibt es die Ware gerade nicht? n: so viele sollen dazukommen. Leer heißt: lieferbar */
+export function sperre(g,k,n=1){const w=WAREN[k];if(w?.braucht&&!g.besitz[w.braucht]&&!unterwegs(g,w.braucht))return`Braucht zuerst: ${WAREN[w.braucht].name}`;
+ if(w?.hoechstens&&g.technik[w.zaehlt]+unterwegs(g,k)+n>w.hoechstens)return`Mehr als ${w.hoechstens} passen nicht`;return''}
+
+/* ---------- Wasser und Strom ---------- */
+export const SONNE=9;
+/* Was läuft heute Nacht, was kostet es? Reicht das Geld nicht für alles, bleiben die letzten Geräte stehen. Schulden gibt es nie.
+   Eine Lampe zieht nur Strom, solange in ihrem Beet etwas wächst. */
+export function stromplan(g,geld=Infinity){const t=g.technik,sonne=t.solar*SONNE,r={bedarf:0,sonne,kosten:0,pumpe:false,helfer:false,licht:[],still:0};
+ const an=(v,f)=>{if(Math.max(0,r.bedarf+v-sonne)>geld)return void r.still++;r.bedarf+=v;f()};
+ if(g.besitz.pumpe&&!t.aus.pumpe)an(WAREN.pumpe.strom,()=>r.pumpe=true);if(g.besitz.helfer&&!t.aus.helfer)an(WAREN.helfer.strom,()=>r.helfer=true);
+ for(const b of t.licht)if(waechst(g,b))an(WAREN.lampe.strom,()=>r.licht.push(b));
+ r.kosten=Math.max(0,r.bedarf-sonne);return r}
+/* Liegt der Tropfschlauch in diesem Beet? Die Pumpe schafft alle, ohne sie reicht der Druck der Tonne für eines */
+export const amSchlauch=(g,b,pumpe=g.besitz.pumpe&&!g.technik.aus.pumpe)=>!!g.besitz.schlauch&&(!!pumpe||g.technik.schlauch===b);
+const tropfen=(g,pumpe)=>g.beete.forEach((l,b)=>{if(amSchlauch(g,b,pumpe))for(const p of l)if(p&&durstig(p)){p.nass=true;p.welk=false}});
+/* Lampe an ein Beet hängen oder wieder abnehmen. false, wenn keine frei ist */
+export function haenge(g,b){const l=g.technik.licht,i=l.indexOf(b);if(i>=0){l.splice(i,1);return true}if(l.length>=g.technik.lampen)return false;l.push(b);return true}
+/* So viele gegossene Nächte fehlen noch, mit Dünger und Licht gerechnet */
+export const naechte=(g,b,p)=>Math.max(1,Math.ceil((nochTage(p)-(g.geduengt.includes(b)?1:0))/(g.technik.licht.includes(b)?2:1)));
+/* Mit voller Regentonne reicht ein Gang für ein zweites Beet: das durstigste. Ergebnis: seine Nummer oder -1 */
+export function mitgiessen(g,b){if(!g.besitz.tonne)return-1;let best=-1,d=0;g.beete.forEach((l,i)=>{const n=i===b?0:l.filter(p=>p&&durstig(p)).length;if(n>d)d=n,best=i});if(best>=0)giessen(g,best);return best}
 
 export const reif=p=>p.tage>=art(p.k).tage;
 export const durstig=p=>!reif(p)&&!p.nass;
@@ -38,7 +67,7 @@ export const nochTage=p=>Math.max(0,art(p.k).tage-p.tage);
 /* Wuchs 0–1 für die Zeichnung. Nach einer Ernte bleibt das Grün stehen, nur die Früchte wachsen nach. */
 export function wuchs(p){const a=art(p.k);return p.ernten?.58+.42*Math.min(1,(p.tage-(a.tage-a.abstand))/a.abstand):.14+.86*Math.min(1,p.tage/a.tage)}
 
-export function pflanzen(g,b,i,k){if(g.beete[b][i]||!g.samen[k])return false;plus(g.samen,k,-1);g.beete[b][i]={k,tage:0,nass:false,welk:false,ernten:0};return true}
+export function pflanzen(g,b,i,k){if(g.beete[b][i]||!g.samen[k])return false;plus(g.samen,k,-1);g.beete[b][i]={k,tage:0,nass:amSchlauch(g,b),welk:false,ernten:0};return true}
 /* Gießt durstige Pflanzen, nah am angetippten Platz zuerst. Ergebnis: wie viele */
 export function giessen(g,b,i=0){const n=g.besitz.kanne?PLAETZE:6,ab=j=>Math.abs(j%5-i%5)+Math.abs((j/5|0)-(i/5|0));
  const l=g.beete[b].map((p,j)=>p&&durstig(p)?j:-1).filter(j=>j>=0).sort((x,y)=>ab(x)-ab(y)).slice(0,n);
@@ -56,14 +85,19 @@ export function duengen(g,b){if(!g.material.duenger||g.geduengt.includes(b)||!wa
 export function verkaufen(g){const n=anzahl(g.ernte);for(const k in g.ernte)plus(g.kiste,k,g.ernte[k]);g.ernte={};return n}
 export const kistenwert=g=>Object.entries(g.kiste).reduce((s,[k,n])=>s+(art(k).erloes+(g.heil?1:0))*n,0);
 /* kompost: Vorrat des Spielers. Abziehen muss ihn der Aufrufer */
-export function bestellen(g,korb,kompost=0){const s=summe(korb);if(!s||s>g.geld||kompostpreis(korb)>kompost||Object.keys(korb).some(k=>WAREN[k]?.bald))return false;g.geld-=s;for(const k in korb)plus(g.bestellt,k,korb[k]);return true}
-export function auspacken(g,zufall){const p={...g.paket};for(let i=p.tuete||0;i-->0;)plus(p,selten(zufall));delete p.tuete;const l=Object.entries(p);for(const[k,n]of l)WAREN[k]?.menge?plus(g.material,k,n):WAREN[k]?g.besitz[k]=true:plus(g.samen,k,n);g.paket={};buchen(g);return l}
+export function bestellen(g,korb,kompost=0){const s=summe(korb);if(!s||s>g.geld||kompostpreis(korb)>kompost||Object.keys(korb).some(k=>WAREN[k]?.bald||sperre(g,k,korb[k])&&!korb[WAREN[k].braucht]))return false;g.geld-=s;for(const k in korb)plus(g.bestellt,k,korb[k]);return true}
+export function auspacken(g,zufall){const p={...g.paket};for(let i=p.tuete||0;i-->0;)plus(p,selten(zufall));delete p.tuete;const l=Object.entries(p);for(const[k,n]of l)WAREN[k]?.zaehlt?g.technik[WAREN[k].zaehlt]+=n:WAREN[k]?.menge?plus(g.material,k,n):WAREN[k]?g.besitz[k]=true:plus(g.samen,k,n);g.paket={};buchen(g);
+ /* Der Tropfschlauch liegt zuerst im vollsten Beet */
+ if(p.schlauch){const v=g.beete.map(b=>b.filter(q=>q).length);g.technik.schlauch=v.indexOf(Math.max(...v))}return l}
 /* Über Nacht: Gegossenes wächst, Trockenes welkt, die Kiste wird bezahlt, das Paket kommt */
-export function nacht(g,zufall=Math.random){const r={erloes:kistenwert(g),paket:anzahl(g.bestellt)>0,welk:0,reif:0,geschenk:false,samen:[],kreuz:reifen(g,zufall)};
- g.beete.forEach((b,i)=>{const schub=g.geduengt.includes(i)?2:1;let gewirkt=false;for(const p of b){if(!p)continue;if(reif(p)){/* Ausgereift: Die Pflanze gibt ihre Samen und macht Platz */if(p.reift&&!--p.reift){plus(g.samen,p.k,SAMEN);r.samen.push(p.k);b[b.indexOf(p)]=null;g.gruen++}continue}if(p.nass){p.tage=Math.min(art(p.k).tage,p.tage+schub);gewirkt=true;if(reif(p))r.reif++}else{p.welk=true;r.welk++}p.nass=false}
+export function nacht(g,zufall=Math.random){const plan=stromplan(g,g.geld+kistenwert(g));let geerntet=0;
+ /* Abends: Der Erntehelfer räumt ab und leert auch den Erntekorb, danach läuft das Wasser */
+ if(plan.helfer){g.beete.forEach((_,b)=>{if(!g.technik.ohne.includes(b))geerntet+=ernteBeet(g,b)});verkaufen(g)}tropfen(g,plan.pumpe);
+ const r={erloes:kistenwert(g),strom:plan.kosten,still:plan.still,geerntet,paket:anzahl(g.bestellt)>0,welk:0,reif:0,geschenk:false,samen:[],kreuz:reifen(g,zufall)};
+ g.beete.forEach((b,i)=>{const schub=1+g.geduengt.includes(i)+plan.licht.includes(i);let gewirkt=false;for(const p of b){if(!p)continue;if(reif(p)){/* Ausgereift: Die Pflanze gibt ihre Samen und macht Platz */if(p.reift&&!--p.reift){plus(g.samen,p.k,SAMEN);r.samen.push(p.k);b[b.indexOf(p)]=null;g.gruen++}continue}if(p.nass){p.tage=Math.min(art(p.k).tage,p.tage+schub);gewirkt=true;if(reif(p))r.reif++}else{p.welk=true;r.welk++}p.nass=false}
   /* Ohne Wasser bleibt der Dünger für die nächste Nacht liegen */
   if(gewirkt)g.geduengt=g.geduengt.filter(j=>j!==i)});
- g.geld+=r.erloes;g.kiste={};for(const k in g.bestellt)plus(g.paket,k,g.bestellt[k]);g.bestellt={};
+ g.geld+=r.erloes-r.strom;g.kiste={};tropfen(g,plan.pumpe);for(const k in g.bestellt)plus(g.paket,k,g.bestellt[k]);g.bestellt={};
  /* Niemand bleibt stecken: ohne Geld, Samen, Pflanzen und Ernte liegen zwei Tütchen vor der Tür */
  if(g.geld<3&&!anzahl(g.samen)&&!anzahl(g.ernte)&&!anzahl(g.paket)&&g.beete.every(b=>b.every(p=>!p))){plus(g.paket,'ra010',2);r.geschenk=r.paket=true}
  return r}
