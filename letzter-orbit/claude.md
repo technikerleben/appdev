@@ -4,11 +4,15 @@ Diese Datei ist der gemeinsame Arbeitsplan für `appdev/letzter-orbit`. Lies vor
 
 ## Übergabe · 29.12.2026 · Codex
 
-- **Abgeschlossen** – Gemeinsamen Workflow für Kapitel I bis IV dokumentiert. Das Spiel blieb unverändert.
-- **Stand** – Laut [Umsetzungsstand im Review](review.md#stand-der-umsetzung) sind alle fünf priorisierten Befunde umgesetzt. Die früheren Bewertungen im Review beziehen sich auf die Fassung davor.
-- **Geprüft** – Dokumentation und Testpfade mit dem Repository abgeglichen. In dieser Runde gab es keinen neuen Spieldurchlauf.
-- **Offen** – Tests auf echten Geräten und ein erster Durchlauf ohne Lösungswissen. Ob der Sauerstoffverbrauch steigen soll, bleibt bis zum Spieltest offen.
-- **Nächster Vorschlag** – Am Wracksteg mit einem separaten Testspielstand beide Wege mit und ohne Tipps ausprobieren. Nach dem Öffnen des Ventils umkehren und neu laden. Prüfen, ob die Leitung offen bleibt, die Reserve lesbar ist und die Rückkehr gelingt. Siehe [manuelle Prüfungen](review.md#noch-manuell-zu-prüfen).
+- **Auftrag** – Beide Wege am Wracksteg mit und ohne Tipps prüfen. Die Rückkehr muss auch bei knapper Luft gelingen. Nach Umkehr und Neuladen muss die Leitung offen bleiben.
+- **Stand** – Ausgangspunkt war `8ad19ae`. Die Korrekturen und der zusätzliche Test liegen im [Arbeitsbranch kepler-03-wracksteg-8ad19ae](https://github.com/technikerleben/appdev/tree/kepler-03-wracksteg-8ad19ae/letzter-orbit). Bei der Übergabe enthält `main` nur die aktualisierte Planung für diesen Schritt.
+- **Befund** – Bei 390 × 844 Pixeln war die Reserve des Ventilwegs erst nach Scrollen zu sehen. Der Dialog kündigte den gesamten Luftabzug am anderen Ufer an. Tatsächlich kostet das Ventil sofort 32 %, jede abgeschlossene Überquerung weitere 22 %.
+- **Änderung** – `game.css` zeigt beide Wege kompakter. `oxygen.js` und `README.md` erklären den Zeitpunkt der Kosten. Die Verbrauchswerte bleiben unverändert. `tests/spiel.cjs` prüft zusätzlich den erneuten Aufbruch nach Öffnen, Umkehren und Neuladen.
+- **Automatisiert bestanden** – `node tests/spiel.cjs` einschließlich Verben und neuem Rückwegtest sowie `node tests/durchlauf.cjs` mit drei vollständigen Durchläufen.
+- **Browser** – 12 erfolgreiche Fälle in Chromium mit simulierter Touchbedienung und separaten Spielständen. Beide Wege mit und ohne Tipps bei 390 × 844 und 844 × 390, Sperren bei 43 % und 75 %, zwei weitere Durchläufe bei 320 × 568 und 568 × 320. In acht Fenstergrößen waren bei 43 %, 76 % und 80 % alle Optionen ohne Scrollen sichtbar.
+- **Ergebnis** – Für Hin- und Rückweg reichen direkt 44 %, über das Ventil 76 %. Bei beiden Grenzwerten bleiben am Hangar 22 % und bei Kapsel 07 genau 0 %. Auffüllen auf 100 % gelingt. Die offene Leitung bleibt nach dem Neuladen erhalten. Der zweite Anlauf kostet keine weiteren 32 %.
+- **Offen** – Prüfung auf einem echten Smartphone und ein erster Durchlauf ohne Lösungswissen. Erst danach über höhere Luftkosten entscheiden.
+- **Nächster Vorschlag** – Die fünf Nahaufnahmen aus dem [Review](review.md#noch-manuell-zu-prüfen) im Hoch- und Querformat testen. Bei der Liege Tippen und Ziehen getrennt prüfen und nach einem Abbruch die Bedienung erneut testen.
 
 ## So planen wir eine Änderung
 
