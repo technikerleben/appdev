@@ -15,7 +15,7 @@ import {
 } from './audio.js';
 import { fireworks } from './feuerwerk.js';
 
-import { S, has, fertig, repair, SAVE_KEY, CHAINS, HEBEL_ZIEL, CODE_ZIEL, TASTEN, WORT } from './state.js';
+import { S, has, fertig, repair, SAVE_KEY, CHAINS, HEBEL_ZIEL, CODE_ZIEL, BUCHSTABEN, WORT } from './state.js';
 import { focusHint, contextualTip } from './hints.js';
 import { voice, stopVoice, speakTTS, VOICE_MODE } from './speech.js';
 import { showPicture, drawNote, pinClue } from './pictures.js';
@@ -766,19 +766,19 @@ function pultWidgets() {
   // Buchstabentasten
   [234, 294, 354, 415].forEach((x, i) => {
     const k = widget(
-      'letterkey' + (S.f.ok_buchstaben ? ' ok' : S.f.eingabe.includes(TASTEN[i]) ? ' on' : ''),
+      'letterkey' + (S.f.ok_buchstaben ? ' ok' : ''),
       x,
       695,
       () => buchstabe(i)
     );
-    k.textContent = TASTEN[i];
+    zeigeBuchstabe(k, i);
     k.style.setProperty('--n', i);
     out.push(k);
   });
   // Anzeige der eingegebenen Buchstaben
   const disp = document.createElement('div');
   disp.className = 'letterdisp';
-  disp.textContent = S.f.ok_buchstaben ? WORT : (S.f.eingabe + '____').slice(0, 4).split('').join(' ');
+  disp.textContent = S.f.ok_buchstaben ? WORT : S.f.eingabe.split('').join(' ');
   out.push(disp);
   const close = widget('closepad', 580, 563, () => {
     S.pad = false;
@@ -827,30 +827,33 @@ async function codeTaste(i) {
     await geschafft('code');
   }
 }
+function zeigeBuchstabe(el, i) {
+  const l = S.f.eingabe[i];
+  el.textContent = l === '_' ? '?' : l;
+  el.setAttribute('aria-label', `Buchstabe ${i + 1}: ${l === '_' ? 'leer' : l}`);
+}
+let wortPause;
 async function buchstabe(i) {
   S.focus = 'buchstaben';
   if (S.f.ok_buchstaben) return;
-  const l = TASTEN[i],
-    str = S.f.eingabe;
-  S.f.eingabe = str.includes(l) ? str.replace(l, '') : str + l;
+  clearTimeout(wortPause);
+  const wort = [...S.f.eingabe];
+  wort[i] = BUCHSTABEN[(BUCHSTABEN.indexOf(wort[i]) + 1) % BUCHSTABEN.length];
+  S.f.eingabe = wort.join('');
   sfx.key();
-  const paint = () => {
-    sceneEl
-      .querySelectorAll('.letterkey')
-      .forEach((el) => el.classList.toggle('on', S.f.eingabe.includes(el.textContent)));
-    sceneEl.querySelector('.letterdisp').textContent = (S.f.eingabe + '____').slice(0, 4).split('').join(' ');
-  };
-  paint();
-  if (S.f.eingabe.length < 4) return;
+  zeigeBuchstabe(sceneEl.querySelectorAll('.letterkey')[i], i);
+  sceneEl.querySelector('.letterdisp').textContent = wort.join(' ');
   if (S.f.eingabe === WORT) {
-    S.pad = false;
+    await wait(300);
     return geschafft('buchstaben');
   }
-  S.f.eingabe = '';
+  // Beim Blättern entstehen ständig falsche Wörter. Funki meldet sich erst nach einer Pause.
+  if (!wort.includes('_')) wortPause = setTimeout(wortFalsch, 4000, S.f.eingabe);
+}
+function wortFalsch(wort) {
+  if (S.scene !== 'pult' || S.busy || S.f.eingabe !== wort || document.querySelector('dialog')) return;
   sfx.wrong();
-  await wait(550);
-  paint();
-  await line('falsch');
+  run(() => line('falsch'));
 }
 async function einsetzen(item) {
   if (!has(item)) return;

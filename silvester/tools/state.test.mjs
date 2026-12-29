@@ -1,7 +1,7 @@
 import test from 'node:test';
 import { statSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { repair, HEBEL_ZIEL, HEBEL_START, CODE_ZIEL, WORT, TASTEN, SCHILDER } from '../js/state.js';
+import { repair, HEBEL_ZIEL, HEBEL_START, CODE_ZIEL, WORT, LEER, BUCHSTABEN, SCHILDER } from '../js/state.js';
 import { ITEMS, LINES } from '../js/texte.js';
 import { preferences } from '../js/options.js';
 const load = (f, inv = []) => repair({ f, inv }, ITEMS);
@@ -14,12 +14,13 @@ test('Alle Gegenstände lassen sich ansehen', () => {
 });
 test('Zettel, Schilder und verfügbare Tasten ergeben dasselbe Wort', () => {
   assert.equal([3, 1, 2, 0].map((i) => SCHILDER[i]).join(''), WORT);
-  assert.deepEqual([...TASTEN].sort(), [...WORT].sort());
+  assert.ok([...WORT].every((l) => BUCHSTABEN.includes(l)));
+  assert.ok(BUCHSTABEN.length > WORT.length);
   assert.notEqual([...SCHILDER].reverse().join(''), WORT);
 });
 test('Eine falsche oder beschädigte Eingabe blockiert keinen neuen Versuch', () => {
-  for (const eingabe of ['PNE G', 'PNEG', 'PP', 'XYZ', 42, null]) assert.equal(load({ eingabe }).f.eingabe, '');
-  assert.equal(load({ eingabe: 'PE' }).f.eingabe, 'PE');
+  for (const eingabe of ['PNE G', '', 'PE', 'WXYZ', 42, null]) assert.equal(load({ eingabe }).f.eingabe, LEER);
+  for (const eingabe of ['PE__', 'PNEG']) assert.equal(load({ eingabe }).f.eingabe, eingabe);
   assert.deepEqual(load({ lev: [1, 42] }).f.lev, HEBEL_START);
   assert.deepEqual(load({ code: [1, 2, 3, -1] }).f.code, [0, 0, 0, 0]);
 });

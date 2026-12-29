@@ -20,7 +20,7 @@ Die Optionen liegen unter `wichtel-alarm-optionen-v1`, getrennt vom Spielstand. 
 
 - Tippe auf ein Objekt und wähle eine Aktion. Wähle im Inventar einen Gegenstand und danach sein Ziel im Bild oder einen zweiten Gegenstand. Ein erneuter Tipp auf den gewählten Gegenstand hebt die Auswahl auf.
 - Mit „Ansehen“ öffnest du Hinweise. Vergrößere und verschiebe die Bilder. Im Wimmelbild kannst du Fundstellen markieren und durch einen weiteren Tipp wieder entfernen. Wähle für jeden Glücksbringer das passende Symbol. Die farbigen Markierungen bleiben gespeichert. Am Pult lassen sich Foto, Wimmelbild und Zettel anheften, beim Blick durchs Fernglas der Zettel. Ein Tipp auf das angeheftete Bild nimmt es ab.
-- Auf kleinen Bildschirmen öffnet der erste Tipp auf das Buchstabenfeld eine größere Tastatur. Tippe einen gewählten Buchstaben erneut an, um ihn zu entfernen.
+- Auf kleinen Bildschirmen öffnet der erste Tipp auf das Buchstabenfeld eine größere Tastatur. Jeder Tipp auf eine der vier Tasten blättert zum nächsten Buchstaben.
 - Ein Tipp während einer Sprechblase springt zum nächsten Satz. Funki oben rechts gibt zum aktuellen Rätsel bis zu drei Tipps. Vor der Auflösung fragt er nach. Die fünf Kontrollleuchten führen zum jeweiligen Rätselhinweis. Der runde Pfeil neben Funki wiederholt den letzten Satz oder einen bereits gehörten Tipp. Die Tippstufe bleibt dabei gleich.
 - Das Spiel speichert lokal im Browser. „Weiterspielen“ lädt den letzten sicheren Stand. Nach einer Unterbrechung im Countdown kann man ihn erneut starten. „Neu beginnen“ löscht den Spielstand.
 
@@ -83,7 +83,7 @@ Der Browserdurchlauf startet einen lokalen Server, spielt bis zur Schlusskarte u
 1. **Sicherung** – Nimm die Taschenlampe von der Fensterbank und öffne die Holzkiste im Bauwagen. Mach im Schuppen Licht. Wähle die Knallerbsen aus und tippe auf Brummel oder seine Kiste. Beim Knall springt er weg. Nimm die Sicherung und setze sie ins Pult ein. Die Schachtel bleibt in beiden Rätselreihenfolgen im Inventar.
 2. **Hebel** – Hol die Kaminzange im Schuppen. Zieh damit das Foto hinter dem Heizofen hervor. Stelle die Hebel auf oben, unten, oben.
 3. **Zahlen** – Leuchte mit der Taschenlampe in die Baumhöhle. Im Bild sind drei Schornsteinfeger, fünf Kleeblätter, zwei Hufeisen und vier Schweinchen. Stelle 3524 ein.
-4. **Buchstaben** – Nimm den Zettel und schaue mit dem Fernglas durchs Fenster. Lies die Schilder in der Reihenfolge Stern, Mond, Herz, Blume. Das ergibt PENG.
+4. **Buchstaben** – Nimm den Zettel und schaue mit dem Fernglas durchs Fenster. Lies die Schilder in der Reihenfolge Stern, Mond, Herz, Blume. Das ergibt PENG. Jede Taste blättert durch A, E, G, N, P und U.
 5. **Schlüssel** – Tippe im Fernglas rechts neben dem Stern die rote Mütze an. Öffne die Holzkiste im Bauwagen und gib Pumpernickel im Wald ein paar Knallerbsen. Die Schachtel bleibt im Inventar. Stecke den Schlüssel ins Zündschloss.
 
 Mit aktivierter Option „Geheimnisse und Funkis Scherze“ findest du das Familienfoto in der Metallkiste links auf dem Regal im Bauwagen. „Umdrehen“ zeigt den Wunschzettel. Das Foto für die Hebel liegt weiterhin hinter dem Ofen.

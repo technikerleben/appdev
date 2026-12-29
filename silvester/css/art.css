@@ -432,10 +432,6 @@
   position: absolute;
   inset: -18px -4px;
 }
-.letterkey.on {
-  background: #ffe263aa;
-  box-shadow: 0 0 15px #fff3a1;
-}
 .letterkey.ok {
   color: #234711;
   background: #adff8155;
@@ -475,9 +471,6 @@
   box-shadow: 0 6px 7px #2c1309aa;
   font-size: 70px;
   color: #421f0a;
-}
-.typing .letterkey.on {
-  background: #a7e477;
 }
 .typing .letterdisp {
   z-index: 6;
