@@ -4,21 +4,23 @@ Diese Datei ist der gemeinsame Arbeitsplan für `appdev/letzter-orbit`. Lies vor
 
 ## Übergabe · 29.12.2026 · Codex
 
-**Phase 1 von 8 abgeschlossen.** Die [Bestandsaufnahme](bestandsaufnahme.md) erfasst das vollständige Spiel auf `main` bei `bb7636a`. Sie trennt den spielbaren Stand vom Entwurf „Ein Flug reicht“ und vom separaten Wracksteg-Branch.
+**Phase 3 von 8 abgeschlossen.** Das [Drehbuch „Ein Flug reicht“](dramaturgie.md) baut auf der [Bestandsaufnahme](bestandsaufnahme.md) und dem [Rätselentwurf](raetsellogik.md) auf. Ausgangspunkt war `main` bei `01b05cd`. Spiel, Medien und Spielstände blieben unverändert. Der Wracksteg-Branch bleibt separat.
 
-- **Ergebnis** – Vier Kapitel, Räume, Rätsel, Inventar, Figuren, Spielmechaniken, Grafiken, Animationen und Ton dokumentiert. In dieser Phase wurden nur Markdown-Dateien geändert.
-- **Geprüft** – Alle sieben [Testaufrufe](bestandsaufnahme.md#prüfstand) bestanden. Drei simulierte Kampagnen erreichen die Heimkehr. Chromium konnte 29 Bilder und sechs MP3-Dateien dekodieren. Der Abruf der Intro-MP4 brach ab. Die Filmsteuerung ist simuliert geprüft.
-- **Offen** – Originalfilm, reale Geräte, Sprachausgabe und Ersttest ohne Lösungswissen. Die manuelle Prüfliste bleibt für die Testphase erhalten.
-- **Nächster Schritt** – Phase 2 mit der [Prüfung der Rätselabhängigkeiten](bestandsaufnahme.md#anschluss-an-phase-2) beginnen. Zuerst klären, wie die Crew vor dem berechneten Startfenster erreichbar sein könnte und welche Rückwege mit knapper Luft bestehen. Die Ergebnisse für Bestand und Entwurf getrennt festhalten.
+- **Dialoge** – 51 Szenen vom Absturz bis zum Fangrahmen. Fünf Fassungen des ersten Technikgesprächs berücksichtigen, was der Sanitäter schon gesehen hat. Der Durchgang mit `floskelfrei` kürzt Erklärungen und erhält Ennas „Gut“, Jonas Rückfragen und den Beamer aus dem Grundkurs.
+- **Regieentscheidungen im Entwurf** – Enna bemerkt die Berührung am kleinen Zeh. Im Aufstieg beobachtet Jona bei Weg A die Striche im Heckspiegel, Enna bei Weg B den Druck. Die Außenkamera bleibt frei wählbar. Das Sternenpaar aus dem Peilglas hilft beim Anflug. Die zwei Riegel der Luke lassen sich einzeln ablesen.
+- **Geprüft** – Die [Leseprobe](planung/phase-3-leseprobe.cjs) prüft 2.000 Szenenfolgen aus fünf Wissensständen, zwei Reparaturen, fünf Kameravarianten, zwei Zugängen, fünf Kursständen und je zwei Reihenfolgen für Gespräche und Abschlusskontrollen. Alle 51 Szenen sind vertreten. Die 28 [Hinweispaare](dramaturgie.md#ari-auf-nachfrage) verweisen auf vorhandene Szenen. Zwei Beispielfolgen stehen im [Leseschlüssel](dramaturgie.md#eine-folge-am-stück-lesen). Die Prüfung erfasst die Reihenfolge und ausgewählte Textbedingungen. Sie simuliert weder freie Unterbrechungen noch das Spiel.
+- **Weiter gültig** – Das [Prüfmodell](planung/phase-2-pruefen.cjs) lief erneut durch. [Ergebnisse und Grenzen](raetsellogik.md#prüfergebnisse) gelten weiter. Vor der Umsetzung die Rückwegreserve bis 03, die Luftkosten von 64 % direkt oder 76 % mit Ventil bei 12 % Ventilkosten, die drei Bergungsteile und die Ablösung der alten Mast-, Verteiler- und Tankaufgabe klären.
+- **Nächster Schritt** – Phase 4 mit den [Bildaufgaben je Szene](dramaturgie.md#offene-bildaufgaben-für-phase-4) beginnen. Erst vorhandene Ansichten und Tonquellen zuordnen. Dann festhalten, wo ein Ausschnitt oder eine bewegliche Ebene reicht und welche Motive neu entstehen müssen. Beim Tor, der Untersuchung und beiden Warnzeichen zuerst die Lesbarkeit auf dem Smartphone prüfen.
+- **Später im Spiel prüfen** – Speichern und Wiederaufnahme mitten im Gespräch, beide Tippmodi, Originalintro, Sprachausgabe, echte Geräte und Erstspiel ohne Lösungswissen. Siehe [manuelle Prüfliste](review.md#noch-manuell-zu-prüfen).
 
 ## Gesamtplan für Kepler 03
 
 | Phase | Ergebnis | Stand |
 | --- | --- | --- |
 | 1. Bestandsaufnahme | Spielbare Inhalte, Medien, Technik, Prüfstand und Entwürfe voneinander abgrenzen | Abgeschlossen |
-| 2. Rätsellogik und Abhängigkeiten | Pflichtwege, Alternativen, Ressourcen, Rückwege und Sackgassen prüfen | Als Nächstes |
-| 3. Dramaturgie und Dialoge | Figurenwissen, Hinweise, Entscheidungen und Schluss auf den gewählten Rätselweg abstimmen | Offen |
-| 4. Grafiken und Animationen | Bestehende und fehlende Ansichten, Zustandsbilder, Bewegung und Ton je Szene zuordnen | Offen |
+| 2. Rätsellogik und Abhängigkeiten | Pflichtwege, Alternativen, Ressourcen, Rückwege und Sackgassen prüfen | Abgeschlossen |
+| 3. Dramaturgie und Dialoge | Figurenwissen, Hinweise, Entscheidungen und Schluss auf den gewählten Rätselweg abstimmen | Abgeschlossen |
+| 4. Grafiken und Animationen | Bestehende und fehlende Ansichten, Zustandsbilder, Bewegung und Ton je Szene zuordnen | Als Nächstes |
 | 5. Technische Umsetzung | Abgestimmte Änderungen in spielbaren Abschnitten umsetzen, Spielstände berücksichtigen | Offen |
 | 6. Spielbarkeit testen | Alternative Reihenfolgen, Geräte, Speichern und Erstspiel ohne Lösungswissen prüfen | Offen |
 | 7. Kritisches Review | Befunde nach Auswirkung und Belegen ordnen | Offen |
@@ -47,6 +49,8 @@ Alle Befehle im Ordner `letzter-orbit` ausführen.
 
 | Bereich | Befehl |
 | --- | --- |
+| Rätselentwurf, unabhängig vom Spiel | `node planung/phase-2-pruefen.cjs` |
+| Drehbuch, unabhängig vom Spiel | `node planung/phase-3-leseprobe.cjs` |
 | Spielablauf und Speichern | `node tests/spiel.cjs` und `node tests/durchlauf.cjs` |
 | Rätselwege und Inventar in Kapitel III | `node kapitel-3/pruefen.cjs` |
 | Übergang zu Kapitel IV und Heimreise | `node kapitel-4/pruefen.cjs` |
