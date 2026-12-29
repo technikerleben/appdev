@@ -1,6 +1,7 @@
 /* Geräusche aus ton/*.mp3 (ElevenLabs), Schritte und kleine Melodien erzeugt der Browser.
    Fehlt eine Datei oder lädt sie noch, springt ein erzeugter Ersatz ein. */
-let ac=null,regler=null,an=true,frei=false;
+/* an: Aktionsgeräusche, hinter: Hintergrund. Beide haben einen eigenen Schalter. */
+let ac=null,regler=null,an=true,hinter=true,frei=false;
 function kontext(){if(!ac){ac=new AudioContext();regler=ac.createGain();regler.gain.value=+an;regler.connect(ac.destination)}if(ac.state!=='running'&&!document.hidden)ac.resume();return ac}
 
 /* ---------- Erzeugte Klänge ---------- */
@@ -35,15 +36,16 @@ export function klang(art){if(!an)return;try{kontext();const b=puffer[art];if(!b
 /* ---------- Hintergrund ---------- */
 let soll=null,ist=null;
 export function stimmung(n){soll=n;spiele()}
-async function spiele(){const n=an&&frei?soll:null;if(ist?.n===(n??undefined))return;try{
- if(n&&!puffer[n]){await hole(n);if(!puffer[n]||!an||soll!==n||ist?.n===n)return}
+async function spiele(){const n=hinter&&frei?soll:null;if(ist?.n===(n??undefined))return;try{
+ if(n&&!puffer[n]){await hole(n);if(!puffer[n]||!hinter||soll!==n||ist?.n===n)return}
  if(ist){const{q,g}=ist,t=ac.currentTime;ist=null;g.gain.setTargetAtTime(0,t,.5);q.stop(t+3)}
  if(!n)return;const c=kontext(),q=c.createBufferSource(),g=c.createGain();q.buffer=puffer[n];q.loop=true;q.loopStart=RAND;q.loopEnd=RAND+LAENGE;
- g.gain.value=0;g.gain.setTargetAtTime(SCHLEIFEN[n],c.currentTime,.8);q.connect(g).connect(regler);q.start(0,RAND);ist={n,q,g}}catch{/* ohne Ton weiterspielen */}}
-export function stelleTon(v){if(v===an)return;an=v;if(regler)regler.gain.value=+v;spiele()}
+ g.gain.value=0;g.gain.setTargetAtTime(SCHLEIFEN[n],c.currentTime,.8);q.connect(g).connect(c.destination);q.start(0,RAND);ist={n,q,g}}catch{/* ohne Ton weiterspielen */}}
+export function stelleTon(v){an=v;if(regler)regler.gain.value=+v;if(v&&frei)Object.keys(LAUT).forEach(hole)}
+export function stelleHintergrund(v){hinter=v;spiele()}
 
 /* Browser erlauben Ton erst nach dem ersten Tippen oder Tastendruck */
 if(typeof document!=='undefined'){
- const los=()=>{if(!an)return;try{kontext()}catch{return}if(frei)return;frei=true;Object.keys(LAUT).forEach(hole);spiele()};
+ const los=()=>{if(an||hinter)try{kontext()}catch{return}if(frei)return;frei=true;stelleTon(an);spiele()};
  for(const e of['pointerup','keydown'])addEventListener(e,los,true);
  document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()})}

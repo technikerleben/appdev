@@ -53,16 +53,16 @@ button:active{background:var(--on);color:var(--ont)}
 .leiste nav{display:flex;gap:4px;overflow-x:auto;flex:1}.leiste button{background:none;border:0;border-radius:22px;min-height:44px;padding:0 12px;white-space:nowrap;color:inherit}
 .leiste nav button[aria-pressed=true]{background:#fff3d3;color:#3a2817;font-weight:700}#shopzu{font-size:30px;line-height:1;flex:none}
 .verkauf{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 236px;min-height:0}
-#karten{overflow:auto;padding:11px;display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:10px;align-content:start}
+#karten{overflow:auto;padding:11px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(148px,100%),1fr));gap:10px;align-content:start}
 .karte{background:#fffdf3;border-radius:14px;padding:7px 9px 9px;display:grid;gap:3px;box-shadow:0 2px 5px rgb(60 70 30/.2)}
 .karte img{height:98px;width:98px;margin:auto;object-fit:contain}.karte small{font-size:13.5px;line-height:1.2;min-height:33px;color:#5a5136}
-.karte .u{display:flex;justify-content:space-between;align-items:center;min-height:44px}.karte.zu img,.karte.zu>b{opacity:.5}
+.karte .u{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-height:44px}.karte .u span{display:flex;gap:6px;margin-left:auto}button.zehn{font-size:16px;font-weight:700}.karte.zu img,.karte.zu>b{opacity:.5}
 button.rund{min-width:44px;width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;border:0;background:#3f6b56;color:#fff;font-size:22px;line-height:1}
 button.rund.klein{min-width:36px;width:36px;height:36px;min-height:36px;background:none;color:inherit;border:2px solid currentColor;font-size:18px}button.rund:disabled{background:#c3c8b2}
 #korb{background:#fff3d3;border-left:2px solid #d9c591;padding:11px 12px;display:flex;flex-direction:column;gap:7px;min-height:0}
-#korb ul{list-style:none;margin:0;padding:0;flex:1;overflow:auto}#korb li{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:15px;line-height:1.1}#korb li span{flex:1}#korb li img{width:36px;height:36px}#korb h2{margin:0;font-size:19px}
+#korb ul{list-style:none;margin:0;padding:0;flex:1;overflow:auto}#korb li{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:15px;line-height:1.1}#korb li span{flex:1}#korb li img{width:36px;height:36px}#korb h2{margin:0;font-size:19px}.korbkopf{display:flex;justify-content:space-between;align-items:center}#leeren{min-height:40px;margin:-6px 0;min-width:0;padding:0 8px;border:0;background:none;text-decoration:underline;font-size:15px}
 #kaufen{background:#a3421f;color:#fff;border:0;border-radius:12px 15px 11px 16px;font-weight:700}#kaufen:disabled{background:#c9b48c;color:#4d4030}
-@media(max-width:640px){.leiste{flex-wrap:wrap}.leiste nav{order:4;flex-basis:100%}.leiste input{flex:1}.verkauf{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}#korb{border-left:0;border-top:2px solid #d9c591;max-height:200px}.tablet{padding:8px;border-radius:18px}#shop{padding:8px}}
+@media(max-width:640px){.leiste{flex-wrap:wrap}.leiste nav{order:4;flex-basis:100%}.leiste input{flex:1}.verkauf{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}#korb{border-left:0;border-top:2px solid #d9c591;max-height:228px}.tablet{padding:8px;border-radius:18px}#shop{padding:8px}}
 @media(max-height:470px){#shop{padding:6px}.tablet{padding:7px;border-radius:18px}.leiste{padding:2px 10px}.karte img{height:66px;width:66px}.verkauf{grid-template-columns:minmax(0,1fr) 200px}#links{top:58px}#beutel{top:58px;max-height:calc(100% - 66px)}.leiste input{flex-basis:120px}}
 
 /* Hochkant: Leiste schmaler, damit nichts über den Rand ragt */

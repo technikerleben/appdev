@@ -15,6 +15,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Beetansicht (29.12., Wunsch von Christoph):** Ein Tipp auf ein freies Beet zeigt es bildschirmfüllend, Samen, Gießen, Ernten, Einkauf und Schlafen stehen daneben. Kleinster Abstand der Pflanzplätze auf 740 × 340 rund 65 Pixel, auf 390 × 760 rund 55.
 - **App-Prüfer (29.12.):** Ein ganzes Spiel nur mit nachgestellten Fingertipps bis Tag 8 (alles frei, alle Scheiben heil), dazu Störversuche. Behoben: verdeckte Statusanzeige hochkant, versehentliches Pflanzen neben dem Beet, Samenbeutel ohne Schließen-Knopf und ungefragtes Aufspringen, Pfeiltasten nach dem Einkauf. Bewusst belassen: Tipps bis 8 Pixel neben einem Knopf lösen ihn aus (Toleranz des Browsers).
 - **Klang (29.12., Wunsch von Christoph):** 12 kurze Geräusche und je eine leise Hintergrundschleife für Tag und Nacht, erzeugt mit ElevenLabs. Ablauf im Browser geprüft, Klangbild und Lautstärke warten auf Rückmeldung.
+- **Wünsche von Christoph (29.12., abends):** Hintergrund- und Aktionsgeräusche haben getrennte Schalter (`st.hinter`, `st.ton`). Im Einkauf legt „+10“ zehn Stück einer Sorte in den Korb, „Leeren“ räumt ihn aus.
 - **Als Nächstes:** Rückmeldung zu Bauschritt 2 und 3 abwarten, dann Bauschritt 4 (mehrere Spielstände mit Leitidee, Export).
 
 ## Das Spiel
