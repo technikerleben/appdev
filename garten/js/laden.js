@@ -1,0 +1,32 @@
+/* Grünpost, der Onlineshop auf dem alten Tablet, und der Samenbeutel */
+import {beschreibe,HANDEL,ARTEN} from './sorten.js';
+import {WAREN,art,preis,summe,anzahl} from './regeln.js';
+const RUB=['Saatgut','Werkzeug','Gefäße','Technik'],$=i=>document.getElementById(i);
+const rein=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+export const muenzen=n=>n===1?'1 Münze':`${n} Münzen`;
+const kurz=k=>{if(WAREN[k])return WAREN[k].name;const[a,f]=beschreibe(k).split(', ');return`${a}, ${f}`};
+const satz=k=>{const a=art(k);return`Erste Ernte nach ${a.tage} Tagen${a.weitere?`, danach noch ${a.weitere}-mal`:''}. Bringt je ${a.erloes}.`};
+export const warenname=kurz;
+/* spiel: {g(), bild(k), bestellt(korb), inHand(), nimm(k), zu()} */
+export function laden(spiel){
+ let rubrik=0,such='',korb={};const el=$('shop'),beutel=$('beutel');
+ const alles=[...HANDEL.map(k=>({k,r:0,name:kurz(k),text:satz(k)})),...Object.entries(WAREN).map(([k,w])=>({k,r:w.rubrik,name:w.name,text:w.text,bald:w.bald,einmal:w.einmal}))];
+ const weg=x=>x.bald||(x.einmal&&(spiel.g().besitz[x.k]?'Hast du schon':spiel.g().bestellt[x.k]||spiel.g().paket[x.k]?'Schon bestellt':korb[x.k]?'Liegt im Korb':''));
+ function karten(){const l=alles.filter(x=>such?(x.name+x.text+(x.r?'':ARTEN[x.k.slice(0,2)].gruppe)).toLowerCase().includes(such.toLowerCase()):x.r===rubrik),rest=spiel.g().geld-summe(korb);
+  $('karten').innerHTML=l.map(x=>{const w=weg(x);return`<article class="karte ${w?'zu':''}">${spiel.bild(x.k)}<b>${x.name}</b><small>${w||x.text}</small><div class="u"><b>${muenzen(preis(x.k))}</b>${w?'':`<button data-plus="${x.k}" class="rund" ${preis(x.k)>rest?'disabled':''} aria-label="${x.name} in den Korb">+</button>`}</div></article>`}).join('')||'<p>Dazu haben wir leider nichts.</p>';
+  const s=summe(korb);$('korb').innerHTML=`<h2>Warenkorb</h2><ul>${Object.entries(korb).map(([k,n])=>`<li>${spiel.bild(k)}<span>${n}× ${kurz(k)}</span><button data-minus="${k}" class="rund klein" aria-label="Eins weniger">−</button></li>`).join('')||'<li>Noch leer</li>'}</ul><span>Bleiben ${muenzen(rest)}<br>Lieferung: morgen früh</span><button id="kaufen" ${s?'':'disabled'}>Bestellen${s?' · '+s:''}</button>`;
+  el.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',!such&&i===rubrik))}
+ function auf(){beutelZu();korb={};such='';el.hidden=false;
+  el.innerHTML=`<div class="tablet" role="dialog" aria-label="Grünpost"><div class="glas"><div class="leiste"><strong>Grünpost</strong><input id="such" type="search" placeholder="Suchen" aria-label="Suchen"><nav>${RUB.map((n,i)=>`<button data-rub="${i}">${n}</button>`).join('')}</nav><button id="shopzu" aria-label="Grünpost schließen">×</button></div><div class="verkauf"><div id="karten"></div><aside id="korb"></aside></div></div></div>`;
+  karten();$('such').oninput=e=>{such=e.target.value.trim();karten()}}
+ const zu=()=>{el.hidden=true;el.innerHTML='';spiel.zu()};
+ el.addEventListener('click',e=>{if(e.target===el)return zu();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='shopzu')return zu();if(d.rub){rubrik=+d.rub;such=$('such').value='';$('karten').scrollTop=0}
+  if(d.plus)korb[d.plus]=(korb[d.plus]||0)+1;if(d.minus&&!--korb[d.minus])delete korb[d.minus];
+  if(b.id==='kaufen'){const k=korb;korb={};zu();return spiel.bestellt(k)}karten()});
+ const beutelZu=()=>{beutel.hidden=true};
+ function beutelAuf(){const g=spiel.g(),l=Object.entries(g.samen),h=spiel.inHand();beutel.hidden=false;
+  beutel.innerHTML=`<h2>Samenbeutel</h2><div class="tuetchen">${l.map(([k,n])=>`<button data-samen="${k}" aria-pressed="${k===h}">${spiel.bild(k)}<span>${kurz(k)}</span><b>${n}</b></button>`).join('')||'<p>Der Beutel ist leer. In der Grünpost gibt es Nachschub.</p>'}</div>${h?'<button id="weglegen" class="zettel">Samen weglegen</button>':''}${anzahl(g.ernte)?`<p>Im Erntekorb: ${Object.entries(g.ernte).map(([k,n])=>`${n}× ${rein(kurz(k))}`).join(', ')}. Bring ihn zur Kiste an der Doppeltür.</p>`:''}`}
+ beutel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;beutelZu();spiel.nimm(b.dataset.samen??null)});
+ addEventListener('keydown',e=>{if(e.key==='Escape'){if(!el.hidden)zu();else beutelZu()}});
+ return{auf,zu,beutelAuf,beutelZu,istAuf:()=>!el.hidden,beutelOffen:()=>!beutel.hidden}}

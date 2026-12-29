@@ -3,7 +3,7 @@
 import * as T from '../lib/grafik.js';
 import {V,rng,weich,toon,tusche,blattform,HERZ,ZIPFEL,dreh} from './zeichnen.js';
 import {lies} from './sorten.js';
-const FORM={blatt:HERZ,halm:blattform([[0,0],[.05,.3],[.04,.75],[0,1]]),zipfel:ZIPFEL,kugel:new T.SphereGeometry(1,12,9),stiel:new T.CylinderGeometry(1,1,1,6).translate(0,.5,0)};
+const FORM={blatt:HERZ,halm:blattform([[0,0],[.05,.3],[.04,.75],[0,1]]),zipfel:ZIPFEL,fleck:new T.CircleGeometry(1,14).rotateX(-Math.PI/2),kugel:new T.SphereGeometry(1,12,9),stiel:new T.CylinderGeometry(1,1,1,6).translate(0,.5,0)};
 const GRUEN=[0x4f8a35,0x6fa83f,0x5b9438],UNREIF=0x9dbb55,GOLD=2.39996;
 const c=new T.Color(),c2=new T.Color(),AUF=V(0,1,0);
 
@@ -41,11 +41,14 @@ export function teile(k,x,y,z,wuchs,samen,gib){
     if(!voll||riese){const M=R*(riese?.42:k[0]==='m'?.22:.27);teil('kugel',px,h+.015,pz,kopf,M,M*.5,M,mitte)}}}
  })[a.bau]()}
 
-/* Eine Pflanzfläche. setze([{k,x,y,z,wuchs,samen}]) zeichnet alle Pflanzen neu. */
+/* Eine Pflanzfläche. setze([{k,x,y,z,wuchs,samen,welk,nass}]) zeichnet alle Pflanzen neu.
+   Ein Eintrag ohne k mit fleck:Farbe malt nur einen runden Fleck auf die Erde. */
 export class Beet{
  constructor(szene){this.szene=szene;this.netz={};this.mat=toon(0xffffff,{side:T.DoubleSide});this.gruppe=new T.Group();szene.add(this.gruppe)}
- setze(pflanzen){const l={blatt:[],halm:[],zipfel:[],kugel:[],stiel:[]};
-  for(const p of pflanzen)teile(p.k,p.x,p.y,p.z,p.wuchs,p.samen,(f,o,q,s,farbe)=>l[f].push([o,q,s,farbe]));
+ setze(pflanzen){const l={blatt:[],halm:[],zipfel:[],kugel:[],stiel:[],fleck:[]},flach=dreh(0,0,0);
+  for(const p of pflanzen){const f=p.fleck??(p.nass?0x3a2214:null);if(f!==null)l.fleck.push([V(p.x,p.y+.012,p.z),flach,V(p.nass?.23:.12,1,p.nass?.23:.12),f]);if(!p.k)continue;
+   const kipp=p.welk?new T.Quaternion().setFromEuler(new T.Euler(.16,0,.2)):null;
+   teile(p.k,p.x,p.y,p.z,p.wuchs,p.samen,(f,o,q,s,farbe)=>{if(kipp){o.x-=p.x;o.y-=p.y;o.z-=p.z;o.applyQuaternion(kipp);o.y*=.74;o.x+=p.x;o.y+=p.y;o.z+=p.z;q=kipp.clone().multiply(q);if(f==='blatt'||f==='halm')q.multiply(dreh(.55,0,0));farbe=c.set(farbe).lerp(c2.set(0xa8945a),.45).getHex()}l[f].push([o,q,s,farbe])})}
   const M=new T.Matrix4();this.zahl=0;
   for(const f in l){const n=l[f].length;let m=this.netz[f];
    if(!m||m.userData.platz<n){if(m){this.gruppe.remove(m,m.userData.linie??m);m.dispose()}

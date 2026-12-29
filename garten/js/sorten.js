@@ -5,20 +5,21 @@
 export const GROESSE=[['klein',.68],['mittel',1],['groß',1.4]];
 const TOMATE=[['rot',0xd6402b],['gelb',0xf2c230],['orange',0xee8428],['rosa',0xe0728a],['grün',0x8fb344],['schwarzrot',0x5e2430],['weiß',0xf0e6c4]];
 const BLUETE=[['weiß',0xf7efe0],['gelb',0xf5c542],['orange',0xf08a24],['rot',0xc93a30],['rosa',0xe67a9c],['violett',0x8c5ac0],['weinrot',0x7a2340]];
-/* bau: welche Bauform pflanze.js verwendet. hoch: Höhe ausgewachsen in Feldern. */
+/* bau: welche Bauform pflanze.js verwendet. hoch: Höhe ausgewachsen in Feldern.
+   saat: Preis je Samen. tage: bis zur ersten Ernte. weitere/abstand: spätere Ernten und Tage dazwischen. erloes: Münzen je Ernte. */
 export const ARTEN={
- to:{name:'Tomate',gruppe:'Gemüse',bau:'stab',hoch:1.35,teil:'Frucht',farben:TOMATE,formen:['rund','länglich','gerippt']},
- pa:{name:'Paprika',gruppe:'Gemüse',bau:'stab',hoch:.85,teil:'Frucht',farben:[['rot',0xcc3326],['gelb',0xf0bf2d],['orange',0xe87a24],['grün',0x4f8a35],['violett',0x5b3566]],formen:['block','spitz']},
- ra:{name:'Radieschen',gruppe:'Gemüse',bau:'knolle',hoch:.4,teil:'Knolle',farben:[['rot',0xcf2f55],['weiß',0xf2ead8],['violett',0x7d3f8c],['gelb',0xe3b94a]],formen:['rund','länglich']},
- sa:{name:'Salat',gruppe:'Gemüse',bau:'rosette',hoch:.32,teil:'Blatt',farben:[['hellgrün',0xa3c653],['dunkelgrün',0x55882f],['rotbraun',0x8a4038],['gesprenkelt',0x9a8a4a]],formen:['Kopf','Pflück']},
- ba:{name:'Basilikum',gruppe:'Kräuter',bau:'busch',hoch:.5,teil:'Blatt',farben:[['grün',0x5c9a38],['violett',0x5d3458],['hellgrün',0x94bd4c]],formen:['breitblättrig','feinblättrig']},
- sl:{name:'Schnittlauch',gruppe:'Kräuter',bau:'horst',hoch:.6,teil:'Blüte',farben:[['violett',0xb08ad0],['weiß',0xf2ecdf],['rosa',0xe39ab4]],formen:['fein','kräftig']},
- la:{name:'Lavendel',gruppe:'Kräuter',bau:'aehre',hoch:.7,teil:'Blüte',farben:[['blauviolett',0x6f62b8],['hellblau',0x8fa6d8],['rosa',0xd99ab8],['weiß',0xf0ebe0]],formen:['schlank','Schopf']},
- ri:{name:'Ringelblume',gruppe:'Blumen',bau:'blume',hoch:.6,teil:'Blüte',farben:[BLUETE[1],BLUETE[2],['aprikose',0xf0b070],['kupfer',0xb85a28]],formen:['einfach','gefüllt']},
- da:{name:'Dahlie',gruppe:'Blumen',bau:'blume',hoch:.95,teil:'Blüte',farben:BLUETE,formen:['einfach','gefüllt','Kaktus']},
- ko:{name:'Kosmee',gruppe:'Blumen',bau:'blume',hoch:1.05,teil:'Blüte',farben:[BLUETE[0],BLUETE[4],BLUETE[6],BLUETE[1]],formen:['einfach','gefüllt']},
- so:{name:'Sonnenblume',gruppe:'Blumen',bau:'blume',hoch:1.6,teil:'Blüte',farben:[BLUETE[1],BLUETE[2],['rostrot',0x9a3d22],['zitronengelb',0xf5e27a]],formen:['einfach','gefüllt']},
- mo:{name:'Mohn',gruppe:'Blumen',bau:'blume',hoch:.8,teil:'Blüte',farben:[BLUETE[3],BLUETE[2],BLUETE[4],BLUETE[0],BLUETE[5]],formen:['einfach','gefüllt']}
+ to:{name:'Tomate',gruppe:'Gemüse',bau:'stab',hoch:1.35,saat:10,tage:5,weitere:3,abstand:2,erloes:8,teil:'Frucht',farben:TOMATE,formen:['rund','länglich','gerippt']},
+ pa:{name:'Paprika',gruppe:'Gemüse',bau:'stab',hoch:.85,saat:8,tage:4,weitere:3,abstand:2,erloes:7,teil:'Frucht',farben:[['rot',0xcc3326],['gelb',0xf0bf2d],['orange',0xe87a24],['grün',0x4f8a35],['violett',0x5b3566]],formen:['block','spitz']},
+ ra:{name:'Radieschen',gruppe:'Gemüse',bau:'knolle',hoch:.4,saat:3,tage:2,weitere:0,abstand:0,erloes:7,teil:'Knolle',farben:[['rot',0xcf2f55],['weiß',0xf2ead8],['violett',0x7d3f8c],['gelb',0xe3b94a]],formen:['rund','länglich']},
+ sa:{name:'Salat',gruppe:'Gemüse',bau:'rosette',hoch:.32,saat:4,tage:3,weitere:0,abstand:0,erloes:10,teil:'Blatt',farben:[['hellgrün',0xa3c653],['dunkelgrün',0x55882f],['rotbraun',0x8a4038],['gesprenkelt',0x9a8a4a]],formen:['Kopf','Pflück']},
+ ba:{name:'Basilikum',gruppe:'Kräuter',bau:'busch',hoch:.5,saat:4,tage:2,weitere:3,abstand:1,erloes:3,teil:'Blatt',farben:[['grün',0x5c9a38],['violett',0x5d3458],['hellgrün',0x94bd4c]],formen:['breitblättrig','feinblättrig']},
+ sl:{name:'Schnittlauch',gruppe:'Kräuter',bau:'horst',hoch:.6,saat:6,tage:3,weitere:5,abstand:2,erloes:5,teil:'Blüte',farben:[['violett',0xb08ad0],['weiß',0xf2ecdf],['rosa',0xe39ab4]],formen:['fein','kräftig']},
+ la:{name:'Lavendel',gruppe:'Kräuter',bau:'aehre',hoch:.7,saat:9,tage:4,weitere:3,abstand:3,erloes:9,teil:'Blüte',farben:[['blauviolett',0x6f62b8],['hellblau',0x8fa6d8],['rosa',0xd99ab8],['weiß',0xf0ebe0]],formen:['schlank','Schopf']},
+ ri:{name:'Ringelblume',gruppe:'Blumen',bau:'blume',hoch:.6,saat:5,tage:3,weitere:0,abstand:0,erloes:11,teil:'Blüte',farben:[BLUETE[1],BLUETE[2],['aprikose',0xf0b070],['kupfer',0xb85a28]],formen:['einfach','gefüllt']},
+ da:{name:'Dahlie',gruppe:'Blumen',bau:'blume',hoch:.95,saat:12,tage:5,weitere:0,abstand:0,erloes:24,teil:'Blüte',farben:BLUETE,formen:['einfach','gefüllt','Kaktus']},
+ ko:{name:'Kosmee',gruppe:'Blumen',bau:'blume',hoch:1.05,saat:6,tage:4,weitere:0,abstand:0,erloes:15,teil:'Blüte',farben:[BLUETE[0],BLUETE[4],BLUETE[6],BLUETE[1]],formen:['einfach','gefüllt']},
+ so:{name:'Sonnenblume',gruppe:'Blumen',bau:'blume',hoch:1.6,saat:7,tage:5,weitere:0,abstand:0,erloes:18,teil:'Blüte',farben:[BLUETE[1],BLUETE[2],['rostrot',0x9a3d22],['zitronengelb',0xf5e27a]],formen:['einfach','gefüllt']},
+ mo:{name:'Mohn',gruppe:'Blumen',bau:'blume',hoch:.8,saat:5,tage:3,weitere:0,abstand:0,erloes:11,teil:'Blüte',farben:[BLUETE[3],BLUETE[2],BLUETE[4],BLUETE[0],BLUETE[5]],formen:['einfach','gefüllt']}
 };
 export const kennung=(art,f,g,m)=>`${art}${f}${g}${m}`;
 export function lies(k){const art=ARTEN[k.slice(0,2)],[f,g,m]=[...k.slice(2)].map(Number);
@@ -26,3 +27,5 @@ export function lies(k){const art=ARTEN[k.slice(0,2)],[f,g,m]=[...k.slice(2)].ma
  return{k,art,farbe:art.farben[f][1],farbname:art.farben[f][0],mass:GROESSE[g][1],groesse:GROESSE[g][0],form:m,formname:art.formen[m]}}
 export const alleSorten=art=>{const a=ARTEN[art],l=[];a.farben.forEach((_,f)=>GROESSE.forEach((_,g)=>a.formen.forEach((_,m)=>l.push(kennung(art,f,g,m)))));return l};
 export const beschreibe=k=>{const s=lies(k);return`${s.art.name}, ${s.farbname}, ${s.groesse}, ${s.formname}`};
+/* Grundsorten im Versandhandel. Alle übrigen Sorten entstehen später durch Kreuzen oder als Fund. */
+export const HANDEL=['to010','to110','ra010','ra110','ba010','ba110','sl010','sl110','ri111','ri010','da411','da110','pa011','pa110','sa011','sa210','la010','la210','ko010','ko110','so010','so210','mo010','mo310'];

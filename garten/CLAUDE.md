@@ -5,11 +5,11 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 ## Stand · 29.12.2026
 
 - **Spielbar:** das ganze Gewächshaus freilegen (`/garten/`): 9 Efeuwände, Bodenefeu, 4 Beete mit Ackerwinde, 2 freie Beete. Dazu Grabegabel, Tür zum nächsten Flügel, Tag und Nacht, automatisches Speichern.
-- **Vorbereitet:** Saatgut mit 12 Arten und 366 Sorten, zu sehen in der Saatgutschau (`/garten/sorten`). Im Spiel selbst kann man noch nicht pflanzen.
-- **Geprüft:** Spielablauf, Neuladen, Tag und Nacht, Quer- und Hochformat in Chromium mit WebGL2-Rückfall und den Sicherheitsregeln aus `vercel.json`. Saatgutdaten mit `node --test tests/garten.test.js`.
+- **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop Grünpost. 12 Arten mit 366 Sorten, davon 24 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
+- **Geprüft:** Spielablauf, Neuladen, Tag und Nacht, Quer- und Hochformat in Chromium mit WebGL2-Rückfall und den Sicherheitsregeln aus `vercel.json`. Regeln und Saatgutdaten mit `npm test` (`tests/garten*.test.js`).
 - **Rückmeldung von Christoph (29.12.):** Bauschritt 1 sieht gut aus und läuft flüssig, das Gewächshaus sollte größer sein. Umgesetzt nach zwei Referenzbildern.
-- **Nicht geprüft:** ob auch das größere Haus auf iPad und Smartphone flüssig läuft (rund 350.000 statt 270.000 Dreiecke).
-- **Als Nächstes:** Rest von Bauschritt 2: Giersch, Kittmesser, Scheibentausch.
+- **Nicht geprüft:** ob auch das größere Haus auf iPad und Smartphone flüssig läuft (rund 350.000 Dreiecke, mit voll bepflanzten Beeten 470.000), und ob die gemalten Warenbilder dort erscheinen.
+- **Als Nächstes:** Rückmeldung zum Gärtnern abwarten, dann Rest von Bauschritt 2 (Giersch, Kittmesser, Scheibentausch).
 
 ## Das Spiel
 
@@ -49,7 +49,7 @@ Eine Sorte ist eine Kennung aus fünf Zeichen: `to210` = Tomate, orange, mittel,
 | Kräuter | Basilikum (18), Schnittlauch (18), Lavendel (24) |
 | Blumen | Ringelblume (24), Dahlie (63), Kosmee (24), Sonnenblume (24), Mohn (30) |
 
-**Offen:** Welche Sorten der Versandhandel führt und welche nur durch Kreuzen oder als Fund entstehen. Vorschlag: je Art zwei bis drei Grundsorten im Handel.
+**Im Shop:** zwei Grundsorten je Art (`HANDEL` in `sorten.js`). Alle übrigen Sorten sollen durch Kreuzen oder als Fund entstehen. Die Auswahl ist ein Vorschlag von Claude, Christoph hat sie noch nicht bestätigt.
 
 ## Größenbudget
 
@@ -60,7 +60,7 @@ Ziel: ganzer Ordner unter 3 MB, erstes Laden unter 600 KB. `tests/garten.test.js
 | `lib/grafik.js` (three.js und tree.js) | 1.056 KB, gepackt übertragen 307 KB |
 | `lib/textures` (Blatt- und Rindenbilder) | rund 70 KB |
 | `schrift/` | 47 KB |
-| Spielcode mit allen Sorten | siehe `js/`, zusammen unter 60 KB |
+| Spielcode mit allen Sorten | siehe `js/`, zusammen unter 90 KB |
 
 - Keine Fotos, keine 3D-Modelldateien, keine Tondateien, solange der Code dasselbe leisten kann.
 - Vor jeder neuen Datei über 50 KB: Nutzen und Größe hier eintragen.
@@ -71,7 +71,7 @@ Ziel: ganzer Ordner unter 3 MB, erstes Laden unter 600 KB. `tests/garten.test.js
 | --- | --- | --- |
 | 1 | Eine zugewachsene Ecke: laufen, Efeu, Grabegabel, Licht | Fertig, positiv bewertet |
 | 2 | Ganzer Raum mit Giersch, Kittmesser und Scheibentausch | Raum fertig, Giersch, Kittmesser und Scheiben offen |
-| 3 | Pflanzen, gießen, ernten, verkaufen, Saatgut im Versandhandel bestellen | Offen, Saatgut vorbereitet |
+| 3 | Pflanzen, gießen, ernten, verkaufen, Saatgut im Versandhandel bestellen | Spielbar, wartet auf Rückmeldung |
 | 4 | Fünf Spielstände mit Name und Leitidee, Sichern als Datei | Offen |
 | 5 | Bauansicht mit 10 Deko-Teilen, Rückgängig über 20 Schritte | Offen |
 | 6 | Regentonne und Tropfschlauch | Offen |
@@ -82,7 +82,7 @@ Version 1 ist gelungen, wenn drei Spielstände nach einer Stunde sichtbar versch
 
 ## Spielregeln (Startwerte, noch zu erproben)
 
-**Zeit:** Ein Spieltag soll 5 Minuten dauern, Schlafen springt zum nächsten Morgen. In Schritt 1 vergeht der Tag nur durch Schlafen.
+**Zeit:** Ein Spieltag soll 5 Minuten dauern, Schlafen springt zum nächsten Morgen. Bisher vergeht der Tag nur durch Schlafen.
 
 **Raum:** Hauptschiff 14 × 8 Bodenplatten, Quergiebel 5 × 3. Sechs Beete für je 10 Pflanzen (5 × 2), weitere Beete kommen mit der Bauansicht. Startgeld 40 Münzen.
 
@@ -102,22 +102,35 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 **Werkzeuge:** Gartenschere und Gießkanne von Anfang an. Die Grabegabel liegt unter Efeu, das Kittmesser unter Giersch. Jedes Werkzeug liegt unter Bewuchs, den man schon entfernen kann.
 
-**Pflanzen** (für die übrigen Arten fehlen Werte)
+**Gärtnern**
+
+- Ein Tipp aufs Beet tut, was gerade passt: pflanzen (Samen in der Hand), reife Pflanzen derselben Art ernten oder gießen.
+- Nur gegossene Pflanzen wachsen über Nacht. Trockene welken, sterben aber nie. Reife Pflanzen brauchen kein Wasser und bleiben stehen, bis man sie erntet. Blumen dürfen also einfach blühen.
+- Die kleine Kanne reicht je Tipp für 6 Pflanzen, die große für das ganze Beet.
+- Die Ernte kommt in die Kiste an der Doppeltür. Am nächsten Morgen ist sie bezahlt.
 
 | Art | Saatgut | Erste Ernte | Weitere Ernten | Erlös je Ernte |
 | --- | --- | --- | --- | --- |
+| Tomate | 10 | Tag 5 | 3, alle 2 Tage | 8 |
+| Paprika | 8 | Tag 4 | 3, alle 2 Tage | 7 |
+| Radieschen | 3 | Tag 2 | – | 7 |
+| Salat | 4 | Tag 3 | – | 10 |
 | Basilikum | 4 | Tag 2 | 3, täglich | 3 |
 | Schnittlauch | 6 | Tag 3 | 5, alle 2 Tage | 5 |
+| Lavendel | 9 | Tag 4 | 3, alle 3 Tage | 9 |
 | Ringelblume | 5 | Tag 3 | – | 11 |
 | Dahlie | 12 | Tag 5 | – | 24 |
-| Radieschen | 3 | Tag 2 | – | 7 |
-| Tomate | 10 | Tag 5 | 3, alle 2 Tage | 8 |
+| Kosmee | 6 | Tag 4 | – | 15 |
+| Sonnenblume | 7 | Tag 5 | – | 18 |
+| Mohn | 5 | Tag 3 | – | 11 |
 
-Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist.
+Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Ein Test prüft das. Farbe, Größe und Form ändern den Preis noch nicht.
 
 **Kosten:** Scheibe mit Kitt 8, Beetfeld 5, Wurzelsperre 2, Regentonne 60, Tropfschlauch für 6 Felder 90, Deko 5–30. Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
 
-**Leitideen:** Sie bestimmen nur das Startsaatgut, gesperrt wird nichts. Kräutergarten 4 Basilikum und 2 Schnittlauch, Blumenzucht 4 Ringelblumen und 1 Dahlie, Gemüselabor 4 Radieschen und 2 Tomaten, Frei je 1 Samen der sechs Arten oben.
+**Startsaatgut, bis es Leitideen gibt:** 4 Radieschen, 2 Basilikum, je 1 Tomate, Schnittlauch, Ringelblume und Dahlie.
+
+**Leitideen (Schritt 4):** Sie bestimmen nur das Startsaatgut, gesperrt wird nichts. Kräutergarten 4 Basilikum und 2 Schnittlauch, Blumenzucht 4 Ringelblumen und 1 Dahlie, Gemüselabor 4 Radieschen und 2 Tomaten, Frei je 1 Samen der sechs Arten oben.
 
 **Kreuzen:** Nur innerhalb einer Art. Ursprünglich geplant waren bei Tomaten drei Merkmale mit je zwei Ausprägungen (rot vor gelb, rund vor länglich, hoch vor buschig). Mit den neuen Sorten muss die Vererbung für mehrere Farben und drei Größen in Schritt 7 neu festgelegt werden. Eine neu entdeckte Sorte bringt einmalig 20 Münzen.
 
@@ -125,11 +138,10 @@ Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine L
 
 Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look des Spiels passt. **Was man heute bestellt, kommt am nächsten Tag als Paket an.**
 
-- **Zuerst:** Saatgut. Kommt zusammen mit Bauschritt 3.
-- **Später im selben Shop:** bessere Werkzeuge, Gefäße, Technologie aus dem Technik-Baum.
-- **Vorschläge für die Umsetzung, noch nicht entschieden:** Aufmachung wie ein gemalter Gartenkatalog mit Reitern für Saatgut, Werkzeug, Gefäße und Technik. Das Paket steht morgens an der Doppeltür und wird durch Antippen geöffnet. Technik erscheint erst im Katalog, wenn sie im Technik-Baum frei ist. Preise der ersten sechs Arten stehen unter „Pflanzen“.
-- **Aufmachung in Arbeit:** drei Entwürfe liegen Christoph vor (Gartenkatalog, Samenschrank, Onlineshop „Grünpost“ auf einem alten Tablet). Die gewählte Richtung hier festhalten.
-- Bilder der Ware zeichnet `pflanze.js`, eigene Bilddateien sind nicht nötig.
+- **Aufmachung, entschieden am 29.12.2026:** „Grünpost“, ein Onlineshop auf einem alten Tablet mit Suche, Rubriken, Karten und Warenkorb. Verworfen: Gartenkatalog und Samenschrank.
+- **Lieferbar:** 24 Samen und die große Gießkanne. Das Paket steht morgens an der Doppeltür.
+- **Schon sichtbar, noch nicht lieferbar:** gute Gartenschere, Tontopf, Holzkübel, Hängeampel, Zulauf für die Regentonne, Tropfschlauch, Solaranlage. Freischalten: in `WAREN` (`regeln.js`) das Feld `bald` entfernen und die Wirkung einbauen.
+- `bilder.js` malt die Warenbilder beim Öffnen mit der Grafik des Spiels. Gelingt das auf einem Gerät nicht, erscheint ein Farbtupfer als Ersatz.
 
 ## Technik-Baum
 
@@ -154,6 +166,9 @@ Technik wird frei, wenn man die Arbeit oft genug selbst gemacht hat. Jede Automa
 | `sorten.html`, `js/schau.js` | Saatgutschau zum Ansehen und Prüfen |
 | `js/sorten.js` | Arten und Merkmale als Daten |
 | `js/pflanze.js` | Baut Pflanzen aus einer Kennung |
+| `js/regeln.js` | Regeln fürs Gärtnern und Bestellen, ohne Grafik, mit Tests |
+| `js/laden.js` | Grünpost und Samenbeutel |
+| `js/bilder.js` | Malt Warenbilder zur Laufzeit |
 | `js/zeichnen.js` | Gemeinsamer Look: Tonstufen, Pinsel, Tuschelinien, Formen |
 | `js/start.js` | Meldung, falls das Spiel nicht startet |
 | `lib/` | Gepackte Bibliotheken. Nicht von Hand ändern |

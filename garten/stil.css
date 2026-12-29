@@ -30,3 +30,36 @@ button:active{background:var(--on);color:var(--ont)}
 @media (orientation:portrait) and (pointer:coarse) and (max-width:600px){body:not(.egal) #dreh{display:grid}}
 @media(max-width:680px){#unten{flex-direction:column;align-items:stretch}#knoepfe{margin-left:0;justify-content:end}#text{flex:none}}
 @media(max-height:430px){body{font-size:15px}#text{padding:7px 14px;min-height:44px}}
+
+/* Knöpfe links: Samenbeutel und Grünpost */
+#links{position:absolute;left:12px;top:64px;display:flex;flex-direction:column;gap:7px;align-items:flex-start}
+#links button{min-width:52px;position:relative}
+#links img{width:38px;height:38px;object-fit:contain}
+#links b{font-size:15px}
+#beutel{position:absolute;left:12px;top:64px;width:min(340px,calc(100vw - 24px));max-height:calc(100% - 140px);overflow:auto;padding:10px 14px 12px;z-index:3}
+#beutel h2{margin:0 0 6px;font-size:20px}#beutel p{margin:8px 0 0;font-size:15px}
+.tuetchen{display:grid;gap:3px}.tuetchen button{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;text-align:left;border:0;border-radius:10px;background:none;padding:3px 10px 3px 4px;justify-content:stretch}
+.tuetchen img{width:46px;height:46px;object-fit:contain}.tuetchen button[aria-pressed=true]{background:var(--on);color:var(--ont)}
+#weglegen{margin-top:8px;width:100%}
+[hidden]{display:none!important}
+
+/* Grünpost: Onlineshop auf einem alten Tablet, bei Tag und Nacht hell */
+#shop{position:absolute;inset:0;z-index:5;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:14px;background:rgb(40 28 14/.45);color:#3a2817}
+.tablet{width:100%;height:100%;max-width:1080px;max-height:680px;background:#8d5a33;border-radius:26px;padding:13px;box-shadow:0 14px 26px rgb(40 25 10/.5),inset 0 0 0 3px #5b3519}
+.glas{height:100%;border-radius:14px;background:#eef2de;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr);box-shadow:0 0 0 3px #3b2513}
+.leiste{background:#3f6b56;color:#fff;display:flex;gap:10px;align-items:center;padding:7px 12px}
+.leiste strong{font-size:23px;line-height:1}.leiste input{flex:0 1 200px;height:44px;border:0;border-radius:22px;padding:0 16px;font:inherit;font-size:16px;background:#fdfbef;color:#3a2817;user-select:text;-webkit-user-select:text}
+.leiste nav{display:flex;gap:4px;overflow-x:auto;flex:1}.leiste button{background:none;border:0;border-radius:22px;min-height:44px;padding:0 12px;white-space:nowrap;color:inherit}
+.leiste nav button[aria-pressed=true]{background:#fff3d3;color:#3a2817;font-weight:700}#shopzu{font-size:30px;line-height:1;flex:none}
+.verkauf{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr) 236px;min-height:0}
+#karten{overflow:auto;padding:11px;display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:10px;align-content:start}
+.karte{background:#fffdf3;border-radius:14px;padding:7px 9px 9px;display:grid;gap:3px;box-shadow:0 2px 5px rgb(60 70 30/.2)}
+.karte img{height:98px;width:98px;margin:auto;object-fit:contain}.karte small{font-size:13.5px;line-height:1.2;min-height:33px;color:#5a5136}
+.karte .u{display:flex;justify-content:space-between;align-items:center;min-height:44px}.karte.zu img,.karte.zu>b{opacity:.5}
+button.rund{min-width:44px;width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;border:0;background:#3f6b56;color:#fff;font-size:22px;line-height:1}
+button.rund.klein{min-width:36px;width:36px;height:36px;min-height:36px;background:none;color:inherit;border:2px solid currentColor;font-size:18px}button.rund:disabled{background:#c3c8b2}
+#korb{background:#fff3d3;border-left:2px solid #d9c591;padding:11px 12px;display:flex;flex-direction:column;gap:7px;min-height:0}
+#korb ul{list-style:none;margin:0;padding:0;flex:1;overflow:auto}#korb li{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:15px;line-height:1.1}#korb li span{flex:1}#korb li img{width:36px;height:36px}#korb h2{margin:0;font-size:19px}
+#kaufen{background:#a3421f;color:#fff;border:0;border-radius:12px 15px 11px 16px;font-weight:700}#kaufen:disabled{background:#c9b48c;color:#4d4030}
+@media(max-width:640px){.leiste{flex-wrap:wrap}.leiste nav{order:4;flex-basis:100%}.leiste input{flex:1}.verkauf{grid-template:minmax(0,1fr) auto/minmax(0,1fr)}#korb{border-left:0;border-top:2px solid #d9c591;max-height:200px}.tablet{padding:8px;border-radius:18px}#shop{padding:8px}}
+@media(max-height:470px){#shop{padding:6px}.tablet{padding:7px;border-radius:18px}.leiste{padding:2px 10px}.karte img{height:66px;width:66px}.verkauf{grid-template-columns:minmax(0,1fr) 200px}#links{top:58px}#beutel{top:58px;max-height:calc(100% - 66px)}.leiste input{flex-basis:120px}}
