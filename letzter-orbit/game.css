@@ -540,6 +540,33 @@ dialog.airPlan{width:min(96vw,740px);max-height:94dvh;padding:1em;font-size:clam
  .airPlan button{margin-top:.35em}
 }
 
+@media(max-width:600px) and (orientation:portrait), (max-height:380px) and (orientation:landscape){
+ dialog.airPlan{max-width:96vw;padding:10px;font:16px/1.25 system-ui,sans-serif}
+ .airHead{min-height:44px;padding:.4em .6em}
+ .airHead,.airRoute h3{font-family:Orbit,monospace}
+ .airPlan .airIntro,.airRoute p{margin:.35em 0 .5em}
+ .airRoutes{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:8px}
+ .airRoute{padding:10px}
+ .airMeter{height:8px;margin-bottom:6px}
+ .airBalance{font-weight:600}
+ .airPlan button{margin-top:8px;padding:.35em .5em}
+}
+
+@media(max-width:600px) and (orientation:portrait) and (max-height:700px), (max-height:380px) and (orientation:landscape){
+ dialog.airPlan{padding:6px;max-height:98dvh;line-height:1.15}
+ .airRoute,.airHead{padding:6px}
+ .airHead{min-height:32px}
+ .airRoute p,.airPlan .airIntro{margin:4px 0}
+ .airPlan button{margin-top:5px}
+}
+
+@media(max-height:350px) and (orientation:landscape){
+ dialog.airPlan{font-size:15px;padding:4px}
+ .airHead{min-height:26px;padding:2px 6px}
+ .airMeter{height:6px;margin-bottom:3px}
+ .airRoute{padding:4px 6px}
+}
+
 /* Die Klopfprobe – jede Spalte ist ein Takt. */
 dialog.beats{width:min(96vw,740px);max-height:94dvh;padding:1em;background:linear-gradient(140deg,#1c3442,#111528 75%);border-color:#62989d;font-size:clamp(16px,2.4vh,20px)}
 .beatHeader{display:flex;align-items:center;justify-content:space-between;gap:.45em;min-height:4.6em;background:linear-gradient(90deg,#08101bf5,#111b3238 55%,#090f1bf5),url(art/canyon.webp) center 51%/cover;padding:.6em;border-bottom:2px solid #416977;text-shadow:1px 2px #0a1021}

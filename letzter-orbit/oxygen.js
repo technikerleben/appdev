@@ -31,7 +31,7 @@ function planCrossing(){
  const head=add(c,'div','airHead');
  add(head,'h2','','Wracksteg');
  add(head,'strong',s.air<2*crossingAir?'short':'','O₂  '+s.air+' %');
- add(c,'p','airIntro','Für den Rückweg reserviere ich '+crossingAir+' %. Erst am anderen Ufer wird Luft abgezogen.');
+ add(c,'p','airIntro','Hin und zurück je '+crossingAir+' %, fällig am anderen Ufer.');
  const routes=add(c,'div','airRoutes');
  function route(detour,title,detail,action){
   const {cost,left,margin}=airBudget(s.air,detour);
@@ -43,7 +43,7 @@ function planCrossing(){
   for(const [cls,n] of [['used',Math.min(s.air,cost)],['return',Math.min(crossingAir,Math.max(0,left))],['free',Math.max(0,margin)]]){
    add(meter,'span',cls).style.width=n+'%'
   }
-  add(card,'div','airCost','Weg  −'+cost+' %');
+  add(card,'div','airCost','Hinweg gesamt  −'+cost+' %');
   add(card,'strong',margin<0?'short':'',margin<0?'Mit Rückweg fehlen '+(-margin)+' %':'Am Hangar  '+left+' %');
   if(margin>=0)add(card,'div','airBalance','Nach Rückkehr  '+margin+' %');
   card.id=detour?'airValveRoute':'airDirectRoute';
@@ -55,8 +55,8 @@ function planCrossing(){
    dialog.close();approach('canyon',detour?'valve':'direct')
   }
  }
- route(false,'Oben über den Steg',seen('supply')?'Die Leitung ist offen. In der Schleuse kannst du auftanken.':'Der kurze Weg zur Fähre. Neue Luft gibt es erst wieder hier an Kapsel 07.','Direkt zum Hangar');
- if(!seen('supply'))route(true,'Unten zum Ventil','Der Umweg bringt Luft in die Außenschleuse. Dort kannst du auch selbst auftanken.','Leitung öffnen');
+ route(false,'Oben über den Steg',seen('supply')?'Die Leitung ist offen. In der Schleuse kannst du auftanken.':'Neue Luft gibt es erst wieder an Kapsel 07.','Direkt zum Hangar');
+ if(!seen('supply'))route(true,'Unten zum Ventil','Öffnen kostet sofort '+valveAir+' % extra. Dafür gibt es Luft in der Schleuse.','Leitung öffnen');
  const foot=add(c,'div','airFoot');
  if(s.air<100)add(foot,'button','','Zu den Reserveflaschen').onclick=()=>{
   dialog.close();visit(nearby().find(o=>o.id==='tanks'))
@@ -102,9 +102,9 @@ function finishBridge(to){
  if(to==='canyon'){
   delete s.bridgeRoute;
   enter('canyon',428,-1);
-  if(s.air<2*crossingAir)say('Noch '+s.air+' %. Vor dem nächsten Gang zum Hangar muss ich an den Flaschen links bei Kapsel 07 auftanken.',true);
+  if(s.air<2*crossingAir)say('Noch '+s.air+' %. Vor dem nächsten Gang zum Hangar musst du links bei Kapsel 07 auftanken.',true);
   return
  }
  enter('hangar',39,1,'Die MÖWE! Ich erkenne den kleinen Vogel, den Enna auf die Tragfläche gemalt hat.');
- if(s.air<25)say('Noch '+s.air+' %. Der Rückweg zu Kapsel 07 kostet '+bridgeCost()+' %.',true)
+ if(s.air<25)say('Noch '+s.air+' %. Für den Rückweg brauchst du '+bridgeCost()+' %.',true)
 }

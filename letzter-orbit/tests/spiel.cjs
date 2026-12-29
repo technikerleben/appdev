@@ -128,7 +128,7 @@ assert.equal(click('back','pod','out','ridge','down').air,80);
 state=JSON.stringify({...old,room:'hangar',air:6,chapter2:true,log:['canyon','hangar']});
 click=run();assert.equal(click('leave','bank','tanks').air,100);
 console.log('Bridge: reserve, reversal, reload midway both ways, winch, old hangar save OK')
-// Cost is committed only at the opposite bank, including after a saved detour.
+// Crossing costs apply on arrival. Opening the valve is charged immediately.
 state=savedWait;click=run();click('out','ridge','down','Seil aushaken','beacon','Takt 4 · Pause','tool','beacon','tool','plate');
 const atBridge=JSON.parse(state);
 run(context=>{
@@ -169,6 +169,10 @@ assert.equal(click.doc.content.children[1].children[0].textContent,'Enna');
 click('Weiter');const opened=state;
 // Turning back after opening keeps the line and spends nothing else.
 click=run();click('bank');assert.equal(click().air,48);assert(click().log.includes('supply'));
+// Reload on the starting bank and cross again. The open line must not cost another 32 %.
+click=run();assert.equal(click('cross','gate').air,26);
+assert.equal(click('leave','bank').air,4);
+assert.equal(click().log.filter(id=>id==='supply').length,1);
 state=opened;click=run();click('gate');
 assert.equal(click().air,26);assert(click().log.includes('supply'));
 assert.deepEqual(click().bag,atBridge.bag);
