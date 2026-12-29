@@ -3,6 +3,7 @@ import * as L from './logik.js';
 import { GESPRAECH, LEXIKON, IDEEN, TIPPS, LAEUTEN, AUFLOESUNG, SCHLUSS, NAMEN, DINGE } from './texte.js';
 import { ziffern, zug, kopfTeil } from './kunst.js';
 import { BILDER } from './bilder.js';
+import { vorlesbar } from './stimme.js';
 
 // Die Titelschrift zeigt ß wie ein B
 export const gross = t => t.replace(/ß/g, 'ss');
@@ -15,6 +16,7 @@ function pruefe(app, w, name, wert, danach) {
   if (ok) { app.schliesse(); app.spiele(out, danach); return true; }
   app.ton('falsch'); out.forEach(e => e.ton && app.ton(e.ton)); app.speichern();
   const t = out.find(e => e.sag)?.sag; w.querySelector('.meldung').textContent = t ? (t[0] === 'jetzt' ? '' : NAMEN[t[0]] + ': ') + t[1] : 'Falsch.';
+  if (t) app.sprich(t[0], t[1]);
   return false;
 }
 const MELDUNG = '<p class="meldung" role="status"></p>';
@@ -98,6 +100,14 @@ function fallbilanz(app) {
     <div class="kommentar"><span>${app.kopf('kuckuck')}</span><p>„${kommentar}“</p></div>`;
 }
 
+function vorlesen(an) {
+  const geht = vorlesbar();
+  if (geht === 'fehlt') return '<p>Dieser Browser kann nicht vorlesen.</p>';
+  return `<p><button id="stimme">${an ? 'Vorlesen ausschalten' : 'Vorlesen einschalten'}</button></p><p>${geht === 'keine'
+    ? 'Auf diesem Gerät ist keine deutsche Stimme installiert. Es klingt daher vielleicht falsch oder bleibt still.'
+    : 'Ihr Gerät liest die Sprechblasen mit seiner eigenen Stimme vor.'}</p>`;
+}
+
 export const ANSICHT = {
   klingel: app => { const f = []; return { titel: 'Fünf Klingelzüge', html: `<p>Welche fünf Züge, in welcher Reihenfolge?</p><div class="reihe mitte" style="align-items:start">${[1, 2, 3, 4, 5].map(n => `<button class="zug" aria-label="Zug ${n}"><span style="height:${[70, 40, 100, 130, 85][n - 1]}px"></span><u>${n}</u></button>`).join('')}</div><p class="gross reihe mitte" id="folge">– – – – –</p>${MELDUNG}`,
     an: w => je(w, '.zug', (b, i) => { app.ton(i); f.push(i + 1); w.querySelector('#folge').textContent = [0, 1, 2, 3, 4].map(x => f[x] || '–').join(' '); if (f.length === 5) { if (!pruefe(app, w, 'klingel', f)) { f.length = 0; } } else w.querySelector('.meldung').textContent = ''; }) }; },
@@ -134,7 +144,7 @@ export const ANSICHT = {
     an: () => { const z = L.kontext(S); S.getroffen.forEach(p => z.sag('', `Beim Läuten: ${NAMEN[p]}. ${LAEUTEN[p][1]}`, true)); app.speichern(); } }; },
 
   gespraech: (app, p) => { const S = app.S, G = GESPRAECH[p]; const th = G.themen.filter(t => !t.wenn || t.wenn(S)); const neu = !S.gefragt.includes('gruss_' + p);
-    return { titel: NAMEN[p], html: `<div class="reihe" style="flex-wrap:nowrap;align-items:start"><span style="width:96px;flex:none">${app.kopf(p)}</span><p>${neu ? `„${G.gruss[1]}“` : 'Noch eine Frage?'}</p></div><div class="liste">${th.map(t => `<button data-t="${t.id}">${S.gefragt.includes(t.id) ? '✓ ' : ''}${t.frage}</button>`).join('')}</div>`,
+    return { titel: NAMEN[p], sagt: neu && [p, G.gruss[1]], html: `<div class="reihe" style="flex-wrap:nowrap;align-items:start"><span style="width:96px;flex:none">${app.kopf(p)}</span><p>${neu ? `„${G.gruss[1]}“` : 'Noch eine Frage?'}</p></div><div class="liste">${th.map(t => `<button data-t="${t.id}">${S.gefragt.includes(t.id) ? '✓ ' : ''}${t.frage}</button>`).join('')}</div>`,
       an: w => { if (neu) { S.gefragt.push('gruss_' + p); app.speichern(); } je(w, '[data-t]', b => { const t = th.find(x => x.id === b.dataset.t); if (!S.gefragt.includes(t.id)) S.gefragt.push(t.id); if (t.id === 'l5') return app.zeige('ideen'); app.schliesse(); const z = L.kontext(S), merke = L.gemerkt(t.zeilen); t.zeilen.forEach(q => z.sag(q[0], q[1].replace(/^\*/, ''), merke.includes(q))); app.spiele(z.out, () => app.zeige('gespraech', p)); }); } }; },
   tipps: app => { const S = app.S, limit = L.tippLimit(S), th = TIPPS.filter(t => t.entdeckt(S) && !L.geloest(S, t.id)); return { titel: 'Der Kuckuck gibt nach', html: `<p>„Na schön. Über den Täter sage ich nichts. Aber bei Kleinkram helfe ich.“</p>${th.map(t => { const n = Math.min(limit, S.tipps[t.id] || 0); return `<div class="notiz"><b>${t.titel}</b>${t.t.slice(0, n).map(x => `<p>${x}</p>`).join('')}${n < limit ? `<button data-t="${t.id}">${['Kleiner Tipp', 'Größerer Tipp', 'Lösung verraten'][n]}</button>` : ''}</div>`; }).join('') || '<p>„Gerade hängen Sie nirgends fest. Sehen Sie sich um und fassen Sie Dinge an.“</p>'}`, an: w => je(w, '[data-t]', b => { S.tipps[b.dataset.t] = (S.tipps[b.dataset.t] || 0) + 1; app.speichern(); app.erneut(); }) }; },
 
@@ -211,7 +221,7 @@ export const ANSICHT = {
     };
   },
 
-  menue: app => ({ titel: 'Menü', html: `<h3>Schwierigkeit</h3><p>${schalter(app.S.modus)}</p><p>${modusText(app.S.modus)}</p><h3>Ton</h3><p><button id="ton">${app.opt.ton ? 'Ton ausschalten' : 'Ton einschalten'}</button></p>${app.S.modus === 'leicht' ? '<h3>Hilfe</h3><p><button data-a="zeigen">Anklickbares kurz zeigen</button></p>' : ''}<h3>Fall</h3><p id="neustart"><button id="vorn">Von vorn beginnen</button></p><p class="leise">Gespeichert wird automatisch in diesem Browser. Tipps gibt der Kuckuck im Flur.</p><p class="leise quelle">Geräusche: elevenlabs.io</p>`,
-    an: w => { je(w, '[data-modus]', b => { app.optionen({ modus: b.dataset.modus }); app.erneut(); }); w.querySelector('#ton').onclick = () => { app.optionen({ ton: !app.opt.ton }); app.erneut(); }; w.querySelector('#vorn').onclick = () => { w.querySelector('#neustart').innerHTML = 'Alles löschen, auch die Notizen? <button id="wirklich" class="rot">Ja, von vorn</button>'; w.querySelector('#wirklich').onclick = () => app.start(false); }; } }),
+  menue: app => ({ titel: 'Menü', html: `<h3>Schwierigkeit</h3><p>${schalter(app.S.modus)}</p><p>${modusText(app.S.modus)}</p><h3>Ton</h3><p><button id="ton">${app.opt.ton ? 'Ton ausschalten' : 'Ton einschalten'}</button></p><h3>Vorlesen</h3>${vorlesen(app.opt.stimme)}${app.S.modus === 'leicht' ? '<h3>Hilfe</h3><p><button data-a="zeigen">Anklickbares kurz zeigen</button></p>' : ''}<h3>Fall</h3><p id="neustart"><button id="vorn">Von vorn beginnen</button></p><p class="leise">Gespeichert wird automatisch in diesem Browser. Tipps gibt der Kuckuck im Flur.</p><p class="leise quelle">Geräusche: elevenlabs.io</p>`,
+    an: w => { je(w, '[data-modus]', b => { app.optionen({ modus: b.dataset.modus }); app.erneut(); }); w.querySelector('#ton').onclick = () => { app.optionen({ ton: !app.opt.ton }); app.erneut(); }; const v = w.querySelector('#stimme'); if (v) v.onclick = () => { app.optionen({ stimme: !app.opt.stimme }); app.erneut(); app.sprich('jetzt', 'Ab jetzt lese ich vor.'); }; w.querySelector('#vorn').onclick = () => { w.querySelector('#neustart').innerHTML = 'Alles löschen, auch die Notizen? <button id="wirklich" class="rot">Ja, von vorn</button>'; w.querySelector('#wirklich').onclick = () => app.start(false); }; } }),
 };
 

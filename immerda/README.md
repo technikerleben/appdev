@@ -27,6 +27,7 @@ Veröffentlicht und geprüft wird nur noch dort, siehe [AGENTS.md](AGENTS.md).
 | `js/ansichten.js` | Nahaufnahmen, Karte, Notizbuch, Verdacht |
 | `js/spiel.js` | Bühne, Sprechblasen, Tasche, Speichern |
 | `js/kunst.js`, `js/bilder.js` | Platzhalter und ihr Austausch, siehe [bilder/LIESMICH.md](bilder/LIESMICH.md) |
+| `js/stimme.js` | Vorlesen mit der Sprachausgabe des Browsers, ab Werk aus |
 | `js/ton.js` | Geräusche und Raumklänge aus `ton/`, siehe [ton/LIESMICH.md](ton/LIESMICH.md) |
 
 ## Prüfen
