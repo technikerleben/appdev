@@ -5,7 +5,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 ## Stand · 29.12.2026
 
 - **Spielbar:** das ganze Gewächshaus freilegen (`/garten/`): 9 Efeuwände, Bodenefeu, 4 Beete mit Ackerwinde, 2 freie Beete. Dazu Grabegabel, Tür zum nächsten Flügel, Tag und Nacht, automatisches Speichern.
-- **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop „Einkauf“. 12 Arten mit 366 Sorten, davon 24 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
+- **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop „Einkauf“. 18 Arten mit 486 Sorten, davon 36 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
 - **Geprüft:** Spielablauf, Neuladen, Tag und Nacht, Quer- und Hochformat in Chromium mit WebGL2-Rückfall und den Sicherheitsregeln aus `vercel.json`. Regeln und Saatgutdaten mit `npm test` (`tests/garten*.test.js`).
 - **Rückmeldung von Christoph (29.12.):** Bauschritt 1 sieht gut aus und läuft flüssig, das Gewächshaus sollte größer sein. Umgesetzt nach zwei Referenzbildern.
 - **Rückmeldung vom Handy (29.12.):** Shop sieht gut aus, Warenbilder erscheinen, läuft flüssig mit vollen Beeten. Gießen ging nicht, weil die Werkzeugsymbole keine Knöpfe waren. Behoben.
@@ -16,6 +16,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **App-Prüfer (29.12.):** Ein ganzes Spiel nur mit nachgestellten Fingertipps bis Tag 8 (alles frei, alle Scheiben heil), dazu Störversuche. Behoben: verdeckte Statusanzeige hochkant, versehentliches Pflanzen neben dem Beet, Samenbeutel ohne Schließen-Knopf und ungefragtes Aufspringen, Pfeiltasten nach dem Einkauf. Bewusst belassen: Tipps bis 8 Pixel neben einem Knopf lösen ihn aus (Toleranz des Browsers).
 - **Klang (29.12., Wunsch von Christoph):** 12 kurze Geräusche und je eine leise Hintergrundschleife für Tag und Nacht, erzeugt mit ElevenLabs. Ablauf im Browser geprüft, Klangbild und Lautstärke warten auf Rückmeldung.
 - **Wünsche von Christoph (29.12., abends):** Hintergrund- und Aktionsgeräusche haben getrennte Schalter (`st.hinter`, `st.ton`). Im Einkauf legt „+10“ zehn Stück einer Sorte in den Korb, „Leeren“ räumt ihn aus.
+- **Einkauf gefüllt (29.12., Wunsch von Christoph):** sechs neue Arten, Überraschungstütchen, Dünger und die gute Gartenschere sind lieferbar. Die Technikpreise sind vierstellig oder knapp darunter. Grabegabel und Kittmesser haben keine Knöpfe mehr. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760) und mit altem Spielstand.
 - **Als Nächstes:** Rückmeldung zu Bauschritt 2 und 3 abwarten, dann Bauschritt 4 (mehrere Spielstände mit Leitidee, Export).
 
 ## Das Spiel
@@ -47,17 +48,18 @@ Du hast eine alte Villa gekauft und erweckst ihr überwuchertes Gewächshaus zu 
 Eine Sorte ist eine Kennung aus fünf Zeichen: `to210` = Tomate, orange, mittel, rund. Aufbau: Art (2 Buchstaben), Farbe, Größe, Form.
 
 - `js/sorten.js` enthält alle Arten und Merkmale. **Listen nur hinten ergänzen, nie umsortieren**, sonst zeigen alte Spielstände andere Sorten.
-- `js/pflanze.js` baut daraus jede Pflanze aus fünf gemeinsamen Grundformen. Sieben Bauformen genügen bisher: Stab, Knolle, Rosette, Busch, Horst, Ähre und Blume.
+- `js/pflanze.js` baut daraus jede Pflanze aus fünf gemeinsamen Grundformen. Acht Bauformen genügen bisher: Stab, Knolle, Rosette, Busch, Horst, Ähre, Blume und Beere.
 - Alle Pflanzen einer Fläche teilen sich fünf Netze, damit das Smartphone wenig zeichnen muss.
 - Neue Art mit vorhandener Bauform: eine Zeile in `ARTEN`. Neue Bauform: eine Funktion in `pflanze.js`.
 
 | Gruppe | Arten |
 | --- | --- |
-| Gemüse | Tomate (63), Paprika (30), Radieschen (24), Salat (24) |
-| Kräuter | Basilikum (18), Schnittlauch (18), Lavendel (24) |
-| Blumen | Ringelblume (24), Dahlie (63), Kosmee (24), Sonnenblume (24), Mohn (30) |
+| Gemüse | Tomate (63), Paprika (30), Radieschen (24), Salat (24), Chili (24), Möhre (24) |
+| Kräuter | Basilikum (18), Schnittlauch (18), Lavendel (24), Petersilie (18), Salbei (18) |
+| Blumen | Ringelblume (24), Dahlie (63), Kosmee (24), Sonnenblume (24), Mohn (30), Margerite (18) |
+| Obst | Erdbeere (18) |
 
-**Im Shop:** zwei Grundsorten je Art (`HANDEL` in `sorten.js`). Alle übrigen Sorten entstehen durch Kreuzen oder als Fund. Von Christoph bestätigt am 29.12.2026.
+**Im Shop:** zwei Grundsorten je Art (`HANDEL` in `sorten.js`). Alle übrigen Sorten stecken im Überraschungstütchen (`selten`), später entstehen sie auch durch Kreuzen oder als Fund. Von Christoph bestätigt am 29.12.2026.
 
 ## Größenbudget
 
@@ -111,19 +113,22 @@ Version 1 ist gelungen, wenn drei Spielstände nach einer Stunde sichtbar versch
 
 Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. Wilde Ecken dürfen bleiben.
 
-**Werkzeuge:** Gartenschere und Gießkanne von Anfang an. Die Grabegabel liegt unter Efeu, das Kittmesser unter Giersch. Jedes Werkzeug liegt unter Bewuchs, den man schon entfernen kann.
+**Kompost:** Zutat für Dünger. Weil Wildwuchs irgendwann aufgebraucht ist, ergeben auch je vier abgeerntete Pflanzen (nach ihrer letzten Ernte) 1 Kompost (`kompostieren`).
 
-**Scheiben:** Mit dem Kittmesser in der Hand leuchten kaputte, frei liegende Scheiben golden. Ein Tipp setzt eine Scheibe aus dem Vorrat ein (`garten.material.glas`). `st.ganz` merkt sich die Nummern in `scheiben`, deshalb deren Reihenfolge nie ändern. Kaputte Scheiben sind trüber. Ist alles frei und heil (`garten.heil`), bringt jede verkaufte Ernte 1 Münze mehr. Die Zahl ist eine erste Setzung.
+**Werkzeuge:** Gartenschere und Gießkanne von Anfang an. Die Grabegabel liegt unter Efeu, das Kittmesser unter Giersch. Jedes Werkzeug liegt unter Bewuchs, den man schon entfernen kann. **Gabel und Messer haben keinen Knopf** (entschieden am 29.12.2026): Einmal gefunden, wirken sie von selbst. Ist nichts in der Hand, zählt ein Tipp knapp daneben für das nächste Gierschfeld oder die nächste kaputte Scheibe (`gierschUnter`, `scheibeUnter`), solange kein anderes Ziel gemeint ist. Die gute Gartenschere kappt den nächsten grünen Efeustamm gleich mit.
+
+**Scheiben:** Sind Kittmesser und Fensterglas da, leuchten kaputte, frei liegende Scheiben golden. Ein Tipp setzt eine Scheibe aus dem Vorrat ein (`garten.material.glas`). `st.ganz` merkt sich die Nummern in `scheiben`, deshalb deren Reihenfolge nie ändern. Kaputte Scheiben sind trüber. Ist alles frei und heil (`garten.heil`), bringt jede verkaufte Ernte 1 Münze mehr. Die Zahl ist eine erste Setzung.
 
 **Wurzelsperre gestrichen (29.12.):** überflüssig, weil ein ganz geräumter Fleck wegbleibt.
 
 **Gärtnern**
 
 - **Werkzeuge oben rechts sind Knöpfe:** antippen nimmt sie in die Hand, noch einmal legt sie weg. Mit der Gießkanne wird immer gegossen, durstige Pflanzen sind blau markiert. Mit dem **Erntekorb** wird alles Reife im Beet geerntet, reife Pflanzen sind golden markiert. Mit der Schere genügt ein Tipp irgendwo auf den Efeu. Samen und Werkzeug schließen sich aus.
-- **Grund:** Auf dem Handy liegen die Pflanzplätze nur rund 10 Pixel auseinander. Alles Wichtige muss deshalb auch ohne genaues Zielen gehen. Mit Kanne, Samen oder Gabel in der Hand zählt nur das gemeinte Beet (`beetUnter`), auch wenn Tisch oder Ranken davor liegen. Auf flachen Bildschirmen rückt das Bild nach oben, damit die Knopfleiste kein Beet verdeckt.
+- **Grund:** Auf dem Handy liegen die Pflanzplätze nur rund 10 Pixel auseinander. Alles Wichtige muss deshalb auch ohne genaues Zielen gehen. Mit Kanne, Korb oder Samen in der Hand zählt nur das gemeinte Beet (`beetUnter`), auch wenn Tisch oder Ranken davor liegen. Auf flachen Bildschirmen rückt das Bild nach oben, damit die Knopfleiste kein Beet verdeckt.
 - Ohne Werkzeug in der Hand tut ein Tipp aufs Beet, was gerade passt: pflanzen (Samen in der Hand), reife Pflanzen derselben Art ernten oder gießen.
 - Nur gegossene Pflanzen wachsen über Nacht. Trockene welken, sterben aber nie. Reife Pflanzen brauchen kein Wasser und bleiben stehen, bis man sie erntet. Blumen dürfen also einfach blühen.
 - Die kleine Kanne reicht je Tipp für 6 Pflanzen, die große für das ganze Beet.
+- **Dünger** (5 Münzen und 3 Kompost) gibt man in der Beetansicht. Das ganze Beet wächst in der nächsten Nacht zwei Tage statt einem, wenn es gegossen ist. Ohne Wasser wartet der Dünger (`garten.geduengt`).
 - Die Ernte kommt in die Kiste an der Doppeltür. Am nächsten Morgen ist sie bezahlt.
 
 | Art | Saatgut | Erste Ernte | Weitere Ernten | Erlös je Ernte |
@@ -140,10 +145,16 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 | Kosmee | 6 | Tag 4 | – | 15 |
 | Sonnenblume | 7 | Tag 5 | – | 18 |
 | Mohn | 5 | Tag 3 | – | 11 |
+| Erdbeere | 8 | Tag 4 | 4, alle 2 Tage | 6 |
+| Chili | 9 | Tag 5 | 4, alle 2 Tage | 7 |
+| Möhre | 3 | Tag 3 | – | 9 |
+| Petersilie | 4 | Tag 3 | 3, alle 2 Tage | 5 |
+| Salbei | 7 | Tag 4 | 4, alle 3 Tage | 8 |
+| Margerite | 4 | Tag 3 | – | 10 |
 
 Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Ein Test prüft das. Farbe, Größe und Form ändern den Preis noch nicht.
 
-**Kosten:** Scheibe mit Kitt 8, Beetfeld 5, Regentonne 60, Tropfschlauch für 6 Felder 90, Deko 5–30. Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
+**Kosten:** Scheibe mit Kitt 8, Beetfeld 5, gute Gartenschere 45, Überraschungstütchen 8, Dünger 5 und 3 Kompost, Zulauf für die Regentonne 800, Tropfschlauch 1400, Solaranlage 2800, Deko 5–30. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
 
 **Startsaatgut, bis es Leitideen gibt:** 4 Radieschen, 2 Basilikum, je 1 Tomate, Schnittlauch, Ringelblume und Dahlie.
 
@@ -156,8 +167,8 @@ Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine L
 Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look des Spiels passt. **Was man heute bestellt, kommt am nächsten Tag als Paket an.**
 
 - **Aufmachung, entschieden am 29.12.2026:** Onlineshop auf einem alten Tablet mit Suche, Rubriken, Karten und Warenkorb. Er heißt im Spiel **„Einkauf“** (Entwurfsname war „Grünpost“). Verworfen: Gartenkatalog und Samenschrank.
-- **Lieferbar:** 24 Samen und die große Gießkanne. Das Paket steht morgens an der Doppeltür.
-- **Schon sichtbar, noch nicht lieferbar:** gute Gartenschere, Tontopf, Holzkübel, Hängeampel, Zulauf für die Regentonne, Tropfschlauch, Solaranlage. Freischalten: in `WAREN` (`regeln.js`) das Feld `bald` entfernen und die Wirkung einbauen.
+- **Lieferbar:** 36 Samen, Überraschungstütchen, große Gießkanne, gute Gartenschere, Fensterglas und Dünger. Das Paket steht morgens an der Doppeltür.
+- **Schon sichtbar, noch nicht lieferbar:** Tontopf, Holzkübel, Hängeampel, Zulauf für die Regentonne, Tropfschlauch, Solaranlage. Freischalten: in `WAREN` (`regeln.js`) das Feld `bald` entfernen und die Wirkung einbauen.
 - `bilder.js` malt die Warenbilder beim Öffnen mit der Grafik des Spiels. Gelingt das auf einem Gerät nicht, erscheint ein Farbtupfer als Ersatz.
 
 ## Technik-Baum

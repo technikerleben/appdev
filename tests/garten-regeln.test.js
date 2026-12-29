@@ -83,3 +83,37 @@ test('Fensterglas wird gezählt, heiles Glas bringt je Stück eine Münze mehr',
   assert.equal(g.material.glas, 3); assert.equal(g.besitz.glas, undefined);
   g.kiste = { ra010: 2 }; const vorher = R.kistenwert(g); g.heil = true; assert.equal(R.kistenwert(g), vorher + 2);
 });
+
+test('Überraschungstütchen bringt nur Sorten, die der Shop nicht führt', async () => {
+  const R = await laden(), g = R.neuerGarten(); g.samen = {}; g.geld = 1000;
+  assert.ok(R.bestellen(g, { tuete: 100 })); assert.equal(g.geld, 200); R.nacht(g);
+  const l = R.auspacken(g); assert.equal(R.anzahl(g.samen), 100); assert.equal(g.besitz.tuete, undefined);
+  for (const k in g.samen) { R.lies(k); assert.ok(!R.HANDEL.includes(k), k); }
+  assert.equal(l.reduce((s, [, n]) => s + n, 0), 100); assert.equal(R.selten(() => 0).slice(0, 2), 'to');
+});
+
+test('Dünger kostet Kompost und lässt ein gegossenes Beet zwei Tage wachsen', async () => {
+  const R = await laden(), g = R.neuerGarten();
+  assert.equal(R.bestellen(g, { duenger: 2 }, 5), false); assert.equal(R.kompostpreis({ duenger: 2, ra010: 4 }), 6);
+  assert.ok(R.bestellen(g, { duenger: 2 }, 6)); assert.equal(g.geld, 30); R.nacht(g); R.auspacken(g); assert.equal(g.material.duenger, 2);
+  assert.equal(R.duengen(g, 0), false);
+  R.pflanzen(g, 0, 0, 'to010'); R.pflanzen(g, 1, 0, 'ra010');
+  assert.ok(R.duengen(g, 0)); assert.equal(R.duengen(g, 0), false); assert.equal(g.material.duenger, 1);
+  R.nacht(g); assert.equal(g.beete[0][0].tage, 0); assert.deepEqual(g.geduengt, [0]);
+  R.giessen(g, 0, 0); R.giessen(g, 1, 0); R.nacht(g);
+  assert.equal(g.beete[0][0].tage, 2); assert.equal(g.beete[1][0].tage, 1); assert.deepEqual(g.geduengt, []);
+  g.beete[0][0].tage = 4; R.duengen(g, 0); R.giessen(g, 0, 0); R.nacht(g); assert.equal(g.beete[0][0].tage, 5);
+});
+
+test('vier abgeerntete Pflanzen ergeben einen Kompost, der Rest zählt weiter', async () => {
+  const R = await laden(), g = R.neuerGarten();
+  for (let i = 0; i < 6; i++) g.beete[0][i] = { k: 'ra010', tage: 2, nass: false, welk: false, ernten: 0 };
+  g.beete[0][6] = { k: 'to010', tage: 5, nass: false, welk: false, ernten: 0 };
+  R.ernteBeet(g, 0); assert.equal(R.kompostieren(g), 1); assert.equal(g.gruen, 2); assert.equal(R.kompostieren(g), 0);
+});
+
+test('Preise: gute Schere lieferbar, Technik kostet drei- bis vierstellig', async () => {
+  const R = await laden(), g = R.neuerGarten(); g.geld = 45;
+  assert.ok(R.bestellen(g, { schere: 1 })); R.nacht(g); R.auspacken(g); assert.ok(g.besitz.schere);
+  const technik = Object.values(R.WAREN).filter(w => w.rubrik === 3); assert.ok(technik.every(w => w.preis >= 800 && w.bald));
+});
