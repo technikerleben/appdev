@@ -18,7 +18,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 'Averia Serif 
 svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 #unten{position:absolute;inset:auto 12px 10px;display:flex;align-items:end;gap:10px;pointer-events:none}
 #text{flex:1;margin:0;padding:10px 16px;max-width:560px;min-height:48px}
-#knoepfe{display:flex;gap:6px;margin-left:auto;pointer-events:auto}
+#knoepfe,#bauknoepfe{display:flex;gap:6px;margin-left:auto;pointer-events:auto}
 button{font:inherit;color:inherit;min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 11px;cursor:pointer}
 button:active{background:var(--on);color:var(--ont)}
 :focus-visible{outline:3px solid var(--on);outline-offset:2px}
@@ -28,7 +28,7 @@ button:active{background:var(--on);color:var(--ont)}
 #dreh{display:none;position:absolute;inset:0;background:var(--bg);place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px}
 #dreh button{margin:auto}
 @media (orientation:portrait) and (pointer:coarse) and (max-width:600px){body:not(.egal) #dreh{display:grid}}
-@media(max-width:680px){#unten{flex-direction:column;align-items:stretch}#knoepfe{margin-left:0;justify-content:end}#text{flex:none}}
+@media(max-width:680px){#unten{flex-direction:column;align-items:stretch}#knoepfe,#bauknoepfe{margin-left:0;justify-content:end}#text{flex:none}}
 @media(max-height:430px){body{font-size:15px}#text{padding:7px 14px;min-height:44px}}
 
 /* Knöpfe links: Samenbeutel und Einkauf */
@@ -79,3 +79,7 @@ body.nah :is(#links,#tools,#knoepfe){display:none}
 body.nah #unten{right:calc(clamp(214px,30vw,300px) + 12px)}
 @media(orientation:portrait){#nah{inset:auto 0 0;width:auto;height:42%;border-left:0;border-top:2px solid var(--ink)}body.nah #unten{right:8px;bottom:calc(42% + 8px)}#nahsamen{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
 @media(max-height:430px){#nah{gap:4px;padding-top:2px}#nah .paar button{min-height:44px}#nahsamen img{width:40px;height:40px}}
+
+/* Baumodus: Grundriss von oben, unten nur Bauen und Fertig */
+body.bau :is(#links,#tools,#knoepfe){display:none}
+#bauknoepfe button{white-space:nowrap}#bauneu:disabled{opacity:.55;cursor:default}
