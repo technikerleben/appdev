@@ -12,7 +12,7 @@ test('jede Sorte lässt sich lesen und benennen, keine kommt doppelt vor', async
   assert.equal(new Set(alle).size, alle.length);
   assert.equal(new Set(alle.map(beschreibe)).size, alle.length);
   for (const k of alle) { assert.equal(k.length, 5); assert.equal(lies(k).k, k); }
-  assert.ok(alle.length >= 366);
+  assert.ok(alle.length >= 486);
 });
 
 test('bestehende Kennungen behalten ihre Bedeutung', async () => {
