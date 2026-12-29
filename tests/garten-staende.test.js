@@ -1,0 +1,36 @@
+// Prüft die fünf Speicherstände des Gewächshausspiels (garten/).
+const test = require('node:test');
+const assert = require('node:assert');
+const laden = () => import('../garten/js/staende.js');
+const ablage = () => { const m = new Map(); return { m, getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
+const spiel = (tag, mehr = {}) => ({ tag, nacht: false, ton: true, hinter: true, efeu: ['weg'], garten: { geld: 1500 }, ...mehr });
+
+test('Speicherstände liegen getrennt voneinander und vom laufenden Spiel', async () => {
+  const { ANZAHL, lesen, schreiben } = await laden();
+  const a = ablage(); a.setItem('gewaechshaus_2', 'läuft');
+  assert.equal(ANZAHL, 5);
+  for (let i = 0; i < ANZAHL; i++) assert.equal(schreiben(a, i, spiel(i + 1), 99), true);
+  for (let i = 0; i < ANZAHL; i++) assert.deepEqual(lesen(a, i), { zeit: 99, st: spiel(i + 1) });
+  assert.equal(a.getItem('gewaechshaus_2'), 'läuft');
+  assert.equal(a.m.size, 6);
+});
+
+test('ein gespeicherter Stand ändert sich nicht mit dem laufenden Spiel', async () => {
+  const { lesen, schreiben, gespeichertIn } = await laden();
+  const a = ablage(), st = spiel(70);
+  assert.equal(gespeichertIn(a, st), -1);
+  schreiben(a, 2, st);
+  assert.equal(gespeichertIn(a, st), 2);
+  assert.equal(gespeichertIn(a, { ...st, ton: false, hinter: false, nacht: true }), 2);
+  st.tag = 71;
+  assert.equal(lesen(a, 2).st.tag, 70);
+  assert.equal(gespeichertIn(a, st), -1);
+});
+
+test('leere und kaputte Fächer gelten als leer, volle Ablage meldet Fehler', async () => {
+  const { lesen, schreiben } = await laden();
+  const a = ablage();
+  assert.equal(lesen(a, 0), null);
+  for (const v of ['{', 'null', '5', '{"st":{}}']) { a.setItem('gewaechshaus_stand_1', v); assert.equal(lesen(a, 0), null); }
+  assert.equal(schreiben({ setItem() { throw new Error('voll'); } }, 0, spiel(1)), false);
+});
