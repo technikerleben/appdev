@@ -53,3 +53,11 @@ test('wer nichts mehr hat, bekommt zwei Samen', async () => {
 test('der Versandhandel führt nur gültige Sorten', async () => {
   const R = await laden(); assert.equal(new Set(R.HANDEL).size, R.HANDEL.length); R.HANDEL.forEach(R.lies);
 });
+
+test('der Erntekorb nimmt alles Reife im Beet, Unreifes bleibt', async () => {
+  const R = await laden(), g = R.neuerGarten(), p = (k, tage) => ({ k, tage, nass: false, welk: false, ernten: 0 });
+  g.beete[2][0] = p('ra010', 2); g.beete[2][1] = p('da411', 5); g.beete[2][2] = p('to010', 5); g.beete[2][3] = p('to010', 1);
+  assert.equal(R.ernteBeet(g, 2), 3); assert.deepEqual(g.ernte, { ra010: 1, da411: 1, to010: 1 });
+  assert.equal(g.beete[2][0], null); assert.equal(g.beete[2][2].ernten, 1); assert.equal(g.beete[2][3].tage, 1);
+  assert.equal(R.ernteBeet(g, 2), 0);
+});

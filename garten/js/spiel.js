@@ -156,10 +156,10 @@ const winde=BEETE.slice(0,WINDE).map(([bx,bz])=>{const l=[],b=[];for(let k=0;k<9
  const g=new T.Group();g.add(haufen(HERZ,blattMat,l),haufen(ZIPFEL,bluetenMat,b));g.position.set(bx,.36,bz);scene.add(g);return{g,x:bx,z:bz,s:1,ziel:1}});
 
 /* Pflanzen in den Beeten: je 5 × 2 Plätze. inHand ist der gewählte Samen. */
-const saat=new Beet(scene);let inHand=null,werkzeug=null; /* werkzeug: schere, kanne, gabel oder null. Ohne Auswahl tut ein Tipp, was gerade passt. */
+const saat=new Beet(scene);let inHand=null,werkzeug=null; /* werkzeug: schere, kanne, korb, gabel oder null. Ohne Auswahl tut ein Tipp, was gerade passt. */
 const platz=(b,i)=>[BEETE[b][0]+(i%5-2)*.5,BEETE[b][1]+(i<5?-.27:.27)];
 const beetFrei=b=>b>=WINDE||st.winde[b]===-1;
-function maleBeete(){const l=[];st.garten.beete.forEach((beet,b)=>{if(beetFrei(b))beet.forEach((p,i)=>{const[x,z]=platz(b,i);if(p){l.push({k:p.k,x,y:.372,z,wuchs:Garten.wuchs(p),samen:b*31+i*7+3,welk:p.welk,nass:p.nass});if(werkzeug==='kanne'&&Garten.durstig(p))l.push({x,y:.374,z,fleck:0x7fc4e0,gross:true})}else if(inHand)l.push({x,y:.372,z,fleck:0xc79a5e})})});saat.setze(l)}
+function maleBeete(){const l=[];st.garten.beete.forEach((beet,b)=>{if(beetFrei(b))beet.forEach((p,i)=>{const[x,z]=platz(b,i);if(p){l.push({k:p.k,x,y:.372,z,wuchs:Garten.wuchs(p),samen:b*31+i*7+3,welk:p.welk,nass:p.nass});if(werkzeug==='kanne'&&Garten.durstig(p))l.push({x,y:.374,z,fleck:0x7fc4e0,gross:true});if(werkzeug==='korb'&&Garten.reif(p))l.push({x,y:.374,z,fleck:0xffc93c,gross:true})}else if(inHand)l.push({x,y:.372,z,fleck:0xc79a5e})})});saat.setze(l)}
 /* Verkaufskiste und Paket an der Doppeltür */
 const kisteNetz=new T.Group(),kisteVoll=new T.Group(),paketNetz=new T.Group();
 {const s=new Satz(),H=F.holz;s.add(kiste(.95,.08,.75),H,0,.1,0);for(const q of[-1,1])s.add(kiste(.95,.16,.06),H,0,.24,q*.36).add(kiste(.95,.16,.06),H,0,.46,q*.36).add(kiste(.06,.16,.7),H,q*.45,.24,0).add(kiste(.06,.16,.7),H,q*.45,.46,0);for(const x of[-.45,.45])for(const z of[-.35,.35])s.add(kiste(.09,.58,.09),0x7d4c28,x,.29,z);s.bau(kisteNetz);
@@ -187,7 +187,7 @@ const fig=new T.Group(),teil={};scene.add(fig);
  nimm('rumpf',0,0,0,s=>s.add(rohr(.2,.25,.55,14),jean,0,.8,0).add(rohr(.17,.215,.22,14),hemd,0,1.12,0).add(kugel(.2),haut,0,1.4,0).add(kugel(.21),0x6a3b22,0,1.39,-.05).add(rohr(.4,.42,.04,22),0xe6c069,0,1.52,0).add(rohr(.17,.22,.17,16),0xe6c069,0,1.61,0));
  for(const[n,x]of[['al',-.23],['ar',.23]])nimm(n,x,1.16,0,s=>s.add(rohr(.06,.06,.4,8),hemd,0,-.18,0).add(kugel(.075),haut,0,-.42,0));
  const h=gabelForm();h.rotation.set(0,0,-Math.PI/2);h.position.set(0,-.5,.1);h.visible=false;teil.ar.add(h);teil.gabel=h;
- for(const[k,m,y]of[['kanne',.42,-.72],['schere',.3,-.78]]){const s=new Satz();DING[k][1](s);const g=s.bau(new T.Group());g.scale.setScalar(m);g.position.set(0,y,.12);g.rotation.y=-Math.PI/2;g.visible=false;teil.ar.add(g);teil[k]=g}}
+ for(const[k,m,y]of[['kanne',.42,-.72],['schere',.3,-.78],['korb',.36,-.78]]){const s=new Satz();DING[k][1](s);const g=s.bau(new T.Group());g.scale.setScalar(m);g.position.set(0,y,.12);g.rotation.y=-Math.PI/2;g.visible=false;teil.ar.add(g);teil[k]=g}}
 fig.position.set(PM,.04,9.6);fig.rotation.y=-2.6;
 
 /* Wegsuche auf einem 25-cm-Raster */
@@ -248,11 +248,13 @@ function graben(k){if(st.winde[k]!==0)return;const w=winde[k];w.ziel=0;wirbel({x
  else{st.winde[k]=st.tag+2;klang('raschel');sag('Abgerissen, aber die Wurzel steckt noch in der Erde. Dafür bräuchtest du eine Grabegabel.')}}
 function schlafen(){if(schlafend)return;schlafend=true;pfad=[];tun=null;const d=$('dunkel');d.textContent='Tag '+(st.tag+1);d.classList.add('an');
  setTimeout(()=>{st.tag++;let t=0,w=0;st.efeu.forEach((z,i)=>{if(z==='gekappt'){st.efeu[i]='trocken';t++}});st.winde.forEach((z,k)=>{if(z>0&&st.tag>=z){st.winde[k]=0;winde[k].ziel=1;w++}});const n=Garten.nacht(st.garten);if(n.erloes)klang('muenze');
-  const m=[n.erloes&&`Deine Ernte hat ${muenzen(n.erloes)} gebracht.`,n.paket&&(n.geschenk?'Vor der Tür liegen zwei Samentütchen, ein Geschenk der Nachbarn.':'An der Doppeltür steht ein Paket.'),n.reif&&(n.reif===1?'Eine Pflanze ist reif.':`${n.reif} Pflanzen sind reif.`),n.welk&&(n.welk===1?'Eine Pflanze hat Durst.':`${n.welk} Pflanzen haben Durst.`),w&&'Die Ackerwinde ist wieder ausgetrieben. Ihre Wurzel muss heraus.',t&&'Der gekappte Efeu ist trocken und lässt sich abziehen.'].filter(Boolean);
+  const m=[n.erloes&&`Deine Ernte hat ${muenzen(n.erloes)} gebracht.`,n.paket&&(n.geschenk?'Vor der Tür liegen zwei Samentütchen, ein Geschenk der Nachbarn.':'An der Doppeltür steht ein Paket.'),n.reif&&(n.reif===1?'Eine Pflanze ist reif.':`${n.reif} Pflanzen sind reif.`)+' Nimm den Erntekorb.',n.welk&&(n.welk===1?'Eine Pflanze hat Durst.':`${n.welk} Pflanzen haben Durst.`),w&&'Die Ackerwinde ist wieder ausgetrieben. Ihre Wurzel muss heraus.',t&&'Der gekappte Efeu ist trocken und lässt sich abziehen.'].filter(Boolean);
   sag(m.slice(0,3).join(' ')||'Ein neuer Morgen im Gewächshaus.');maleBeete();anzeige();sichern();d.classList.remove('an');schlafend=false},1300)}
 /* Ein Tipp aufs Beet: pflanzen, ernten oder gießen, je nachdem, was gerade passt */
 function beetTipp(b,i){const g=st.garten,p=g.beete[b][i],durst=g.beete[b].some(q=>q&&Garten.durstig(q));
- if(werkzeug==='kanne'&&!durst)return sag(g.beete[b].some(q=>q&&!Garten.reif(q))?'Dieses Beet ist für heute feucht genug.':g.beete[b].some(q=>q)?'Hier ist alles reif und braucht kein Wasser. Leg die Kanne weg und tippe auf eine Pflanze, um zu ernten.':'In diesem Beet wächst noch nichts.');
+ if(werkzeug==='korb'){const n=Garten.ernteBeet(g,b);if(n){klang('raschel');maleBeete();return sag(`${n}× geerntet. Bring den Korb zur Holzkiste an der Doppeltür, dann ist morgen alles bezahlt.`)}
+  const l=g.beete[b].filter(q=>q);if(!l.length)return sag('In diesem Beet wächst noch nichts.');const t=Math.min(...l.map(Garten.nochTage));return sag(`Hier ist noch nichts reif. Die erste Pflanze braucht noch ${t===1?'einen gegossenen Tag':t+' gegossene Tage'}.`)}
+ if(werkzeug==='kanne'&&!durst)return sag(g.beete[b].some(q=>q&&!Garten.reif(q))?'Dieses Beet ist für heute feucht genug.':g.beete[b].some(q=>q)?'Hier ist alles reif und braucht kein Wasser. Nimm den Erntekorb.':'In diesem Beet wächst noch nichts.');
  if(!p&&inHand){const k=inHand;if(Garten.pflanzen(g,b,i,k)){klang('erde');maleBeete();sag(g.samen[k]?`${warenname(k)} gepflanzt. Tippe auf den nächsten Platz. Zum Gießen nimm oben rechts die Gießkanne.`:`${warenname(k)} gepflanzt, das war der letzte Samen davon. Zum Gießen nimm oben rechts die Gießkanne.`)}return}
  if(p&&Garten.reif(p)&&!(werkzeug==='kanne'&&durst)){const n=Garten.ernten(g,b,i);klang('raschel');maleBeete();return sag(`${n}× ${lies(p.k).art.name} geerntet. Die Ernte kommt in die Kiste an der Doppeltür.`)}
  if(durst){const n=Garten.giessen(g,b,i),rest=g.beete[b].some(q=>q&&Garten.durstig(q));klang('giess');tropfen(b);zeigTeil('kanne');setTimeout(zeigTeil,1100);maleBeete();return sag(rest?`${n} Pflanzen gegossen, die Kanne ist leer. Tippe noch einmal für den Rest.`:'Gegossen. Über Nacht wachsen sie weiter.')}
@@ -269,12 +271,12 @@ $('shopauf').onclick=()=>{if(!schlafend)shop.auf()};$('beutelauf').onclick=()=>s
 /* Oben rechts: Werkzeug in die Hand nehmen, noch ein Tipp legt es weg */
 function greifen(id){const w=WERK.find(q=>q[3]===id);if(!w[2]())return sag(`${w[0]}: noch nicht gefunden. Vielleicht liegt es unter dem Bewuchs.`);
  werkzeug=werkzeug===id?null:id;inHand=null;maleBeete();anzeige();const n=st.garten.beete.flat().filter(p=>p&&Garten.durstig(p)).length;
- sag(!werkzeug?`${w[0]} weggelegt.`:id==='kanne'?(n?`Gießkanne in der Hand. ${n===1?'Eine Pflanze hat':n+' Pflanzen haben'} Durst, sie sind blau markiert. Tippe auf das Beet.`:'Gießkanne in der Hand. Im Moment hat keine Pflanze Durst.'):id==='schere'?'Gartenschere in der Hand. Tippe auf Efeu an der Wand, um ihn unten zu kappen.':'Grabegabel in der Hand. Tippe auf ein Beet mit Ackerwinde.')}
+ sag(!werkzeug?`${w[0]} weggelegt.`:id==='kanne'?(n?`Gießkanne in der Hand. ${n===1?'Eine Pflanze hat':n+' Pflanzen haben'} Durst, sie sind blau markiert. Tippe auf das Beet.`:'Gießkanne in der Hand. Im Moment hat keine Pflanze Durst.'):id==='korb'?(k=>k?`Erntekorb in der Hand. ${k===1?'Eine Pflanze ist':k+' Pflanzen sind'} reif und golden markiert. Tippe auf das Beet.`:Garten.anzahl(st.garten.ernte)?'Im Moment ist nichts mehr reif. Bring die Ernte zur Holzkiste an der Doppeltür.':'Erntekorb in der Hand. Im Moment ist noch nichts reif.')(st.garten.beete.flat().filter(p=>p&&Garten.reif(p)).length):id==='schere'?'Gartenschere in der Hand. Tippe auf Efeu an der Wand, um ihn unten zu kappen.':'Grabegabel in der Hand. Tippe auf ein Beet mit Ackerwinde.')}
 $('tools').onclick=e=>{const b=e.target.closest('button');if(b&&!schlafend)greifen(b.dataset.werk)};
 /* Was die Figur in der Hand hält */
-function zeigTeil(id){const w=typeof id==='string'?id:werkzeug??(st.gabel&&!inHand?'gabel':'');for(const k of['gabel','kanne','schere'])teil[k].visible=k===w}
+function zeigTeil(id){const w=typeof id==='string'?id:werkzeug??(st.gabel&&!inHand?'gabel':'');for(const k of['gabel','kanne','schere','korb'])teil[k].visible=k===w}
 function tropfen(b){st.garten.beete[b].forEach((p,i)=>{if(!p?.nass)return;const[x,z]=platz(b,i);for(let q=0;q<5;q++)flug.push({p:V(x+(Math.random()-.5)*.3,1.1+Math.random()*.7,z+(Math.random()-.5)*.3),v:V(0,-.6,0),a:Math.PI,s:.085,t:1.1,c:0x9fdcf2})});while(flug.length>70)flug.shift()}
-const WERK=[['Gartenschere','<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16 17 3M16 16 7 3"/>',()=>1,'schere'],['Gießkanne','<path d="M6 10h9v10H6zM15 15l6-6M19 7l3 3M8 10c0-6 6-6 6 0"/>',()=>1,'kanne'],['Grabegabel','<path d="M12 2v10M9 2h6M6 21v-6q0-3 6-3t6 3v6M10 21v-8M14 21v-8"/>',()=>st.gabel,'gabel'],['Kittmesser','<path d="M9 2h6v8H9zM10 10l-2 10 7-3 -1-7"/>',()=>0,'messer']];
+const WERK=[['Gartenschere','<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16 17 3M16 16 7 3"/>',()=>1,'schere'],['Gießkanne','<path d="M6 10h9v10H6zM15 15l6-6M19 7l3 3M8 10c0-6 6-6 6 0"/>',()=>1,'kanne'],['Erntekorb','<path d="M3 11h18l-2 9H5zM7 11q0-7 5-7t5 7M9 14v3M12 14v3M15 14v3"/>',()=>1,'korb'],['Grabegabel','<path d="M12 2v10M9 2h6M6 21v-6q0-3 6-3t6 3v6M10 21v-8M14 21v-8"/>',()=>st.gabel,'gabel'],['Kittmesser','<path d="M9 2h6v8H9zM10 10l-2 10 7-3 -1-7"/>',()=>0,'messer']];
 function anzeige(){const g=st.garten;$('stand').textContent=`Tag ${st.tag} · ${muenzen(g.geld)} · ${st.kompost} Kompost`;
  if(inHand&&!g.samen[inHand]){inHand=null;maleBeete()}
  $('beutelauf').innerHTML=inHand?`${ware.hol(inHand)}<b>${g.samen[inHand]}×</b>`:`<svg viewBox="0 0 24 24"><path d="M6 8h12l1.500 9q.5 4-4 4h-7q-4.500 0-4-4zM8 8q-2-3 0-5h8q2 2 0 5M12 18v-4M12 14q-3 0-3-3 3 0 3 3"/></svg><b>${Garten.anzahl(g.samen)}</b>`;
@@ -313,7 +315,7 @@ const strahl=new T.Raycaster(),maus=new T.Vector2();
 function tippen(x,y){if(schlafend)return;if(shop.beutelOffen())return shop.beutelZu();const b=ren.domElement.getBoundingClientRect();maus.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);strahl.setFromCamera(maus,cam);
  /* Mit Werkzeug oder Samen in der Hand zählt zuerst, wofür sie gedacht sind */
  const da=ziele.filter(z=>z.da()),zeige=(x,z)=>{ring.position.set(x,.45,z);ring.userData.t=1};
- const wofuer=inHand?beetFrei:werkzeug==='kanne'?b=>beetFrei(b)&&st.garten.beete[b].some(p=>p):werkzeug==='gabel'?b=>b<WINDE&&st.winde[b]===0:null;
+ const wofuer=inHand?beetFrei:werkzeug==='kanne'||werkzeug==='korb'?b=>beetFrei(b)&&st.garten.beete[b].some(p=>p):werkzeug==='gabel'?b=>b<WINDE&&st.winde[b]===0:null;
  if(wofuer){const b=beetUnter(wofuer);if(b>=0){zeige(...BEETE[b]);return beetGeh(b)}}
  const wahl=werkzeug==='schere'?da.filter(z=>z.m.userData.efeu):da;
  let t=strahl.intersectObjects(wahl.map(z=>z.m),false)[0]??strahl.intersectObjects(da.map(z=>z.m),false)[0];if(!t)return;

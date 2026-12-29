@@ -6,6 +6,7 @@ import {Beet} from './pflanze.js';
 import {ARTEN,lies} from './sorten.js';
 const H=0x9a6236,S=0xb4bebe,G=0x3f6b56,To=0xc8683f,E=0x5a3823,Bl=0x4b7f8c,ring=(R,d,a)=>new T.TorusGeometry(R,d,8,28,a);
 export const DING={
+ korb:[1.2,s=>s.add(rohr(.55,.4,.42,18),0xb98245,0,.21,0).add(ring(.55,.05),0x8a5a2c,0,.42,0,Math.PI/2).add(ring(.48,.045),0x8a5a2c,0,.2,0,Math.PI/2).add(ring(.5,.04,Math.PI),0x8a5a2c,0,.42,0)],
  paket:[1.1,s=>s.add(kiste(1.3,.85,.95),0xc99a62,0,.42,0).add(kiste(.12,.87,.97),0xa3421f,0,.42,0).add(kiste(1.32,.87,.12),0xa3421f,0,.42,0).add(kugel(.12),0xa3421f,-.13,.92,0).add(kugel(.12),0xa3421f,.13,.92,0)],
  kanne:[1.3,s=>s.add(rohr(.36,.42,.7,20),Bl,-.3,.35,0).add(ring(.36,.04),0x3a636d,-.3,.7,0,Math.PI/2).stab([.06,.2,0],[.7,.95,0],.05,Bl).add(rohr(.16,.06,.14),0x3a636d,.75,1,0,0,0,-.8).add(ring(.32,.045,Math.PI),Bl,-.35,.7,0)],
  schere:[1.7,s=>s.stab([-.1,.75,0],[.32,1.6,0],.05,S).stab([.1,.75,.05],[-.32,1.6,.05],.05,S).stab([-.1,.75,0],[-.42,.1,0],.075,0xa3421f).stab([.1,.75,.05],[.42,.1,.05],.075,0xa3421f)],

@@ -66,4 +66,4 @@ button.rund.klein{min-width:36px;width:36px;height:36px;min-height:36px;backgrou
 @media(max-height:470px){#shop{padding:6px}.tablet{padding:7px;border-radius:18px}.leiste{padding:2px 10px}.karte img{height:66px;width:66px}.verkauf{grid-template-columns:minmax(0,1fr) 200px}#links{top:58px}#beutel{top:58px;max-height:calc(100% - 66px)}.leiste input{flex-basis:120px}}
 
 /* Hochkant: Leiste schmaler, damit nichts über den Rand ragt */
-@media(max-width:560px){#oben{gap:6px;inset:8px 8px auto}#stand{white-space:normal;font-size:14px;line-height:1.2;padding:6px 10px;flex:1}#tools{gap:4px;flex:none}#tools button{min-width:44px;width:44px}#knoepfe button{padding:0 9px}#unten{inset:auto 8px 8px}#links{left:8px}}
+@media(max-width:560px){#oben{gap:6px;inset:8px 8px auto}#stand{white-space:normal;font-size:14px;line-height:1.2;padding:6px 10px;flex:1}#tools{gap:4px;flex:none}#tools button{min-width:42px;width:42px}#knoepfe button{padding:0 9px}#unten{inset:auto 8px 8px}#links{left:8px}}

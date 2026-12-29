@@ -34,6 +34,8 @@ export function giessen(g,b,i=0){const n=g.besitz.kanne?PLAETZE:6,ab=j=>Math.abs
 /* Erntet alle reifen Pflanzen derselben Art im Beet */
 export function ernten(g,b,i){const q=g.beete[b][i];if(!q||!reif(q))return 0;let n=0;
  g.beete[b].forEach((p,j)=>{if(!p||!reif(p)||p.k.slice(0,2)!==q.k.slice(0,2))return;const a=art(p.k);plus(g.ernte,p.k);n++;if(p.ernten<a.weitere){p.ernten++;p.tage=a.tage-a.abstand;p.nass=false}else g.beete[b][j]=null});return n}
+/* Mit dem Erntekorb: alles Reife im Beet, egal welche Art */
+export function ernteBeet(g,b){let n=0;for(let i=0;i<PLAETZE;i++)n+=ernten(g,b,i);return n}
 export function verkaufen(g){const n=anzahl(g.ernte);for(const k in g.ernte)plus(g.kiste,k,g.ernte[k]);g.ernte={};return n}
 export const kistenwert=g=>Object.entries(g.kiste).reduce((s,[k,n])=>s+art(k).erloes*n,0);
 export function bestellen(g,korb){const s=summe(korb);if(!s||s>g.geld||Object.keys(korb).some(k=>WAREN[k]?.bald))return false;g.geld-=s;for(const k in korb)plus(g.bestellt,k,korb[k]);return true}
