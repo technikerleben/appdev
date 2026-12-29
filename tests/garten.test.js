@@ -32,3 +32,10 @@ test('Größenbudget: der ganze Ordner bleibt unter 3 MB', () => {
     e.name === 'node_modules' ? n : n + (e.isDirectory() ? groesse(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size), 0);
   assert.ok(groesse(ordner) < 3 * 1024 * 1024);
 });
+
+test('zu jedem Geräusch und jeder Hintergrundschleife liegt eine Datei bereit', async () => {
+  const { LAUT, SCHLEIFEN } = await import('../garten/js/ton.js');
+  const namen = [...Object.keys(LAUT), ...Object.keys(SCHLEIFEN)];
+  const da = fs.readdirSync(path.join(ordner, 'ton')).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4));
+  assert.deepEqual(da.sort(), namen.sort());
+});

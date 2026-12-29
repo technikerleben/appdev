@@ -7,6 +7,7 @@ import {lies} from './sorten.js';
 import * as Garten from './regeln.js';
 import {warenbilder,DING} from './bilder.js';
 import {laden,muenzen,warenname} from './laden.js';
+import {klang,stelleTon,stimmung} from './ton.js';
 const {createPlant,painterly,commonIvy,apple,hydrangea,mergeGeometries}=T;
 
 const $=i=>document.getElementById(i);
@@ -234,13 +235,6 @@ function licht(){const n=weich(nacht);hell=WAND.reduce((a,i)=>a+klar[i],0)/WAND.
  for(const s of strahlen){mix(s.m.material.color,TAG.strahl,NACHT.strahl,n);s.m.material.opacity=(TAG.st+(NACHT.st-TAG.st)*n)*klar[s.platz];s.m.visible=klar[s.platz]>.01}
  fliegen.forEach(f=>f.visible=n>.05)}
 
-/* ---------- Ton (erzeugt, keine Dateien) ---------- */
-let ac=null;
-function klang(art){if(!st.ton)return;try{ac??=new AudioContext();ac.resume();const t=ac.currentTime;
- const rausch=(ab,d,f,q,g)=>{const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;const s=ac.createBufferSource(),fi=ac.createBiquadFilter(),v=ac.createGain();s.buffer=b;fi.type='bandpass';fi.frequency.value=f;fi.Q.value=q;v.gain.value=g;s.connect(fi).connect(v).connect(ac.destination);s.start(t+ab)};
- const note=(ab,f,d,g=.09)=>{const o=ac.createOscillator(),v=ac.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(0,t+ab);v.gain.linearRampToValueAtTime(g,t+ab+.01);v.gain.exponentialRampToValueAtTime(.0004,t+ab+d);o.connect(v).connect(ac.destination);o.start(t+ab);o.stop(t+ab+d)};
- ({schnipp(){rausch(0,.05,3800,3,.6);rausch(.09,.07,2600,3,.6)},knirsch(){for(let i=0;i<6;i++)rausch(i*.07,.06,1900+i*330,9,.55)},klirr(){for(let i=0;i<7;i++)note(i*.035,1900+Math.random()*2400,.35,.06);rausch(0,.25,5200,1,.4)},raschel(){for(let i=0;i<7;i++)rausch(i*.09,.2,1500+Math.random()*1300,.8,.24)},erde(){rausch(0,.22,300,1,.9);rausch(.25,.2,420,1,.6)},fund(){[523,659,784,1047].forEach((f,i)=>note(i*.1,f,.7))},licht(){[392,494,587,784].forEach((f,i)=>note(.25+i*.16,f,1.5,.055))},giess(){for(let i=0;i<8;i++)rausch(i*.07,.12,2300+Math.random()*900,1.2,.16)},muenze(){[988,1319].forEach((f,i)=>note(i*.08,f,.4,.07))},schritt(){rausch(0,.05,240,1,.12)}})[art]()}catch{}}
-
 /* ---------- 7 Regeln ---------- */
 const sag=t=>$('text').textContent=t;
 let tun=null,pfad=[],akt=0,schlafend=false;
@@ -255,17 +249,17 @@ function ziehen(i){const o=efeu[i],z=st.efeu[i];if(z==='weg')return;
  if(riss){st.riss[i]=true;klang('klirr');sag('Licht fällt herein, aber beim Reißen sind Scheiben gesprungen. Mit einem Kittmesser lassen sie sich ersetzen.')}
  else{klang('licht');sag(i===2?'Eine Tür! Dahinter liegt noch ein Flügel des Gewächshauses.':'Der Efeu löst sich sauber, und Licht fällt herein.')}}
 function graben(k){if(st.winde[k]!==0)return;const w=winde[k];w.ziel=0;wirbel({x:w.x,z:w.z},BLATT,2);
- if(st.gabel){st.winde[k]=-1;st.kompost++;klang('erde');sag('Mit der Wurzel ausgehoben. Jetzt ist das Beet frei zum Pflanzen.')}
+ if(st.gabel){st.winde[k]=-1;st.kompost++;klang('graben');sag('Mit der Wurzel ausgehoben. Jetzt ist das Beet frei zum Pflanzen.')}
  else{st.winde[k]=st.tag+2;klang('raschel');sag('Abgerissen, aber die Wurzel steckt noch in der Erde. Dafür bräuchtest du eine Grabegabel.')}}
 /* Giersch: nur mit der Grabegabel, ein Stich nimmt bis zu drei Felder */
 function gierschTipp(i){if(!st.gabel)return sag('Giersch! Die Wurzeln kriechen unter den Platten. Ohne Grabegabel ist da nichts zu machen.');
- const w=Garten.gierschGraben(st.giersch,i);for(const j of w){giersch[j].ziel=0;wirbel({x:giersch[j].x,z:giersch[j].z},BLATT,1)}st.kompost+=w.length;klang('erde');
+ const w=Garten.gierschGraben(st.giersch,i);for(const j of w){giersch[j].ziel=0;wirbel({x:giersch[j].x,z:giersch[j].z},BLATT,1)}st.kompost+=w.length;klang('graben');
  if(w.includes(Garten.MESSERFELD)&&!st.messer){klang('fund');return sag('Unter dem Giersch liegt ein Kittmesser! Tippe darauf, um es aufzuheben.')}
  sag(st.giersch.every(z=>z===-1)?'Der letzte Giersch ist weg, und er kommt nicht wieder.':'Ausgegraben. Räume den Fleck ganz, sonst kriecht der Giersch zurück.')}
 /* Scheiben ersetzen mit Kittmesser und Fensterglas aus dem Einkauf */
 function scheibeTipp(i){const g=st.garten;if(!kaputt(i))return;if(!st.messer)return sag('Diese Scheibe ist kaputt. Zum Ersetzen brauchst du ein Kittmesser. Vielleicht liegt eines unter dem Giersch.');
  if(!g.material.glas)return sag('Dafür fehlt dir Fensterglas. Du bekommst es im Einkauf beim Werkzeug.');
- if(!--g.material.glas)delete g.material.glas;st.ganz.push(i);klang('licht');const p=scheiben[i].m.getWorldPosition(V(0,0,0));for(let q=0;q<14;q++)flug.push({p:V(p.x+(Math.random()-.5)*.9,p.y+(Math.random()-.5),p.z+(Math.random()-.5)*.9),v:V((Math.random()-.5)*.8,.6,(Math.random()-.5)*.8),a:0,s:.08,t:1,c:0xfff2b0});while(flug.length>70)flug.shift();
+ if(!--g.material.glas)delete g.material.glas;st.ganz.push(i);klang('scheibe');klang('licht');const p=scheiben[i].m.getWorldPosition(V(0,0,0));for(let q=0;q<14;q++)flug.push({p:V(p.x+(Math.random()-.5)*.9,p.y+(Math.random()-.5),p.z+(Math.random()-.5)*.9),v:V((Math.random()-.5)*.8,.6,(Math.random()-.5)*.8),a:0,s:.08,t:1,c:0xfff2b0});while(flug.length>70)flug.shift();
  pruefeGlas();licht();const n=kaputte().length;sag(g.heil?'Die letzte Scheibe sitzt! Unter heilem Glas wird die Ernte schöner und bringt je Stück eine Münze mehr.':`Eingesetzt und verkittet. Noch ${n===1?'eine Scheibe ist':n+' Scheiben sind'} kaputt.`)}
 /* Heil ist das Haus erst, wenn kein Efeu mehr eine Scheibe verdeckt und keine kaputt ist */
 function pruefeGlas(){st.garten.heil=!kaputte().length&&WAND.every(i=>st.efeu[i]==='weg')}
@@ -275,17 +269,17 @@ function schlafen(){if(schlafend)return;schlafend=true;pfad=[];tun=null;const d=
   sag(m.slice(0,3).join(' ')||'Ein neuer Morgen im Gewächshaus.');maleBeete();anzeige();sichern();d.classList.remove('an');schlafend=false},1300)}
 /* Ein Tipp aufs Beet: pflanzen, ernten oder gießen, je nachdem, was gerade passt */
 function beetTipp(b,i){const g=st.garten,p=g.beete[b][i],durst=g.beete[b].some(q=>q&&Garten.durstig(q));
- if(werkzeug==='korb'){const n=Garten.ernteBeet(g,b);if(n){klang('raschel');maleBeete();return sag(`${n}× geerntet. Bring den Korb zur Holzkiste an der Doppeltür, dann ist morgen alles bezahlt.`)}
+ if(werkzeug==='korb'){const n=Garten.ernteBeet(g,b);if(n){klang('ernte');maleBeete();return sag(`${n}× geerntet. Bring den Korb zur Holzkiste an der Doppeltür, dann ist morgen alles bezahlt.`)}
   const l=g.beete[b].filter(q=>q);if(!l.length)return sag('In diesem Beet wächst noch nichts.');const t=Math.min(...l.map(Garten.nochTage));return sag(`Hier ist noch nichts reif. Die erste Pflanze braucht noch ${t===1?'einen gegossenen Tag':t+' gegossene Tage'}.`)}
  if(werkzeug==='kanne'&&!durst)return sag(g.beete[b].some(q=>q&&!Garten.reif(q))?'Dieses Beet ist für heute feucht genug.':g.beete[b].some(q=>q)?'Hier ist alles reif und braucht kein Wasser. Nimm den Erntekorb.':'In diesem Beet wächst noch nichts.');
- if(!p&&inHand){const k=inHand;if(Garten.pflanzen(g,b,i,k)){klang('erde');maleBeete();sag(g.samen[k]?`${warenname(k)} gepflanzt. Tippe auf den nächsten Platz.`:`${warenname(k)} gepflanzt, das war der letzte Samen davon. Vergiss das Gießen nicht.`)}return}
- if(p&&Garten.reif(p)&&!(werkzeug==='kanne'&&durst)){const n=Garten.ernten(g,b,i);klang('raschel');maleBeete();return sag(`${n}× ${lies(p.k).art.name} geerntet. Die Ernte kommt in die Kiste an der Doppeltür.`)}
+ if(!p&&inHand){const k=inHand;if(Garten.pflanzen(g,b,i,k)){klang('pflanzen');maleBeete();sag(g.samen[k]?`${warenname(k)} gepflanzt. Tippe auf den nächsten Platz.`:`${warenname(k)} gepflanzt, das war der letzte Samen davon. Vergiss das Gießen nicht.`)}return}
+ if(p&&Garten.reif(p)&&!(werkzeug==='kanne'&&durst)){const n=Garten.ernten(g,b,i);klang('ernte');maleBeete();return sag(`${n}× ${lies(p.k).art.name} geerntet. Die Ernte kommt in die Kiste an der Doppeltür.`)}
  if(durst){const n=Garten.giessen(g,b,i),rest=g.beete[b].some(q=>q&&Garten.durstig(q));klang('giess');tropfen(b);zeigTeil('kanne');setTimeout(zeigTeil,1100);maleBeete();return sag(rest?`${n} Pflanzen gegossen, die Kanne ist leer. Tippe noch einmal für den Rest.`:'Gegossen. Über Nacht wachsen sie weiter.')}
  if(p){const n=Garten.nochTage(p);return sag(`${warenname(p.k)}: heute schon gegossen, reif in ${n===1?'einem Tag':n+' Tagen'}.`)}
  if(!Garten.anzahl(g.samen))return sag('Freie, lockere Erde. Samen bekommst du im Einkauf.');
  sag('Freie, lockere Erde. Wähle zuerst einen Samen.')}
 function kisteTipp(){const g=st.garten,n=Garten.verkaufen(g);if(n)klang('erde');sag(n?`Alles in der Kiste. Morgen früh liegen ${muenzen(Garten.kistenwert(g))} bereit.`:Garten.anzahl(g.kiste)?`In der Kiste liegt Ernte für ${muenzen(Garten.kistenwert(g))}. Sie wird über Nacht abgeholt.`:'Die Verkaufskiste. Leg deine Ernte hinein, am nächsten Morgen ist sie bezahlt.')}
-function paketTipp(){const l=Garten.auspacken(st.garten);klang('fund');sag('Ausgepackt: '+l.map(([k,n])=>Garten.WAREN[k]&&!Garten.WAREN[k].menge?warenname(k):`${n}× ${warenname(k)}`).join(', ')+'.')}
+function paketTipp(){const l=Garten.auspacken(st.garten);klang('paket');sag('Ausgepackt: '+l.map(([k,n])=>Garten.WAREN[k]&&!Garten.WAREN[k].menge?warenname(k):`${n}× ${warenname(k)}`).join(', ')+'.')}
 const ware=warenbilder(ren);
 function nimmSamen(k){inHand=k;if(k)werkzeug=null;licht();maleBeete();anzeige();sag(k?`${warenname(k)} in der Hand. Tippe auf einen freien Platz im Beet.`:'Samen weggelegt.')}
 const shop=laden({g:()=>st.garten,bild:ware.hol,inHand:()=>inHand,zu(){},
@@ -308,7 +302,7 @@ function anzeige(){const g=st.garten;$('stand').textContent=`Tag ${st.tag} · ${
  paketNetz.visible=Garten.anzahl(g.paket)>0;kisteVoll.visible=Garten.anzahl(g.kiste)>0;
  $('tools').innerHTML=WERK.map(([n,p,da,id])=>`<button data-werk="${id}" class="zettel ${da()?'':'fehlt'}" aria-pressed="${werkzeug===id}" aria-label="${n}${da()?'':' (noch nicht gefunden)'}"><svg viewBox="0 0 24 24">${p}</svg></button>`).join('');zeigTeil();
  $('licht').innerHTML=st.nacht?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg>';
- $('ton').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z${st.ton?'M16 9q2 3 0 6M19 6q4 6 0 12':'M17 9l5 6M22 9l-5 6'}"/></svg>`;$('ton').setAttribute('aria-pressed',st.ton);
+ $('ton').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z${st.ton?'M16 9q2 3 0 6M19 6q4 6 0 12':'M17 9l5 6M22 9l-5 6'}"/></svg>`;$('ton').setAttribute('aria-pressed',st.ton);stelleTon(st.ton);stimmung(st.nacht?'nacht':'tag');
  $('schlaf').classList.toggle('ruf',st.efeu.filter(z=>z==='gekappt').length>2||st.efeu.includes('gekappt')&&!WAND.some(i=>st.efeu[i]==='gruen'));document.body.classList.toggle('nacht',st.nacht);
  nahPanel();
  efeu.forEach((o,i)=>{if(o.schnitt)o.schnitt.visible=st.efeu[i]!=='gruen'&&st.efeu[i]!=='weg'});
@@ -359,7 +353,7 @@ scheiben.forEach((s,i)=>{const p=s.m.position,z=s.w==='z';ziel(z?1.15:.12,1.2,z?
 /* Mit dem Kittmesser zählt die nächste kaputte Scheibe, mit der Gabel das nächste Gierschfeld */
 function scheibeUnter(){let b=-1,d=.95;const q=V(0,0,0);scheiben.forEach((s,i)=>{if(!kaputt(i)||!erreichbar(i)||!STUECKE[s.w].voll.visible)return;const a=strahl.ray.distanceToPoint(q.copy(s.m.position));if(a<d)d=a,b=i});return b}
 function gierschUnter(){let b=-1,d=1;const q=strahl.ray.at((.15-strahl.ray.origin.y)/strahl.ray.direction.y,V(0,0,0));giersch.forEach((o,i)=>{if(st.giersch[i]!==0)return;const a=Math.hypot(o.x-q.x,o.z-q.z);if(a<d)d=a,b=i});return b}
-ziel(1.2,2.6,.3,5.41,1.3,.1,()=>st.efeu[2]==='weg'&&STUECKE.z.voll.visible,()=>geh(5.41,.8,()=>{st.tuer=true;klang('knirsch');sag('Die Tür klemmt noch. Durch das Glas siehst du Farne, so hoch wie du selbst.')},V(5.41,0,0)));
+ziel(1.2,2.6,.3,5.41,1.3,.1,()=>st.efeu[2]==='weg'&&STUECKE.z.voll.visible,()=>geh(5.41,.8,()=>{st.tuer=true;klang('tuer');sag('Die Tür klemmt noch. Durch das Glas siehst du Farne, so hoch wie du selbst.')},V(5.41,0,0)));
 ziel(1.1,1.2,1.1,13.1,.6,7,()=>1,()=>geh(12.2,7.3,()=>sag('Eine alte Regentonne, noch ohne Zulauf.'),V(13.1,0,7)));
 ziel(1,1.3,2.1,13.35,.65,4.5,()=>1,()=>geh(12.6,4.5,()=>sag('Der Pflanztisch. Die Töpfe sind leer, aber heil.'),V(13.35,0,4.5)));
 ziel(LX,.1,LZ,LX/2,0,LZ/2,()=>1,null);ziel(PB,.1,PZ-LZ,PM,0,(PZ+LZ)/2,()=>1,null);
