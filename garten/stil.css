@@ -83,3 +83,19 @@ body.nah #unten{right:calc(clamp(214px,30vw,300px) + 12px)}
 /* Baumodus: Grundriss von oben, unten nur Bauen und Fertig */
 body.bau :is(#links,#tools,#knoepfe){display:none}
 #bauknoepfe button{white-space:nowrap}#bauneu:disabled{opacity:.55;cursor:default}
+
+/* Menü: Geräusche, Vollbild, Neustart und Speicherstände */
+#menue{color:inherit;width:min(700px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:8px 16px 14px;overflow:auto;overscroll-behavior:contain}
+#menue::backdrop{background:rgb(40 28 14/.5)}
+#menue h2{margin:0;font-size:22px}#menue h3{margin:8px 0 5px;font-size:16px}#menue p{margin:8px 0 0;font-size:15px}
+#menue .spalten{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:0 22px}
+#menue section button,#menue .frage button{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;min-height:44px}
+#menue section>button{width:100%;justify-content:flex-start;margin-bottom:6px;text-align:left;line-height:1.1}
+#menue button:active,#menue #ja{background:var(--on);color:var(--ont)}#menue button:disabled{opacity:.6;cursor:default}
+#menue .schalter span{flex:1}#menue .schalter i{flex:none;width:44px;height:26px;border:2px solid currentColor;border-radius:13px;position:relative}
+#menue .schalter i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:currentColor;opacity:.55;transition:left .15s}
+#menue .schalter[aria-checked=true] i{background:var(--on);color:var(--ont);border-color:var(--ink)}#menue .schalter[aria-checked=true] i::after{left:21px;opacity:1}
+#menue ol{list-style:none;margin:0;padding:0;display:grid;gap:5px}#menue li{display:flex;align-items:center;gap:7px}#menue li>b{width:16px;flex:none}#menue li>span{flex:1;line-height:1.15}#menue li small{display:block;font-size:13.5px}#menue li button{padding:0 9px;font-size:15px}
+#menue .frage{max-width:460px;margin:auto;padding:8px 0 4px}#menue .frage .paar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+@media(max-width:600px){#menue .spalten{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:430px){#menue{padding:2px 14px 8px}#menue h3{margin:2px 0 3px;font-size:15px}#menue .kopf button{min-height:40px}#menue ol{gap:3px}#menue section>button{margin-bottom:4px}#menue p{font-size:14px}#menue section p{position:absolute;top:13px;left:104px;right:70px;margin:0}}

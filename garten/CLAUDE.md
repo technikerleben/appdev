@@ -18,7 +18,9 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Wünsche von Christoph (29.12., abends):** Hintergrund- und Aktionsgeräusche haben getrennte Schalter (`st.hinter`, `st.ton`). Im Einkauf legt „+10“ zehn Stück einer Sorte in den Korb, „Leeren“ räumt ihn aus.
 - **Einkauf gefüllt (29.12., Wunsch von Christoph):** sechs neue Arten, Überraschungstütchen, Dünger und die gute Gartenschere sind lieferbar. Die Technikpreise sind vierstellig oder knapp darunter. Grabegabel und Kittmesser haben keine Knöpfe mehr. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760) und mit altem Spielstand.
 - **Baumodus (29.12., Wunsch von Christoph):** Der Knopf „Bauen“ zeigt den Grundriss von oben. Leere Beete lassen sich verschieben, neue kosten 50 Münzen. Laufwege müssen frei bleiben und sind dabei grün markiert. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760), mit der Maus am PC und mit einem alten Spielstand. Noch nicht auf einem echten Gerät geprüft.
-- **Als Nächstes:** Rückmeldung zu Bauschritt 2 und 3 abwarten, dann Bauschritt 4 (mehrere Spielstände mit Leitidee, Export).
+- **Menü (29.12., Wunsch von Christoph):** Ein Knopf „Menü“ ersetzt die Knöpfe für Geräusche und Neustart. Darin: Hintergrund, Aktionen, Vollbild, Neustart mit Sicherheitsfrage, fünf Speicherstände. Der Pflanzknopf ist eine Schaufel statt der Schere. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760), auch mit einem alten Spielstand von Tag 70. Noch nicht auf einem echten Gerät geprüft.
+- **Behoben (29.12.):** Quer lag beim Öffnen der Beetansicht manchmal ein Samen unter dem Finger und wurde ungefragt gewählt.
+- **Als Nächstes (Reihenfolge von Christoph, 29.12.):** erst Züchterei, dann Wasser und Strom.
 
 ## Das Spiel
 
@@ -84,7 +86,7 @@ Ziel: ganzer Ordner unter 3 MB, erstes Laden unter 600 KB. `tests/garten.test.js
 | 1 | Eine zugewachsene Ecke: laufen, Efeu, Grabegabel, Licht | Fertig, positiv bewertet |
 | 2 | Ganzer Raum mit Giersch, Kittmesser und Scheibentausch | Fertig, wartet auf Rückmeldung |
 | 3 | Pflanzen, gießen, ernten, verkaufen, Saatgut im Versandhandel bestellen | Spielbar, wartet auf Rückmeldung |
-| 4 | Fünf Spielstände mit Name und Leitidee, Sichern als Datei | Offen |
+| 4 | Fünf Spielstände mit Name und Leitidee, Sichern als Datei | Fünf Speicherstände fertig, Name, Leitidee und Datei offen |
 | 5 | Bauansicht mit 10 Deko-Teilen, Rückgängig über 20 Schritte | Beete verschieben und neu bauen fertig, Deko und Rückgängig offen |
 | 6 | Regentonne und Tropfschlauch | Offen |
 | 7 | Kreuzen und Samenbuch | Offen |
@@ -123,7 +125,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 **Kompost:** Zutat für Dünger. Weil Wildwuchs irgendwann aufgebraucht ist, ergeben auch je vier abgeerntete Pflanzen (nach ihrer letzten Ernte) 1 Kompost (`kompostieren`).
 
-**Werkzeuge:** Gartenschere und Gießkanne von Anfang an. Die Grabegabel liegt unter Efeu, das Kittmesser unter Giersch. Jedes Werkzeug liegt unter Bewuchs, den man schon entfernen kann. **Gabel und Messer haben keinen Knopf** (entschieden am 29.12.2026): Einmal gefunden, wirken sie von selbst. Ist nichts in der Hand, zählt ein Tipp knapp daneben für das nächste Gierschfeld oder die nächste kaputte Scheibe (`gierschUnter`, `scheibeUnter`), solange kein anderes Ziel gemeint ist. Die gute Gartenschere kappt den nächsten grünen Efeustamm gleich mit.
+**Werkzeuge:** Gartenschere, Schaufel und Gießkanne von Anfang an. Der Knopf der Schere verschwindet, sobald kein grüner Efeu mehr da ist (`werkzeuge`). Die Grabegabel liegt unter Efeu, das Kittmesser unter Giersch. Jedes Werkzeug liegt unter Bewuchs, den man schon entfernen kann. **Gabel und Messer haben keinen Knopf** (entschieden am 29.12.2026): Einmal gefunden, wirken sie von selbst. Ist nichts in der Hand, zählt ein Tipp knapp daneben für das nächste Gierschfeld oder die nächste kaputte Scheibe (`gierschUnter`, `scheibeUnter`), solange kein anderes Ziel gemeint ist. Die gute Gartenschere kappt den nächsten grünen Efeustamm gleich mit.
 
 **Scheiben:** Sind Kittmesser und Fensterglas da, leuchten kaputte, frei liegende Scheiben golden. Ein Tipp setzt eine Scheibe aus dem Vorrat ein (`garten.material.glas`). `st.ganz` merkt sich die Nummern in `scheiben`, deshalb deren Reihenfolge nie ändern. Kaputte Scheiben sind trüber. Ist alles frei und heil (`garten.heil`), bringt jede verkaufte Ernte 1 Münze mehr. Die Zahl ist eine erste Setzung.
 
@@ -131,7 +133,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 **Gärtnern**
 
-- **Werkzeuge oben rechts sind Knöpfe:** antippen nimmt sie in die Hand, noch einmal legt sie weg. Mit der Gießkanne wird immer gegossen, durstige Pflanzen sind blau markiert. Mit dem **Erntekorb** wird alles Reife im Beet geerntet, reife Pflanzen sind golden markiert. Mit der Schere genügt ein Tipp irgendwo auf den Efeu. Samen und Werkzeug schließen sich aus.
+- **Werkzeuge oben rechts sind Knöpfe:** antippen nimmt sie in die Hand, noch einmal legt sie weg. Mit der Gießkanne wird immer gegossen, durstige Pflanzen sind blau markiert. Mit dem **Erntekorb** wird alles Reife im Beet geerntet, reife Pflanzen sind golden markiert. Mit der Schere genügt ein Tipp irgendwo auf den Efeu. Mit der **Schaufel** sind alle freien Pflanzplätze markiert, ein Tipp aufs Beet öffnet die Beetansicht mit den Samen. Samen und Werkzeug schließen sich aus.
 - **Grund:** Auf dem Handy liegen die Pflanzplätze nur rund 10 Pixel auseinander. Alles Wichtige muss deshalb auch ohne genaues Zielen gehen. Mit Kanne, Korb oder Samen in der Hand zählt nur das gemeinte Beet (`beetUnter`), auch wenn Tisch oder Ranken davor liegen. Auf flachen Bildschirmen rückt das Bild nach oben, damit die Knopfleiste kein Beet verdeckt.
 - Ohne Werkzeug in der Hand tut ein Tipp aufs Beet, was gerade passt: pflanzen (Samen in der Hand), reife Pflanzen derselben Art ernten oder gießen.
 - Nur gegossene Pflanzen wachsen über Nacht. Trockene welken, sterben aber nie. Reife Pflanzen brauchen kein Wasser und bleiben stehen, bis man sie erntet. Blumen dürfen also einfach blühen.
@@ -205,6 +207,8 @@ Technik wird frei, wenn man die Arbeit oft genug selbst gemacht hat. Jede Automa
 | `js/regeln.js` | Regeln fürs Gärtnern und Bestellen, ohne Grafik, mit Tests |
 | `js/bau.js` | Regeln für den Baumodus und Laufwege, ohne Grafik, mit Tests |
 | `js/laden.js` | Einkauf und Samenbeutel |
+| `js/menue.js` | Menü mit Geräuschen, Vollbild, Neustart und Speicherständen |
+| `js/staende.js` | Speicherstände lesen und schreiben, ohne Grafik, mit Tests |
 | `js/bilder.js` | Malt Warenbilder zur Laufzeit |
 | `js/zeichnen.js` | Gemeinsamer Look: Tonstufen, Pinsel, Tuschelinien, Formen |
 | `js/ton.js` | Geräusche, Hintergrundschleifen und erzeugte Ersatzklänge |
@@ -221,6 +225,8 @@ Technik wird frei, wenn man die Arbeit oft genug selbst gemacht hat. Jede Automa
 - **tree.js 1.1.0 lädt Blatt- und Rindenbilder nach.** Fehlt eines, werden Blätter zu eckigen Flächen, ohne Absturz. Bei neuen tree.js-Pflanzen auf 404 achten und das Bild in `werkzeug/bau.mjs` ergänzen.
 - **Grafik:** `WebGPURenderer` mit Rückfall auf WebGL2. Ruckelt es, senkt `schonen()` erst die Schattenrate, dann die Auflösung.
 - **Spielstand:** `localStorage`, Schlüssel `gewaechshaus_2`, der alte `gewaechshaus_ecke_1` wird übernommen. Neue Felder in `frisch()` ergänzen. Efeu- und Beetplätze (`PLATZ`, `ORTE` in `bau.js`) nur hinten anhängen, sonst passen alte Spielstände nicht mehr.
+- **Speicherstände:** Das laufende Spiel sichert sich weiter selbst in `gewaechshaus_2`. Die fünf Stände (`gewaechshaus_stand_1` bis `_5`) sind Kopien davon, die nur auf Knopfdruck entstehen. Laden und Neustart gehen immer über `wechsle()`: ablegen, dann Seite neu laden. So laufen auch alte Stände durch das Auffüllen neuer Felder. Eine Frage kommt nur, wenn etwas verloren ginge.
+- **Vollbild** endet beim Laden und beim Neustart, weil die Seite neu lädt. Auf dem iPhone gibt es für Webseiten kein Vollbild, der Knopf ist dort abgeschaltet.
 - **Fertige Modelle:** Derzeit keine. Geprüfte freie Quellen (CC0), falls nötig: Quaternius, Kenney, KayKit. Das gekaufte „Garden Essentials Pack“ dürfte nicht in ein öffentliches Repo.
 
 ## Veröffentlichen

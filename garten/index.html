@@ -13,9 +13,7 @@
 <div id="knoepfe" hidden>
 <button id="licht" class="zettel" aria-label="Zwischen Tag und Nacht wechseln"></button>
 <button id="schlaf" class="zettel"><svg viewBox="0 0 24 24"><path d="M3 19V6M3 15h18v4M21 15v-2q0-3-3-3h-7v5M7 10.500h.01"/></svg><span>Schlafen</span></button>
-<button id="hinter" class="zettel" aria-label="Hintergrundgeräusche"></button>
-<button id="ton" class="zettel" aria-label="Aktionsgeräusche"></button>
-<button id="neu" class="zettel" aria-label="Neu anfangen"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6M7 2v5h5"/></svg></button>
+<button id="menueauf" class="zettel" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menü</span></button>
 </div>
 <div id="bauknoepfe" hidden><button id="bauneu" class="zettel"></button><button id="bauzu" class="zettel"></button></div></div>
 <div id="links" hidden><button id="beutelauf" class="zettel" aria-label="Samenbeutel öffnen"></button>
@@ -29,6 +27,7 @@
 <div class="paar"><button id="nahshop">Einkauf</button><button id="nahschlaf">Schlafen</button></div>
 </aside>
 <div id="shop" hidden></div>
+<dialog id="menue" class="zettel" aria-label="Menü"></dialog>
 <div id="dunkel" aria-hidden="true"></div>
 <div id="dreh"><p>Quer gehalten siehst du mehr vom Gewächshaus.</p><button id="egal" class="zettel">Trotzdem hochkant spielen</button></div>
 <script src="js/start.js"></script>
