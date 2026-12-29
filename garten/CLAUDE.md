@@ -26,7 +26,7 @@ Du hast eine alte Villa gekauft und erweckst ihr überwuchertes Gewächshaus zu 
 | Thema | Entschieden |
 | --- | --- |
 | Geräte | iPad quer, Smartphone quer, PC. Hochkant geht mit Hinweis |
-| Ansicht | 3D, schräg von oben, mit Figur. Tippen zum Laufen und Handeln |
+| Ansicht | 3D, schräg von oben, mit Figur. Tippen zum Laufen und Handeln. 360° drehbar, die Wand im Weg wird ausgeblendet |
 | Gewächshaus | Hauptschiff mit steilem Satteldach, Quergiebel mit Doppeltür, Ziegelsockel, Kamin, First mit Zierspitzen, gepflasterter Vorplatz mit Buchskugeln. Vorbild: zwei Fotos klassischer Glashäuser |
 | Stil | „Bilderbuch“ bei Tag, „Verwunschen“ bei Nacht. Der Spieler schaltet frei um, unabhängig von den Spieltagen |
 | Sortenvielfalt | Sorten unterscheiden sich durch Farbe, Größe und Form von Frucht oder Blüte. Sie sind Daten, keine Dateien |
@@ -86,7 +86,7 @@ Version 1 ist gelungen, wenn drei Spielstände nach einer Stunde sichtbar versch
 
 **Raum:** Hauptschiff 14 × 8 Bodenplatten, Quergiebel 5 × 3. Sechs Beete für je 10 Pflanzen (5 × 2), weitere Beete kommen mit der Bauansicht. Startgeld 40 Münzen.
 
-**Aufbau der Ansicht:** Rückwand und linker Giebel sind ganz gebaut. Die vorderen Teile werden beim Heranzoomen durchsichtig, damit nichts die Sicht verdeckt. Herausgezoomt sieht man das ganze Haus, nah dran folgt die Kamera der Figur.
+**Aufbau der Ansicht:** Jede Wand und Dachfläche ist ein eigenes Stück in `STUECKE` mit einer Richtung nach außen. Zeigt sie zur Kamera, wird sie samt Scheiben und Efeu zum feinen Drahtbild, und man kann dort nichts antippen. Villa und Bäume verschwinden, wenn sie im Weg stehen (`kulisse`). Neues an einer Wand immer an `STUECKE[…].voll` hängen, nicht an die Szene. Herausgezoomt sieht man das ganze Haus, nah dran folgt die Kamera der Figur. Am PC drehen auch die Pfeiltasten.
 
 **Idee, noch nicht entschieden:** Der Kamin könnte später zu einem Ofen gehören, der das Gewächshaus heizt.
 
@@ -128,6 +128,7 @@ Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look
 - **Zuerst:** Saatgut. Kommt zusammen mit Bauschritt 3.
 - **Später im selben Shop:** bessere Werkzeuge, Gefäße, Technologie aus dem Technik-Baum.
 - **Vorschläge für die Umsetzung, noch nicht entschieden:** Aufmachung wie ein gemalter Gartenkatalog mit Reitern für Saatgut, Werkzeug, Gefäße und Technik. Das Paket steht morgens an der Doppeltür und wird durch Antippen geöffnet. Technik erscheint erst im Katalog, wenn sie im Technik-Baum frei ist. Preise der ersten sechs Arten stehen unter „Pflanzen“.
+- **Aufmachung in Arbeit:** drei Entwürfe liegen Christoph vor (Gartenkatalog, Samenschrank, Onlineshop „Grünpost“ auf einem alten Tablet). Die gewählte Richtung hier festhalten.
 - Bilder der Ware zeichnet `pflanze.js`, eigene Bilddateien sind nicht nötig.
 
 ## Technik-Baum

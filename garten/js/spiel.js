@@ -29,41 +29,52 @@ const BLATT=[0x86ad45,0x6c9a3c,0xa3be57];
 
 /* ---------- 3 Welt ---------- */
 /* Grundriss nach den Referenzbildern: Hauptschiff 14 × 8 mit Satteldach, davor ein Quergiebel mit Doppeltür.
-   Die Kamera schaut von vorn rechts. Rückwand (z=0) und linker Giebel (x=0) sind ganz gebaut,
-   die vorderen Teile stehen im Netz „vorn“ und werden beim Heranzoomen durchsichtig. */
+   Die Kamera kreist frei. Jede Wand und jede Dachfläche ist ein eigenes Stück mit Außenrichtung.
+   Zeigt sie zur Kamera, wird sie durch ein Drahtbild ersetzt, samt Scheiben und Efeu. */
 const LX=14,LZ=8,PX=5,PB=5,PZ=11,TRAUF=3.3,NEIG=.86,FIRST=TRAUF+LZ/2*NEIG,PFIRST=TRAUF+PB/2*NEIG,PM=PX+PB/2,r=rng(11);
 const PFOSTEN=[0,1.18,2.36,3.54,4.72,6.1,7.28,8.46,9.64,10.82,12,13,14],WZ=LZ/7;
 const drin=(x,z)=>x>0&&x<LX&&z>0&&z<LZ||x>PX&&x<PX+PB&&z>0&&z<PZ;
 const BEETE=[[3.1,2.55],[3.1,4.35],[10.9,2.55],[10.9,6.15],[3.1,6.15],[10.9,4.35]];
-const vornMat=new T.MeshBasicNodeMaterial({color:F.rahmen,transparent:true,depthWrite:false,opacity:.5});
-{const s=new Satz(),v=new Satz(),R=F.rahmen;
- /* Bodenplatte und Ziegelsockel */
+const drahtMat=new T.MeshBasicNodeMaterial({color:F.rahmen,transparent:true,depthWrite:false,opacity:.5});
+const glasMat=new T.MeshBasicNodeMaterial({color:0xd6ecdc,transparent:true,opacity:.2,side:T.DoubleSide,depthWrite:false});
+/* nx, nz: Richtung nach außen. ab: ab welchem Winkel das Stück ausgeblendet wird (Dach früher als Wand) */
+const STUECKE={};
+function stueck(name,nx,nz,ab,satz,extra,glas){const voll=new T.Group(),draht=new T.Mesh(mergeGeometries([...satz.l.values()].flat()),drahtMat);satz.bau(voll);extra?.bau(voll);draht.renderOrder=7;scene.add(voll,draht);
+ if(glas){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(glas,3));voll.add(new T.Mesh(g,glasMat))}
+ return STUECKE[name]={nx,nz,ab,voll,draht,zu:null}}
+const viereck=(a,b,c,d)=>[a,b,c,a,c,d].flat();
+{const s=new Satz(),R=F.rahmen,t=.05;
+ /* Bodenplatte und Ziegelsockel bleiben immer stehen */
  s.add(kiste(LX+.4,.3,LZ+.4),F.stein,LX/2,-.17,LZ/2).add(kiste(PB+.4,.3,PZ-LZ+.2),F.stein,PM,-.17,(PZ+LZ)/2+.1);
- const sockel=(x1,z1,x2,z2,h)=>{const q=z1===z2,l=q?x2-x1:z2-z1;s.add(q?kiste(l,h,.24):kiste(.24,h,l),F.ziegel,(x1+x2)/2,h/2,(z1+z2)/2).add(q?kiste(l+.06,.09,.34):kiste(.34,.09,l+.06),F.stein,(x1+x2)/2,h+.04,(z1+z2)/2)};
- sockel(0,0,4.72,0,.7);sockel(6.1,0,LX,0,.7);sockel(0,0,0,LZ,.7);
- sockel(0,LZ,PX,LZ,.42);sockel(PX+PB,LZ,LX,LZ,.42);sockel(LX,0,LX,LZ,.42);sockel(PX,LZ,PX,PZ,.42);sockel(PX+PB,LZ,PX+PB,PZ,.42);sockel(PX,PZ,PM-.85,PZ,.42);sockel(PM+.85,PZ,PX+PB,PZ,.42);
- /* Rückwand und linker Giebel */
- for(const x of PFOSTEN)s.stab([x,x>4.7&&x<6.2?0:.7,0],[x,TRAUF,0],x>4.7&&x<6.2?.075:.05,R);
- for(let i=1;i<=7;i++){const z=i*WZ,y=FIRST-Math.abs(z-LZ/2)*NEIG;s.stab([0,.7,z],[0,Math.max(TRAUF,y),z],.05,R)}
- s.stab([0,2.05,0],[4.72,2.05,0],.045,R).stab([6.1,2.05,0],[LX,2.05,0],.045,R).stab([0,2.05,0],[0,2.05,LZ],.045,R);
- s.stab([0,TRAUF,0],[LX,TRAUF,0],.08,R).stab([0,TRAUF,0],[0,TRAUF,LZ],.08,R).stab([0,TRAUF,0],[0,FIRST,LZ/2],.08,R).stab([0,TRAUF,LZ],[0,FIRST,LZ/2],.08,R);
- /* Hintere Dachfläche mit First und Zierspitzen */
- for(const x of PFOSTEN.slice(1))s.stab([x,TRAUF,0],[x,FIRST,LZ/2],x===LX?.07:.038,R);
- s.stab([0,(TRAUF+FIRST)/2,LZ/4],[LX,(TRAUF+FIRST)/2,LZ/4],.03,R).stab([0,FIRST,LZ/2],[LX,FIRST,LZ/2],.09,R);
+ const H=.5,sockel=(x1,z1,x2,z2)=>{const q=z1===z2,l=q?x2-x1:z2-z1;s.add(q?kiste(l,H,.24):kiste(.24,H,l),F.ziegel,(x1+x2)/2,H/2,(z1+z2)/2).add(q?kiste(l+.06,.09,.34):kiste(.34,.09,l+.06),F.stein,(x1+x2)/2,H+.04,(z1+z2)/2)};
+ sockel(0,0,4.72,0);sockel(6.1,0,LX,0);sockel(0,0,0,LZ);sockel(0,LZ,PX,LZ);sockel(PX+PB,LZ,LX,LZ);sockel(LX,0,LX,LZ);sockel(PX,LZ,PX,PZ);sockel(PX+PB,LZ,PX+PB,PZ);sockel(PX,PZ,PM-.85,PZ);sockel(PM+.85,PZ,PX+PB,PZ);
+ const E=TRAUF,MI=2.05,kz=LZ/2+(FIRST-PFIRST)/NEIG;
+ /* Rückwand mit der alten Tür zum nächsten Flügel */
+ {const w=new Satz(),x2=new Satz();for(const x of PFOSTEN)w.stab([x,x>4.7&&x<6.2?0:H,0],[x,E,0],x>4.7&&x<6.2?.075:t,R);w.stab([0,MI,0],[4.72,MI,0],.045,R).stab([6.1,MI,0],[LX,MI,0],.045,R).stab([0,E,0],[LX,E,0],.08,R);
+  x2.add(kiste(1.3,.8,.1),F.holz,5.41,.42,.02).add(kiste(1.3,.12,.12),F.holz,5.41,2.65,.02).add(kiste(.1,2.6,.12),F.holz,4.86,1.32,.02).add(kiste(.1,2.6,.12),F.holz,5.96,1.32,.02).add(kiste(.06,1.8,.08),F.holz,5.41,1.7,.02).add(kiste(1.1,.06,.08),F.holz,5.41,1.75,.02).add(kugel(.07),0xe0b54a,5.8,1.1,.12);stueck('z',0,-1,.1,w,x2)}
+ /* Giebel links (mit Kamin) und rechts */
+ for(const[n,x,nx]of[['x',0,-1],['o',LX,1]]){const w=new Satz();for(let i=1;i<=7;i++){const z=i*WZ;w.stab([x,H,z],[x,Math.max(E,FIRST-Math.abs(z-LZ/2)*NEIG),z],t,R)}
+  w.stab([x,H,0],[x,E,0],.06,R).stab([x,MI,0],[x,MI,LZ],.045,R).stab([x,E,0],[x,E,LZ],.07,R).stab([x,E,0],[x,FIRST,LZ/2],.08,R).stab([x,E,LZ],[x,FIRST,LZ/2],.08,R);
+  let k;if(!x){k=new Satz();k.add(kiste(1.1,1.2,1.9),F.ziegel,-.72,1.3,6.75).add(kiste(.95,1.5,1.3),F.ziegel,-.66,2.6,6.75).add(kiste(.8,4.6,.85),F.ziegel,-.6,5,6.75).add(kiste(1.05,.16,1.1),F.stein,-.6,7.3,6.75).add(kiste(.55,.3,.6),F.ziegel,-.6,7.5,6.75).add(kiste(1.2,.08,2),F.stein,-.72,1.93,6.75);s.add(kiste(1.1,1,1.9),F.ziegel,-.72,.2,6.75)}
+  const gl=[x,E,0,x,FIRST,LZ/2,x,E,LZ];if(x)gl.push(...viereck([x,H,0],[x,H,LZ],[x,E,LZ],[x,E,0]));stueck(n,nx,0,.1,w,k,gl)}
+ /* Vorderwand links und rechts vom Quergiebel */
+ {const w=new Satz();for(const x of PFOSTEN)if(x<PX||x>PX+PB)w.stab([x,H,LZ],[x,E,LZ],t,R);for(const[a,b]of[[0,PX],[PX+PB,LX]])w.stab([a,E,LZ],[b,E,LZ],.07,R).stab([a,MI,LZ],[b,MI,LZ],.045,R);
+  stueck('s',0,1,.1,w,null,[...viereck([0,H,LZ],[PX,H,LZ],[PX,E,LZ],[0,E,LZ]),...viereck([PX+PB,H,LZ],[LX,H,LZ],[LX,E,LZ],[PX+PB,E,LZ])])}
+ /* Quergiebel: Seiten, Front, zwei Dachflächen */
+ for(const q of[-1,1]){const x=PM+q*PB/2,w=new Satz(),d=new Satz();for(const z of[LZ,9.5,PZ])w.stab([x,H,z],[x,E,z],.055,R);w.stab([x,E,LZ],[x,E,PZ],.07,R).stab([x,MI,LZ],[x,MI,PZ],.045,R);
+  stueck(q<0?'pw':'po',q,0,.1,w,null,viereck([x,H,LZ],[x,H,PZ],[x,E,PZ],[x,E,LZ]));
+  d.stab([x,E,LZ],[PM,PFIRST,kz],.06,R).stab([x,E,PZ],[PM,PFIRST,PZ],.07,R);for(const z of[8.75,9.5,10.25])d.stab([x,E,z],[PM,PFIRST,z],.03,R);
+  stueck(q<0?'pdw':'pdo',q,0,-.2,d,null,[x,E,LZ,PM,PFIRST,kz,PM,PFIRST,PZ,x,E,LZ,PM,PFIRST,PZ,x,E,PZ])}
+ {const w=new Satz();for(const q of[-1,1])w.stab([PM+q*.85,0,PZ],[PM+q*.85,E+(PB/2-.85)*NEIG,PZ],.06,R).stab([PM+q*1.7,H,PZ],[PM+q*1.7,E+(PB/2-1.7)*NEIG,PZ],.035,R);w.stab([PX,E,PZ],[PX+PB,E,PZ],.055,R).stab([PM-.85,2.5,PZ],[PM+.85,2.5,PZ],.05,R);
+  stueck('pf',0,1,.1,w,null,[...viereck([PX,H,PZ],[PM-.85,H,PZ],[PM-.85,E,PZ],[PX,E,PZ]),...viereck([PM+.85,H,PZ],[PX+PB,H,PZ],[PX+PB,E,PZ],[PM+.85,E,PZ]),PX,E,PZ,PX+PB,E,PZ,PM,PFIRST,PZ])}
+ /* Dach des Hauptschiffs: hintere und vordere Fläche */
+ {const w=new Satz(),v=new Satz(),h=(E+FIRST)/2;for(const x of PFOSTEN){if(x&&x<LX)w.stab([x,E,0],[x,FIRST,LZ/2],.038,R);const im=x>PX&&x<PX+PB,z=im?Math.min(LZ,LZ/2+(FIRST-(PFIRST-Math.abs(x-PM)*NEIG))/NEIG):LZ;if(x&&x<LX)v.stab([x,FIRST,LZ/2],[x,FIRST-(z-LZ/2)*NEIG,z],.038,R)}
+  w.stab([0,h,LZ/4],[LX,h,LZ/4],.03,R);stueck('dn',0,-1,-.2,w,null,viereck([0,E,0],[LX,E,0],[LX,FIRST,LZ/2],[0,FIRST,LZ/2]));stueck('ds',0,1,-.2,v,null,[...viereck([0,FIRST,LZ/2],[PX,FIRST,LZ/2],[PX,E,LZ],[0,E,LZ]),...viereck([PX+PB,FIRST,LZ/2],[LX,FIRST,LZ/2],[LX,E,LZ],[PX+PB,E,LZ])])}
+ /* Firste mit Zierspitzen bleiben immer sichtbar */
+ s.stab([0,FIRST,LZ/2],[LX,FIRST,LZ/2],.09,R).stab([PM,PFIRST,PZ],[PM,PFIRST,kz],.07,R);
  for(let x=.35;x<LX;x+=.7)s.stab([x,FIRST,LZ/2],[x,FIRST+.34,LZ/2],.018,R).add(kugel(.05,8),R,x,FIRST+.36,LZ/2);
- /* Vordere Teile: Pfosten, Traufen, Dachsparren, rechter Giebel, Quergiebel */
- const t=.045;for(const x of PFOSTEN)if(x<PX||x>PX+PB){v.stab([x,.45,LZ],[x,TRAUF,LZ],t,1)}
- for(const x of PFOSTEN){const im=x>PX&&x<PX+PB,z=im?Math.min(LZ,LZ/2+(FIRST-(PFIRST-Math.abs(x-PM)*NEIG))/NEIG):LZ;v.stab([x,FIRST,LZ/2],[x,FIRST-(z-LZ/2)*NEIG,z],.032,1)}
- v.stab([0,TRAUF,LZ],[PX,TRAUF,LZ],.06,1).stab([PX+PB,TRAUF,LZ],[LX,TRAUF,LZ],.06,1).stab([LX,TRAUF,0],[LX,TRAUF,LZ],.06,1).stab([LX,TRAUF,LZ],[LX,FIRST,LZ/2],.06,1);
- for(let i=1;i<=7;i++){const z=i*WZ;v.stab([LX,.45,z],[LX,FIRST-Math.abs(z-LZ/2)*NEIG,z],t,1)}
- const kz=LZ/2+(FIRST-PFIRST)/NEIG;v.stab([PM,PFIRST,PZ],[PM,PFIRST,kz],.06,1);
- for(const q of[-1,1]){const x=PM+q*PB/2;v.stab([x,TRAUF,LZ],[x,TRAUF,PZ],.06,1).stab([x,TRAUF,LZ],[PM,PFIRST,kz],.05,1).stab([x,TRAUF,PZ],[PM,PFIRST,PZ],.07,1).stab([x,TRAUF,9.5],[PM,PFIRST,9.5],.03,1);for(const z of[9.5,PZ])v.stab([x,.45,z],[x,TRAUF,z],.055,1);v.stab([PM+q*.85,0,PZ],[PM+q*.85,TRAUF+(PB/2-.85)*NEIG,PZ],.06,1).stab([PM+q*1.7,.45,PZ],[PM+q*1.7,TRAUF+(PB/2-1.7)*NEIG,PZ],.035,1)}
- v.stab([PX,TRAUF,PZ],[PX+PB,TRAUF,PZ],.05,1).stab([PM-.85,2.5,PZ],[PM+.85,2.5,PZ],.05,1);
- const vorn=new T.Mesh(mergeGeometries(v.l.get(1)),vornMat);vorn.renderOrder=7;scene.add(vorn);
  /* Doppeltür, weit offen */
  for(const q of[-1,1]){const g=new Satz(),d=new T.Group();g.add(kiste(.8,.85,.07),R,-q*.4,.45,0).add(kiste(.8,.08,.07),R,-q*.4,2.42,0).add(kiste(.07,2.4,.07),R,-q*.04,1.25,0).add(kiste(.07,2.4,.07),R,-q*.76,1.25,0).add(kiste(.04,1.6,.05),R,-q*.4,1.65,0).add(kiste(.8,.04,.05),R,-q*.4,1.65,0).add(kugel(.05,8),0xe0b54a,-q*.7,1.05,.07);g.bau(d);d.position.set(PM+q*.85,0,PZ+.05);d.rotation.y=q*2.05;scene.add(d)}
- /* Alte Tür in der Rückwand zum nächsten Flügel */
- s.add(kiste(1.3,.8,.1),F.holz,5.41,.42,.02).add(kiste(1.3,.12,.12),F.holz,5.41,2.65,.02).add(kiste(.1,2.6,.12),F.holz,4.86,1.32,.02).add(kiste(.1,2.6,.12),F.holz,5.96,1.32,.02).add(kiste(.06,1.8,.08),F.holz,5.41,1.7,.02).add(kiste(1.1,.06,.08),F.holz,5.41,1.75,.02).add(kugel(.07),0xe0b54a,5.8,1.1,.12);
  /* Beete */
  for(const[x,z]of BEETE){for(const q of[-1,1])s.add(kiste(2.7,.42,.1),F.holz,x,.23,z+q*.6).add(kiste(.1,.42,1.25),F.holz,x+q*1.34,.23,z);s.add(kiste(2.6,.34,1.12),F.erde,x,.2,z)}
  /* Pflanztisch am rechten Giebel, Regentonne, Töpfe im Eingang */
@@ -71,8 +82,6 @@ const vornMat=new T.MeshBasicNodeMaterial({color:F.rahmen,transparent:true,depth
  const topf=(x,y,z,k)=>s.add(rohr(.22*k,.15*k,.36*k),F.ton,x,y+.18*k,z).add(rohr(.25*k,.25*k,.09*k),F.ton,x,y+.36*k,z).add(rohr(.2*k,.2*k,.02),F.erde,x,y+.41*k,z);
  for(const q of[[13.3,1,3.85,.9],[13.45,1,4.4,.7],[13.25,1,5.05,1],[13.35,.03,2.1,.95],[13.4,.03,2.65,.7],[5.65,.03,8.7,1.2],[5.6,.03,9.35,.9],[9.4,.03,8.8,1.35]])topf(...q);
  s.add(rohr(.48,.42,1.1,20),0x4b6f78,13.1,.57,7);for(const y of[.3,.85])s.add(new T.TorusGeometry(.47,.035,6,24),R,13.1,y,7,Math.PI/2);
- /* Kamin links am Giebel, abgetreppt */
- s.add(kiste(1.1,2.2,1.9),F.ziegel,-.72,.8,6.75).add(kiste(.95,1.5,1.3),F.ziegel,-.66,2.6,6.75).add(kiste(.8,4.6,.85),F.ziegel,-.6,5,6.75).add(kiste(1.05,.16,1.1),F.stein,-.6,7.3,6.75).add(kiste(.55,.3,.6),F.ziegel,-.6,7.5,6.75).add(kiste(1.2,.08,2),F.stein,-.72,1.93,6.75);
  /* Gepflasterter Vorplatz mit Buchskugeln */
  for(let k=0;k<4;k++)s.add(new T.RingGeometry(k*.95+(k?.04:0),k*.95+.91,40,1).rotateX(-Math.PI/2),k%2?0xc08a66:0xcf9f78,PM,-.27+k*.001,PZ+.5);
  for(const q of[-1,1]){s.add(rohr(.42,.3,.75,4),F.ton,PM+q*2.1,.08,PZ+1.1,0,Math.PI/4).add(kugel(.46),0x4d7a35,PM+q*2.1,.82,PZ+1.1)}
@@ -83,19 +92,21 @@ const vornMat=new T.MeshBasicNodeMaterial({color:F.rahmen,transparent:true,depth
  /* Villa */
  const w=new Satz();w.add(kiste(11,5.6,4),F.stein,0,2.8,0).add(kiste(2.4,9,2.4),F.stein,-5.6,4.5,.8).add(new T.ConeGeometry(2.2,2.6,4),F.ziegel,-5.6,10.3,.8,0,Math.PI/4);
  const dach=new T.ConeGeometry(8.4,2.8,4).rotateY(Math.PI/4);dach.scale(1,1,.42);w.add(dach,F.ziegel,0,7,0);
- const villa=w.bau(new T.Group());villa.position.set(-7.5,-.3,-9);villa.rotation.y=Math.PI/4;scene.add(villa);
+ const villa=w.bau(new T.Group());villa.position.set(-7.5,-.3,-9);villa.rotation.y=Math.PI/4;scene.add(villa);kulisse(villa,.35);
  for(const x of[-3.6,-1.2,1.2,3.6])for(const y of[1.8,4.1]){const f=new T.Mesh(kiste(.9,1.3,.1),fensterMat(r()<.6));f.position.set(x,y,2.03);villa.add(f)}
  s.bau(scene);
  const wiese=new T.Mesh(new T.CircleGeometry(75,40).rotateX(-Math.PI/2),toon(F.wiese));wiese.position.y=-.32;wiese.receiveShadow=true;scene.add(wiese);
  const fl=[];for(let z=0;z<PZ;z++)for(let x=0;x<LX;x++)if(drin(x+.5,z+.5))fl.push([x,z]);
  const pl=new T.InstancedMesh(kiste(.94,.08,.94),toon(0xffffff,{}),fl.length);pl.receiveShadow=true;const M=new T.Matrix4(),c=new T.Color();
  fl.forEach(([x,z],i)=>{pl.setMatrixAt(i,M.makeRotationY((r()-.5)*.03).setPosition(x+.5,.01+r()*.025,z+.5));pl.setColorAt(i,c.set(F.platte).offsetHSL(0,0,(r()-.5)*.09))});scene.add(pl)}
+/* Villa und Bäume verschwinden, wenn sie zwischen Kamera und Gewächshaus stehen */
+function kulisse(o,ab){(kulisse.l??=[]).push({o,ab,r:Math.atan2(o.position.x-LX/2,o.position.z-LZ/2)})}
 function fensterMat(an){fensterMat.a??=new T.MeshToonNodeMaterial({color:0x4c5f66,emissive:0xe09a38,emissiveIntensity:0});fensterMat.b??=toon(0x4c5f66,{});return an?fensterMat.a:fensterMat.b}
 const glut=new T.MeshBasicNodeMaterial({color:0xfff0c0});{const g=new T.Mesh(kiste(.3,.38,.3),glut);g.position.set(PM,3.62,LZ/2);scene.add(g)}
 
 /* Büsche und Bäume draußen, von tree.js gewachsen */
 {const a=painterly.apply(apple,undefined,{targetHeight:[4,5]}),h=painterly.apply(hydrangea);
- for(const[x,z,s]of[[-4.6,1,3],[-5,8.8,8],[3.4,-4.2,5],[11.6,-4,12]]){const b=createPlant(a,{seed:s,season:.35});b.position.set(x,-.3,z);b.traverse(o=>{o.castShadow=false});scene.add(b)}
+ for(const[x,z,s]of[[-4.6,1,3],[-5,8.8,8],[3.4,-4.2,5],[11.6,-4,12],[19,3,9],[17,14,5],[-2,15,14]]){const b=createPlant(a,{seed:s,season:.35});b.position.set(x,-.3,z);b.traverse(o=>{o.castShadow=false});scene.add(b);kulisse(b,.55)}
  for(const[x,z,s]of[[-1.4,2,1],[-1.4,4.3,2],[2,-1.5,3],[8.4,-1.5,4],[12.6,-1.5,6]]){const b=createPlant(h,{seed:s,season:.35});b.position.set(x,-.3,z);b.traverse(o=>{o.castShadow=false});scene.add(b)}}
 
 /* ---------- 4 Bewuchs ---------- */
@@ -113,25 +124,21 @@ const efeu=PLATZ.map((p,i)=>{
  /* Unsichtbares Rankgerüst im Raum der Pflanze (Wurzel = Ursprung) */
  let host;if(p.w!=='b'){const h=new T.Mesh(p.w==='z'?kiste(2,3.4,.1):kiste(.1,3.4,2));h.position.set(p.w==='z'?0:-.12,1.7,p.w==='z'?-.12:0);h.updateMatrixWorld();host={objects:[h]}}
  const pf=createPlant(p.w==='b'?bodenArt:wandArt,{seed:21+i*7,host,season:.25,mode:'climb',watchHost:false,worker:false});
- pf.position.copy(pos);scene.add(pf);o.pf=pf;o.weg=0;
+ pf.position.copy(pos);(STUECKE[p.w]?.voll??scene).add(pf);o.pf=pf;o.weg=0;
  if(p.w!=='b'){/* dicker Stamm unten, hier wird gekappt */
   const g=new T.Group(),s=new Satz();for(let k=0;k<4;k++){const a=k*1.7+i;s.stab([Math.cos(a)*.1,0,Math.sin(a)*.05],[Math.cos(a+1.4)*.07,.34,Math.sin(a+1.4)*.04],.055,0x7a5a3c).stab([Math.cos(a+1.4)*.07,.34,Math.sin(a+1.4)*.04],[Math.cos(a+2.4)*.16,.8,0],.045,0x7a5a3c)}
-  s.bau(g);g.position.copy(pos).add(p.w==='z'?V(0,0,.12):V(.12,0,0));if(p.w==='x')g.rotation.y=Math.PI/2;scene.add(g);o.stamm=g;
-  const s2=new Satz();s2.add(rohr(.12,.12,.03,10),0xe6c890,0,.02,0);o.schnitt=s2.bau(new T.Group());o.schnitt.position.copy(g.position).setY(.3);o.schnitt.visible=false;scene.add(o.schnitt)}
+  s.bau(g);g.position.copy(pos).add(p.w==='z'?V(0,0,.12):V(.12,0,0));if(p.w==='x')g.rotation.y=Math.PI/2;STUECKE[p.w].voll.add(g);o.stamm=g;
+  const s2=new Satz();s2.add(rohr(.12,.12,.03,10),0xe6c890,0,.02,0);o.schnitt=s2.bau(new T.Group());o.schnitt.position.copy(g.position).setY(.3);o.schnitt.visible=false;STUECKE[p.w].voll.add(o.schnitt)}
  return o});
 
 /* Scheiben: trüb unter Efeu, klar danach */
 const scheiben=[];
-const scheibe=(w,h,x,y,z,ry,platz)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicNodeMaterial({transparent:true,side:T.DoubleSide,depthWrite:false}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);
+const scheibe=(w,h,x,y,z,ry,platz)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicNodeMaterial({transparent:true,side:T.DoubleSide,depthWrite:false}));m.position.set(x,y,z);m.rotation.y=ry;STUECKE[ry?'x':'z'].voll.add(m);
  const s=[];for(const[a,b,c,d]of[[-.5,.3,-.1,.05],[-.1,.05,.5,.2],[-.1,.05,.1,-.5],[-.1,.05,-.3,-.5],[-.1,.05,.1,.5]])s.push(new Satz().stab([a*w,b*h,.02],[c*w,d*h,.02],.011,1).l.get(1)[0]);
  const riss=new T.Mesh(mergeGeometries(s),new T.MeshBasicNodeMaterial({color:0xffffff}));m.add(riss);scheiben.push({m,riss,platz,alt:scheiben.length%6===1})};
 const naechster=(w,a)=>{let b=-1,d=1.25;PLATZ.forEach((p,i)=>{const q=Math.abs((w==='z'?p.x:p.z)-a);if(p.w===w&&!p.tuer&&q<d)d=q,b=i});return b};
 for(const y of[1.4,2.67]){PFOSTEN.slice(1).forEach((x,i)=>{const a=PFOSTEN[i],m=(a+x)/2;if(i!==4)scheibe(x-a-.08,1.2,m,y,0,0,naechster('z',m))});for(let i=0;i<7;i++)scheibe(WZ-.08,1.2,0,y,(i+.5)*WZ,Math.PI/2,naechster('x',(i+.5)*WZ))}
 scheibe(1,1.7,5.41,1.7,.0,0,2);
-/* Glas im Dach und im linken Giebel: ein Hauch, damit die Pflanzen im Vordergrund bleiben */
-const dachGlas=new T.MeshBasicNodeMaterial({color:0xd6ecdc,transparent:true,opacity:.13,side:T.DoubleSide,depthWrite:false});
-{const g=new T.BufferGeometry(),e=TRAUF,f=FIRST,m=LZ/2;g.setAttribute('position',new T.Float32BufferAttribute([0,e,0,LX,e,0,LX,f,m,0,e,0,LX,f,m,0,f,m,0,e,0,0,f,m,0,e,LZ],3));scene.add(new T.Mesh(g,dachGlas))}
-
 /* Lichtbahnen je Wandstück */
 const strahlMat=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');let q=g.createLinearGradient(0,0,0,64);q.addColorStop(0,'#fff');q.addColorStop(1,'#000');g.fillStyle=q;g.fillRect(0,0,64,64);q=g.createLinearGradient(0,0,64,0);q.addColorStop(0,'#000');q.addColorStop(.5,'#fff');q.addColorStop(1,'#000');g.globalCompositeOperation='multiply';g.fillStyle=q;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
 const strahlen=[];
@@ -195,7 +202,7 @@ function licht(){const n=weich(nacht);hell=WAND.reduce((a,i)=>a+klar[i],0)/WAND.
  mix(scene.background,TAG.bg,NACHT.bg,n);scene.fog.color.copy(scene.background);
  mix(hemi.color,TAG.himmel,NACHT.himmel,n);mix(hemi.groundColor,TAG.boden,NACHT.boden,n);hemi.intensity=(TAG.h+(NACHT.h-TAG.h)*n)*(.78+.34*hell);
  mix(sonne.color,TAG.sonne,NACHT.sonne,n);gegen.color.copy(hemi.color);gegen.intensity=1.15-.75*n;sonne.intensity=TAG.s+(NACHT.s-TAG.s)*n;
- mix(dachGlas.color,TAG.glas,NACHT.glas,n);mix(vornMat.color,F.rahmen,0x1d3a3a,n);lampe.intensity=34*n;glut.color.set(0xfff0c0).lerp(c2.set(0xffd27a),n);hof.material.opacity=.55*n;hof.visible=n>.01;fensterMat.a.emissiveIntensity=n;bluetenMat.emissiveIntensity=.45*n;
+ mix(glasMat.color,TAG.glas,NACHT.glas,n);mix(drahtMat.color,F.rahmen,0x1d3a3a,n);lampe.intensity=34*n;glut.color.set(0xfff0c0).lerp(c2.set(0xffd27a),n);hof.material.opacity=.55*n;hof.visible=n>.01;fensterMat.a.emissiveIntensity=n;bluetenMat.emissiveIntensity=.45*n;
  for(const s of scheiben){const k=s.platz<0?1:klar[s.platz];mix(c1,TAG.trueb,NACHT.trueb,n);s.m.material.color.copy(c1).lerp(mix(new T.Color(),TAG.glas,NACHT.glas,n),k);s.m.material.opacity=.7-.4*k;s.riss.visible=s.alt||(s.platz>=0&&st.riss[s.platz]&&s.m.position.y<2);s.riss.material.color.set(n>.5?0xbfdfe6:0xffffff)}
  for(const s of strahlen){mix(s.m.material.color,TAG.strahl,NACHT.strahl,n);s.m.material.opacity=(TAG.st+(NACHT.st-TAG.st)*n)*klar[s.platz];s.m.visible=klar[s.platz]>.01}
  fliegen.forEach(f=>f.visible=n>.05)}
@@ -238,12 +245,12 @@ function anzeige(){$('stand').textContent=`Tag ${st.tag} · ${st.kompost} Kompos
 /* ---------- 8 Eingabe ---------- */
 const ziele=[],unsicht=new T.MeshBasicNodeMaterial({visible:false});
 const ziel=(w,h,d,x,y,z,da,f)=>{const m=new T.Mesh(kiste(w,h,d),unsicht);m.position.set(x,y,z);m.updateMatrixWorld();ziele.push({m,da,f});return m};
-efeu.forEach((o,i)=>{const b=V(o.x,1,o.z),da=()=>st.efeu[i]!=='weg';
- if(o.w!=='b')ziel(.8,.95,.8,o.pos.x+(o.w==='x'?.2:0),.45,o.pos.z+(o.w==='z'?.2:0),()=>st.efeu[i]==='gruen',()=>geh(...vor(o),()=>kappen(i),b));
+efeu.forEach((o,i)=>{const b=V(o.x,1,o.z),frei=()=>STUECKE[o.w]?.voll.visible??true,da=()=>st.efeu[i]!=='weg'&&frei();
+ if(o.w!=='b')ziel(.8,.95,.8,o.pos.x+(o.w==='x'?.2:0),.45,o.pos.z+(o.w==='z'?.2:0),()=>st.efeu[i]==='gruen'&&frei(),()=>geh(...vor(o),()=>kappen(i),b));
  o.w==='b'?ziel(2.2,.4,2.2,o.x,.2,o.z,da,()=>geh(...vor(o),()=>ziehen(i),b)):ziel(o.w==='z'?2.1:.5,3.5,o.w==='z'?.5:2.1,o.w==='z'?o.x:.2,1.8,o.w==='z'?.2:o.z,da,()=>geh(...vor(o),()=>ziehen(i),b))});
 winde.forEach((w,k)=>ziel(2.8,.9,1.3,w.x,.5,w.z,()=>1,()=>geh(w.x<7?4.95:9.05,w.z,()=>st.winde[k]===0?graben(k):sag(st.winde[k]<0?'Freie, lockere Erde. Pflanzen kommen im nächsten Bauschritt.':'Von der Winde ist nichts zu sehen. Die Wurzel lebt aber noch.'),V(w.x,0,w.z))));
 ziel(1.7,.5,1.1,6,.25,3.6,()=>st.efeu[5]==='weg'&&!st.gabel,()=>geh(5.8,4.5,()=>{st.gabel=true;klang('fund');teil.gabel.visible=true;sag('Grabegabel gefunden! Damit bekommst du die Ackerwinde samt Wurzel aus den Beeten.')},V(6,0,3.6)));
-ziel(1.2,2.6,.3,5.41,1.3,.1,()=>st.efeu[2]==='weg',()=>geh(5.41,.8,()=>{st.tuer=true;klang('knirsch');sag('Die Tür klemmt noch. Durch das Glas siehst du Farne, so hoch wie du selbst.')},V(5.41,0,0)));
+ziel(1.2,2.6,.3,5.41,1.3,.1,()=>st.efeu[2]==='weg'&&STUECKE.z.voll.visible,()=>geh(5.41,.8,()=>{st.tuer=true;klang('knirsch');sag('Die Tür klemmt noch. Durch das Glas siehst du Farne, so hoch wie du selbst.')},V(5.41,0,0)));
 ziel(1.1,1.2,1.1,13.1,.6,7,()=>1,()=>geh(12.2,7.3,()=>sag('Eine alte Regentonne, noch ohne Zulauf.'),V(13.1,0,7)));
 ziel(1,1.3,2.1,13.35,.65,4.5,()=>1,()=>geh(12.6,4.5,()=>sag('Der Pflanztisch. Die Töpfe sind leer, aber heil.'),V(13.35,0,4.5)));
 ziel(LX,.1,LZ,LX/2,0,LZ/2,()=>1,null);ziel(PB,.1,PZ-LZ,PM,0,(PZ+LZ)/2,()=>1,null);
@@ -251,12 +258,13 @@ const strahl=new T.Raycaster(),maus=new T.Vector2();
 function tippen(x,y){if(schlafend)return;const b=ren.domElement.getBoundingClientRect();maus.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);strahl.setFromCamera(maus,cam);
  const t=strahl.intersectObjects(ziele.filter(z=>z.da()).map(z=>z.m),false)[0];if(!t)return;const z=ziele.find(q=>q.m===t.object);ring.position.copy(t.point).setY(Math.max(.07,t.point.y));ring.userData.t=1;ring.position.y=.08;z.f?z.f():geh(t.point.x,t.point.z)}
 const ring=new T.Mesh(new T.RingGeometry(.2,.27,28).rotateX(-Math.PI/2),new T.MeshBasicNodeMaterial({color:0xffffff,transparent:true,depthWrite:false}));ring.userData.t=0;scene.add(ring);
-let winkel=0,zoom=1.55;const finger=new Map();let start=null,abstand=0;
+let winkel=0,schwung=0,zoom=1.55;const finger=new Map();let start=null,abstand=0;
 const el=ren.domElement;
-el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);finger.set(e.pointerId,[e.clientX,e.clientY]);if(finger.size===1)start={x:e.clientX,y:e.clientY,w:winkel,zug:false};else{start.zug=true;const[a,b]=[...finger.values()];abstand=Math.hypot(a[0]-b[0],a[1]-b[1])/zoom}});
+el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);schwung=0;finger.set(e.pointerId,[e.clientX,e.clientY]);if(finger.size===1)start={x:e.clientX,y:e.clientY,w:winkel,zug:false};else{start.zug=true;const[a,b]=[...finger.values()];abstand=Math.hypot(a[0]-b[0],a[1]-b[1])/zoom}});
 el.addEventListener('pointermove',e=>{if(!finger.has(e.pointerId))return;finger.set(e.pointerId,[e.clientX,e.clientY]);
  if(finger.size===2){const[a,b]=[...finger.values()];zoom=Math.max(.9,Math.min(3.4,Math.hypot(a[0]-b[0],a[1]-b[1])/abstand))}
- else if(start){const d=e.clientX-start.x;if(Math.hypot(d,e.clientY-start.y)>9)start.zug=true;if(start.zug)winkel=Math.max(-.7,Math.min(.7,start.w-d*.005))}});
+ else if(start){const d=e.clientX-start.x;if(Math.hypot(d,e.clientY-start.y)>9)start.zug=true;if(start.zug){const neu=start.w-d*.0075;schwung=(neu-winkel)*.5+schwung*.5;winkel=neu}}});
+const TASTE={q:-1,e:1,ArrowLeft:-1,ArrowRight:1},gedrueckt=new Set();addEventListener('keydown',e=>{if(e.key in TASTE&&!e.target.closest?.('button'))gedrueckt.add(e.key)});addEventListener('keyup',e=>gedrueckt.delete(e.key));
 const hoch=e=>{const war=finger.delete(e.pointerId);if(war&&e.type==='pointerup'&&!finger.size&&start&&!start.zug)tippen(e.clientX,e.clientY);if(finger.size===1&&start){const[a]=[...finger.values()];start={x:a[0],y:a[1],w:winkel,zug:true}}};
 el.addEventListener('pointerup',hoch);el.addEventListener('pointercancel',hoch);
 el.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.9,Math.min(3.4,zoom*Math.exp(-e.deltaY*.0012)))},{passive:false});
@@ -273,7 +281,10 @@ let takt=0;
 const blick=V(6.9,1.9,4.9),M=new T.Matrix4();let vorher=performance.now(),lauf=0;
 function bild(t){schonen(t-vorher);if(stufe&&++takt%4===0)ren.shadowMap.needsUpdate=true;const dt=Math.min(.05,(t-vorher)/1000);vorher=t;
  const w=innerWidth,h=innerHeight,g=ren.getSize(new T.Vector2());if(g.x!==w||g.y!==h){ren.setSize(w,h);cam.aspect=w/h}
- const d=Math.max(32,38/Math.max(cam.aspect,.5))/zoom,a=Math.PI/4+winkel,e=.56,k=weich((zoom-1)/.5);const mitte=blick.clone().lerp(V(fig.position.x*.8+1.3,1.2,fig.position.z*.75+.6),k);vornMat.opacity=.88-.77*weich((zoom-.95)/.7);
+ const d=Math.max(32,38/Math.max(cam.aspect,.5))/zoom,a=Math.PI/4+winkel,e=.56,k=weich((zoom-1)/.5);const mitte=blick.clone().lerp(V(fig.position.x*.8+1.3,1.2,fig.position.z*.75+.6),k);drahtMat.opacity=.42-.32*weich((zoom-.95)/.7);
+ for(const k of gedrueckt)winkel+=TASTE[k]*dt*1.8;if(!finger.size&&!ruhig&&Math.abs(schwung)>.0004){winkel+=schwung;schwung*=Math.exp(-dt*5)}else if(finger.size)schwung*=Math.exp(-dt*9);
+ const kx=Math.sin(a),kzz=Math.cos(a);for(const n in STUECKE){const q=STUECKE[n],p=q.nx*kx+q.nz*kzz,zu=q.zu===null?p>q.ab:q.zu?p>q.ab-.05:p>q.ab+.05;if(zu!==q.zu){q.zu=zu;q.voll.visible=!zu;q.draht.visible=zu}}
+ for(const q of kulisse.l)q.o.visible=Math.cos(a-q.r)<q.ab;gegen.position.set(7+kx*13,9,4+kzz*13);
  cam.position.set(mitte.x+Math.sin(a)*Math.cos(e)*d,mitte.y+Math.sin(e)*d,mitte.z+Math.cos(a)*Math.cos(e)*d);cam.lookAt(mitte);cam.updateProjectionMatrix();scene.fog.near=d+9;scene.fog.far=d+34;
  /* Laufen */
  if(pfad.length){const z=pfad[0],q=z.clone().sub(fig.position).setY(0),l=q.length(),s=dt*2.9;if(l<=s){fig.position.copy(z);pfad.shift();if(!pfad.length)ankunft()}else{fig.position.addScaledVector(q.normalize(),s);let u=Math.atan2(q.x,q.z)-fig.rotation.y;u=Math.atan2(Math.sin(u),Math.cos(u));fig.rotation.y+=u*Math.min(1,dt*12)}
@@ -284,7 +295,7 @@ function bild(t){schonen(t-vorher);if(stufe&&++takt%4===0)ren.shadowMap.needsUpd
  efeu.forEach((o,i)=>{if(!o.pf)return;const z=st.efeu[i]==='trocken'||(st.efeu[i]==='weg'&&o.welk>.5)?1:0;if(z&&o.welk<1)o.welk=Math.min(1,o.welk+dt*2);const se=.25+o.welk*.7;if(Math.abs(o.pf.season-se)>.001)o.pf.season=se;
   if(o.zitter>0){o.zitter-=dt*1.6;const y=Math.sin(t*.06)*.035*Math.max(0,o.zitter);o.pf.position.set(o.pos.x+y,o.pos.y,o.pos.z+y)}
   if(o.fall){o.fall+=dt/.95;const q=Math.min(1,o.fall),s=q*q;o.pf.position.set(o.pos.x+(o.w==='x'?s*.9:0),o.pos.y-s*(o.w==='b'?.6:.3),o.pos.z+(o.w==='z'?s*.9:0));o.pf.scale.set(1-(o.w==='b'?s:0)*.9,Math.max(.02,1-s),1-(o.w==='b'?s:0)*.9);
-   if(o.stamm)o.stamm.scale.y=Math.max(.01,1-s);if(q===1){scene.remove(o.pf);o.pf.dispose();if(o.stamm){scene.remove(o.stamm);scene.remove(o.schnitt);o.schnitt.visible=false}o.pf=null}}});
+   if(o.stamm)o.stamm.scale.y=Math.max(.01,1-s);if(q===1){o.pf.removeFromParent();o.pf.dispose();if(o.stamm){o.stamm.removeFromParent();o.schnitt.removeFromParent();o.schnitt.visible=false}o.pf=null}}});
  let neuLicht=false;PLATZ.forEach((_,i)=>{if(st.efeu[i]==='weg'&&klar[i]<1){klar[i]=Math.min(1,klar[i]+dt/1.6);neuLicht=true}});
  const nz=st.nacht?1:0;if(nacht!==nz){nacht+=Math.sign(nz-nacht)*Math.min(Math.abs(nz-nacht),dt/(ruhig?.01:1.2));neuLicht=true}if(neuLicht)licht();
  winde.forEach(o=>{o.s+=(o.ziel-o.s)*Math.min(1,dt*5);const s=Math.max(.001,o.s);o.g.visible=s>.02;o.g.scale.set(1,s,1)});
