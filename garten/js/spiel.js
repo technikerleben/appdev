@@ -7,7 +7,7 @@ import {lies} from './sorten.js';
 import * as Garten from './regeln.js';
 import {warenbilder,DING} from './bilder.js';
 import {laden,muenzen,warenname} from './laden.js';
-import {klang,stelleTon,stimmung} from './ton.js';
+import {klang,stelleTon,stelleHintergrund,stimmung} from './ton.js';
 const {createPlant,painterly,commonIvy,apple,hydrangea,mergeGeometries}=T;
 
 const $=i=>document.getElementById(i);
@@ -15,10 +15,10 @@ const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- 1 Spielstand ---------- */
 const FACH='gewaechshaus_2',ALT='gewaechshaus_ecke_1',EFEU=10,WINDE=4;
-const frisch=()=>({tag:1,nacht:false,efeu:Array(EFEU).fill('gruen'),gewarnt:Array(EFEU).fill(false),riss:Array(EFEU).fill(false),winde:Array(WINDE).fill(0),giersch:Array(Garten.GIERSCH.length).fill(0),ganz:[],gabel:false,messer:false,kompost:0,ton:true,tuer:false,garten:Garten.neuerGarten()});
+const frisch=()=>({tag:1,nacht:false,efeu:Array(EFEU).fill('gruen'),gewarnt:Array(EFEU).fill(false),riss:Array(EFEU).fill(false),winde:Array(WINDE).fill(0),giersch:Array(Garten.GIERSCH.length).fill(0),ganz:[],gabel:false,messer:false,kompost:0,ton:true,hinter:true,tuer:false,garten:Garten.neuerGarten()});
 let st=frisch();
 /* Listen dürfen wachsen: Fehlendes wird mit dem Anfangszustand aufgefüllt. Die Nummern bestehender Plätze nie ändern. */
-try{const a=JSON.parse(localStorage.getItem(FACH)??localStorage.getItem(ALT));if(Array.isArray(a?.efeu)){const neu=a.efeu.length<EFEU||!a.giersch;for(const k of['efeu','gewarnt','riss','winde','giersch'])a[k]=st[k].map((v,i)=>a[k]?.[i]??v);if(neu)a.fertig=false;a.garten={...st.garten,...a.garten};st={...st,...a}}}catch{}
+try{const a=JSON.parse(localStorage.getItem(FACH)??localStorage.getItem(ALT));if(Array.isArray(a?.efeu)){const neu=a.efeu.length<EFEU||!a.giersch;a.hinter??=a.ton??true;for(const k of['efeu','gewarnt','riss','winde','giersch'])a[k]=st[k].map((v,i)=>a[k]?.[i]??v);if(neu)a.fertig=false;a.garten={...st.garten,...a.garten};st={...st,...a}}}catch{}
 const sichern=()=>{try{localStorage.setItem(FACH,JSON.stringify(st))}catch{}};
 
 /* ---------- 2 Bühne ---------- */
@@ -302,7 +302,8 @@ function anzeige(){const g=st.garten;$('stand').textContent=`Tag ${st.tag} · ${
  paketNetz.visible=Garten.anzahl(g.paket)>0;kisteVoll.visible=Garten.anzahl(g.kiste)>0;
  $('tools').innerHTML=WERK.map(([n,p,da,id])=>`<button data-werk="${id}" class="zettel ${da()?'':'fehlt'}" aria-pressed="${werkzeug===id}" aria-label="${n}${da()?'':' (noch nicht gefunden)'}"><svg viewBox="0 0 24 24">${p}</svg></button>`).join('');zeigTeil();
  $('licht').innerHTML=st.nacht?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg>';
- $('ton').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z${st.ton?'M16 9q2 3 0 6M19 6q4 6 0 12':'M17 9l5 6M22 9l-5 6'}"/></svg>`;$('ton').setAttribute('aria-pressed',st.ton);stelleTon(st.ton);stimmung(st.nacht?'nacht':'tag');
+ $('ton').innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z${st.ton?'M16 9q2 3 0 6M19 6q4 6 0 12':'M17 9l5 6M22 9l-5 6'}"/></svg>`;$('ton').setAttribute('aria-pressed',st.ton);stelleTon(st.ton);
+ $('hinter').innerHTML=`<svg viewBox="0 0 24 24"><path d="M2 8h9a2.500 2.500 0 1 0-2.400-3.200M2 12h16a3 3 0 1 0-2.800-4M2 16h11a2.500 2.500 0 1 1-2.400 3.200${st.hinter?'':'M3 22L21 2'}"/></svg>`;$('hinter').setAttribute('aria-pressed',st.hinter);stelleHintergrund(st.hinter);stimmung(st.nacht?'nacht':'tag');
  $('schlaf').classList.toggle('ruf',st.efeu.filter(z=>z==='gekappt').length>2||st.efeu.includes('gekappt')&&!WAND.some(i=>st.efeu[i]==='gruen'));document.body.classList.toggle('nacht',st.nacht);
  nahPanel();
  efeu.forEach((o,i)=>{if(o.schnitt)o.schnitt.visible=st.efeu[i]!=='gruen'&&st.efeu[i]!=='weg'});
@@ -384,8 +385,8 @@ const TASTE={q:-1,e:1,ArrowLeft:-1,ArrowRight:1},gedrueckt=new Set();addEventLis
 const hoch=e=>{const war=finger.delete(e.pointerId);if(war&&e.type==='pointerup'&&!finger.size&&start&&!start.zug)tippen(e.clientX,e.clientY);if(finger.size===1&&start){const[a]=[...finger.values()];start={x:a[0],y:a[1],w:nah===null?winkel:nahw,zug:true}}};
 el.addEventListener('pointerup',hoch);el.addEventListener('pointercancel',hoch);
 el.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.9,Math.min(3.4,zoom*Math.exp(-e.deltaY*.0012)))},{passive:false});
-$('licht').onclick=()=>{st.nacht=!st.nacht;anzeige();sichern()};$('schlaf').onclick=schlafen;$('ton').onclick=()=>{st.ton=!st.ton;anzeige();sichern()};$('egal').onclick=()=>document.body.classList.add('egal');
-let sicher=0;$('neu').onclick=()=>{if(performance.now()-sicher<4000){st={...frisch(),ton:st.ton};sichern();location.reload()}else{sicher=performance.now();sag('Wirklich neu anfangen? Dann tippe noch einmal auf den Pfeil.')}};
+$('licht').onclick=()=>{st.nacht=!st.nacht;anzeige();sichern()};$('schlaf').onclick=schlafen;$('ton').onclick=()=>{st.ton=!st.ton;anzeige();sichern();sag(`Aktionsgeräusche ${st.ton?'an':'aus'}.`)};$('hinter').onclick=()=>{st.hinter=!st.hinter;anzeige();sichern();sag(`Hintergrundgeräusche ${st.hinter?'an':'aus'}.`)};$('egal').onclick=()=>document.body.classList.add('egal');
+let sicher=0;$('neu').onclick=()=>{if(performance.now()-sicher<4000){st={...frisch(),ton:st.ton,hinter:st.hinter};sichern();location.reload()}else{sicher=performance.now();sag('Wirklich neu anfangen? Dann tippe noch einmal auf den Pfeil.')}};
 
 /* ---------- 9 Schleife ---------- */
 winde.forEach((w,k)=>{w.s=w.ziel=st.winde[k]===0?1:0});giersch.forEach((w,k)=>{w.s=w.ziel=st.giersch[k]===0?1:0});

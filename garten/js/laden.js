@@ -13,8 +13,8 @@ export function laden(spiel){
  const alles=[...HANDEL.map(k=>({k,r:0,name:kurz(k),text:satz(k)})),...Object.entries(WAREN).map(([k,w])=>({k,r:w.rubrik,name:w.name,text:w.text,bald:w.bald,einmal:w.einmal}))];
  const weg=x=>x.bald||(x.einmal&&(spiel.g().besitz[x.k]?'Hast du schon':spiel.g().bestellt[x.k]||spiel.g().paket[x.k]?'Schon bestellt':korb[x.k]?'Liegt im Korb':''));
  function karten(){const l=alles.filter(x=>such?(x.name+x.text+(x.r?'':ARTEN[x.k.slice(0,2)].gruppe)).toLowerCase().includes(such.toLowerCase()):x.r===rubrik),rest=spiel.g().geld-summe(korb);
-  $('karten').innerHTML=l.map(x=>{const w=weg(x);return`<article class="karte ${w?'zu':''}">${spiel.bild(x.k)}<b>${x.name}</b><small>${w||x.text}</small><div class="u"><b>${muenzen(preis(x.k))}</b>${w?'':`<button data-plus="${x.k}" class="rund" ${preis(x.k)>rest?'disabled':''} aria-label="${x.name} in den Korb">+</button>`}</div></article>`}).join('')||'<p>Dazu haben wir leider nichts.</p>';
-  const s=summe(korb);$('korb').innerHTML=`<h2>Warenkorb</h2><ul>${Object.entries(korb).map(([k,n])=>`<li>${spiel.bild(k)}<span>${n}× ${kurz(k)}</span><button data-minus="${k}" class="rund klein" aria-label="Eins weniger">−</button></li>`).join('')||'<li>Noch leer</li>'}</ul><span>Bleiben ${muenzen(rest)}<br>Lieferung: morgen früh</span><button id="kaufen" ${s?'':'disabled'}>Bestellen${s?' · '+s:''}</button>`;
+  $('karten').innerHTML=l.map(x=>{const w=weg(x);return`<article class="karte ${w?'zu':''}">${spiel.bild(x.k)}<b>${x.name}</b><small>${w||x.text}</small><div class="u"><b>${muenzen(preis(x.k))}</b>${w?'':`<span>${x.einmal?'':`<button data-plus="${x.k}" data-zahl="10" class="rund zehn" ${preis(x.k)*10>rest?'disabled':''} aria-label="10× ${x.name} in den Korb">+10</button>`}<button data-plus="${x.k}" class="rund" ${preis(x.k)>rest?'disabled':''} aria-label="${x.name} in den Korb">+</button></span>`}</div></article>`}).join('')||'<p>Dazu haben wir leider nichts.</p>';
+  const s=summe(korb);$('korb').innerHTML=`<div class="korbkopf"><h2>Warenkorb</h2>${s?'<button id="leeren">Leeren</button>':''}</div><ul>${Object.entries(korb).map(([k,n])=>`<li>${spiel.bild(k)}<span>${n}× ${kurz(k)}</span><button data-minus="${k}" class="rund klein" aria-label="Eins weniger">−</button></li>`).join('')||'<li>Noch leer</li>'}</ul><span>Bleiben ${muenzen(rest)}<br>Lieferung: morgen früh</span><button id="kaufen" ${s?'':'disabled'}>Bestellen${s?' · '+s:''}</button>`;
   el.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',!such&&i===rubrik))}
  function auf(){beutelZu();korb={};such='';el.hidden=false;
   el.innerHTML=`<div class="tablet" role="dialog" aria-label="Einkauf"><div class="glas"><div class="leiste"><strong>Einkauf</strong><input id="such" type="search" placeholder="Suchen" aria-label="Suchen"><nav>${RUB.map((n,i)=>`<button data-rub="${i}">${n}</button>`).join('')}</nav><button id="shopzu" aria-label="Einkauf schließen">×</button></div><div class="verkauf"><div id="karten"></div><aside id="korb"></aside></div></div></div>`;
@@ -22,7 +22,7 @@ export function laden(spiel){
  const zu=()=>{el.hidden=true;el.innerHTML='';spiel.zu()};
  el.addEventListener('click',e=>{if(e.target===el)return zu();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='shopzu')return zu();if(d.rub){rubrik=+d.rub;such=$('such').value='';$('karten').scrollTop=0}
-  if(d.plus)korb[d.plus]=(korb[d.plus]||0)+1;if(d.minus&&!--korb[d.minus])delete korb[d.minus];
+  if(d.plus)korb[d.plus]=(korb[d.plus]||0)+(+d.zahl||1);if(b.id==='leeren')korb={};if(d.minus&&!--korb[d.minus])delete korb[d.minus];
   if(b.id==='kaufen'){const k=korb;korb={};zu();return spiel.bestellt(k)}karten()});
  const beutelZu=()=>{beutel.hidden=true};
  function beutelAuf(){const g=spiel.g(),l=Object.entries(g.samen),h=spiel.inHand();beutel.hidden=false;
