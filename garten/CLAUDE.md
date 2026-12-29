@@ -14,6 +14,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Behoben (29.12.):** Die hohe Trefferfläche der Beete verdeckte Ziele dahinter. Streift der Tipp nur den Raum über einem Beet, zählt jetzt, was dahinter liegt.
 - **Beetansicht (29.12., Wunsch von Christoph):** Ein Tipp auf ein freies Beet zeigt es bildschirmfüllend, Samen, Gießen, Ernten, Einkauf und Schlafen stehen daneben. Kleinster Abstand der Pflanzplätze auf 740 × 340 rund 65 Pixel, auf 390 × 760 rund 55.
 - **App-Prüfer (29.12.):** Ein ganzes Spiel nur mit nachgestellten Fingertipps bis Tag 8 (alles frei, alle Scheiben heil), dazu Störversuche. Behoben: verdeckte Statusanzeige hochkant, versehentliches Pflanzen neben dem Beet, Samenbeutel ohne Schließen-Knopf und ungefragtes Aufspringen, Pfeiltasten nach dem Einkauf. Bewusst belassen: Tipps bis 8 Pixel neben einem Knopf lösen ihn aus (Toleranz des Browsers).
+- **Klang (29.12., Wunsch von Christoph):** 12 kurze Geräusche und je eine leise Hintergrundschleife für Tag und Nacht, erzeugt mit ElevenLabs. Ablauf im Browser geprüft, Klangbild und Lautstärke warten auf Rückmeldung.
 - **Als Nächstes:** Rückmeldung zu Bauschritt 2 und 3 abwarten, dann Bauschritt 4 (mehrere Spielstände mit Leitidee, Export).
 
 ## Das Spiel
@@ -36,7 +37,8 @@ Du hast eine alte Villa gekauft und erweckst ihr überwuchertes Gewächshaus zu 
 | Stil | „Bilderbuch“ bei Tag, „Verwunschen“ bei Nacht. Der Spieler schaltet frei um, unabhängig von den Spieltagen |
 | Sortenvielfalt | Sorten unterscheiden sich durch Farbe, Größe und Form von Frucht oder Blüte. Sie sind Daten, keine Dateien |
 | Größe | Der Ordner soll klein bleiben, siehe Größenbudget |
-| Sprache | Keine Sprachausgabe. Klänge erzeugt der Code |
+| Sprache | Keine Sprachausgabe |
+| Klang | Geräusche und Hintergrund als Dateien von ElevenLabs. Schritte und die kleinen Melodien bei Fund und Lichteinfall erzeugt der Code. Entschieden am 29.12.2026 |
 | Bibliotheken | three.js und tree.js, lokal gepackt. Keine fremden Server |
 
 ## Saatgut und Sorten
@@ -65,9 +67,10 @@ Ziel: ganzer Ordner unter 3 MB, erstes Laden unter 600 KB. `tests/garten.test.js
 | `lib/grafik.js` (three.js und tree.js) | 1.056 KB, gepackt übertragen 307 KB |
 | `lib/textures` (Blatt- und Rindenbilder) | rund 70 KB |
 | `schrift/` | 47 KB |
+| `ton/` (12 Geräusche, 2 Schleifen) | rund 0,5 MB, lädt erst nach dem ersten Tippen |
 | Spielcode mit allen Sorten | siehe `js/`, zusammen unter 90 KB |
 
-- Keine Fotos, keine 3D-Modelldateien, keine Tondateien, solange der Code dasselbe leisten kann.
+- Keine Fotos, keine 3D-Modelldateien, solange der Code dasselbe leisten kann.
 - Vor jeder neuen Datei über 50 KB: Nutzen und Größe hier eintragen.
 
 ## Bauschritte
@@ -81,7 +84,7 @@ Ziel: ganzer Ordner unter 3 MB, erstes Laden unter 600 KB. `tests/garten.test.js
 | 5 | Bauansicht mit 10 Deko-Teilen, Rückgängig über 20 Schritte | Offen |
 | 6 | Regentonne und Tropfschlauch | Offen |
 | 7 | Kreuzen und Samenbuch | Offen |
-| 8 | Klang, Feinschliff, Test auf allen Geräten | Offen |
+| 8 | Klang, Feinschliff, Test auf allen Geräten | Klang eingebaut, Rest offen |
 
 Version 1 ist gelungen, wenn drei Spielstände nach einer Stunde sichtbar verschieden aussehen.
 
@@ -183,6 +186,8 @@ Technik wird frei, wenn man die Arbeit oft genug selbst gemacht hat. Jede Automa
 | `js/laden.js` | Einkauf und Samenbeutel |
 | `js/bilder.js` | Malt Warenbilder zur Laufzeit |
 | `js/zeichnen.js` | Gemeinsamer Look: Tonstufen, Pinsel, Tuschelinien, Formen |
+| `js/ton.js` | Geräusche, Hintergrundschleifen und erzeugte Ersatzklänge |
+| `ton/` | Klangdateien, Herkunft und Regeln in `ton/LIESMICH.md` |
 | `js/start.js` | Meldung, falls das Spiel nicht startet |
 | `lib/` | Gepackte Bibliotheken. Nicht von Hand ändern |
 | `werkzeug/` | Packt `lib/` neu: `npm install`, dann `npm run bau` |
