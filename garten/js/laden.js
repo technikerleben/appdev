@@ -4,7 +4,9 @@ import {WAREN,art,preis,summe,kompostpreis,anzahl} from './regeln.js';
 const RUB=['Saatgut','Werkzeug','Gefäße','Technik'],$=i=>document.getElementById(i);
 const rein=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 export const muenzen=n=>n===1?'1 Münze':`${n} Münzen`;
-const kurz=k=>{if(WAREN[k])return WAREN[k].name;const[a,f]=beschreibe(k).split(', ');return HANDEL.includes(k)?`${a}, ${f}`:beschreibe(k)};
+/* Eigene Namen aus dem Samenbuch */
+let namen=()=>({});export const nenneAus=f=>{namen=f};
+const kurz=k=>{if(WAREN[k])return WAREN[k].name;const e=namen()[k]?.n;if(e)return`„${e.replace(/[<>&"]/g,'')}“, ${ARTEN[k.slice(0,2)].name}`;const[a,f]=beschreibe(k).split(', ');return HANDEL.includes(k)?`${a}, ${f}`:beschreibe(k)};
 const satz=k=>{const a=art(k);return`Erste Ernte nach ${a.tage} Tagen${a.weitere?`, danach noch ${a.weitere}-mal`:''}. Bringt je ${a.erloes}.`};
 export const warenname=kurz;
 /* spiel: {g(), kompost(), unnoetig(k): Grund oder leer, bild(k), bestellt(korb), inHand(), nimm(k), zu()} */
