@@ -1,5 +1,7 @@
 # Kepler 03
 
+[Arbeitsplan und aktuelle Übergabe für Claude und Codex](claude.md)
+
 Ein deutschsprachiges Point-and-Click-Adventure auf Kharon IV. Das [kritische Review](review.md) dokumentiert die ursprünglichen Befunde, Änderungen und offenen Aufgaben.
 
 Beim ersten Start wählst du „Mit Spielton“ oder „Leise spielen“. Die Wahl gilt für Film, Raumgeräusche, Schritte und Musik. Stimmen schaltest du getrennt ein. Danach kann das 68 Sekunden lange Intro abgespielt oder übersprungen werden. Bei vorhandenem Spielstand startet das Spiel direkt. Das Bordmenü bietet „Intro ansehen“ an. Der Film lädt erst nach Auswahl. Die eingeblendeten Dialoge spricht optional die Browserstimme.
