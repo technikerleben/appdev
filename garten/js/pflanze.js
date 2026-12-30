@@ -17,8 +17,13 @@ export function teile(k,x,y,z,wuchs,samen,gib){
  const reifFarbe=()=>c.set(UNREIF).lerp(c2.set(s.farbe),reif).getHex();
  const ruhe=dreh(0,0,0);
  ({stab(){
-   if(A==='to')teil('stiel',0,0,0,ruhe,.02,a.hoch*1.02,.02,0x9a6236);else stiel(0,0,0,0,H,.022);
+   if(A==='to'||A==='gu')teil('stiel',0,0,0,ruhe,.02,a.hoch*1.02,.02,0x9a6236);else stiel(0,0,0,0,H,.022);
    const n=a.hoch>1?17:12;for(let i=0;i<n;i++){const h=H*(.14+.84*i/n);blatt(0,h,0,.95+r()*.45,dreh0+i*GOLD,(.3+r()*.08)*(.5+.5*g))}
+   /* Aubergine und Gurke: wenige, große Früchte, die nach unten hängen */
+   if(A==='au'||A==='gu'){if(b>0){const m=s.mass,anz=Math.round((A==='au'?4:6)/Math.sqrt(m)),R=(A==='au'?.095:.06)*m*b,[d,l]=A==='au'?[[1,1.45],[.62,2.1]][s.form]:[[.95,3.1],[1.1,1.8]][s.form];
+     for(let i=0;i<anz;i++){const w=dreh0+i*2.1,oben=Math.max(H*(.42+.45*i/anz),R*l*2+.04),ab=.17+R*d,x=Math.cos(w)*ab,z=Math.sin(w)*ab;teil('kugel',x,oben-R*l,z,ruhe,R*d,R*l,R*d,reifFarbe());
+      if(A==='au')teil('kugel',x,oben-R*.18,z,ruhe,R*d*.72,R*.34,R*d*.72,GRUEN[0]);else teil('zipfel',x,oben-R*l*2,z,dreh(2.6,w,0),R*1.6,R*1.6,R*1.6,0xf5c542)}}
+    return}
    if(b>0){const m=s.mass,anz=Math.round((a.hoch>1?9:A==='ch'?10:6)/Math.sqrt(m)),R=(A==='ch'?.062:.088)*m*b,f=A==='to'?[[1,1,1],[.78,1.45,.78],[1.25,.82,1.25]][s.form]:A==='ch'?[[.62,2.3,.62],[1,1,1]][s.form]:[[1,1.2,1],[.72,1.75,.72]][s.form];
     for(let i=0;i<anz;i++){const w=dreh0+i*2.1,h=H*(.2+.62*i/anz),ab=.13+R*.7;teil('kugel',Math.cos(w)*ab,h,Math.sin(w)*ab,dreh(0,w,0),R*f[0],R*f[1],R*f[2],reifFarbe())}}},
   /* Erdbeere: flache Blätter, darunter hängen Früchte am Rand */
