@@ -5,7 +5,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 ## Stand · 30.12.2026
 
 - **Spielbar:** das ganze Gewächshaus freilegen (`/garten/`): 9 Efeuwände, Bodenefeu, 4 Beete mit Ackerwinde, 2 freie Beete. Dazu Grabegabel, Tür zum nächsten Flügel, Tag und Nacht, automatisches Speichern.
-- **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop „Einkauf“. 26 Arten mit 678 Sorten, davon 52 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
+- **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop „Einkauf“. 30 Arten mit 774 Sorten, davon 60 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
 - **Geprüft:** Spielablauf, Neuladen, Tag und Nacht, Quer- und Hochformat in Chromium mit WebGL2-Rückfall und den Sicherheitsregeln aus `vercel.json`. Regeln und Saatgutdaten mit `npm test` (`tests/garten*.test.js`).
 - **Rückmeldung von Christoph (29.12.):** Bauschritt 1 sieht gut aus und läuft flüssig, das Gewächshaus sollte größer sein. Umgesetzt nach zwei Referenzbildern.
 - **Rückmeldung vom Handy (29.12.):** Shop sieht gut aus, Warenbilder erscheinen, läuft flüssig mit vollen Beeten. Gießen ging nicht, weil die Werkzeugsymbole keine Knöpfe waren. Behoben.
@@ -41,6 +41,8 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Auberginen und Gurken (30.12., Wunsch von Christoph):** zwei neue Gemüse, stehen immer im Einkauf. Geprüft in Chromium hochkant (390 × 760), noch nicht auf einem echten Gerät.
 - **Samenroboter (30.12., Wunsch von Christoph):** zieht in gewählten Beeten dauerhaft Samen einer Sorte, siehe „Wasser und Strom“. Eigener Knopf links, dazu ein Knopf in der Beetansicht. Geprüft mit nachgestellten Fingertipps hochkant (390 × 760) und quer (740 × 340), am PC (1280 × 800) und mit einem nachgebauten Garten an Tag 74. Noch nicht auf einem echten Gerät geprüft.
 - **Erntehelfer fährt morgens (30.12., Wunsch von Christoph):** Man sieht ihn nach dem Aufwachen jedes reife Beet abfahren, ernten, in die Holzkiste abladen und daneben parken, siehe „Morgenfahrt“. Geprüft in Chromium hochkant (390 × 760) und quer (740 × 340) mit einem nachgebauten Garten an Tag 74. Noch nicht auf einem echten Gerät geprüft.
+- **Beete drehen (30.12., Wunsch von Christoph):** Im Baumodus dreht der Knopf „Drehen“ ein leeres oder neues Beet um 90°, siehe „Baumodus“. Geprüft in Chromium mit nachgestellten Fingertipps hochkant (390 × 760 und 360 × 640), am PC (1000 × 600) mit Maus und Taste R, samt Pflanzen, Neuladen und Erntehelfer am gedrehten Beet. Noch nicht auf einem echten Gerät geprüft.
+- **Orangerie (30.12., Wunsch von Christoph):** Zweiter Glasraum hinter der alten Tür mit vier Tropenpflanzen, siehe „Orangerie“. Geprüft in Chromium mit nachgestellten Fingertipps hochkant (390 × 760) und quer (740 × 340), am PC (1000 × 640 und 1280 × 800) und mit einem Spielstand ohne das neue Feld. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -72,7 +74,7 @@ Du hast eine alte Villa gekauft und erweckst ihr überwuchertes Gewächshaus zu 
 Eine Sorte ist eine Kennung aus fünf Zeichen: `to210` = Tomate, orange, mittel, rund. Aufbau: Art (2 Buchstaben), Farbe, Größe, Form.
 
 - `js/sorten.js` enthält alle Arten und Merkmale. **Listen nur hinten ergänzen, nie umsortieren**, sonst zeigen alte Spielstände andere Sorten.
-- `js/pflanze.js` baut daraus jede Pflanze aus fünf gemeinsamen Grundformen. Neun Bauformen genügen bisher: Stab, Knolle, Rosette, Busch, Horst, Ähre, Blume, Beere und Strauch.
+- `js/pflanze.js` baut daraus jede Pflanze aus fünf gemeinsamen Grundformen. Elf Bauformen genügen bisher: Stab, Knolle, Rosette, Busch, Horst, Ähre, Blume, Beere, Strauch, Baum und Orchidee.
 - Alle Pflanzen einer Fläche teilen sich fünf Netze, damit das Smartphone wenig zeichnen muss.
 - Neue Art mit vorhandener Bauform: eine Zeile in `ARTEN`. Neue Bauform: eine Funktion in `pflanze.js`.
 
@@ -82,8 +84,9 @@ Eine Sorte ist eine Kennung aus fünf Zeichen: `to210` = Tomate, orange, mittel,
 | Kräuter | Basilikum (18), Schnittlauch (18), Lavendel (24), Petersilie (18), Salbei (18) |
 | Blumen | Ringelblume (24), Dahlie (63), Kosmee (24), Sonnenblume (24), Mohn (30), Margerite (18), Ranunkel (36) |
 | Beeren | Erdbeere (18), Himbeere (24), Johannisbeere (24), Heidelbeere (18), Stachelbeere (18), Brombeere (18) |
+| Tropen, nur in der Orangerie | Zitrone (24), Orange (18), Kakao (24), Orchidee (30) |
 
-**Im Shop:** zwei Grundsorten je Art (`HANDEL` in `sorten.js`). Alle übrigen Sorten stecken im Überraschungstütchen (`selten`), sind Sorte des Tages oder entstehen durch Kreuzen. Von Christoph bestätigt am 29.12.2026.
+**Im Shop:** zwei Grundsorten je Art (`HANDEL` in `sorten.js`). Alle übrigen Sorten stecken im Überraschungstütchen (`selten`), sind Sorte des Tages oder entstehen durch Kreuzen. Tropensorten gibt es nur im Shop und durch Kreuzen. Von Christoph bestätigt am 29.12.2026.
 
 ## Größenbudget
 
@@ -96,7 +99,7 @@ Ziel: ganzer Ordner ohne `film/` unter 3 MB, erstes Laden unter 600 KB. `film/` 
 | `schrift/` | 47 KB |
 | `film/` (Intro hochkant und quer in 720p, zwei Startbilder) | 12,2 MB, Videos laden erst beim Ansehen, ein Startbild (bis 70 KB) nur beim allerersten Öffnen |
 | `ton/` (12 Geräusche, 2 Schleifen) | rund 0,5 MB, lädt erst nach dem ersten Tippen |
-| Spielcode mit allen Sorten | siehe `js/`, zusammen unter 200 KB |
+| Spielcode mit allen Sorten | siehe `js/`, zusammen rund 270 KB, ungepackt |
 
 - Keine Fotos, keine 3D-Modelldateien, solange der Code dasselbe leisten kann.
 - Vor jeder neuen Datei über 50 KB: Nutzen und Größe hier eintragen.
@@ -126,16 +129,15 @@ Version 1 ist gelungen, wenn drei Spielstände nach einer Stunde sichtbar versch
 
 - Verschieben ist kostenlos und geht nur, wenn dieses eine Beet unbepflanzt ist. Andere Beete dürfen bepflanzt sein. Beete mit Ackerwinde bleiben stehen, bis die Wurzel heraus ist.
 - **Laufwege bleiben frei (Vorgabe von Christoph, 29.12.):** Vom Eingang aus muss man jedes Beet, Kiste, Paket und alte Tür erreichen, und kein größeres Stück Boden darf abgeschnitten werden. Beete dürfen aneinanderstoßen.
+- **Drehen** (`bauDrehen`, am PC auch Taste R) ist ebenso kostenlos und gilt nur für leere Beete. Passt das gedrehte Beet nicht an seinen Platz, bleibt es rot stehen, bis man es an einen freien Platz zieht, zurückdreht oder abbricht. Gespeichert wird es erst, wenn es passt.
 - Kein Beet auf Wildwuchs oder auf Boden, den der Giersch noch zurückholen kann.
-- Plätze liegen auf einem Raster von 30 cm. Der Spielstand merkt sie in `garten.orte`, parallel zu `garten.beete`. Neue Beete nur hinten anhängen.
+- Plätze liegen auf einem Raster von 30 cm. Der Spielstand merkt sie in `garten.orte`, parallel zu `garten.beete`: `[x,z]`, gedreht `[x,z,1]`. Maße und Pflanzplätze eines Beets deshalb immer über `auf`, `rand` und `lokal` in `bau.js` rechnen, Netze mit `stell` hinstellen. Die Beetansicht zeigt gedrehte Beete von ihrer Längsseite. Neue Beete nur hinten anhängen.
 
 **Beetansicht:** `nah` ist das gezeigte Beet oder `null`, `nahk` der Weg der Kamera (0–1), `nahw` die Drehung ums Beet. Wände, Dach, Figur und Ranken sind so lange ausgeblendet, ebenso Pflanzen in den Nachbarbeeten derselben Seite. Tipps landen in `nahTipp`, die Regeln bleiben in `beetTipp`. Mit Gießkanne oder Erntekorb in der Hand wirkt ein Tipp in der Übersicht weiter direkt aufs ganze Beet, ohne die Ansicht zu öffnen. Gepflanzt wird nur in der Beetansicht.
 
 Ab neun Sorten im Beutel (`VIELE`) stehen über den Samen die Pflanzenarten, darunter nur die Sorten der gewählten Art.
 
 **Aufbau der Ansicht:** Jede Wand und Dachfläche ist ein eigenes Stück in `STUECKE` mit einer Richtung nach außen. Zeigt sie zur Kamera, verschwindet sie ganz, samt Scheiben und Efeu, und man kann dort nichts antippen. Nur der niedrige Ziegelsockel bleibt stehen. Durchsichtige Reste sind ausdrücklich nicht gewünscht. Villa und Bäume verschwinden, wenn sie im Weg stehen (`kulisse`). Neues an einer Wand immer an `STUECKE[…].voll` hängen, nicht an die Szene. Herausgezoomt sieht man das ganze Haus, nah dran folgt die Kamera der Figur. Am PC drehen auch die Pfeiltasten.
-
-**Idee, noch nicht entschieden:** Der Kamin könnte später zu einem Ofen gehören, der das Gewächshaus heizt.
 
 **Wildkräuter**
 
@@ -171,7 +173,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 - **Sieben Wände** (`WAENDE`), jede mit dem Dach darüber. Rück- und linke Seitenwand sind je Efeuplatz in Felder geteilt, die übrigen Wände sind ein Feld. Kennungen nie ändern.
 - **Putzen** kostet nichts und geht, sobald der Efeu vor dem Feld weg ist. Schmutziges Glas lässt nur die halbe Lichtbahn durch.
 - **Streichen:** eine Dose Rostschutzlack je Wand, erst wenn der Efeu dort ganz weg ist. Mit Lack im Vorrat schimmern die Wände golden.
-- **Alte Tür:** Der Tipp ersetzt erst die Scheibe, putzt dann, setzt dann die Scharniere ein. Fehlt etwas, nennt der Text es. Danach geht sie auf und zu, einmalig gibt es drei seltene Samen. Der Flügel dahinter ist nur Kulisse.
+- **Alte Tür:** Der Tipp ersetzt erst die Scheibe, putzt dann, setzt dann die Scharniere ein. Fehlt etwas, nennt der Text es. Danach geht sie auf und zu, einmalig gibt es drei seltene Samen. Dahinter liegen Reste des alten Flügels, dort entsteht die Orangerie.
 - **Alte Spielstände** beginnen mit Rost und Schmutz, auch wenn schon alles frei ist.
 - **Vorher und nachher** (`js/vergleich.js`, `fotos` und `buehne` in `spiel.js`): zwei Standbilder aus demselben Blickwinkel, dazwischen ein Schieber. Das alte Bild ist immer ein frisches Spiel (`frisch()`), braucht also keinen gespeicherten Anfang. **Was sich im Haus sichtbar ändert, muss `buehne` auch kennen.**
 
@@ -217,10 +219,14 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 | Heidelbeere | 18 | Tag 7 | 5, alle 3 Tage | 11 |
 | Stachelbeere | 10 | Tag 5 | 4, alle 3 Tage | 9 |
 | Brombeere | 13 | Tag 6 | 7, alle 2 Tage | 7 |
+| Zitrone | 60 | Tag 10 | 6, alle 4 Tage | 24 |
+| Orange | 75 | Tag 12 | 6, alle 4 Tage | 28 |
+| Kakao | 110 | Tag 14 | 5, alle 5 Tage | 42 |
+| Orchidee | 90 | Tag 16 | – | 145 |
 
-Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Ein Test prüft das. Farbe, Größe und Form ändern den Preis noch nicht.
+Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Tropenpflanzen bringen vor dem Heizen 3 bis 3,8. Ein Test prüft beides. Farbe, Größe und Form ändern den Preis noch nicht.
 
-**Kosten:** Scheibe mit Kitt 8, Rostschutzlack 40 (sieben Dosen fürs ganze Haus), Türscharniere 60, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Sorte des Tages 15, Dünger 5 und 3 Kompost, Pflanzholz 60, Komposter 120, Bollerwagen 180, Samensieb 220, feine Pinsel 400, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, Samenroboter 1600, PV-Anlage 700 (vier zusammen 2800), Düngemischer 1000, Anzuchtregal 900, Sortiermaschine 1200, Gemütliches 40–350. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
+**Kosten:** Scheibe mit Kitt 8, Rostschutzlack 40 (sieben Dosen fürs ganze Haus), Türscharniere 60, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Sorte des Tages 15, Dünger 5 und 3 Kompost, Pflanzholz 60, Komposter 120, Bollerwagen 180, Samensieb 220, feine Pinsel 400, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, Samenroboter 1600, PV-Anlage 700 (vier zusammen 2800), Düngemischer 1000, Anzuchtregal 900, Sortiermaschine 1200, Orangerie 10.000 und 40 am Tag, Gemütliches 40–350. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
 
 **Startsaatgut, bis es Leitideen gibt:** 4 Radieschen, 2 Basilikum, je 1 Tomate, Schnittlauch, Ringelblume und Dahlie.
 
@@ -239,7 +245,7 @@ Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine L
 Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look des Spiels passt. **Was man heute bestellt, kommt am nächsten Tag als Paket an.**
 
 - **Aufmachung, entschieden am 29.12.2026:** Onlineshop auf einem alten Tablet mit Suche, Rubriken, Karten und Warenkorb. Er heißt im Spiel **„Einkauf“** (Entwurfsname war „Grünpost“). Verworfen: Gartenkatalog und Samenschrank.
-- **Aufbau, von Christoph gewählt am 30.12.2026:** Rubriken Samen, Werkzeug, Technik und Gemütliches. Samen sind in Gemüse, Kräuter, Blumen, Beeren und Seltenes geteilt. Jede Art hat nur eine Zeile, die Farbe wählt man mit einem Punkt darin. Zeilen statt Karten, damit auf dem Handy mehr ins Bild passt. Was man schon hat, rutscht ans Ende. Verworfen: täglich wechselnde Auswahl und Rubriken nach Vorhaben.
+- **Aufbau, von Christoph gewählt am 30.12.2026:** Rubriken Samen, Werkzeug, Technik und Gemütliches. Samen sind in Gemüse, Kräuter, Blumen, Beeren, Tropen (erst mit Orangerie) und Seltenes geteilt. Jede Art hat nur eine Zeile, die Farbe wählt man mit einem Punkt darin. Zeilen statt Karten, damit auf dem Handy mehr ins Bild passt. Was man schon hat, rutscht ans Ende. Verworfen: täglich wechselnde Auswahl und Rubriken nach Vorhaben.
 - **Warenkorb:** Er bleibt beim Schließen liegen, `aufraeumen` nimmt nur heraus, was es nicht mehr gibt oder schon da ist. Hochkant ist er zugeklappt immer gleich hoch, sonst schöbe er sich über die Ware unter dem Finger. Die Zahl am Plus zeigt, wie viel schon darin liegt. Vom Lack gibt es nur so viele Dosen, wie noch Wände rosten (`bedarf`).
 - **Sorte des Tages** (`g.angebot`): jede Nacht eine andere seltene Sorte, vorher zu sehen. 20 Münzen fürs Samenbuch gibt es dafür nicht.
 - **Werkzeug mit Dauerwirkung** schließt die Lücke zwischen 45 und 600 Münzen: Pflanzholz (`allePflanzen`, Knopf „Beet füllen“), Komposter (`kompostieren`), Bollerwagen (leert abends den Erntekorb), Samensieb (`samenzahl`), feine Pinsel (`jeTag`).
@@ -247,6 +253,21 @@ Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look
 - **Gefäße gestrichen** (30.12.2026): Tontopf, Holzkübel und Hängeampel hatten keinen Nutzen und waren nie lieferbar.
 - Neue Ware: ein Eintrag in `WAREN`, ein Bild in `DING` und, falls sie wirkt, die Regel dazu. Die Kapitel im Menü listen Werkzeug und Gemütliches von selbst auf, Technik nicht. Das Paket steht morgens an der Doppeltür.
 - `bilder.js` malt die Warenbilder beim Öffnen mit der Grafik des Spiels. Gelingt das auf einem Gerät nicht, erscheint ein Farbtupfer als Ersatz.
+
+## Orangerie
+
+Vorgabe von Christoph (30.12.2026): „Das bauen dauert eine ganze Woche. Und die Pflanzen kosten deutlich mehr, der Betrieb kostet Münzen. Keine riesige Pflanzenauswahl, und längere Wachstumszeiten.“ Sie gibt Münzen ab etwa 10.000 wieder einen Zweck. Alle Zahlen sind erste Setzungen.
+
+Regeln in `js/orangerie.js`, Grundriss und Beetplätze in `js/bau.js` (`ORANGERIE`, `TROPENORTE`), Glasbau in `js/fluegel.js`.
+
+- **Bestellen** im Baumodus für 10.000 Münzen (`PREIS`), sobald die alte Tür repariert ist. `g.orangerie` ist `null` oder `{rest}` mit den Nächten bis zur Fertigstellung.
+- **Sieben Spieltage Bauzeit** (`BAUTAGE`). Jeden Morgen steht ein Stück mehr (`zeig(stufe,warm)`), der Text nennt den Fortschritt.
+- **Vier gemauerte Beete** kommen am Ende hinten an `g.orte` und `g.beete`. Ob ein Beet im Warmen liegt, sagt allein `z < 0` (`imWarmen`). Sie lassen sich nicht verschieben und zählen nicht zu den zwölf Beeten im Haus (`imHaus`).
+- **Trennung:** Tropenpflanzen wachsen nur in der Orangerie, alle anderen nur im Gewächshaus (`passt`). Der Shop zeigt „Tropen“ ab dem Auftrag, kaufen lassen sich die Samen erst mit fertiger Orangerie.
+- **Ofen:** 40 Münzen am Tag (`OFEN`), solange dort etwas wächst. Er brennt mit Holz, PV-Anlagen helfen nicht, sonst wäre der Betrieb umsonst. Schalter unter „Technik“ (`aus.ofen`). Bleibt er kalt, ruhen die Pflanzen, welken aber nicht.
+- **Ertrag:** Voll bepflanzt bleiben nach dem Heizen rund 2,2 bis 2,6 Münzen je Platz und Tag, ein einzelnes Beet macht Verlust.
+- Gießen, Schlauch, Lampen, Dünger, Erntehelfer und Samenroboter wirken dort wie im Haus.
+- **Ansicht:** Steht die Figur in der Orangerie, rückt die Kamera nach hinten (`hinten`). Vom jeweils anderen Raum bleibt nur der Sockel stehen, wenn er im Weg ist. Das Laufraster reicht dafür 6,5 Platten hinter die Rückwand (`OT`).
 
 ## Wasser und Strom
 
@@ -275,7 +296,7 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 - Pflanzen, Kreuzen und Gestalten bleiben Handarbeit.
 - **Später möglich:** Lüftungsklappen, Akku, Klimaanlage, Jäteroboter.
 
-**Nicht in Version 1:** weitere Flügel, Außengelände, Jahreszeiten, Schädlinge, Kundenwünsche.
+**Nicht in Version 1:** weitere Flügel außer der Orangerie, Außengelände, Jahreszeiten, Schädlinge, Kundenwünsche.
 
 ## Dateien
 
@@ -293,6 +314,8 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | `js/technik.js` | Fenster zum Schalten der Geräte und Verteilen auf die Beete |
 | `js/robo.js` | Fenster des Samenroboters: Beet und Sorte wählen |
 | `js/bau.js` | Regeln für den Baumodus und Laufwege, ohne Grafik, mit Tests |
+| `js/orangerie.js` | Regeln der Orangerie, ohne Grafik, mit Tests |
+| `js/fluegel.js` | Glasbau der Orangerie in sieben Baustufen |
 | `js/laden.js` | Einkauf und Samenbeutel |
 | `js/anleitung.js` | Texte der Spielregeln im Menü, mit Tests |
 | `js/menue.js` | Menü mit Spielregeln, Geräuschen, Vollbild, Neustart und Speicherständen |
