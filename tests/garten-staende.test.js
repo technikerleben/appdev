@@ -34,3 +34,11 @@ test('leere und kaputte Fächer gelten als leer, volle Ablage meldet Fehler', as
   for (const v of ['{', 'null', '5', '{"st":{}}']) { a.setItem('gewaechshaus_stand_1', v); assert.equal(lesen(a, 0), null); }
   assert.equal(schreiben({ setItem() { throw new Error('voll'); } }, 0, spiel(1)), false);
 });
+
+test('das laufende Spiel überschreibt nie den neueren Stand eines anderen Tabs', async () => {
+  const S = await import('../garten/js/staende.js'), m = new Map(), a = { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) };
+  assert.equal(S.laufendes(a, 'x', 'eins', null), 'ok'); assert.equal(S.laufendes(a, 'x', 'zwei', 'eins'), 'ok');
+  assert.equal(S.laufendes(a, 'x', 'alt', 'eins'), 'fremd'); assert.equal(m.get('x'), 'zwei');
+  m.clear(); assert.equal(S.laufendes(a, 'x', 'drei', 'zwei'), 'ok');
+  assert.equal(S.laufendes({ getItem: () => null, setItem() { throw new Error('voll'); } }, 'x', 'y', null), 'fehler'); assert.equal(S.laufendes(null, 'x', 'y', null), 'fehler');
+});

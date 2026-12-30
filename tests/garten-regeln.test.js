@@ -117,3 +117,9 @@ test('Preise: gute Schere lieferbar, Technik kostet drei- bis vierstellig', asyn
   assert.ok(R.bestellen(g, { schere: 1 })); R.nacht(g); R.auspacken(g); assert.ok(g.besitz.schere);
   const technik = Object.values(R.WAREN).filter(w => w.rubrik === 3); assert.ok(technik.every(w => w.preis >= 600 && !w.bald));
 });
+
+test('ein Tipp erntet nur diese Pflanze, der Erntekorb das ganze Beet', async () => {
+  const R = await import('../garten/js/regeln.js'), g = R.neuerGarten(), p = k => ({ k, tage: 9, nass: false, welk: false, ernten: 0 });
+  for (let i = 0; i < 4; i++) g.beete[0][i] = p('da411');
+  assert.equal(R.ernten(g, 0, 1), 1); assert.equal(g.beete[0].filter(q => q).length, 3); assert.equal(R.ernten(g, 0, 1), 0); assert.equal(R.ernteBeet(g, 0), 3); assert.equal(g.ernte.da411, 4);
+});
