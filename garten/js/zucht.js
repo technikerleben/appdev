@@ -2,7 +2,7 @@
    g.buch   entdeckte Sorten {Kennung: {n: eigener Name, e: [Elternsorte, Elternsorte]}}, beides nur, wenn vorhanden
    g.kreuz  Kreuzungen dieses Tages [[Sorte, Sorte]], am Morgen wird daraus je ein Samen
    g.leer   Kreuzungen in Folge ohne neue Sorte */
-import {ARTEN,alleSorten,HANDEL,kennung} from './sorten.js';
+import {ARTEN,alleSorten,HANDEL,kennung,istRar,raritaeten} from './sorten.js';
 export const JE_TAG=3,MIT_PINSELN=5,GEDULD=3,LOHN=20,LAUNE=.2,NAMENLAENGE=22;
 /* So viele Kreuzungen gehen am Tag. Mehr davon gibt es nur mit den feinen Pinseln aus dem Einkauf. */
 export const jeTag=g=>g.besitz.feinpinsel?MIT_PINSELN:JE_TAG;
@@ -59,7 +59,7 @@ export const paare=g=>[...new Set(g.beete.flatMap(reife).filter(k=>partner(g,k).
 export function kreuzen(g,a,b){if(hinderung(g,a,b))return false;g.kreuz.push([a,b]);return true}
 /* Am Morgen. Nach GEDULD vergeblichen Kreuzungen kommt sicher eine neue Sorte, und zwar eine, die den Eltern ähnelt. */
 export function reifen(g,zufall=Math.random){const l=g.kreuz;g.kreuz=[];return l.map(([a,b])=>{
- let k=kind(a,b,zufall);const offen=alleSorten(a.slice(0,2)).filter(s=>!g.buch[s]);
+ let k=kind(a,b,zufall);/* Raritäten entstehen nur, wenn schon ein Elternteil eine ist */const offen=[...alleSorten(a.slice(0,2)),...(istRar(a)||istRar(b)?raritaeten(a.slice(0,2)):[])].filter(s=>!g.buch[s]);
  if(g.buch[k]&&offen.length){if(g.leer>=GEDULD){const w=s=>fern(s,a)+fern(s,b),d=Math.min(...offen.map(w)),n=offen.filter(s=>w(s)===d);k=n[zufall()*n.length|0]}else g.leer++}
  const neu=!g.buch[k];if(neu){g.leer=0;g.buch[k]={e:[a,b]};g.geld+=LOHN}
  g.samen[k]=(g.samen[k]||0)+1;return{k,neu}})}

@@ -41,8 +41,10 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Auberginen und Gurken (30.12., Wunsch von Christoph):** zwei neue Gemüse, stehen immer im Einkauf. Geprüft in Chromium hochkant (390 × 760), noch nicht auf einem echten Gerät.
 - **Samenroboter (30.12., Wunsch von Christoph):** zieht in gewählten Beeten dauerhaft Samen einer Sorte, siehe „Wasser und Strom“. Eigener Knopf links, dazu ein Knopf in der Beetansicht. Geprüft mit nachgestellten Fingertipps hochkant (390 × 760) und quer (740 × 340), am PC (1280 × 800) und mit einem nachgebauten Garten an Tag 74. Noch nicht auf einem echten Gerät geprüft.
 - **Erntehelfer fährt morgens (30.12., Wunsch von Christoph):** Man sieht ihn nach dem Aufwachen jedes reife Beet abfahren, ernten, in die Holzkiste abladen und daneben parken, siehe „Morgenfahrt“. Geprüft in Chromium hochkant (390 × 760) und quer (740 × 340) mit einem nachgebauten Garten an Tag 74. Noch nicht auf einem echten Gerät geprüft.
+- **Raritätenhändler (30.12., Wunsch von Christoph):** kommt mit einem Karren vor die Doppeltür und verkauft drei Raritäten aus verschiedenen Bereichen, siehe „Raritätenhändler“. Geprüft mit nachgestellten Klicks auf 390 × 760, 360 × 640, 740 × 340, 568 × 320 und am PC (1280 × 800), auch mit einem nachgebauten Garten an Tag 74 ohne das neue Feld. Noch nicht auf einem echten Gerät geprüft.
 - **Beete drehen (30.12., Wunsch von Christoph):** Im Baumodus dreht der Knopf „Drehen“ ein leeres oder neues Beet um 90°, siehe „Baumodus“. Geprüft in Chromium mit nachgestellten Fingertipps hochkant (390 × 760 und 360 × 640), am PC (1000 × 600) mit Maus und Taste R, samt Pflanzen, Neuladen und Erntehelfer am gedrehten Beet. Noch nicht auf einem echten Gerät geprüft.
 - **Orangerie (30.12., Wunsch von Christoph):** Zweiter Glasraum hinter der alten Tür mit vier Tropenpflanzen, elektrischer Wärmepumpe und Platz für weitere PV-Anlagen, siehe „Orangerie“. Geprüft in Chromium mit nachgestellten Fingertipps hochkant (390 × 760) und quer (740 × 340), am PC (1000 × 640 und 1280 × 800) und mit einem Spielstand ohne das neue Feld. Noch nicht auf einem echten Gerät geprüft.
+- **Vorgarten (30.12., Wunsch von Christoph):** Die Figur läuft durch die Doppeltür nach draußen. Neu unter „Gemütliches“: Nistkasten, Vogelfutterhäuschen, Fahnenmast, Grillplatz, Fischteich, Pizzaofen. Neu beim Werkzeug: Bienenstöcke. Der Raritätenhändler steht etwas weiter vorn, damit man an ihm vorbeikommt. Siehe „Vorgarten“. Geprüft in Chromium hochkant (390 × 760), quer (740 × 340) und am PC, noch nicht auf einem echten Gerät.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -226,7 +228,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Tropenpflanzen bringen vor dem Heizen 3 bis 3,8. Ein Test prüft beides. Farbe, Größe und Form ändern den Preis noch nicht.
 
-**Kosten:** Scheibe mit Kitt 8, Rostschutzlack 40 (sieben Dosen fürs ganze Haus), Türscharniere 60, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Sorte des Tages 15, Dünger 5 und 3 Kompost, Pflanzholz 60, Komposter 120, Bollerwagen 180, Samensieb 220, feine Pinsel 400, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, Samenroboter 1600, PV-Anlage 700 (vier zusammen 2800), Düngemischer 1000, Anzuchtregal 900, Sortiermaschine 1200, Orangerie 10.000 und 40 am Tag, Gemütliches 40–350. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
+**Kosten:** Scheibe mit Kitt 8, Rostschutzlack 40 (sieben Dosen fürs ganze Haus), Türscharniere 60, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Sorte des Tages 15, Dünger 5 und 3 Kompost, Pflanzholz 60, Komposter 120, Bollerwagen 180, Samensieb 220, feine Pinsel 400, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, Samenroboter 1600, PV-Anlage 700 (vier zusammen 2800), Düngemischer 1000, Anzuchtregal 900, Sortiermaschine 1200, Orangerie 10.000 und 40 am Tag, Bienenstock 240, Gemütliches 40–480. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
 
 **Startsaatgut, bis es Leitideen gibt:** 4 Radieschen, 2 Basilikum, je 1 Tomate, Schnittlauch, Ringelblume und Dahlie.
 
@@ -249,10 +251,21 @@ Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look
 - **Warenkorb:** Er bleibt beim Schließen liegen, `aufraeumen` nimmt nur heraus, was es nicht mehr gibt oder schon da ist. Hochkant ist er zugeklappt immer gleich hoch, sonst schöbe er sich über die Ware unter dem Finger. Die Zahl am Plus zeigt, wie viel schon darin liegt. Vom Lack gibt es nur so viele Dosen, wie noch Wände rosten (`bedarf`).
 - **Sorte des Tages** (`g.angebot`): jede Nacht eine andere seltene Sorte, vorher zu sehen. 20 Münzen fürs Samenbuch gibt es dafür nicht.
 - **Werkzeug mit Dauerwirkung** schließt die Lücke zwischen 45 und 600 Münzen: Pflanzholz (`allePflanzen`, Knopf „Beet füllen“), Komposter (`kompostieren`), Bollerwagen (leert abends den Erntekorb), Samensieb (`samenzahl`), feine Pinsel (`jeTag`).
-- **Gemütliches** ist nur fürs Auge und hat feste Plätze (`festNetz`), die keinen Laufweg versperren: Laternen, Gartenbank, Vogelbad, Lichterkette. Die Katze wechselt täglich den Platz (`KATZE`).
+- **Gemütliches** ist nur fürs Auge und hat feste Plätze (`festNetz` und `VORGARTEN`), die keinen Laufweg abschneiden. Die Katze wechselt täglich den Platz (`KATZE`).
 - **Gefäße gestrichen** (30.12.2026): Tontopf, Holzkübel und Hängeampel hatten keinen Nutzen und waren nie lieferbar.
 - Neue Ware: ein Eintrag in `WAREN`, ein Bild in `DING` und, falls sie wirkt, die Regel dazu. Die Kapitel im Menü listen Werkzeug und Gemütliches von selbst auf, Technik nicht. Das Paket steht morgens an der Doppeltür.
 - `bilder.js` malt die Warenbilder beim Öffnen mit der Grafik des Spiels. Gelingt das auf einem Gerät nicht, erscheint ein Farbtupfer als Ersatz.
+
+## Raritätenhändler
+
+Regeln in `js/haendler.js`, Fenster in `js/auslage.js`, Spielstand `g.haendler`.
+
+- **Wann (Vorgabe von Christoph, 30.12.2026):** zum ersten Mal am Morgen, nachdem mehr als 1000 Münzen da waren, danach in zufälligen Abständen von 5 bis 15 Tagen. Er bleibt einen Tag. In alten Spielständen zählt auch ein gekauftes Gerät über 1000 Münzen als Beweis (`warReich`).
+- **Was (Vorgabe):** drei seltene Sorten aus drei verschiedenen Bereichen (Gemüse, Kräuter, Blumen, Beeren). Zuerst kommt, was im Samenbuch fehlt.
+- **Raritäten** (`RAR` in `sorten.js`): je Art eine Farbe, die es sonst nirgends gibt. Sie steht nicht in `farben`, sondern hat in der Kennung immer die Farbe 8 (`to810`). So liefern Tütchen, Sorte des Tages und Zufall sie nie. `alleSorten` lässt sie aus, `raritaeten` nennt sie. 26 Farben ergeben 162 Sorten.
+- **Kreuzen:** Ist ein Elternteil eine Rarität, kann der Nachwuchs die Farbe erben. So entstehen die übrigen Größen und Formen, auch mit 20 Münzen Lohn.
+- **Preis** (`rarpreis`): 100 und das Zwanzigfache des Saatguts, also 160 bis 460 Münzen für zwei Samen. Erste Setzung. Die Ernte bringt nicht mehr als andere Sorten.
+- **Neue Art:** Ohne Eintrag in `RAR` hat sie keine Rarität, und der Händler bietet sie nicht an.
 
 ## Orangerie
 
@@ -298,7 +311,17 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 - Pflanzen, Kreuzen und Gestalten bleiben Handarbeit.
 - **Später möglich:** Lüftungsklappen, Akku, Klimaanlage, Jäteroboter.
 
-**Nicht in Version 1:** weitere Flügel außer der Orangerie, Außengelände, Jahreszeiten, Schädlinge, Kundenwünsche.
+## Vorgarten
+
+Der Boden vor der Doppeltür bis `HAUS.ZV`, dazu die Wiese links und rechts vom Quergiebel.
+
+- **Plätze und Hindernisse** stehen in `VORGARTEN` in `js/bau.js`. Ein Ding versperrt den Weg nur, wenn es da ist (`hatDing`). Nach jeder Änderung daran `dicht=laufraster()` rechnen, sonst läuft die Figur hindurch. Der Baumodus rechnet ohne Vorgarten.
+- **Neues Ding für draußen:** Eintrag in `WAREN`, Form in `DING`, Platz in `VORGARTEN`, Name in der Liste in `js/hof.js`, Tippziel bei `hin(…)` in `spiel.js`. Ein Test prüft, dass alles erreichbar bleibt.
+- **Beim Antippen** geht die Figur hin, dann passiert etwas: Fische kommen, Meisen zeigen sich, Grill und Pizzaofen gehen an und aus. Feuer wird nicht gespeichert, über Nacht geht es aus.
+- **Bienenstöcke** (`g.technik.bienen`, höchstens drei, je 240 Münzen): Jeder bringt nachts 2 Münzen, dazu 1 je reifer Blume, die abends noch im Gewächshaus steht, höchstens 8 je Stock (`honig`). Die Zahlen sind eine erste Setzung. In alten Spielständen fehlt das Feld, deshalb nur über `stoecke(g)` lesen.
+- Schaut die Kamera von hinten auf die Figur im Vorgarten, verschwinden die Wände des Gewächshauses.
+
+**Nicht in Version 1:** weitere Flügel außer der Orangerie, weiteres Außengelände, Jahreszeiten, Schädlinge, Kundenwünsche.
 
 ## Dateien
 
@@ -312,10 +335,13 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | `js/haus.js` | Regeln fürs Putzen, Streichen und die alte Tür, ohne Grafik, mit Tests |
 | `js/vergleich.js` | Vorher und nachher mit Schieber |
 | `js/zucht.js` | Regeln fürs Kreuzen und Samenbuch, ohne Grafik, mit Tests |
+| `js/haendler.js` | Regeln des Raritätenhändlers, ohne Grafik, mit Tests |
+| `js/auslage.js` | Fenster des Raritätenhändlers |
 | `js/buch.js` | Samenbuch und Anzeige neuer Sorten |
 | `js/technik.js` | Fenster zum Schalten der Geräte und Verteilen auf die Beete |
 | `js/robo.js` | Fenster des Samenroboters: Beet und Sorte wählen |
-| `js/bau.js` | Regeln für den Baumodus und Laufwege, ohne Grafik, mit Tests |
+| `js/bau.js` | Regeln für den Baumodus, Laufwege und Plätze im Vorgarten, ohne Grafik, mit Tests |
+| `js/hof.js` | Der Vorgarten als Bild: Teich, Feuer, Fahne, Vögel, Bienen |
 | `js/orangerie.js` | Regeln der Orangerie, ohne Grafik, mit Tests |
 | `js/fluegel.js` | Glasbau der Orangerie in sieben Baustufen |
 | `js/laden.js` | Einkauf und Samenbeutel |

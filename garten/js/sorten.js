@@ -39,11 +39,22 @@ export const ARTEN={
  kk:{name:'Kakao',gruppe:'Tropen',bau:'baum',hoch:1.6,saat:110,tage:14,weitere:5,abstand:5,erloes:42,teil:'Frucht',farben:[['gelb',0xe9b52e],['rot',0xa8322a],['orange',0xdd7626],['violett',0x6a3358]],formen:['länglich','rund']},
  oc:{name:'Orchidee',gruppe:'Tropen',bau:'orchidee',hoch:.95,saat:90,tage:16,weitere:0,abstand:0,erloes:145,teil:'Blüte',farben:[['weiß',0xfaf4ea],['rosa',0xe88ab0],['violett',0x9a58b8],['gelb',0xf2d256],['lachs',0xf0a184]],formen:['Falter','Stern']}
 };
+/* Raritäten: je Art eine Farbe, die es nur beim Raritätenhändler gibt. Sie steht nicht in farben, damit weder Einkauf noch Zufall sie liefern.
+   In der Kennung ist sie immer die Farbe 8, etwa "to810". Durch Kreuzen gibt sie sich an andere Größen und Formen weiter.
+   Eine Art ohne Eintrag hat keine Rarität. Farben und Kennungen nie ändern. */
+export const RARFARBE=8,RAR={
+ to:['nachtblau',0x34406e],pa:['schokobraun',0x5c3420],ra:['lachsrosa',0xf09a84],sa:['rosarot',0xd0607c],ch:['schwarz',0x2e2430],mh:['dunkelrot',0xa02a32],au:['orange',0xea7c2a],gu:['braun',0x9a6232],
+ ba:['goldgelb',0xd8c04a],sl:['tiefrot',0xb83248],la:['schwarzviolett',0x3d2c63],pe:['blaugrün',0x3f8a80],sb:['silberweiß',0xd9e0d4],
+ ri:['cremeweiß',0xf7eed2],da:['schwarzrot',0x3a1420],ko:['schokobraun',0x4a2420],so:['cremeweiß',0xf7efd6],mo:['himmelblau',0x5f9fd8],mg:['himmelblau',0x8fb4e6],rk:['violett',0x7a4aa6],
+ er:['schwarzrot',0x5a1626],hb:['schwarz',0x2c1f30],jb:['bernstein',0xe2962e],hd:['cremeweiß',0xf3ead0],sg:['schwarzviolett',0x45233f],bb:['goldgelb',0xe6a93a]};
+export const istRar=k=>+k[2]===RARFARBE;
 export const kennung=(art,f,g,m)=>`${art}${f}${g}${m}`;
-export function lies(k){const art=ARTEN[k.slice(0,2)],[f,g,m]=[...k.slice(2)].map(Number);
- if(!art?.farben[f]||!GROESSE[g]||!art.formen[m])throw new Error('Unbekannte Sorte: '+k);
- return{k,art,farbe:art.farben[f][1],farbname:art.farben[f][0],mass:GROESSE[g][1],groesse:GROESSE[g][0],form:m,formname:art.formen[m]}}
+export function lies(k){const art=ARTEN[k.slice(0,2)],[f,g,m]=[...k.slice(2)].map(Number),farbe=f===RARFARBE?RAR[k.slice(0,2)]:art?.farben[f];
+ if(!farbe||!GROESSE[g]||!art.formen[m])throw new Error('Unbekannte Sorte: '+k);
+ return{k,art,farbe:farbe[1],farbname:farbe[0],mass:GROESSE[g][1],groesse:GROESSE[g][0],form:m,formname:art.formen[m]}}
 export const alleSorten=art=>{const a=ARTEN[art],l=[];a.farben.forEach((_,f)=>GROESSE.forEach((_,g)=>a.formen.forEach((_,m)=>l.push(kennung(art,f,g,m)))));return l};
+/* Alle Größen und Formen der Rarität einer Art */
+export const raritaeten=art=>RAR[art]?GROESSE.flatMap((_,g)=>ARTEN[art].formen.map((_,m)=>kennung(art,RARFARBE,g,m))):[];
 export const beschreibe=k=>{const s=lies(k);return`${s.art.name}, ${s.farbname}, ${s.groesse}, ${s.formname}`};
 /* Grundsorten im Versandhandel, je Art zwei. Alle übrigen Sorten entstehen durch Kreuzen, stecken im Tütchen oder sind Sorte des Tages. */
 export const HANDEL=['to010','to110','ra010','ra110','ba010','ba110','sl010','sl110','ri111','ri010','da411','da110','pa011','pa110','sa011','sa210','la010','la210','ko010','ko110','so010','so210','mo010','mo310','er010','er111','ch010','ch111','mh011','mh110','pe010','pe111','sb010','sb110','mg010','mg110','hb010','hb110','jb010','jb210','hd010','hd110','sg011','sg210','bb010','bb111','rk010','rk110','au010','au110','gu010','gu111','zi010','zi211','or010','or210','kk010','kk110','oc010','oc111'];

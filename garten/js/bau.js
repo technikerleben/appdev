@@ -18,6 +18,8 @@ export const VORGARTEN={
  teich:{ort:[2.6,14.9,.12],zu:[[.75,4.45,13.85,16],[1.4,3.8,13.5,16.35]]},futterhaus:{ort:[1.5,12.2,.5],zu:[[1,2,11.7,12.7]]},nistkasten:{ort:[3.2,10,.6],zu:[[2.85,3.55,9.65,10.35]]},
  grill:{ort:[10,15.8,.55],zu:[[8.85,11.15,14.8,16.8]]},pizzaofen:{ort:[12.9,15.7,.45],zu:[[11.75,14,14.6,16.95]]},fahne:{ort:[5.7,16,0],zu:[[5.35,6.05,15.65,16.35]]},
  bienen:{orte:[[13.15,11.75,.35],[13.2,10.75,.45],[13.1,9.75,.3]],zu:[[12.7,14,9.2,12.25]]}};
+/* Der Raritätenhändler steht nur an manchen Tagen da, geradeaus vor der Tür. Links und rechts kommt man an ihm vorbei */
+VORGARTEN.haendler={ort:[7.6,15.2,.45],zu:[[6.55,8.7,14.35,16.05]]};
 /* Buchskugeln und die offenen Türflügel stehen immer da */
 const VORNE=[[4.8,6,11.5,12.7],[9,10.2,11.5,12.7],[5.9,6.95,10.8,11.95],[8.05,9.1,10.8,11.95]];
 /* Was im Vorgarten im Weg steht. da(k): Gibt es dieses Ding schon? */

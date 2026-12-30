@@ -15,6 +15,8 @@ import * as Zucht from './zucht.js';
 import {samenbuch} from './buch.js';
 import {technik} from './technik.js';
 import {samenroboter} from './robo.js';
+import {hatWare} from './haendler.js';
+import {haendlerFenster} from './auslage.js';
 import {menue} from './menue.js';
 import * as Haus from './haus.js';
 import {vergleich} from './vergleich.js';
@@ -174,7 +176,7 @@ const roboNetz=ding('saatrobo',0,0,0,.42);
 function stelleRoboter(){const g=st.garten,l=Garten.roboBeete(g);roboNetz.visible=!!g.besitz.saatrobo;if(l.length){const o=BEETE[l[st.tag%l.length]],[x,z]=Bau.lokal(o,1.24,.5);roboNetz.position.set(x,.44,z);roboNetz.rotation.y=.35+(o[2]?Math.PI/2:0)}else{roboNetz.position.set(9.5,.04,8.2);roboNetz.rotation.y=-.5}}
 const schildForm=(()=>{const s=new Satz();s.stab([-1.22,.2,.6],[-1.22,.86,.6],.03,0x7d4c28).add(kiste(.44,.32,.05),0x5fae9c,-1.22,.92,.62).add(rohr(.085,.05,.05,10),0x5a3823,-1.22,.9,.66,Math.PI/2);return s.bau(new T.Group())})();
 const beetTechnik=[];
-const hatDing=k=>k==='bienen'?Garten.stoecke(st.garten)>0:!!st.garten.besitz[k];
+const hatDing=k=>k==='bienen'?Garten.stoecke(st.garten)>0:k==='haendler'?st.garten.haendler.ware.length>0:!!st.garten.besitz[k];
 function zeigTechnik(){const g=st.garten,t=g.technik;zeigOrangerie();vorhof.zeig(hatDing,Garten.stoecke(g));zulaufNetz.visible=!!g.besitz.tonne;for(const k in festNetz)festNetz[k].visible=!!g.besitz[k];stelleKatze();pumpeNetz.visible=!!g.besitz.pumpe;helferNetz.visible=!!g.besitz.helfer;solarNetz.forEach((n,i)=>n.visible=i<t.solar);solarBaum.position.x=t.solar>4?5.5:0;stelleRoboter();
  beetNetz.forEach((n,b)=>{let q=beetTechnik[b];if(!q){q=beetTechnik[b]={s:schlauchForm.clone(),l:lampenForm.clone(),h:new T.Mesh(kiste(2.6,1.7,1.1),scheinMat)};q.h.position.y=1.3;q.r=schildForm.clone();n.add(q.s,q.l,q.h,q.r)}q.r.visible=!!Garten.roboSorte(g,b);
   q.s.visible=beetFrei(b)&&Garten.amSchlauch(g,b);q.l.visible=t.licht.includes(b);q.h.visible=nah===null&&t.licht.includes(b)&&Garten.waechst(g,b)})}
@@ -292,6 +294,8 @@ const kisteNetz=new T.Group(),kisteVoll=new T.Group(),paketNetz=new T.Group();
  const p=new Satz();DING.paket[1](p);p.bau(paketNetz);paketNetz.scale.setScalar(.72);paketNetz.position.set(5.95,.04,10.3);paketNetz.rotation.y=.35;scene.add(paketNetz)}
 /* Ein goldener Pfeil hüpft über dem Paket, bis es ausgepackt ist */
 const paketPfeil=(()=>{const g=new T.Group(),s=new Satz();s.add(rohr(.3,.001,.42,4),0xffc93c,0,0,0).add(kiste(.2,.38,.2),0xffc93c,0,.38,0);s.bau(g);g.position.set(5.95,1.75,10.3);scene.add(g);return g})();
+/* Der Raritätenhändler mit seinem Karren auf dem Vorplatz, nur an Tagen, an denen er da ist */
+const haendlerNetz=(([x,z,d])=>ding('haendler',x,-.3,z,.95,d))(Bau.VORGARTEN.haendler.ort);
 
 /* Grabegabel unter dem Bodenefeu */
 const gabelForm=()=>{const s=new Satz();s.stab([-.8,0,0],[.35,0,0],.04,F.holz).stab([-.8,0,-.14],[-.8,0,.14],.04,F.holz).stab([.35,0,-.2],[.35,0,.2],.032,F.stahl);for(const z of[-.2,-.07,.07,.2])s.stab([.35,0,z],[.85,.02,z],.024,F.stahl);return s.bau(new T.Group())};
@@ -428,11 +432,12 @@ function pruefeGlas(){st.garten.heil=!kaputte().length&&WAND.every(i=>st.efeu[i]
 /* Die Orangerie ist fertig: Netze und Tippflächen für ihre Beete, neue Laufwege, die Tür steht ab jetzt offen */
 function beeteNachziehen(){for(let b=beetNetz.length;b<BEETE.length;b++){beetNetz.push(neuesNetz(...BEETE[b]));neuesZiel(BEETE[b],b)}dicht=laufraster();st.haus.offen=true;zeigTuer();klang('fund')}
 function schlafen(){if(schlafend)return;schlafend=true;pfad=[];/* Wohin die Figur noch unterwegs war, das erledigt sie vor dem Schlafen */const rest=arbeit.splice(0),noch=tun;tun=null;if(rest.length)rest.forEach(erledige);else if(noch)noch.f();if(rest.length||noch){anzeige();sichern()}const d=$('dunkel');d.textContent='Tag '+(st.tag+1);d.classList.add('an');
- setTimeout(()=>{st.tag++;let t=0,w=0;st.efeu.forEach((z,i)=>{if(z==='gekappt'){st.efeu[i]='trocken';t++}});st.winde.forEach((z,k)=>{if(z>0&&st.tag>=z){st.winde[k]=0;winde[k].ziel=1;w++}});const gn=Garten.gierschNacht(st.giersch,st.tag,st.messer?-1:Garten.MESSERFELD);gn.forEach(j=>giersch[j].ziel=1);fahrtAb();vorhof.aus();const n=Garten.nacht(st.garten,Math.random,st.kompost);st.kompost-=n.kompost;st.kompost+=Garten.kompostieren(st.garten);if(n.erloes||n.honig)klang('muenze');if(st.garten.orangerie?.rest===0&&n.bau)beeteNachziehen();
+ setTimeout(()=>{st.tag++;let t=0,w=0;st.efeu.forEach((z,i)=>{if(z==='gekappt'){st.efeu[i]='trocken';t++}});st.winde.forEach((z,k)=>{if(z>0&&st.tag>=z){st.winde[k]=0;winde[k].ziel=1;w++}});const gn=Garten.gierschNacht(st.giersch,st.tag,st.messer?-1:Garten.MESSERFELD);gn.forEach(j=>giersch[j].ziel=1);fahrtAb();vorhof.aus();const n=Garten.nacht(st.garten,Math.random,st.kompost);st.kompost-=n.kompost;st.kompost+=Garten.kompostieren(st.garten);if(n.erloes||n.honig)klang('muenze');/* Der Händler kommt oder geht */dicht=laufraster();ausweichen();if(st.garten.orangerie?.rest===0&&n.bau)beeteNachziehen();
   const neu=n.kreuz.filter(q=>q.neu).map(q=>q.k),alt=n.kreuz.filter(q=>!q.neu);
   const rest=Garten.anzahl(st.garten.ernte),zahl=(n,eins,viele)=>n===1?eins:`${n} ${viele}`;
   /* Wichtiges zuerst, höchstens drei Meldungen. Was die Pflanzen brauchen, steht immer am Ende. Das Paket hat dazu seinen eigenen Knopf. */
   const m=[rest&&`Im Erntekorb ${rest===1?'liegt noch ein Stück':`liegen noch ${rest} Stück`}. Bring ihn zur Holzkiste.`,n.geschenk&&'Vor der Tür liegen zwei Samentütchen, ein Geschenk der Nachbarn.',n.still&&(n.still===1?'Ein Gerät stand still, weil das Geld für den Strom fehlte.':`${n.still} Geräte standen still, weil das Geld für den Strom fehlte.`),n.bau,n.kalt&&'In der Orangerie blieb es kalt, weil das Geld für den Strom der Wärmepumpe fehlte.',n.erloes&&`Deine Ernte hat ${muenzen(n.erloes)} gebracht${n.strom?`, der Strom hat ${n.strom} gekostet`:''}.`,!n.erloes&&n.strom&&`Der Strom hat ${muenzen(n.strom)} gekostet.`,n.honig&&`Die Bienen haben Honig für ${muenzen(n.honig)} gesammelt.`,alt.length&&(alt.length===1?`Aus der Kreuzung wurde: ${warenname(alt[0].k)}.`:`${alt.length} Kreuzungen brachten bekannte Sorten.`),n.samen.length&&`${n.samen.length*Garten.samenzahl(st.garten)} eigene Samen sind fertig${n.gesaet?`, ${n.gesaet} davon hat der Samenroboter gleich wieder gesät`:' und liegen im Beutel'}.`,w&&'Die Ackerwinde ist wieder ausgetrieben. Ihre Wurzel muss heraus.',t&&'Der gekappte Efeu ist trocken und lässt sich abziehen.',gn.length&&'Der Giersch ist ein Stück zurückgekrochen.',n.paket&&!n.geschenk&&'An der Doppeltür steht ein Paket.'].filter(Boolean).slice(0,3);
+  if(n.haendler)m.unshift('Draußen wartet heute der Raritätenhändler.');
   if(n.reif||n.welk)m.push(!n.reif?zahl(n.welk,'Eine Pflanze ist welk.','Pflanzen sind welk.'):zahl(n.reif,'Eine Pflanze ist reif','Pflanzen sind reif')+(n.welk?`, ${n.welk===1?'eine ist':n.welk+' sind'} welk.`:'.'));
   if(n.fahrt)m.push(`Der Erntehelfer fährt los und holt ${n.fahrt===1?'eine reife Pflanze':n.fahrt+' reife Pflanzen'}.`);
   sag(m.join(' ')||'Ein neuer Morgen im Gewächshaus.');losfahren();maleBeete();anzeige();sichern();d.classList.remove('an');schlafend=false;if(neu.length){klang('fund');buch.neu(neu)}},1300)}
@@ -474,7 +479,10 @@ function tueteTipp(b,i){const p=st.garten.beete[b][i];if(!p)return sag('Hier wä
 function kisteTipp(){const g=st.garten,n=Garten.verkaufen(g);if(n)klang('erde');sag(n?`Alles in der Kiste. Morgen früh liegen ${muenzen(Garten.kistenwert(g))} bereit.`:Garten.anzahl(g.kiste)?`In der Kiste liegt Ernte für ${muenzen(Garten.kistenwert(g))}. Sie wird über Nacht abgeholt.`:'Die Verkaufskiste. Leg deine Ernte hinein, am nächsten Morgen ist sie bezahlt.')}
 const paketGeh=()=>geh(6.7,9.6,paketTipp,V(5.95,0,10.3));
 $('paketda').onclick=()=>{if(schlafend)return;shop.beutelZu();if(nah!==null)beetZu();paketGeh()};
-function paketTipp(){if(!Garten.anzahl(st.garten.paket))return;const l=Garten.auspacken(st.garten);dicht=laufraster();klang('paket');licht();sag('Ausgepackt: '+l.slice(0,4).map(([k,n])=>Garten.WAREN[k]&&!Garten.WAREN[k].menge&&n===1?warenname(k):`${n}× ${warenname(k)}`).join('; ')+(l.length>4?` und ${l.length-4===1?'eine weitere Sache':l.length-4+' weitere Sachen'}`:'')+'.'+(l.some(([k])=>k==='lampe')&&st.garten.technik.lampen>st.garten.technik.licht.length?' Die Lampe hängst du unter „Technik“ auf.':'')+(l.some(([k])=>k==='schlauch')&&!st.garten.besitz.pumpe?` In welchen ${Garten.SCHLAUCHBEETE} Beeten der Schlauch liegt, bestimmst du unter „Technik“.`:'')+(l.some(([k])=>k==='saatrobo')?' Unter „Samenroboter“ gibst du ihm ein Beet und eine Sorte.':'')+(l.some(([k])=>k==='bienen')?' Die Bienen ziehen draußen rechts neben dem Haus ein. Je mehr Blumen blühen, desto mehr Honig gibt es.':'')+(l.some(([k])=>k in Bau.VORGARTEN&&k!=='bienen'&&k!=='sortierer')?' Neues steht draußen vor der Doppeltür.':'')+(l.some(q=>q[0]==='scharnier')?' Tippe auf die alte Tür in der Rückwand, um die Scharniere anzubringen.':'')+(l.some(q=>q[0]==='lack')?' Tippe auf eine golden schimmernde Wand, um sie zu streichen.':''))}
+function paketTipp(){if(!Garten.anzahl(st.garten.paket))return;const l=Garten.auspacken(st.garten);dicht=laufraster();klang('paket');licht();sag('Ausgepackt: '+l.slice(0,4).map(([k,n])=>Garten.WAREN[k]&&!Garten.WAREN[k].menge&&n===1?warenname(k):`${n}× ${warenname(k)}`).join('; ')+(l.length>4?` und ${l.length-4===1?'eine weitere Sache':l.length-4+' weitere Sachen'}`:'')+'.'+(l.some(([k])=>k==='lampe')&&st.garten.technik.lampen>st.garten.technik.licht.length?' Die Lampe hängst du unter „Technik“ auf.':'')+(l.some(([k])=>k==='schlauch')&&!st.garten.besitz.pumpe?` In welchen ${Garten.SCHLAUCHBEETE} Beeten der Schlauch liegt, bestimmst du unter „Technik“.`:'')+(l.some(([k])=>k==='saatrobo')?' Unter „Samenroboter“ gibst du ihm ein Beet und eine Sorte.':'')+(l.some(([k])=>k in Bau.VORGARTEN)?' Geh durch die Doppeltür, draußen steht etwas Neues.':'')+(l.some(q=>q[0]==='scharnier')?' Tippe auf die alte Tür in der Rückwand, um die Scharniere anzubringen.':'')+(l.some(q=>q[0]==='lack')?' Tippe auf eine golden schimmernde Wand, um sie zu streichen.':''))}
+/* Der Raritätenhändler bleibt bis zum Abend */
+const haendlerDa=()=>hatDing('haendler'),haendlerGeh=()=>geh(7.4,14,()=>{if(!haendlerDa()||schlafend)return;klang('raschel');gedrueckt.clear();stand.auf();sag(hatWare(st.garten)?'Der Raritätenhändler zeigt dir, was er heute dabeihat.':'Der Raritätenhändler hat alles verkauft und strahlt.')},V(Bau.VORGARTEN.haendler.ort[0],0,Bau.VORGARTEN.haendler.ort[1]));
+$('haendlerda').onclick=()=>{if(schlafend)return;shop.beutelZu();if(nah!==null)beetZu();haendlerGeh()};
 /* Dünger wirkt sofort auf das ganze gezeigte Beet */
 function duengen(b){const g=st.garten;if(g.geduengt.includes(b))return sag('Dieses Beet ist schon gedüngt.');if(!Garten.duengen(g,b))return sag('Hier wächst gerade nichts, was Dünger braucht.');klang('erde');maleBeete();anzeige();sichern();
  sag(Garten.ohneWasser(g,b).length?'Gedüngt. Gieß das Beet noch, dann wächst es über Nacht doppelt so weit.':'Gedüngt. Über Nacht wächst das Beet doppelt so weit.')}
@@ -483,6 +491,7 @@ function nimmSamen(k){inHand=k;if(k)werkzeug=pollen=null;licht();maleBeete();anz
 const shop=laden({g:()=>st.garten,kompost:()=>st.kompost,unnoetig:k=>k==='schere'&&!gruen()?'Es gibt keinen Efeu mehr zum Kappen':'',bedarf:k=>k==='lack'?Haus.lackBedarf(st.haus,(st.garten.material.lack||0)+(st.garten.bestellt.lack||0)+(st.garten.paket.lack||0)):Infinity,selbst:()=>vonSelbst(),bild:ware.hol,inHand:()=>inHand,zu(){},
  nimm(k){nimmSamen(k)},
  bestellt(k){if(Garten.bestellen(st.garten,k,st.kompost)){st.kompost-=Garten.kompostpreis(k);klang('muenze');sag('Bestellt! Morgen früh steht das Paket an der Doppeltür.')}anzeige();sichern()}});
+const stand=haendlerFenster($('haendler'),{g:()=>st.garten,bild:ware.hol,gekauft(k){klang('muenze');sag(`${warenname(k)} gekauft. Die Samen liegen im Beutel.`);anzeige();sichern()}});
 const buch=samenbuch($('buch'),{g:()=>st.garten,bild:ware.hol,geaendert(){anzeige();sichern()}});$('buchauf').onclick=()=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();buch.auf()};
 const hatTechnik=()=>{const g=st.garten;return!!(Ora.fertig(g)||g.besitz.tonne||g.besitz.anzucht||g.besitz.sortierer||g.besitz.helfer||g.besitz.saatrobo||g.technik.lampen||g.technik.solar)};
 const robo=samenroboter($('robo'),{g:()=>st.garten,bild:ware.hol,beete:()=>reihe().filter(beetFrei).map(b=>[b,beetName(b)]),geaendert(){maleBeete();anzeige();sichern()}}),roboAuf=b=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();robo.auf(b)};$('roboauf').onclick=()=>roboAuf();
@@ -518,7 +527,7 @@ function anzeige(){const g=st.garten;zeigTechnik();zeigRost();zeigTuer();zeigKis
  if(werkzeug==='schere'&&!gruen())werkzeug=null;
  if(inHand&&!g.samen[inHand]){inHand=null;maleBeete()}
  $('beutelauf').innerHTML=inHand?`${ware.hol(inHand)}<b>${g.samen[inHand]}×</b>`:`<svg viewBox="0 0 24 24"><path d="M6 8h12l1.500 9q.5 4-4 4h-7q-4.500 0-4-4zM8 8q-2-3 0-5h8q2 2 0 5M12 18v-4M12 14q-3 0-3-3 3 0 3 3"/></svg><b>${Garten.anzahl(g.samen)}</b>`;
- const paketDa=Garten.anzahl(g.paket)>0;paketNetz.visible=paketPfeil.visible=paketGlanz.visible=paketDa;$('paketda').hidden=!paketDa;
+ const paketDa=Garten.anzahl(g.paket)>0;paketNetz.visible=paketPfeil.visible=paketGlanz.visible=paketDa;$('paketda').hidden=!paketDa;haendlerNetz.visible=haendlerDa();$('haendlerda').hidden=!haendlerDa()||!hatWare(g);$('haendlerda').classList.toggle('ruhig',!!g.haendler.gesehen);
  $('tools').innerHTML=werkzeuge().map(([n,p,id])=>`<button data-werk="${id}" class="zettel" aria-pressed="${werkzeug===id}" aria-label="${n}"><svg viewBox="0 0 24 24">${p}</svg></button>`).join('');zeigTeil();
  $('licht').innerHTML=st.nacht?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg>';
  stelleTon(st.ton);stelleHintergrund(st.hinter);stimmung(st.nacht?'nacht':'tag');
@@ -581,9 +590,11 @@ function bauZeig(){marke.visible=!!bau;if(bau){const o=[bau.x,bau.z,bau.q];stell
 const halbGedreht=()=>bau?.b>=0&&bau.q!==(BEETE[bau.b][2]??0);
 function bauPanel(){$('bauknoepfe').hidden=!bauAn;const neu=bau?.b===-1;$('bauneu').textContent=neu?`Hier bauen · ${muenzen(Bau.BEETPREIS)}`:`Neues Beet · ${muenzen(Bau.BEETPREIS)}`;$('bauneu').disabled=neu&&!!bau.grund;$('baudreh').classList.toggle('blass',!bau);$('bauzu').textContent=neu||halbGedreht()?'Abbrechen':'Fertig';$('bauora').hidden=!!bau||!!st.garten.orangerie}
 function bauProbe(x,z,q=bau.q){[x,z]=Bau.raster(x,z);if(x===bau.x&&z===bau.z&&q===bau.q)return;bau.x=x;bau.z=z;bau.q=q;const a=BEETE[bau.b];bau.grund=a&&a[0]===x&&a[1]===z&&(a[2]??0)===q?'':Bau.hindernis(BEETE,bau.b,x,z,wildwuchs(),q);bauZeig();if(bau.griff)sag(bau.grund||'Hier passt es.')}
+/* Steht etwas Neues dort, wo die Figur gerade ist, tritt sie zur Seite */
+function ausweichen(){const p=fig.position;if(dicht[feld(p.x,p.z)]){const[x,z]=Bau.ort(freiesFeld(p.x,p.z));p.set(x,Bau.boden(x,z),z)}}
 /* Nach jedem Umbau: Laufwege neu rechnen und die Figur notfalls zur Seite stellen */
 function umgebaut(b){stell(beetNetz[b],BEETE[b]);stell(beetZiel[b],BEETE[b],.65).updateMatrixWorld();dicht=laufraster();
- const p=fig.position;if(dicht[feld(p.x,p.z)]){let d=1e9,q=null;dicht.forEach((v,i)=>{if(v)return;const[a,c]=Bau.ort(i),e=Math.hypot(a-p.x,c-p.z);if(e<d)d=e,q=[a,c]});p.set(q[0],.04,q[1])}
+ ausweichen();
  if(fahrt?.pfad)naechstes();maleBeete();anzeige();sichern()}
 /* Loslassen: passt der Platz, bleibt das Beet dort, sonst rutscht es zurück. Ein neues Beet wartet auf „Hier bauen“. */
 function bauAb(){if(!bau)return;bau.griff=null;if(bau.b<0){bauZeig();return sag(bau.grund||'Passt. Ziehe es noch zurecht oder tippe auf „Hier bauen“.')}
@@ -632,6 +643,7 @@ function beetUnter(gilt,umkreis=1.1){let best=-1,d=1e9;const q=V(0,0,0);
  strahl.ray.at((.38-strahl.ray.origin.y)/strahl.ray.direction.y,q);d=umkreis;BEETE.forEach((o,b)=>{if(!gilt(b))return;const a=Bau.rand(o,q.x,q.z,1.35,.6);if(a<d)d=a,best=b});return best}
 ziel(1.1,.9,.95,9.3,.4,10.25,()=>1,()=>anstellen({was:'kiste',ort:()=>[8.5,9.6],blick:V(9.3,0,10.25),mit:()=>Garten.anzahl(st.garten.ernte)?'korb':'',f:kisteTipp}));
 ziel(1.1,.9,1,5.95,.4,10.3,()=>Garten.anzahl(st.garten.paket)>0,paketGeh);
+ziel(2.1,2,1.3,Bau.VORGARTEN.haendler.ort[0],.7,Bau.VORGARTEN.haendler.ort[1],haendlerDa,()=>haendlerGeh());
 ziel(1.7,.5,1.1,6,.25,3.6,()=>st.efeu[5]==='weg'&&!st.gabel,()=>geh(5.8,4.5,()=>{st.gabel=true;klang('fund');sag('Grabegabel gefunden! Damit gräbst du Giersch und Ackerwinde samt Wurzel aus.')},V(6,0,3.6)));
 giersch.forEach((o,i)=>ziel(1,.5,1,o.x,.25,o.z,()=>st.giersch[i]===0,()=>geh(o.x,o.z,()=>gierschTipp(i),null,gabelMit)));
 ziel(1,.5,1,messerNetz.position.x,.25,messerNetz.position.z,()=>st.giersch[Garten.MESSERFELD]===-1&&!st.messer,()=>geh(messerNetz.position.x-.5,messerNetz.position.z+.4,()=>{st.messer=true;licht();klang('fund');sag('Kittmesser gefunden! Mit Fensterglas aus dem Einkauf ersetzt du damit kaputte Scheiben.')},messerNetz.position));
@@ -719,7 +731,7 @@ function buehne(alt){st.efeu.forEach((z,i)=>{klar[i]=+(z==='weg')});for(const f 
  for(const o of efeu)for(const q of[o.pf,o.stamm])if(q)q.visible=!alt;if(alt)for(const o of efeu)if(o.schnitt)o.schnitt.visible=false;for(const o of damals)for(const q of[o.pf,o.stamm])if(q)q.visible=alt;
  gabel.visible=!st.gabel;messerNetz.visible=!alt&&messerNetz.visible;kisteVoll.visible=Garten.anzahl(st.garten.kiste)>0;saat.gruppe.visible=!alt;zeigTechnik();zeigRost();for(const n in rost)rost[n].mat.emissiveIntensity=0;/* ohne den goldenen Hinweis */zeigTuer(true);licht()}
 function fotos(drehung,cAlt,cNeu){const w=innerWidth,h=innerHeight;damals??=PLATZ.map((p,i)=>baueEfeu(p,i,efeu[i].pos));
- const echt=st,hand=[werkzeug,inHand],weg=[fig,ring,flugNetz,fruchtNetz,paketNetz,paketPfeil,paketGlanz,glanz,tuerGlanz],war=weg.map(q=>q.visible),kl=[...klar],bl={...blank},ty=tuerNetz.rotation.y;
+ const echt=st,hand=[werkzeug,inHand],weg=[fig,ring,flugNetz,fruchtNetz,paketNetz,paketPfeil,paketGlanz,glanz,tuerGlanz,haendlerNetz],war=weg.map(q=>q.visible),kl=[...klar],bl={...blank},ty=tuerNetz.rotation.y;
  const a=Math.PI/4+winkel+drehung*Math.PI/4,kx=Math.sin(a),kz=Math.cos(a),/* Mit der Orangerie rückt das Bild nach hinten und zeigt beide Flügel */zwei=bautag()!==null,D=Math.max(32,38/Math.max(w/h,.5))/(zwei?.95:1.12),e=.6,mitte=blick.clone();if(zwei)mitte.z-=2.6;
  for(const n in STUECKE){const q=STUECKE[n];q.voll.visible=q.nx*kx+q.nz*kz<=q.ab}for(const[f,x,y]of FIRSTE)f.visible=STUECKE[x].voll.visible||STUECKE[y].voll.visible;for(const q of ora.waende)q.voll.visible=kz>0&&q.nx*kx+q.nz*kz<=q.ab;const firstDa=kz>0;
  for(const q of kulisse.l)q.o.visible=Math.cos(a-q.r)<q.ab;gegen.position.set(7+kx*13,9,4+kz*13);

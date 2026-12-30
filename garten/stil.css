@@ -140,7 +140,7 @@ body.bau :is(#links,#tools,#knoepfe){display:none}
 #buch nav{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:4px}#buch nav button{flex:none;min-height:44px;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;white-space:nowrap}#buch nav button[aria-pressed=true]{background:var(--on);color:var(--ont)}
 #buch .sorten{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:7px;align-content:start;overscroll-behavior:contain}
 #buch .sorten>*{height:132px;border:2px solid var(--ink);border-radius:12px;background:none;display:grid;grid-template-rows:84px minmax(0,1fr);justify-items:center;align-items:center;gap:0;padding:3px 5px;font-size:13.5px;line-height:1.1;text-align:center;overflow-wrap:anywhere}
-#buch .sorten>div{display:grid;grid-template-rows:1fr;border-style:dashed;opacity:.5;font-size:34px}#buch .sorten img{width:84px;height:84px}
+#buch .sorten>div{display:grid;grid-template-rows:1fr;border-style:dashed;opacity:.5;font-size:34px}#buch .sorten>.rar{border-color:#8c5ac0;border-style:solid;color:#8c5ac0;opacity:.85}body.nacht #buch .sorten>.rar{color:#c9a4dc;border-color:#c9a4dc}#buch .sorten img{width:84px;height:84px}
 #buch .blatt,#buch .neue{flex:1;min-height:0;overflow:auto}#buch .blatt{display:flex;gap:18px;align-items:flex-start}#buch .blatt>img{width:min(200px,34vw);height:auto;aspect-ratio:1;flex:none}#buch .blatt>div{flex:1}
 #buch .eltern{display:flex;align-items:center;gap:8px;margin-bottom:10px}#buch .eltern span{display:grid;justify-items:center;text-align:center;font-size:14px;line-height:1.15;max-width:130px}#buch .eltern img{width:64px;height:64px}
 #buch .neue{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px;align-content:start}#buch article{display:flex;gap:8px;align-items:center}#buch article>div{flex:1}#buch article img{width:92px;height:92px;flex:none}
@@ -170,13 +170,18 @@ body.bau :is(#links,#tools,#knoepfe){display:none}
 @media(max-height:430px){body:not(.nah,.bau) #links{display:grid;grid-template-columns:auto auto;gap:5px}body:not(.nah,.bau) #links:has(#technikauf:not([hidden])){grid-template-columns:auto auto auto}#links button{width:74px!important;min-height:46px;padding:2px;flex-direction:column;gap:0;font-size:12.5px;line-height:1.1}#links button svg{width:22px;height:22px}#links img{width:24px;height:24px}}
 
 /* Ein geliefertes Paket meldet sich, bis es ausgepackt ist */
-#paketda{pointer-events:auto;min-height:40px;padding:0 12px 0 9px;margin-right:auto;background:#ffc93c;color:#3a2817;border-color:#3a2817;font-weight:700;white-space:nowrap;animation:paketda 1.3s ease-in-out infinite alternate}
-#paketda:active{background:var(--on);color:var(--ont)}body.bau #paketda{display:none}
+#paketda,#haendlerda{pointer-events:auto;min-height:40px;padding:0 12px 0 9px;margin-right:auto;background:#ffc93c;color:#3a2817;border-color:#3a2817;font-weight:700;white-space:nowrap;animation:paketda 1.3s ease-in-out infinite alternate}
+#paketda:not([hidden]):has(+#haendlerda:not([hidden])){margin-right:0}:is(#paketda,#haendlerda):active{background:var(--on);color:var(--ont)}body.bau :is(#paketda,#haendlerda){display:none}
+/* Wer den Händler heute schon besucht hat, wird nicht weiter gerufen */
+#haendlerda{background:#c9a4dc}#haendlerda.ruhig{animation:none}
 @keyframes paketda{from{box-shadow:0 0 0 0 rgb(255 201 60/.9)}to{box-shadow:0 0 0 9px rgb(255 201 60/0)}}
 /* Hochkant steht der Hinweis in der zweiten Zeile neben den Werkzeugen */
-@media(max-width:560px){#paketda{order:2;font-size:15px;min-height:42px}}
+@media(max-width:560px){#paketda,#haendlerda{order:2;font-size:15px;min-height:42px}}
+/* Sind Paket und Händler zugleich da, werden beide Knöpfe kurz, sonst rutschen die Werkzeuge in eine dritte Zeile */
+#haendlerda i{font-style:normal}#haendlerda span{white-space:pre}@media(max-width:760px){#paketda:not([hidden]):has(+#haendlerda:not([hidden])){padding:0 9px}#paketda:not([hidden]):has(+#haendlerda:not([hidden])) span,#paketda:not([hidden])+#haendlerda i{display:none}}
+@media(max-width:380px),(min-width:561px) and (max-width:680px){#paketda:not([hidden])+#haendlerda span{display:none}#paketda:not([hidden])+#haendlerda{padding:0 9px}}
 /* Kleine Handys quer: Stand, Paket-Hinweis und Werkzeuge passen sonst nicht in eine Zeile */
-@media(min-width:561px) and (max-width:680px){#oben{gap:5px;inset:8px 8px auto}#stand{font-size:13.5px;padding:8px 9px}#paketda{font-size:14px;padding:0 8px 0 6px;gap:5px}#tools{gap:4px}#tools button{min-width:42px;width:42px}}
+@media(min-width:561px) and (max-width:680px){#oben{gap:5px;inset:8px 8px auto}#stand{font-size:13.5px;padding:8px 9px}#paketda,#haendlerda{font-size:14px;padding:0 8px 0 6px;gap:5px}#tools{gap:4px}#tools button{min-width:42px;width:42px}}
 
 /* Meldung über allem: anderer Tab, Speichern klappt nicht, Grafik weg */
 #meldung,#umzug{color:inherit;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow:auto;padding:14px 18px}#meldung::backdrop,#umzug::backdrop{background:rgb(40 28 14/.6)}
@@ -205,3 +210,13 @@ body.bau :is(#links,#tools,#knoepfe){display:none}
 #film button{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));min-height:44px;background:rgb(10 26 31/.72);color:#fff2d4;border-color:#fff2d4}
 /* Wie viele Pflanzen noch Wasser brauchen, als blaue Marke am Knopf „Schlafen“ */
 #schlaf,#nahschlaf{position:relative}.durst{position:absolute;top:-10px;right:-4px;min-width:26px;padding:1px 7px;border-radius:13px;background:#24647f;color:#fff;border:2px solid var(--panel);font-size:14px;line-height:1.3;text-align:center}
+
+/* Raritätenhändler: drei Stücke, auf breiten Bildschirmen nebeneinander */
+#haendler{color:inherit;width:min(700px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);overflow:auto;padding:6px 16px 12px}#haendler::backdrop{background:rgb(40 28 14/.5)}
+#haendler h2{margin:0;font-size:22px}#haendler p{margin:0;font-size:15px;line-height:1.3}#haendler .gruss{display:flex;gap:12px;align-items:center;margin-bottom:8px}#haendler .gruss img{width:104px;height:104px;flex:none}#haendler .gruss p{font-size:17px}
+#haendler .stuecke{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}#haendler article{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;padding:6px 8px 8px;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;text-align:center;gap:4px}
+#haendler article img{width:104px;height:104px}#haendler article b,#haendler small{display:block;line-height:1.15}#haendler small{font-size:13.5px;font-weight:400}#haendler .weg img{opacity:.45}#haendler em{min-height:48px;display:grid;place-items:center}
+#haendler article button{width:100%;display:block;padding:3px 6px;line-height:1.15;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:var(--on);color:var(--ont);font-weight:700}#haendler article button:disabled{background:none;color:inherit;opacity:.7}
+@media(max-width:560px){#haendler .stuecke{grid-template-columns:minmax(0,1fr);gap:7px}#haendler article{grid-template:auto/84px minmax(0,1fr) 116px;align-items:center;justify-items:start;text-align:left;gap:8px}#haendler article img{width:84px;height:84px}#haendler em{justify-self:center}}
+@media(max-width:380px){#haendler{padding:6px 12px 12px}#haendler article{grid-template-columns:60px minmax(0,1fr) 98px;gap:6px}#haendler article img{width:60px;height:60px}#haendler .gruss img{width:84px;height:84px}}
+@media(max-height:430px){#haendler{padding:2px 14px 8px}#haendler .gruss{margin-bottom:4px}#haendler .gruss img{width:44px;height:44px}#haendler .gruss p{font-size:16px}#haendler article{padding:4px 8px 6px;gap:2px}#haendler article img{width:76px;height:76px}#haendler .stuecke{margin-bottom:6px}#haendler .kopf button{min-height:42px}}

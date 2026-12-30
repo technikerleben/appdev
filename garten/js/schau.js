@@ -1,7 +1,7 @@
 /* Saatgutschau: zeigt, wie viele Sorten aus wenigen Zahlen entstehen. Testseite, nicht Teil des Spiels. */
 import * as T from '../lib/grafik.js';
 import {rng,toon,Satz,kiste,rohr} from './zeichnen.js';
-import {ARTEN,alleSorten,beschreibe} from './sorten.js';
+import {ARTEN,alleSorten as gewoehnlich,raritaeten,beschreibe} from './sorten.js';
 import {Beet} from './pflanze.js';
 const $=i=>document.getElementById(i),ren=new T.WebGPURenderer({antialias:true});await ren.init();
 ren.setPixelRatio(Math.min(devicePixelRatio,1.75));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;$('welt').append(ren.domElement);
@@ -10,6 +10,7 @@ const S=6,Z=4,AB=1.25,platz=[];{const s=new Satz();s.add(kiste(S*AB+.6,.3,Z*AB+.
 const boden=new T.Mesh(new T.CircleGeometry(40,32).rotateX(-Math.PI/2),toon(0x9fae58));boden.position.y=-.31;boden.receiveShadow=true;szene.add(boden);
 szene.add(new T.HemisphereLight(0xfff0cf,0x9a7a4a,2.2));const so=new T.DirectionalLight(0xffd48c,2.6);so.position.set(-6,10,4);so.castShadow=true;so.shadow.mapSize.setScalar(1024);so.shadow.normalBias=.03;Object.assign(so.shadow.camera,{left:-6,right:6,top:6,bottom:-6,far:30});szene.add(so);
 const beet=new Beet(szene);let art='to',lage=1,gezeigt=[],neu=true;
+const alleSorten=a=>[...gewoehnlich(a),...raritaeten(a)];
 const gesamt=Object.keys(ARTEN).reduce((n,a)=>n+alleSorten(a).length,0);
 function zeig(){const l=alleSorten(art),r=rng(lage);for(let i=l.length;i-->1;){const j=r()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}gezeigt=platz.map((_,i)=>l[i%l.length]);male();
  $('text').textContent=`${ARTEN[art].name}: ${l.length} Sorten. Alle ${Object.keys(ARTEN).length} Arten zusammen: ${gesamt}. Tippe auf eine Pflanze.`;
