@@ -32,6 +32,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Kamera, Erntehelfer, PV-Anlage (30.12., Wunsch von Christoph):** Senkrecht wischen oder Pfeil hoch und runter hebt und senkt die Kamera (`neige`, Grenzen in `NEIGUNG`). Von weit oben ist das Dach ausgeblendet. In der Beetansicht legt ein Schalter fest, ob der Erntehelfer dort erntet, dieselbe Einstellung wie unter „Technik“ (`helferDarf`). Die Solarplatte heißt PV-Anlage.
 - **Einkauf überarbeitet (30.12., Wunsch von Christoph):** Er fand zu viele Samen, zu wenig Technik und Werkzeug und die Gefäße sinnlos. Aus drei Entwürfen der Varianten-Arena hat er „A mit Teilen aus B und C“ gewählt, siehe „Versandhandel“. Dazu fünf neue Beeren. Geprüft mit nachgestellten Fingertipps quer (844 × 390) und hochkant (390 × 760) und mit einem alten Spielstand von Tag 70, am PC (1280 × 800) der Shop und der Aufbau im Haus. Noch nicht auf einem echten Gerät geprüft.
 - **Behoben (30.12.):** Hochkant waren breite Warenbilder an den Seiten abgeschnitten.
+- **Gießen verbessert (30.12., Review auf Wunsch von Christoph):** Mehrere Beete lassen sich hintereinander antippen, der Erntehelfer gießt mit, der Knopf „Schlafen“ zeigt die Zahl durstiger Pflanzen, Beete am Schlauch gelten nicht mehr als durstig, „Gießen“ in der Beetansicht gießt sofort, der Tropfschlauch reicht für drei Beete. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760). Noch nicht auf einem echten Gerät geprüft. Idee, nicht entschieden: Pflanzen mit verschieden großem Durst.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -146,6 +147,8 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 **Gärtnern**
 
 - **Werkzeuge oben rechts sind Knöpfe:** antippen nimmt sie in die Hand, noch einmal legt sie weg. Mit der Gießkanne wird immer gegossen, durstige Pflanzen sind blau markiert. Mit dem **Erntekorb** wird alles Reife im Beet geerntet, reife Pflanzen sind golden markiert. Mit der Schere genügt ein Tipp irgendwo auf den Efeu. Mit der **Schaufel** sind alle freien Pflanzplätze markiert, ein Tipp aufs Beet öffnet die Beetansicht mit den Samen. Samen und Werkzeug schließen sich aus.
+- **Reihe (`arbeit`, `anstellen`):** Beete, die man mit Kanne oder Korb antippt, und danach die Kiste werden nacheinander erledigt. Jeder andere Weg verwirft die Reihe, Schlafen erledigt sie sofort.
+- In der Beetansicht gießt der Knopf „Gießen“ das gezeigte Beet direkt.
 - **Grund:** Auf dem Handy liegen die Pflanzplätze nur rund 10 Pixel auseinander. Alles Wichtige muss deshalb auch ohne genaues Zielen gehen. Mit Kanne, Korb oder Samen in der Hand zählt nur das gemeinte Beet (`beetUnter`), auch wenn Tisch oder Ranken davor liegen. Auf flachen Bildschirmen rückt das Bild nach oben, damit die Knopfleiste kein Beet verdeckt.
 - Ohne Werkzeug in der Hand tut ein Tipp aufs Beet, was gerade passt: pflanzen (Samen in der Hand), eine reife Pflanze ernten oder gießen. Geerntet wird dabei nur die angetippte, damit andere zum Kreuzen stehen bleiben. Der Erntekorb nimmt das ganze Beet.
 - Nur gegossene Pflanzen wachsen über Nacht. Trockene welken, sterben aber nie. Reife Pflanzen brauchen kein Wasser und bleiben stehen, bis man sie erntet. Blumen dürfen also einfach blühen.
@@ -215,16 +218,18 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | Gerät | Strom je Tag | Wirkung |
 | --- | --- | --- |
 | Zulauf für die Regentonne | 0 | Beim Gießen wird das durstigste andere Beet mitgegossen (`mitgiessen`) |
-| Tropfschlauch, braucht den Zulauf | 0 | Gießt ein Beet nach Wahl |
+| Tropfschlauch, braucht den Zulauf | 0 | Gießt drei Beete nach Wahl (`SCHLAUCHBEETE`, `legeSchlauch`). Allein für ein Beet sparte er neben dem Zulauf keinen Handgriff |
 | Pumpe, braucht den Tropfschlauch | 5 | Der Schlauch gießt alle Beete |
 | Düngemischer, braucht den Tropfschlauch | 0, dafür 2 Kompost | Düngt nachts das gegossene Beet, in dem am meisten wächst (`mischen`) |
 | Anzuchtregal | 4, nur mit frischer Saat | Gegossene Saat wächst in der ersten Nacht einen Tag mehr |
 | Sortiermaschine | 0 | Jedes verkaufte Stück bringt 1 Münze mehr. Bewusst ohne Strom, sonst wäre sie bei kleiner Ernte ein Verlust |
 | Pflanzenlicht, je Beet eines | 6 | Doppelter Wuchs. Ohne wachsende Pflanzen kein Verbrauch |
-| Erntehelfer | 6 | Erntet abends alles Reife und bringt es samt Erntekorb zur Kiste. Samenpflanzen und ausgenommene Beete bleiben stehen |
+| Erntehelfer | 6 | Erntet abends alles Reife, gießt, was davon weiterträgt, und bringt es samt Erntekorb zur Kiste. Samenpflanzen und ausgenommene Beete bleiben stehen |
 | PV-Anlage (`solar`), höchstens 4 | – | Liefert Strom für 9 Münzen |
 
 - **Ablauf der Nacht:** Strom prüfen, Helfer erntet, Schlauch gießt, Pflanzen wachsen, Erlös und Stromkosten werden verrechnet, Schlauch gießt für den neuen Tag. Der Helfer kommt abends, damit reife Pflanzen einen Tag lang zum Kreuzen bereitstehen.
+- **Durst** immer mit `ohneWasser` oder `durstZahl` abfragen, nicht mit `durstig`: Was der Schlauch über Nacht gießt, zählt nicht. Fehlt der Pumpe der Strom, zählt es wieder.
+- **`g.technik.schlauch`** ist eine Liste, in alten Spielständen eine Nummer. Deshalb nur über `schlaeuche(g)` lesen.
 - **Keine Schulden:** Reicht das Geld nicht, stehen die letzten Geräte still (Reihenfolge: Pumpe, Helfer, Lampen, Anzuchtregal).
 - **Vollausbau:** Pumpe, Helfer und vier Lampen brauchen 35, vier PV-Anlagen liefern 36 und sind nach rund 80 Tagen bezahlt.
 - Pflanzen, Kreuzen und Gestalten bleiben Handarbeit.

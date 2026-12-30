@@ -14,9 +14,9 @@ test('Technik baut aufeinander auf, PV-Anlagen sind auf vier begrenzt', async ()
   assert.equal(R.bestellen(g, { solar: 2 }), false); assert.ok(R.bestellen(g, { solar: 1 }));
 });
 
-test('der Tropfschlauch gießt ein Beet ohne Strom, mit Pumpe alle', async () => {
+test('der Tropfschlauch gießt seine Beete ohne Strom, mit Pumpe alle', async () => {
   const R = await laden(), g = garten(R); g.beete[1][0] = pflanze('to010'); g.beete[4][0] = pflanze('to010');
-  g.paket = { schlauch: 1 }; R.auspacken(g); g.besitz.tonne = true; assert.equal(g.technik.schlauch, 1);
+  g.paket = { schlauch: 1 }; R.auspacken(g); g.besitz.tonne = true; assert.deepEqual(g.technik.schlauch, [1, 4]); assert.ok(R.legeSchlauch(g, 4));
   assert.equal(R.nacht(g).strom, 0); assert.equal(g.beete[1][0].tage, 1); assert.ok(g.beete[1][0].nass); assert.equal(g.beete[4][0].tage, 0);
   g.besitz.pumpe = true; const geld = g.geld; assert.equal(R.nacht(g).strom, 5); assert.equal(g.geld, geld - 5);
   assert.equal(g.beete[4][0].tage, 1); assert.equal(g.beete[4][0].welk, false);
@@ -60,4 +60,26 @@ test('Der Erntehelfer lässt ausgenommene Beete stehen, bis sie wieder erlaubt s
   assert.ok(g.beete[1][0].tage >= 99); assert.ok(!g.beete[0][0] || g.beete[0][0].tage < 99);
   assert.equal(R.helferDarf(g, 1), true); R.nacht(g);
   assert.ok(!g.beete[1][0] || g.beete[1][0].tage < 99);
+});
+
+test('der Tropfschlauch reicht für drei Beete, alte Spielstände mit einer Nummer gelten weiter', async () => {
+  const R = await laden(), g = garten(R); g.besitz.schlauch = true;
+  for (const b of [0, 2, 5]) assert.ok(R.legeSchlauch(g, b)); assert.equal(R.legeSchlauch(g, 1), false);
+  assert.ok(R.legeSchlauch(g, 2)); assert.ok(R.legeSchlauch(g, 1)); assert.deepEqual(g.technik.schlauch, [0, 5, 1]);
+  g.technik.schlauch = 3; assert.ok(R.amSchlauch(g, 3)); assert.equal(R.amSchlauch(g, 0), false); assert.ok(R.legeSchlauch(g, 0)); assert.deepEqual(g.technik.schlauch, [3, 0]);
+  g.technik.schlauch = 0; assert.ok(R.amSchlauch(g, 0)); g.technik.schlauch = null; assert.equal(R.amSchlauch(g, 0), false);
+});
+
+test('was der Schlauch nachts gießt, gilt nicht als durstig, außer der Pumpe fehlt der Strom', async () => {
+  const R = await laden(), g = garten(R); Object.assign(g.besitz, { tonne: true, schlauch: true, pumpe: true });
+  for (const b of [0, 1, 2]) g.beete[b][0] = pflanze('to010'); assert.equal(R.durstZahl(g), 0); assert.equal(R.mitgiessen(g, 0), -1);
+  g.geld = 0; assert.equal(R.durstZahl(g), 3); g.geld = 100; g.technik.aus.pumpe = true; g.technik.schlauch = [1];
+  assert.equal(R.durstZahl(g), 2); assert.equal(R.mitgiessen(g, 0), 2);
+});
+
+test('der Erntehelfer gießt, was nach dem Ernten weiterträgt, aber nichts anderes', async () => {
+  const R = await laden(), g = garten(R); g.besitz.helfer = true;
+  g.beete[0][0] = pflanze('to010', 5); g.beete[0][1] = pflanze('to010', 1); g.beete[1][0] = pflanze('ra010', 2);
+  const r = R.nacht(g); assert.equal(r.geerntet, 2); assert.equal(r.welk, 1); assert.equal(g.beete[0][0].welk, false); assert.equal(g.beete[0][0].tage, 4);
+  assert.ok(g.beete[0][1].welk); assert.equal(g.beete[1][0], null);
 });
