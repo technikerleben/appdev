@@ -17,6 +17,8 @@ test('Der Bau dauert sieben Nächte, dann stehen vier erreichbare Beete', async 
   for (let i = 1; i <= 7; i++) { assert.equal(R.O.fertig(g), false); assert.equal(g.beete.length, 6); assert.equal(R.nacht(g).bau, R.O.BAUTEXT[i - 1]); }
   assert.ok(R.O.fertig(g)); assert.equal(g.beete.length, 10); assert.equal(g.orte.length, 10); assert.equal(R.nacht(g).bau, ''); assert.equal(g.beete.length, 10);
   const d = R.gitter(g.orte); g.orte.forEach((o, b) => assert.ok(R.davor(d, o).length, 'Beet ' + b));
+  for (const [x, z] of R.PALMEN) assert.ok(!R.TROPENORTE.some(o => R.auf(o, x, z, 1.8, 1.05)) || R.TROPENORTE.every(o => R.rand(o, x, z, 1.4, .65) > .4), 'Kübel steht im Beet');
+  assert.equal(d[R.feld(5.4, -4.9)], 0, 'vor der Heizung'); assert.equal(d[R.feld(3, -3.15)], 0); assert.equal(d[R.feld(8, -3.15)], 0);
   assert.notEqual(R.gitter(R.neuerGarten().orte)[R.feld(5.4, -1)], 0, 'vorher ist hinter der Tür kein Weg');
 });
 
