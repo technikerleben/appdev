@@ -112,6 +112,7 @@ function drawDeck(g,s,p,t,glow,lamp){
    const x=transportX(mode,f);bed(x,164);crew(x-52,170,'player',1)
   }
  }else if(room==='engine'){
+  if(singleTrip)return;
   for(let n=1;n<=3;n++){
    if(seen('c1')||seen('c2')){
     const x=184+(n-1)*51,dir=tubeDirection(n),color=n===2?orange:dir<0?gold:aqua;
@@ -155,7 +156,7 @@ function drawDeck(g,s,p,t,glow,lamp){
    for(const y of [104,115]){r(307,y,21,2,ink);r(308,y,19,1,silver);r(317,y,3,2,gold)}
    glow(319,104,6,seen('b4')?aqua:gold,.57)
   }
-  fuelLines(g,!seen('c4'));
+  if(!singleTrip)fuelLines(g,!seen('c4'));
   for(const [x,dir] of [[124,1],[136,-1]]){
    l(x-1,75+dir,x+1,75-dir,1,white);
    l(x+1,75-dir,x+3,75+dir,1,white)

@@ -4,12 +4,13 @@ let examining=false;
 function askExam(){
  if(s.room!=='lock'||!ready('a0'))return;
  popup('Enna / Untersuchung',[
-  ...(!seen('examStart')?[
+  ...(!singleTrip&&!seen('examStart')?[
    ['enna','Mir geht’s gut.'],
    ['suit','Das sagen meine Patienten meistens, kurz bevor es kompliziert wird.']
   ]:[]),
-  ['suit','Darf ich mir dein Bein ansehen?'],
-  ['enna','Ja. Sag mir, bevor du was anfasst.']
+  ...(singleTrip&&s.bedOut&&!seen('examStart')?[['enna','Lass sie einen Moment stehen.']]:[]),
+  ['suit',singleTrip&&seen('examStart')?'Darf ich weitermachen?':'Darf ich mir dein Bein ansehen?'],
+  ['enna',singleTrip&&seen('examStart')?'Ja. Die Lampe ein bisschen tiefer, bitte.':'Ja. Sag mir, bevor du was anfasst.']
  ],[['Bein ansehen',openExam]],'Noch warten');
  dialog.className='conversation patient'
 }
@@ -17,10 +18,11 @@ function openExam(){
  if(s.room!=='lock'||!ready('a0'))return;
  const first=!seen('examStart');
  examining=true;person.dest=null;quiet();reset();record('examStart');ui();center();
+ if(singleTrip&&first)return examLines([['ari','Puls und Atmung unauffällig.'],['suit','Enna, kannst du die Zehen bewegen?'],['enna','Bewegen kann ich sie.']]);
  examLines(first?[['ari','Alle Werte normal.'],['enna','Gut.']]:[['enna','Ich halte still.']])
 }
 function leaveExam(){
- examining=false;$('examArt').dataset.pose='';quiet();reset();ui();center()
+ examining=false;$('examArt').classList.remove('returnTouch');$('examArt').dataset.pose='';quiet();reset();ui();center()
 }
 function examLines(lines){
  const output=$('examLines');output.replaceChildren();
@@ -81,6 +83,10 @@ function examAction(id,v,item){
   if(missingFinding())return say('Erst untersuchen, dann schneiden. So viel weiß ich noch aus der Ausbildung.');
   if(!complete('a0'))return;
   examPose('cut');
+  if(singleTrip){
+   $('examArt').classList.add('returnTouch');
+   return examLines([['suit','Ich mach die beiden Binder ab. Der Verband bleibt.'],['enna','Der kleine.'],['suit','Was?'],['enna','Du bist gerade an meinen kleinen Zeh gekommen.']])
+  }
   return examLines([
    ['suit','Enna, ich löse die beiden Kabelbinder.'],
    ['enna','Ich spüre meine Zehen wieder!'],
@@ -94,6 +100,7 @@ function examAction(id,v,item){
   if(done)return examLines([['enna','Jetzt spüre ich die Zehen wieder. Alle fünf.']]);
   if(!seen('toeFeeling')){record('toeFeeling');save()}
   examPose('touch');
+  if(singleTrip)return examLines([['suit','Ich berühr jetzt einen Zeh. Sagst du mir, welchen?'],['enna','… Machst du schon?']]);
   return examLines([
    ['suit','Ich berühre jetzt deine Zehen. Spürst du das?'],
    ['enna','Ja.'],['suit','Wie deutlich?'],['enna','… Kaum.']

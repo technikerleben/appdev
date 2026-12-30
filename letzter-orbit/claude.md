@@ -2,16 +2,26 @@
 
 Diese Datei ist der gemeinsame Arbeitsplan für `appdev/letzter-orbit`. Lies vor dem Einstieg die Übergabe und gleiche sie mit dem aktuellen Branch ab. Halte jeden neuen Workflow-Plan hier fest. Aktualisiere die Übergabe, wenn sich der Plan ändert oder du die Arbeit abgibst. Übernimm zwischenzeitliche Änderungen des anderen Systems.
 
-## Übergabe · 29.12.2026 · Codex
+## Übergabe · 30.12.2026 · Codex
 
-**Phase 5 läuft. Der erste spielbare Abschnitt ist integriert.** Auf Basis von `main` bei `f8a9da1` sind die beiden Bergungen, der Bewegungstest, R06 bis R07 und die zugehörige Schubentscheidung aus A03 oder B03 spielbar. Die Hauptseite verwendet weiterhin den gemeinsamen Kampagnenspeicher. Der Wracksteg-Branch bleibt separat.
+**Phase 5 ist spielbar bis zum Fangrahmen.** „Ein Flug reicht“ öffnet sich über das Startbild, das Bordmenü oder `?flug=1`. Ohne den Parameter startet weiterhin die bisherige Kampagne. Ihr Spielstand und die separate Wracksteg-Arbeit bleiben erhalten. Es gab keinen eigenen Deployment-Auftrag.
 
-- **Weg durch die Szene** – In Kapsel 03 die Lehne abstützen und die Schienen mitnehmen. Am rechten Ausstieg von 07 die Kartusche bergen. Beide Funde sind im Logbuch und am Ladehebel sichtbar. Nach Liege, Sauerstoff und Treibstoff den Hebel bedienen. Bei der Probe gibt es neun Kombinationen. Nur Schienen am Heck plus Kartusche am Lift oder Schienen auf der Rampe plus Kartusche an der Klammer erlauben die Freigabe.
-- **Enna an Bord** – [Steuerung](laden.js), [Zeichnung](ladebild.js), [Darstellung](laden.css). Die [Regieprobe](planung/verladung.html) teilt den Zeichencode mit dem Spiel. Die Ladebucht hat eigene Spanten, Fenster, Anschläge und Riegel. Bei A löst Enna die Hand vor der Fahrt über die Schwelle. Bei B schließt die Klammer im Bildausschnitt. Beide Wege führen zur Nachprobe. Der [Bild- und Tonplan](bild-und-ton.md) beschreibt den ursprünglichen Entwurf.
-- **Speicherregel** – `s.cargo.rails` und `ram` speichern je 0 für frei, 1 für Heck oder 2 für den Transportweg. Erst nach Ennas Zusage und Spielerbestätigung hält `path` den ausgelösten Hub fest. Der zugehörige Logeintrag und `stage: 0` gehören zur selben Momentaufnahme. Die folgenden Stufen 1 bis 3 speichern Verriegelung, Anschluss und Jochprobe. Erst der Abschluss setzt `e1`. Bestehende Stände mit `e1` ohne Wegwahl bleiben ohne nachträgliche Zuordnung spielbar. Wer die Teile vor der Verladung verpasst hat, kann sie nachholen.
-- **Geprüft** – Sieben Testaufrufe für Spiel, drei Kampagnen, Kapitel III und IV, Introsteuerung und beide Tonprüfungen bestanden. In Chromium mit simulierter Touchbedienung beide Wege mit Abbruch, Pause, Rückkehr, Neuladen, Standbildern und Schubfehler geprüft. Die Oberfläche der Teilewahl bei 320 × 568, 390 × 844, 568 × 320, 844 × 390 und 1280 × 790 kontrolliert. Der separate HTML-Test beginnt am Ladehebel mit beiden Teilen und hält nur temporäre Daten. Beide Wege darin bis in den Orbit geprüft.
-- **Nächster Abschnitt** – Den ersten Besuch im Hangar mit der Crew und der Diagnose verbinden. Z01 und Z02 vor der bisherigen Startzeitberechnung erreichbar machen. Die Messkurve und den Spiegel unabhängig auswerten. Den Halter selbst markieren lassen. Dann R04 mit Manschette, Winde und Joch an die vorhandene Bewegungsprobe anschließen. Für die neuen Abhängigkeiten einen getrennten Spielstand mit Rückweg in die bisherige Kampagne vorbereiten. Siehe [Rätsellogik](raetsellogik.md) und [Drehbuch](dramaturgie.md).
-- **Noch offen** – Die bisherige Kampagne behält vorerst Funkmast, Verteiler, Betankung, große Flaschen an 07, bisherige Luftkosten und das Ende auf der ALBATROS. Das neue Peilglas und der Fangrahmen folgen später. Auch das Umsetzen aus der Nische auf die Liege braucht noch einen eigenen Übergang. Offene Gerätetests, Browserstimmen und Originalintro bleiben in der [Prüfliste](review.md#noch-manuell-zu-prüfen).
+- **Speichern** – Neuer Schlüssel `letzter-orbit.einflug.1` mit eigener Sicherung und Konfliktprüfung. Nur die bisherige Fassung übernimmt gegebenenfalls einen alten Kapitel-IV-Stand. Ton und Tipps gelten für beide. Der HTML-Export startet in 03 ohne Film und verwendet `kepler03.offline.einflug.1`.
+- **Boden** – [Spielablauf](flug.js) und [Instrumente](flugbild.js) ergänzen die bisherigen Räume. In der neuen Fassung bedeutet `done` dichter Anzug mit Generator und `plotted` Zugang zum Hangar. Für die Navigation zählt allein `course`. Die Luftplanung sichert 42 Prozentpunkte vom Hangar bis 03. An 07 sind direkt 64 und mit Umweg 76 nötig. Die Leitung in der Schleuse bleibt nach dem Öffnen verfügbar. Die kleine Flasche und der Griff sind mechanisch erreichbar.
+- **Crew und Schaden** – Spur und Nahsignal führen zum selben Kontrollpunkt. Technikgespräche unterscheiden die fünf Wissensstände. Druckkurve und Bewegung sind unabhängig. `c1` bis `c4` stehen hier für Markierung, angehobene Kufe, Manschette und Standprobe. `yoke` hält die Kufe. Erst dann darf die Winde an die Strebe. `clear` wird vor der Belastungsprobe geprüft. Jona kann das Joch vor dem Transport oder am Ladehebel bewegen.
+- **Enna** – Erst nach Untersuchung, Liege und Luftprüfung beginnt das Umsetzen. Die Kamera geht von der Sitzschale zu Ennas Hand und zurück zum gestützten Bein. Unterbrechen vor dem Rollen lässt die Crew in der Schleuse. [Ladebucht](laden.js) und [Figuren](ladebild.js) nutzen weiter eine einzige Kartusche. Die Zuordnung bleibt bis zur Freigabe umkehrbar. Der Hub speichert Weg und Ankunft zusammen. Der Ladehebel öffnet danach die Nachprobe.
+- **Flug** – Der Ausstieg öffnet beide Riegel. Ein Fehler im Aufstieg setzt die Flugplanung zurück und erhält Befunde, Weg, Kamerawahl und verbrauchten Hub. `voyage` speichert die Abschnitte ab Start. Beim Laden an einem Entscheidungspunkt auf die Frontscheibe tippen. Linke und rechte Backe schließen eine Sekunde versetzt. Der Endstand bleibt nach dem Laden erhalten.
+- **Automatisch geprüft** – [Drei neue Durchläufe](tests/einflug.cjs) mit direktem Weg, Ventil samt Umkehr und spätem Rückweg nach 03, beiden Zugängen und Befestigungen, mit und ohne Tipps, beiden Aufnahmen und ohne Aufnahme, Unterbrechungen, Fehlversuchen und erneutem Laden. Alle Luftwerte von 0 bis 100 geprüft. Auch die sieben bisherigen Testaufrufe und die drei Planprüfungen bestanden. Für die Medienliste wurde `art/intro.mp4` nur im Git-Baum geprüft.
+- **Chromium mit simulierter Touchbedienung** – Wechsel zwischen beiden Fassungen ohne Änderung am alten Spielstand. Ab der vorbereiteten Schleuse Umsetzen, Klammer und Fangrahmen bei 390 × 844 und 1200 × 740 geprüft. In der Offline-Datei Einstieg, Laden, Peilglas und Luftplanung sowie ab vorbereitetem Hangar Lift, Überspringen und Fangrahmen geprüft. Keine Skriptfehler. Auf dem kleinen Bildschirm den Schalter für die Fassung umgebrochen und das Seil aus Ennas Bildausschnitt genommen.
+- **Nächster Schritt ist Phase 6** – Erstspiel ohne Lösungswissen und mit ausgeschalteten Tipps. Beobachten, ob Peilglas, Riss, Spiegel, Joch und der Rückweg nach 03 auffallen. Auf echten Smartphones Hoch- und Querformat, Gerätewechsel der Ausrichtung, Browserstimmen, Intro und Unterbrechungen testen. Die Instrumente und der Fangrahmen sind schematisch gezeichnet. Verständlichkeit und Übergang zur Ladebucht mit neuen Spielenden prüfen. Offene Punkte aus dem [Review](review.md#noch-manuell-zu-prüfen) getrennt erfassen.
+
+## Phase 5 · Ein Flug reicht · umgesetzt
+
+1. Einen separaten Speicherplatz mit Wechsel zur bisherigen Kampagne einrichten. Die Sauerstoffreserve bis 03 sichern.
+2. Crewzugang über Spur oder Nahsignal, Messkurve und Spiegel in freier Reihenfolge anbieten. Die Gespräche an die Befunde anpassen.
+3. Die Kufe entlasten, die Leitung abdichten und die Winde für die Strebe freigeben. Enna aus der Nische auf die Liege bringen und beide Verladungen anschließen.
+4. Zwei Peilungen und die gespeicherte Bahn abgleichen. Im Cockpit Lastgrenze, Gurt und Luke prüfen. Die Befestigung beim Aufstieg und die Sichtungen am Fangrahmen wieder aufgreifen.
+5. Alte und neue Speicherstände und beide Bergungen mit Rückwegen, Fehlversuchen und Unterbrechungen prüfen.
 
 ## Phase 5 · Erster spielbarer Abschnitt · erledigt
 
@@ -30,7 +40,7 @@ Diese Datei ist der gemeinsame Arbeitsplan für `appdev/letzter-orbit`. Lies vor
 | 2. Rätsellogik und Abhängigkeiten | Pflichtwege, Alternativen, Ressourcen, Rückwege und Sackgassen prüfen | Abgeschlossen |
 | 3. Dramaturgie und Dialoge | Figurenwissen, Hinweise, Entscheidungen und Schluss auf den gewählten Rätselweg abstimmen | Abgeschlossen |
 | 4. Grafiken und Animationen | Bestehende und fehlende Ansichten, Zustandsbilder, Bewegung und Ton je Szene zuordnen | Abgeschlossen |
-| 5. Technische Umsetzung | Abgestimmte Änderungen in spielbaren Abschnitten umsetzen, Spielstände berücksichtigen | In Arbeit |
+| 5. Technische Umsetzung | Abgestimmte Änderungen in spielbaren Abschnitten umsetzen, Spielstände berücksichtigen | Spielbar bis zum Fangrahmen |
 | 6. Spielbarkeit testen | Alternative Reihenfolgen, Geräte, Speichern und Erstspiel ohne Lösungswissen prüfen | Offen |
 | 7. Kritisches Review | Befunde nach Auswirkung und Belegen ordnen | Offen |
 | 8. Überarbeiten und veröffentlichen | Befunde bearbeiten, erneut testen und Veröffentlichung nach Auftrag durchführen | Offen |
@@ -61,6 +71,7 @@ Alle Befehle im Ordner `letzter-orbit` ausführen.
 | Rätselentwurf, unabhängig vom Spiel | `node planung/phase-2-pruefen.cjs` |
 | Drehbuch, unabhängig vom Spiel | `node planung/phase-3-leseprobe.cjs` |
 | Szenenplan und Dateien im vollständigen Checkout | `node planung/phase-4-pruefen.cjs` |
+| Ein Flug reicht | `node tests/einflug.cjs` |
 | Spielablauf und Speichern | `node tests/spiel.cjs` und `node tests/durchlauf.cjs` |
 | Rätselwege und Inventar in Kapitel III | `node kapitel-3/pruefen.cjs` |
 | Übergang zu Kapitel IV und Heimreise | `node kapitel-4/pruefen.cjs` |

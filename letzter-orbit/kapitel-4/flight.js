@@ -103,6 +103,7 @@ function help(){
 function menuFlight(){
  walkTo=null;quietFlight();
  openBoard('IV · '+flightRooms[f.room],saveMessage(),[
+  ...(typeof oneTrip==='undefined'?[]:oneTrip.switchOption()),
   ['Steuerung',()=>box('Steuerung','Tippe auf ein Objekt oder auf ein Instrument. „Ansehen“ zeigt Details. Wähle für eine Reparatur erst einen Gegenstand und dann sein Ziel.'+(prefs.hints?'|„Ziele“ zeigt anklickbare Stellen. ARI gibt Hinweise.':''))],
   ['Flugbuch',flightBook],
   ['Kapitel IV neu starten',confirmRestart],

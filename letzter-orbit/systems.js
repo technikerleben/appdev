@@ -27,7 +27,8 @@ function syncRecords(){
  if(s.pump||s.cuff||s.tuned)record('pod');
  record(s.room);
  for(const id of ['hose','pump','cuff','cord','boom','tuned','ridge','mast','done']){
-  if(s[id]||s.bag.includes(id)||(id==='ridge'&&(s.mast||s.done)))record(id)
+  if(singleTrip&&id==='done')continue;
+  if(s[id]||s.bag.includes(id)||(id==='ridge'&&(s.mast||!singleTrip&&s.done)))record(id)
  }
 }
 function migrate(){
@@ -48,6 +49,7 @@ const scans=()=>Object.values(sites).filter(id=>s.log.includes(id));
 const activeSite=()=>secondSites[s.room]||sites[s.room];
 const scanName=()=>records[activeSite()][0];
 function observation(id){
+ if(singleTrip)return records[id][1];
  if(id==='pulse'&&seen('silent'))return 'Die Lampe am Flugschreiber bleibt dunkel. Die Pilze am Ufer leuchten weiter.';
  if(prefs.hints)return records[id][1];
  return ({
@@ -63,7 +65,7 @@ function survey(){
  const id=activeSite();
  const fresh=!s.log.includes(id);
  if(fresh&&s.energy<15){
-  say(prefs.hints?'Der Scanner braucht 15 % Energie. Nutze Kapsel 03 oder die Reserveflaschen an Kapsel 07.':'Der Scanner braucht 15 % Energie.',prefs.hints);
+  say(prefs.hints?singleTrip?'Lade den Scanner in Kapsel 03.':'Der Scanner braucht 15 % Energie. Nutze Kapsel 03 oder die Reserveflaschen an Kapsel 07.':'Der Scanner braucht 15 % Energie.',prefs.hints);
   return false
  }
  if(fresh){s.energy-=15;record(id)}
@@ -110,11 +112,11 @@ function panel(tab='status'){
    const track=element('div',gauges,'track');
    element('div',track,key).style.width=value+'%'
   }
-  for(const [name,ok,a,b]of [['Dichtung',s.cuff,'Dicht','Leck'],['Generator',s.pump,'Aktiv','Defekt'],['Funkmast',s.mast,'Bereit','Kein Netz']]){
+  for(const [name,ok,a,b]of [['Dichtung',s.cuff,'Dicht','Leck'],['Generator',s.pump,'Aktiv','Defekt'],singleTrip?['Bahn',seen('course'),'Korrigiert','Unbestätigt']:['Funkmast',s.mast,'Bereit','Kein Netz']]){
    const row=element('div',gauges,'report',name);element('span',row,ok?'ok':'fault',ok?a:b)
   }
   if(prefs.hints)note('Auftrag',objective());
-  note('Versorgung',s.chapter2?'Aufstieg zur Hochebene 12 %, weiter zur Absturzstelle 8 %. '+airMap()+' Vorräte an Kapsel 07 und in Kapsel 03.':'Der Weg zur Hochebene kostet je Richtung 8 % Sauerstoff. In Kapsel 03 lädt der Akku automatisch.'+(s.pump?' Dort füllt sich auch der Tank.':''))
+  note('Versorgung',s.chapter2?'Aufstieg zur Hochebene 12 %, weiter zur Absturzstelle 8 %. '+airMap()+(singleTrip?' Luft und Strom in 03.':' Vorräte an Kapsel 07 und in Kapsel 03.'):'Der Weg zur Hochebene kostet je Richtung 8 % Sauerstoff. In Kapsel 03 lädt der Akku automatisch.'+(s.pump?' Dort füllt sich auch der Tank.':''))
  }else if(tab==='map'){
   const chart=element('canvas',body,'chart');chart.width=680;chart.height=235;
   drawMap(chart);
@@ -124,7 +126,7 @@ function panel(tab='status'){
     ({pod:'Bordstrom'+(s.pump?' und Sauerstoff verfügbar.':' verfügbar.'),land:'Zwischen Kapsel und Aufstieg.',ridge:s.mast?'Funkmast bereit.':'Der Mast ist beschädigt.'})[id]:
     (id==='pod'?'Durch die offene Luke im Westen.':'Aufstieg im Osten. Plane 16 % Sauerstoff für Hin- und Rückweg ein.'))
   }
-  if(s.done)note((s.room==='canyon'?'Hier · ':'')+'Silberschlucht','12 % vom Funkmast aus. Sauerstoff und Strom an Kapsel 07.');
+  if(s.done)note((s.room==='canyon'?'Hier · ':'')+'Silberschlucht',singleTrip?'12 % ab Hochebene. Zwei abgerissene Flaschengurte.':'12 % vom Funkmast aus. Sauerstoff und Strom an Kapsel 07.');
   if(s.chapter2){
    note((s.room==='bridge'?'Hier · ':'')+'Wracksteg','Von Kapsel 07 nach Osten, dann über dem Fluss bergauf. '+airMap());
    note((s.room==='hangar'?'Hier · ':'')+'Hangar','Durch das offene Tor am oberen Ende des Stegs.')
@@ -143,16 +145,16 @@ function panel(tab='status'){
   else note('Umgebung','Eine neue Messung benötigt 15 % Energie. Gespeicherte Messungen kannst du kostenlos wiederholen.');
   if(!known&&s.energy<15){
    if(s.room==='pod')btn(body,'Akku am Bordnetz laden',()=>{s.energy=100;ui();panel('scan')});
-   else note('Akku leer','Lade in Kapsel 03 oder an den Reserveflaschen bei Kapsel 07.')
+   else note('Akku leer',singleTrip?'Lade in Kapsel 03.':'Lade in Kapsel 03 oder an den Reserveflaschen bei Kapsel 07.')
   }else btn(body,known?'Messung wiederholen':'Umgebung scannen  ·  15 %',()=>{dialog.close();survey()},'primary');
   if(s.room==='canyon'&&kharonReady())btn(body,seen('silent')?'Klopfprobe am Fels':'Sender untersuchen',()=>{dialog.close();visit(nearby().find(o=>o.id==='beacon'))});
   if(found.length===3)btn(body,'Messungen mit ARI vergleichen',()=>{dialog.close();signalTalk()});
   else if(prefs.hints&&found.length)note('Offene Messorte',Object.keys(sites).filter(id=>!found.includes(sites[id])).map(id=>s.log.includes(id)?rooms[id]:'Unbesuchter Ort').join(' · '))
  }else{
   for(const id of [...s.log].reverse())note(String(s.log.indexOf(id)+1).padStart(2,'0')+'  /  '+records[id][0],observation(id));
-  if(seen('e2'))btn(body,'Drei Stimmen abspielen',()=>{dialog.close();finale()});
-  if(s.plotted)btn(body,'Startfenster abspielen',()=>{dialog.close();flightPlan()});
-  if(s.done)btn(body,'Funkspruch abspielen',()=>{dialog.close();ending()})
+  if(seen('e2'))btn(body,'Drei Stimmen abspielen',()=>{dialog.close();if(singleTrip)return popup('MÖWE / Besatzung',[['radio','Jona. Bereit.'],['enna','Enna.'],['suit','Hier. Alle an Bord.']]);finale()});
+  if(!singleTrip&&s.plotted)btn(body,'Startfenster abspielen',()=>{dialog.close();flightPlan()});
+  if(!singleTrip&&s.done)btn(body,'Funkspruch abspielen',()=>{dialog.close();ending()})
  }
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0
@@ -188,6 +190,7 @@ function drawMap(el){
 }
 function ari(){
  if(!prefs.hints)return;
+ if(singleTrip)return popup('ARI / Anzugfunk',objective(),[['Genauer',()=>popup('ARI / Hinweis',hint())],['Messungen',signalTalk],['Karte',()=>panel('map')]],'Funk beenden');
  const choices=[
   ...(s.plotted?[['Aufgaben der Crew',jobHelp]]:[]),
   ['Was ist passiert?',flightTalk],
@@ -213,6 +216,7 @@ function flightTalk(){
 // Comparing the finished surveys is part of the story in both modes.
 // Without hints, ARI reports the source and the choice, never the solution.
 function signalTalk(){
+ if(singleTrip)return oneTrip.signal();
  if(!prefs.hints&&scans().length<3)return;
  const radio=prefs.hints?[['Zurück zum Funk',ari]]:[];
  if(seen('silent'))return popup('ARI / Silberschlucht',records[seen('counterbeat')?'counterbeat':'silent'][1],radio,'Funk beenden');

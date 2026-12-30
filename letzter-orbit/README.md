@@ -4,6 +4,16 @@
 
 Ein deutschsprachiges Point-and-Click-Adventure auf Kharon IV. Das [kritische Review](review.md) dokumentiert die ursprünglichen Befunde, Änderungen und offenen Aufgaben.
 
+## Ein Flug reicht
+
+Die neue Fassung ist über „Ein Flug reicht · eigener Spielstand“ im Startbild und im Bordmenü erreichbar. Der direkte Einstieg ist `/letzter-orbit/?flug=1`. Bei einem Deployment mit diesem Ordner als Wurzel genügt `/?flug=1`. „Zur bisherigen Kampagne“ führt zum anderen Speicherplatz zurück.
+
+Du beginnst vor Kapsel 03 auf Kharon IV. Such die Crew, finde heraus, warum der Antrieb der MÖWE abgeschaltet hat, und bring alle drei zur ALBATROS. Im Cockpit kannst du bis zur Startbestätigung wieder aussteigen. Eine falsche Schubentscheidung führt zurück zur Flugplanung.
+
+Die neue Fassung speichert unter `letzter-orbit.einflug.1`. Lautstärke, Stimmen und Tipps teilt sie mit der bisherigen Kampagne. Die Skripte `flug.js` und `flugbild.js` steuern die neuen Rätsel und Anzeigen. Für die drei automatisierten Wege im Projektordner `node tests/einflug.cjs` ausführen.
+
+## Bisherige Kampagne
+
 Beim ersten Start wählst du „Mit Spielton“ oder „Leise spielen“. Die Wahl gilt für Film, Raumgeräusche, Schritte und Musik. Stimmen schaltest du getrennt ein. Danach kann das 68 Sekunden lange Intro abgespielt oder übersprungen werden. Bei vorhandenem Spielstand startet das Spiel direkt. Das Bordmenü bietet „Intro ansehen“ an. Der Film lädt erst nach Auswahl. Die eingeblendeten Dialoge spricht optional die Browserstimme.
 
 - Kapitel I „Fremder Boden“ beginnt nach der Notlandung und endet mit dem ersten Funkkontakt.

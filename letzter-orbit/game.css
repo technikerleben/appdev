@@ -300,6 +300,10 @@ dialog.patient{padding:0;width:min(94vw,820px);overflow:auto}
 #examArt[data-pose=cut] .gesture{left:30.5%;top:25%;background-position:100% 0;animation:snip 2.1s both}
 #examArt[data-pose]:not([data-pose=""]) .right{animation:moveAside 1.65s both}
 #examArt[data-pose=cut] .right{animation-duration:2.1s}
+@media(prefers-reduced-motion:no-preference){
+ #examArt.returnTouch[data-pose=cut] .right{animation:moveAside 2.1s both,brushToe 1.2s 2.1s both}
+}
+@keyframes brushToe{0%,100%{transform:none}40%,60%{transform:translate(-5%,-38%) rotate(-12deg)}}
 @keyframes examine{
  0%,100%{transform:translate(25%,100%)}
  25%,74%{transform:translate(0,0)}
@@ -586,3 +590,8 @@ dialog.beats{width:min(96vw,740px);max-height:94dvh;padding:1em;background:linea
 .pressure span{display:block;height:100%;width:88%;background:var(--cyan);box-shadow:0 0 7px #62f5e278;animation:pressure 2.4s ease-out}
 @keyframes pressure{from{width:4%}}
 @media(prefers-reduced-motion:reduce){.pressure span{animation:none}}
+.cinema button.version{width:auto;max-width:96%;white-space:normal;line-height:1.15;color:var(--cyan)}
+.cinema button.launchTrip{color:var(--ink);background:var(--orange)}
+@media(max-width:540px){.cinema button.version{width:93%;order:1}.cinema button.launchTrip{order:0}.cinema button:not(.version){white-space:normal}}
+.tripPicture{display:block;width:100%;max-height:34dvh;object-fit:contain;background:#090e20;border:1px solid #485275;margin:0 auto .5em}
+.tripPicture[hidden]{display:none}

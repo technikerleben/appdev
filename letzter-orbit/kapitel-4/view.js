@@ -206,7 +206,7 @@ function limb(g,u){
  }
  g.restore()
 }
-function ascent(g,t,u){
+function ascent(g,t,u,showCarrier=true){
  const bg=backgrounds.pit,sky=flightImages.sky;
  const power=ease(u/.09)*(1-ease((u-.37)/.4));
  const kick=Math.exp(-Math.abs(u-.119)*56);
@@ -272,7 +272,7 @@ function ascent(g,t,u){
   if(u>.49){
    limb(g,u);
    const v=ease((u-.735)/.265);
-   if(v>0){
+   if(showCarrier&&v>0){
     const w=4+137*v*v;
     drawCarrier(g,278-38*v-w/2,36+14*v-w/6,w,t);
     haze(g,278-38*v,36+14*v,9,'#ffe4b2',.7*(1-v))
@@ -386,5 +386,5 @@ function paintFlight(time,f,actor,film){
  }
  g.restore()
 }
-return {paintFlight,transferX}
+return {paintFlight,transferX,ascent,space,drawCarrier}
 }

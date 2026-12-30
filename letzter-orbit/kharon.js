@@ -7,7 +7,7 @@ Object.assign(records,{
  watch:['Blick zurück','Enna richtet beim Start die Außenkamera der MÖWE auf die Schlucht. Wir sehen uns die Bilder an, sobald alle in Sicherheit sind.'],
  forward:['Blick voraus','Die Kamera bleibt auf die Flugbahn gerichtet. Wir nehmen die Messung im Anzug mit.']
 });
-const kharonReady=()=>has('core')||s.installed;
+const kharonReady=()=>singleTrip||has('core')||s.installed;
 const recordingChoice=()=>seen('watch')||seen('forward');
 const initialBeats='1110';
 const replyBeats=pattern=>Array.from(pattern,b=>b==='1'?'0':'1').join('');
@@ -17,7 +17,7 @@ function rockKnock(){
 function recorderSignal(){
  if(seen('silent'))return rockTest();
  popup('Flugschreiber / Sender',[
-  ['suit','Der Chip ist draußen. Warum blinkt die Lampe noch?'],
+  ['suit',singleTrip?'Die Lampe blinkt immer noch.':'Der Chip ist draußen. Warum blinkt die Lampe noch?'],
   ['ari','Eigene Batterie. Ich kann den Sender ausschalten. Der Funk von Sieben bleibt an.'],
   ['suit',seen('growth')?'Dann müssten die Pilze auf der Hochebene aufhören zu blinken.':'Die Lichter im Fels blinken im gleichen Takt. Mal sehen, was die machen.']
  ],[['Sender abschalten',()=>{
@@ -32,8 +32,8 @@ function rockTest(){
  popup('Silberschlucht / Licht im Fels',[
   ['ari','Der Sender ist aus. Die Schirmpilze am Ufer blinken weiter.'],
   ['suit','Wenn ich den Fuß aufsetze, gehen ein paar davon aus.'],
-  ['enna','Klopf mal mit dem Griff vom Multitool. Kriegst du die Pilze dazu, wie der Sender zu blinken? Dreimal Licht, dann dunkel.'],
-  ['ari',charged?'Ich brauche 15 % Akku für die Aufnahme. Danach kannst du so oft klopfen, wie du willst.':'Für die Aufnahme brauche ich 15 % Akku. An den Flaschen neben Kapsel 07 kannst du aufladen.']
+  [singleTrip&&!seen('s1')?'ari':'enna','Klopf mal mit dem Griff vom Multitool. Kriegst du die Pilze dazu, wie der Sender zu blinken? Dreimal Licht, dann dunkel.'],
+  ['ari',charged?'Ich brauche 15 % Akku für die Aufnahme. Danach kannst du so oft klopfen, wie du willst.':singleTrip?'Für die Aufnahme brauche ich 15 % Akku. In 03 kannst du aufladen.':'Für die Aufnahme brauche ich 15 % Akku. An den Flaschen neben Kapsel 07 kannst du aufladen.']
  ],charged?[['Messung starten · 15 % Akku',()=>{
   s.energy-=15;record('trial');s.knocks=initialBeats;ui();beatPanel()
  }]]:[],'Später')
@@ -102,18 +102,19 @@ function beatPanel(){
     lights[i].animate([{opacity:0},{opacity:1}],{delay:delay+100,duration:180,fill:'backwards'})
    }
   }
-  test.textContent=solved?'Crew anfunken':'Klopfen';
+  test.textContent=solved?singleTrip?'Probe sichern':'Crew anfunken':'Klopfen';
   status.textContent=solved?'Dreimal Licht. Dann dunkel. Genau wie der Sender.':result?'Vergleiche das Licht der Pilze mit dem Ziel. Du kannst dein Muster ändern.':'Bereit. Du bestimmst das Muster. ARI hält den Takt.'
  }
  paint();if(!dialog.open)dialog.showModal();dialog.scrollTop=0
 }
 function cameraTalk(){
- if(recordingChoice())return popup('Kharon IV / Aufnahme',records.counterbeat[1]+'|'+records[seen('watch')?'watch':'forward'][1],[],'Zur Schlucht');
+ if(singleTrip&&s.room!=='pit')return popup('Kharon IV / Aufnahme','Die vier Takte sind im Anzug gespeichert.');
+ if(recordingChoice())return popup('Kharon IV / Aufnahme',records.counterbeat[1]+'|'+records[seen('watch')?'watch':'forward'][1],[],singleTrip?'Zum Cockpit':'Zur Schlucht');
  function choose(id){
   record(id);ui();
   popup('MÖWE / Außenkamera',id==='watch'?
    [['enna','Ich drehe die Kamera beim Abheben nach hinten. Mal sehen, wie weit das Leuchten reicht.'],['radio','Und ich schaue nach vorn. Für uns alle drei.']]:
-   [['radio','Danke. Die Trümmer vor uns reichen mir als Überraschung.'],['enna','Heb die Aufnahme auf. Ich möchte sie mir oben noch einmal anhören.']],[],'Zur Schlucht')
+   [['radio','Danke. Die Trümmer vor uns reichen mir als Überraschung.'],['enna','Heb die Aufnahme auf. Ich möchte sie mir oben noch einmal anhören.']],[],singleTrip?'Zum Cockpit':'Zur Schlucht')
  }
  popup('Funk / Der vierte Takt',[
   ['suit','Ich klopfe einmal. Die Pilze leuchten dreimal. Immer in meinen Pausen.'],
