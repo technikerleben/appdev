@@ -5,15 +5,16 @@ import {sturm} from './sturm.js';
 import {aussen} from './aussen.js';
 import {hof,c17} from './innen.js';
 import {kai,schleuse,aussenring,regelring,regelung,sicherung} from './kai.js';
+import {laborgang,labor,halle4,depot,anleger,befragung,kante3107,basis} from './sagara.js';
 import * as klang from './klang.js';
 const $=i=>document.getElementById(i),leise=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let ren;try{ren=new T.WebGLRenderer({canvas:$('bild'),antialias:true,powerPreference:'high-performance'})}catch(e){$('laden').textContent='Dieses Gerät kann die 3D-Ansicht nicht anzeigen.';throw e}
 ren.toneMapping=T.ACESFilmicToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;ren.shadowMap.autoUpdate=false;
-const bauen={orbit,sturm,aussen,hof,c17,kai,schleuse,aussenring,regelring,regelung,sicherung},da={},hole=n=>da[n]||(da[n]=bauen[n](ren));
+const bauen={orbit,sturm,aussen,hof,c17,kai,schleuse,aussenring,regelring,regelung,sicherung,laborgang,labor,halle4,depot,anleger,befragung,kante:kante3107,basis},da={},hole=n=>da[n]||(da[n]=bauen[n](ren));
 let ort='orbit',szene,zeit=1,fahrt=null,dichte=Math.min(devicePixelRatio||1,1.75),uhr=0,vorher=performance.now(),langsam=0,schnell=0,wechselt=false;
 function groesse(){const b=innerWidth,h=innerHeight;ren.setPixelRatio(dichte);ren.setSize(b,h,false);for(const n in da){const c=da[n].cam;c.aspect=b/h;c.updateProjectionMatrix();if(n=='sturm')da[n].u.seite.value=b/h}}
 addEventListener('resize',groesse);
-const KLANG={orbit:{luft:.02},aussen:{wasser:.55,pumpe:.1},hof:{pumpe:.32,luft:.16,wasser:.1},c17:{pumpe:.4,luft:.07,wasser:.2},kai:{luft:.012},aussenring:{luft:.05},schleuse:{pumpe:.2,luft:.16},regelring:{pumpe:.36,luft:.2},regelung:{pumpe:.42,luft:.1},sicherung:{pumpe:.26,luft:.24}};
+const KLANG={orbit:{luft:.02},aussen:{wasser:.55,pumpe:.1},hof:{pumpe:.32,luft:.16,wasser:.1},c17:{pumpe:.4,luft:.07,wasser:.2},kai:{luft:.012},aussenring:{luft:.05},schleuse:{pumpe:.2,luft:.16},regelring:{pumpe:.36,luft:.2},regelung:{pumpe:.42,luft:.1},sicherung:{pumpe:.26,luft:.24},laborgang:{pumpe:.3,luft:.12,wasser:.12},labor:{pumpe:.2,luft:.32},halle4:{pumpe:.7,luft:.2,wasser:.35},depot:{pumpe:.12,luft:.3},anleger:{pumpe:.5,luft:.1,wasser:.3},befragung:{pumpe:.18,luft:.14},kante:{pumpe:.25,wasser:.7},basis:{pumpe:.3,luft:.06,wasser:.4}};
 // ---------- Marken ----------
 const knoepfe=[];function marken(){$('marken').replaceChildren();knoepfe.length=0;if(fahrt)return;for(const m of szene.marken||[]){const k=document.createElement('button');k.type='button';k.className='marke'+(m.punkt?' punkt':'');if(m.name)k.textContent=typeof m.name=='function'?m.name():m.name;else k.setAttribute('aria-label',DINGE[typeof m.punkt=='function'?m.punkt():m.punkt][0]);k.onclick=()=>m.punkt?ding(typeof m.punkt=='function'?m.punkt():m.punkt):tu(m.tun);$('marken').append(k);knoepfe.push([k,m])}}
 const v=new T.Vector3;function markenLegen(){const b=innerWidth,h=innerHeight,belegt=[];for(const [k,m] of knoepfe){v.copy(m.ort());const an=m.sichtbar(szene.auge)&&(szene.cam.updateMatrixWorld(),v.project(szene.cam),v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05);k.hidden=!an;if(an){const x=Math.min(b-k.offsetWidth-8,Math.max(8,(v.x*.5+.5)*b-(m.punkt?22:17))),q=k.offsetWidth;let y=(-v.y*.5+.5)*h-22;/* Beschriftungen rücken nach unten, statt sich zu verdecken */if(!m.punkt){for(let i=0;i<4;i++){const o=belegt.find(o=>x<o[0]+o[2]&&x+q>o[0]&&Math.abs(y-o[1])<48);if(!o)break;y=o[1]+49}belegt.push([x,y,q])}k.style.transform=`translate(${x|0}px,${y|0}px)`}}}
@@ -22,12 +23,12 @@ const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;re
 function zeige(...t){$('inhalt').replaceChildren(...t);if(!$('karte').open)$('karte').showModal();$('karte').scrollTop=0}
 function ding(n){const [a,b]=DINGE[n];zeige(el('h2',a),el('p',b))}
 function karte(){const o=ORTE[ort],l=(z)=>{const u=el('ul');z.forEach(x=>u.append(el('li',x)));return u};zeige(el('h2',o.name),el('p',o.text),el('h3','Handlung'),l(o.handlung),el('h3','Offen und angenommen'),l(o.offen),el('h3','Kapitel'),el('p',o.kapitel))}
-const GRUPPEN=[['Im All',['orbit','kai']],['Sāgara',['aussen','hof','c17']],['Auf dem Kai',['schleuse','aussenring','regelring','regelung','sicherung']]];
+const GRUPPEN=[['Im All',['orbit','kai']],['Sāgara',['aussen','hof','c17','laborgang','labor','halle4','depot','anleger','befragung']],['Draußen im Ozean',['kante','basis']],['Auf dem Kai',['schleuse','aussenring','regelring','regelung','sicherung']]];
 function liste(){const teile=[el('h2','Orte')];for(const [t,l] of GRUPPEN){const w=el('div');w.className='wahl';for(const n of l){const k=el('button');k.type='button';k.append(ORTE[n].name,el('small',ORTE[n].lage));k.onclick=()=>{$('karte').close();geh(n)};w.append(k);if(n=='orbit'){const a=el('button');a.type='button';a.append('Abstieg nach Sāgara',el('small','Aus dem Orbit durch Sturm und Wasser'));a.onclick=()=>{$('karte').close();geh('orbit').then(tauche)};w.append(a)}}teile.push(el('h3',t),w)}zeige(...teile)}
 $('zu').onclick=()=>$('karte').close();$('karte').onclick=e=>{if(e.target===$('karte'))$('karte').close()};$('handlung').onclick=karte;$('orte').onclick=liste;
 $('ton').onclick=()=>{const a=klang.schalte();$('ton').textContent=a?'Ton an':'Ton aus';$('ton').setAttribute('aria-pressed',a)};
 let hz;function hinweis(t){$('hinweis').textContent=t;$('hinweis').classList.add('an');clearTimeout(hz);hz=setTimeout(()=>$('hinweis').classList.remove('an'),5200)}
-function tu(t){if(t=='tauchen')tauche();else if(t=='nahe'){szene.nahe();marken()}else if(t=='anleger')zeige(el('h2','Der Anleger'),el('p','Am oberen Ende von Sāgara. Zwei Druckschleusen trennen den Wohnbereich von den Aufstiegskapseln mit je sechs Plätzen. (Kapitel 16)'),el('p','Der Innenraum ist noch nicht gebaut.'));else geh(t)}
+function tu(t){if(t=='tauchen')tauche();else if(t=='nahe'){szene.nahe();marken()}else geh(t)}
 // ---------- Ortswechsel ----------
 const warte=ms=>new Promise(r=>setTimeout(r,ms));
 function leisten(){const zs=ORTE[ort].zeiten;$('zeit').hidden=!!fahrt||!zs;if(zs)$('zeit').replaceChildren(...zs.map(([z,n])=>{const k=el('button',n);k.type='button';k.dataset.z=z;k.setAttribute('aria-pressed',z===zeit);k.onclick=()=>stelleZeit(z);return k}));$('handlung').hidden=!!fahrt;$('tauchen').hidden=!!fahrt||ort!='orbit';$('tiefe').hidden=!fahrt;$('ort').textContent=fahrt?'Abstieg':ORTE[ort].name;$('lage').textContent=fahrt?'':ORTE[ort].lage;marken()}

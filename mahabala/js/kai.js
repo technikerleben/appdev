@@ -20,13 +20,13 @@ const glut=flaeche(128,128,(c,b)=>{const g=c.createRadialGradient(b/2,b/2,0,b/2,
 const PLANET=new T.Vector3(.52,.2,-.83).normalize(),SONNE=new T.Vector3(-.62,.42,.5).normalize();
 function weltraum(sz,weit=600){sz.background=new T.Color(0x020203);sz.add(sterne(3200,weit,8));const p=new T.Sprite(new T.SpriteMaterial({map:scheibe,depthWrite:false,fog:false}));p.position.copy(PLANET).multiplyScalar(weit*.9);p.scale.setScalar(weit*.024);sz.add(p);const s=new T.Sprite(new T.SpriteMaterial({map:glut,blending:T.AdditiveBlending,depthWrite:false,fog:false}));s.position.copy(SONNE).multiplyScalar(weit*.9);s.scale.setScalar(weit*.12);sz.add(s);const l=new T.DirectionalLight(0xffdcb0,3.6);l.position.copy(SONNE).multiplyScalar(300);sz.add(l);return l}
 const stoffe=()=>({hell:new T.MeshStandardMaterial({map:wdh(flaeche(1024,512,platten(1024,512,8,4,'#a19f97',41,16)),1,1),roughness:.62,metalness:.25}),dunkel:new T.MeshStandardMaterial({color:0x34343a,roughness:.55,metalness:.6}),stahl:new T.MeshStandardMaterial({color:0x8d8d8a,roughness:.36,metalness:.8}),gelb:new T.MeshStandardMaterial({color:0xb98a1c,roughness:.6,metalness:.2}),gold:new T.MeshStandardMaterial({color:0xb27a35,roughness:.34,metalness:.75}),kupfer:new T.MeshStandardMaterial({color:0xa8623a,roughness:.35,metalness:.85})});
-const leucht=(r,g,b)=>new T.MeshBasicMaterial({color:new T.Color(r,g,b)});
-const stab=(e,a,b,r,m,seg=8)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),o=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),seg),m);o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());o.castShadow=o.receiveShadow=true;e.add(o);return o};
+export const leucht=(r,g,b)=>new T.MeshBasicMaterial({color:new T.Color(r,g,b)});
+export const stab=(e,a,b,r,m,seg=8)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),o=new T.Mesh(new T.CylinderGeometry(r,r,d.length(),seg),m);o.position.copy(A).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());o.castShadow=o.receiveShadow=true;e.add(o);return o};
 // Viele gleiche Stäbe in einem Zug zeichnen
-function staebe(e,l,r,m,seg=6){const o=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,seg),m,l.length),M=new T.Matrix4,Q=new T.Quaternion,A=new T.Vector3,B=new T.Vector3,S=new T.Vector3,Y=new T.Vector3(0,1,0);l.forEach((q,i)=>{A.set(...q[0]);B.set(...q[1]);const d=B.clone().sub(A),n=d.length();M.compose(A.addScaledVector(d,.5),Q.setFromUnitVectors(Y,d.divideScalar(n)),S.set(q[2]||r,n,q[2]||r));o.setMatrixAt(i,M)});e.add(o);return o}
-const schirm=(b,h,px,male,hell=1)=>{const c=document.createElement('canvas');c.width=px;c.height=Math.round(px*h/b);const x=c.getContext('2d'),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(b,h),new T.MeshBasicMaterial({map:t,color:new T.Color(hell,hell,hell)}));m.userData.neu=(...a)=>{x.setTransform(1,0,0,1,0,0);x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle='#0a0e10';x.fillRect(0,0,c.width,c.height);male(x,c.width,c.height,...a);t.needsUpdate=true};return m};
-const schrift=(c,t,x,y,g,f='#dfe6e4',d=500,a='left')=>{c.font=`${d} ${g}px ${FF}`;c.fillStyle=f;c.textAlign=a;c.fillText(t,x,y);c.textAlign='left'};
-const komma=(x,n)=>x.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
+export function staebe(e,l,r,m,seg=6){const o=new T.InstancedMesh(new T.CylinderGeometry(1,1,1,seg),m,l.length),M=new T.Matrix4,Q=new T.Quaternion,A=new T.Vector3,B=new T.Vector3,S=new T.Vector3,Y=new T.Vector3(0,1,0);l.forEach((q,i)=>{A.set(...q[0]);B.set(...q[1]);const d=B.clone().sub(A),n=d.length();M.compose(A.addScaledVector(d,.5),Q.setFromUnitVectors(Y,d.divideScalar(n)),S.set(q[2]||r,n,q[2]||r));o.setMatrixAt(i,M)});e.add(o);return o}
+export const schirm=(b,h,px,male,hell=1)=>{const c=document.createElement('canvas');c.width=px;c.height=Math.round(px*h/b);const x=c.getContext('2d'),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(b,h),new T.MeshBasicMaterial({map:t,color:new T.Color(hell,hell,hell)}));m.userData.neu=(...a)=>{x.setTransform(1,0,0,1,0,0);x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle='#0a0e10';x.fillRect(0,0,c.width,c.height);male(x,c.width,c.height,...a);t.needsUpdate=true};return m};
+export const schrift=(c,t,x,y,g,f='#dfe6e4',d=500,a='left')=>{c.font=`${d} ${g}px ${FF}`;c.fillStyle=f;c.textAlign=a;c.fillText(t,x,y);c.textAlign='left'};
+export const komma=(x,n)=>x.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
 
 // ---------- Außenansicht ----------
 export function kai(ren){
@@ -101,7 +101,7 @@ export function aussenring(ren){
 }
 
 // ---------- Baukasten für Innenräume ----------
-function raum(ren,B,L,H,{wand='#9c9b95',grund='#55565a',saat=50,licht=1}={}){
+export function raum(ren,B,L,H,{wand='#9c9b95',grund='#55565a',saat=50,licht=1}={}){
  const sz=new T.Scene,cam=new T.PerspectiveCamera(68,1,.04,900),m=stoffe();sz.background=new T.Color(0x020203);sz.environment=umgebung(ren);sz.environmentIntensity=.34*licht;
  const wm=new T.MeshStandardMaterial({map:wdh(flaeche(1024,1024,platten(1024,1024,3,3,wand,saat,10)),1,1),roughness:.68,metalness:.12});wm.bumpMap=wm.map;wm.bumpScale=1;const bm=flaeche(1024,1024,platten(1024,1024,4,4,grund,saat+1,14));
  // Wand in Weltmaß kacheln, damit alle Platten gleich groß sind
@@ -114,8 +114,8 @@ function raum(ren,B,L,H,{wand='#9c9b95',grund='#55565a',saat=50,licht=1}={}){
  const spot=(x,z,i,zx=x,zz=z,w=1.12)=>{const s=new T.SpotLight(0xfff1dc,i,H*4.5,w,.85,1.4);s.position.set(x,H-.07,z);s.target.position.set(zx,0,zz);s.castShadow=true;s.shadow.mapSize.set(1024,1024);s.shadow.bias=-.001;s.shadow.normalBias=.02;sz.add(s,s.target);return s};
  const he=new T.HemisphereLight(0xeef0ee,0x6e675c,.95*licht);sz.add(he);
  return{sz,cam,m,pl,bd,saum,schott,lampe,spot,he,wm}}
-const stuhl=(e,x,z,r,m)=>{const g=new T.Group;g.position.set(x,0,z);g.rotation.y=r;e.add(g);kasten(g,.44,.05,.42,m.dunkel,0,.46,0);kasten(g,.42,.42,.04,m.dunkel,0,.78,-.2);for(const a of [-1,1])for(const b of [-1,1])stab(g,[a*.18,.45,b*.17],[a*.2,0,b*.2],.012,m.stahl);boden(g,0,0,.8,.8)};
-const becher=(e,x,y,z,f)=>{const b=new T.Mesh(new T.CylinderGeometry(.042,.035,.1,20,1,true),new T.MeshStandardMaterial({color:f,roughness:.6,side:T.DoubleSide}));b.position.set(x,y+.05,z);b.castShadow=true;e.add(b);const k=new T.Mesh(new T.CircleGeometry(.036,20).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0x1d120a,roughness:.2}));k.position.set(x,y+.07,z);e.add(k)};
+export const stuhl=(e,x,z,r,m)=>{const g=new T.Group;g.position.set(x,0,z);g.rotation.y=r;e.add(g);kasten(g,.44,.05,.42,m.dunkel,0,.46,0);kasten(g,.42,.42,.04,m.dunkel,0,.78,-.2);for(const a of [-1,1])for(const b of [-1,1])stab(g,[a*.18,.45,b*.17],[a*.2,0,b*.2],.012,m.stahl);boden(g,0,0,.8,.8)};
+export const becher=(e,x,y,z,f)=>{const b=new T.Mesh(new T.CylinderGeometry(.042,.035,.1,20,1,true),new T.MeshStandardMaterial({color:f,roughness:.6,side:T.DoubleSide}));b.position.set(x,y+.05,z);b.castShadow=true;e.add(b);const k=new T.Mesh(new T.CircleGeometry(.036,20).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0x1d120a,roughness:.2}));k.position.set(x,y+.07,z);e.add(k)};
 
 // ---------- Schleusenraum ----------
 export function schleuse(ren){

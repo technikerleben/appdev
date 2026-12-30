@@ -46,7 +46,7 @@ export function aussen(){
  const sn=schnee(1500,70,150,0xb9cfb4),fd=faeden(260,90,6,0x9fc0a0);sz.add(sn,fd);
  let a=.75,n=.3,va=0,sink=1;const ziel=new T.Vector3,oben=new T.Color(0x4a4220),mitte=new T.Color(0x14210f),tief=new T.Color(0x010304),f=new T.Color;
  return{sz,cam,belichtung:1.2,frei:true,
- marken:[{ort:()=>V.set(0,20,0).clone(),name:'Zentraler Hof',tun:'hof',sichtbar:()=>sink>=1},{ort:()=>new T.Vector3(-62,15,44),name:'Unterkunft C-17',tun:'c17',sichtbar:()=>sink>=1},{ort:()=>new T.Vector3(0,58,0),name:'Anleger',tun:'anleger',sichtbar:()=>sink>=1}],
+ marken:[{ort:()=>V.set(0,20,0).clone(),name:'Zentraler Hof',tun:'hof',sichtbar:()=>sink>=1},{ort:()=>new T.Vector3(-62,15,44),name:'Unterkunft C-17',tun:'c17',sichtbar:()=>sink>=1},{ort:()=>new T.Vector3(0,58,0),name:'Anleger',tun:'anleger',sichtbar:()=>sink>=1},{ort:()=>new T.Vector3(-40,16,-24),name:'Laborring',tun:'laborgang',sichtbar:()=>sink>=1},{ort:()=>new T.Vector3(30,2,-108),name:'Plateaukante',tun:'kante',sichtbar:()=>sink>=1}],
  ziehen(dx,dy){a-=dx*.005;va=-dx*.015;n=Math.max(.05,Math.min(1.2,n+dy*.004))},
  sinken(p){sink=p;const m=p*1240; // p: 0 Wasserlinie, 1 Ankunft
   f.copy(oben).lerp(mitte,stufe(0,160,m)).lerp(tief,stufe(90,420,m));sz.fog.color.copy(f);sz.background.copy(f);sz.fog.density=mix(.03,.0062,stufe(120,900,m))},

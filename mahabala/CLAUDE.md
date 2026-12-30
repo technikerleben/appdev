@@ -18,6 +18,7 @@ Kein Build-Schritt. `lib/three.js` ist ein fertiges Bündel von three.js 0.187.0
 - `js/orbit.js`, `js/sturm.js`, `js/aussen.js`: Planet, Abstieg, Sāgara von außen
 - `js/innen.js`: Zentraler Hof, Unterkunft C-17 und die Helfer für Innenräume
 - `js/kai.js`: der Kai von außen, Schleusenraum, Außenring drei, Regelungsring, Regelungsraum, Sicherungsraum
+- `js/sagara.js`: Gang zum Laborring, Labor 4, Halle 4, Depot, Anleger, Raum ohne Fenster, Plateaukante, Anjalis Tauchbasis
 - `js/klang.js`: erzeugter Ton
 
 Ein Ort ist eine Funktion `(renderer) => {sz, cam, belichtung, marken, ziehen, lauf(dt,t), gang?, boden?, stelle?(z), start?()}`. Neue Orte in `start.js` unter `bauen`, `KLANG` und `GRUPPEN` eintragen und in `orte.js` beschreiben.
@@ -31,5 +32,6 @@ Ein Ort ist eine Funktion `(renderer) => {sz, cam, belichtung, marken, ziehen, l
 
 ## Stand
 
-Fertig: Orbit, Abstieg, Sāgara von außen, Zentraler Hof, C-17, der Kai mit fünf Räumen.
-Offen: Sāgara vollständig, TerraNova, die ganze Kugel mit allen Kolonien, die Erde.
+Fertig: Orbit, Abstieg, Sāgara mit acht Innenräumen, Plateaukante, Anjalis Tauchbasis, der Kai mit fünf Räumen.
+Offen in Sāgara: Sitzungsraum der Kommission, Verbindungsgang mit eingeschlagener Scheibe, in der Tauchbasis Schacht und zweite Schleuse.
+Danach: TerraNova, die ganze Kugel mit allen Kolonien, die Erde.
