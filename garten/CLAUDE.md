@@ -43,7 +43,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Erntehelfer fährt morgens (30.12., Wunsch von Christoph):** Man sieht ihn nach dem Aufwachen jedes reife Beet abfahren, ernten, in die Holzkiste abladen und daneben parken, siehe „Morgenfahrt“. Geprüft in Chromium hochkant (390 × 760) und quer (740 × 340) mit einem nachgebauten Garten an Tag 74. Noch nicht auf einem echten Gerät geprüft.
 - **Raritätenhändler (30.12., Wunsch von Christoph):** kommt mit einem Karren vor die Doppeltür und verkauft drei Raritäten aus verschiedenen Bereichen, siehe „Raritätenhändler“. Geprüft mit nachgestellten Klicks auf 390 × 760, 360 × 640, 740 × 340, 568 × 320 und am PC (1280 × 800), auch mit einem nachgebauten Garten an Tag 74 ohne das neue Feld. Noch nicht auf einem echten Gerät geprüft.
 - **Beete drehen (30.12., Wunsch von Christoph):** Im Baumodus dreht der Knopf „Drehen“ ein leeres oder neues Beet um 90°, siehe „Baumodus“. Geprüft in Chromium mit nachgestellten Fingertipps hochkant (390 × 760 und 360 × 640), am PC (1000 × 600) mit Maus und Taste R, samt Pflanzen, Neuladen und Erntehelfer am gedrehten Beet. Noch nicht auf einem echten Gerät geprüft.
-- **Orangerie (30.12., Wunsch von Christoph):** Zweiter Glasraum hinter der alten Tür mit vier Tropenpflanzen, siehe „Orangerie“. Geprüft in Chromium mit nachgestellten Fingertipps hochkant (390 × 760) und quer (740 × 340), am PC (1000 × 640 und 1280 × 800) und mit einem Spielstand ohne das neue Feld. Noch nicht auf einem echten Gerät geprüft.
+- **Orangerie (30.12., Wunsch von Christoph):** Zweiter Glasraum hinter der alten Tür mit vier Tropenpflanzen, elektrischer Wärmepumpe und Platz für weitere PV-Anlagen, siehe „Orangerie“. Geprüft in Chromium mit nachgestellten Fingertipps hochkant (390 × 760) und quer (740 × 340), am PC (1000 × 640 und 1280 × 800) und mit einem Spielstand ohne das neue Feld. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -276,8 +276,9 @@ Regeln in `js/orangerie.js`, Grundriss und Beetplätze in `js/bau.js` (`ORANGERI
 - **Sieben Spieltage Bauzeit** (`BAUTAGE`). Jeden Morgen steht ein Stück mehr (`zeig(stufe,warm)`), der Text nennt den Fortschritt.
 - **Vier gemauerte Beete** kommen am Ende hinten an `g.orte` und `g.beete`. Ob ein Beet im Warmen liegt, sagt allein `z < 0` (`imWarmen`). Sie lassen sich nicht verschieben und zählen nicht zu den zwölf Beeten im Haus (`imHaus`).
 - **Trennung:** Tropenpflanzen wachsen nur in der Orangerie, alle anderen nur im Gewächshaus (`passt`). Der Shop zeigt „Tropen“ ab dem Auftrag, kaufen lassen sich die Samen erst mit fertiger Orangerie.
-- **Ofen:** 40 Münzen am Tag (`OFEN`), solange dort etwas wächst. Er brennt mit Holz, PV-Anlagen helfen nicht, sonst wäre der Betrieb umsonst. Schalter unter „Technik“ (`aus.ofen`). Bleibt er kalt, ruhen die Pflanzen, welken aber nicht.
-- **Ertrag:** Voll bepflanzt bleiben nach dem Heizen rund 2,2 bis 2,6 Münzen je Platz und Tag, ein einzelnes Beet macht Verlust.
+- **Wärmepumpe** (Vorgabe von Christoph, 30.12.2026: elektrisch, dazu weitere PV-Anlagen): braucht Strom für 40 Münzen am Tag (`WAERME`), solange dort etwas wächst (`heizt`). Sie steht im `stromplan` an erster Stelle, denn ohne sie ruht die ganze Orangerie (`warm`, `kalt`). Schalter unter „Technik“ (`aus.waerme`). Bleibt es kalt, ruhen die Pflanzen, welken aber nicht, und Lampen dort bleiben aus.
+- **Weitere PV-Anlagen:** Ab dem Auftrag passen zwölf statt vier (`SOLARMEHR`, `SOLAR`, `platzFuer`) in drei Reihen rechts neben das Haus. Zwölf liefern 108 Münzen Strom. Fünf decken die Wärmepumpe und sind nach rund 80 Tagen bezahlt.
+- **Ertrag:** Voll bepflanzt bleiben nach dem Heizen rund 2,2 bis 2,6 Münzen je Platz und Tag, mit genug PV-Anlagen 3 bis 3,8. Ein einzelnes Beet macht ohne Sonnenstrom Verlust.
 - Gießen, Schlauch, Lampen, Dünger, Erntehelfer und Samenroboter wirken dort wie im Haus.
 - **Ansicht:** Steht die Figur in der Orangerie, rückt die Kamera nach hinten (`hinten`). Vom jeweils anderen Raum bleibt nur der Sockel stehen, wenn er im Weg ist. Das Laufraster reicht dafür 6,5 Platten hinter die Rückwand (`OT`).
 
@@ -296,14 +297,15 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | Pflanzenlicht, je Beet eines | 6 | Doppelter Wuchs. Ohne wachsende Pflanzen kein Verbrauch |
 | Erntehelfer | 6 | Erntet morgens alles Reife, gießt, was davon weiterträgt, und bringt es zur Kiste (`fahrtziele`, `helferErnte`). Leert abends den Erntekorb. Samenpflanzen und ausgenommene Beete bleiben stehen |
 | Samenroboter (`saatrobo`) | 6, nur mit Beet | Zieht in seinen Beeten immer weiter Samen einer Sorte (`roboArbeit`) |
-| PV-Anlage (`solar`), höchstens 4 | – | Liefert Strom für 9 Münzen |
+| Wärmepumpe der Orangerie | 40, nur mit Pflanzen dort | Heizt die Orangerie |
+| PV-Anlage (`solar`), höchstens 4, mit Orangerie 12 | – | Liefert Strom für 9 Münzen |
 
 - **Ablauf der Nacht:** Rest der Morgenfahrt erledigen, Strom prüfen, Erntekorb leeren, Schlauch gießt, Pflanzen wachsen, Erlös und Stromkosten werden verrechnet, Schlauch gießt für den neuen Tag, der Helfer fährt los.
 - **Morgenfahrt** (`fahrt`, `naechstes`, `fahre` in `spiel.js`): `g.technik.fahrt` heißt, dass er noch unterwegs ist. Jedes Beet wird erst geerntet, wenn er davorsteht. Nach dem Neuladen fährt er weiter, Schlafen erledigt den Rest sofort (`fahrtEnde`). Die Ernte zählt gleich zur Kiste, voll sieht sie erst nach dem Abladen aus. Die Kamera begleitet ihn, bis man ins Bild tippt. Solange ein Fenster offen ist, wartet er. Bezahlt wird wie früher am Morgen danach. Zum Kreuzen muss man ein Beet vorher ausnehmen, denn reife Pflanzen stehen nicht mehr einen Tag lang bereit.
 - **Samenroboter:** `g.technik.saat` merkt je Beet die Sorte. In alten Spielständen fehlt das Feld, deshalb nur über `roboSorte`, `roboBeete` und `stelleRobo` lesen und ändern. Er arbeitet abends und morgens: Alles Reife setzt Samen an, freie Plätze werden neu gesät, alles wird gegossen. Fremde Sorten im Beet reifen ebenso aus, damit keine verloren geht. Er sät nur eigene Samen aus dem Beutel und kauft nichts nach. Der Erntehelfer lässt seine Beete aus. Die Figur des Roboters sitzt täglich auf einem anderen seiner Beete, ein Schild markiert jedes.
 - **Durst** immer mit `ohneWasser` oder `durstZahl` abfragen, nicht mit `durstig`: Was der Schlauch über Nacht gießt, zählt nicht. Fehlt der Pumpe der Strom, zählt es wieder.
 - **`g.technik.schlauch`** ist eine Liste, in alten Spielständen eine Nummer. Deshalb nur über `schlaeuche(g)` lesen.
-- **Keine Schulden:** Reicht das Geld nicht, stehen die letzten Geräte still (Reihenfolge: Pumpe, Helfer, Samenroboter, Lampen, Anzuchtregal).
+- **Keine Schulden:** Reicht das Geld nicht, stehen die letzten Geräte still (Reihenfolge: Wärmepumpe, Pumpe, Helfer, Samenroboter, Lampen, Anzuchtregal).
 - **Vollausbau:** Pumpe, Helfer und vier Lampen brauchen 35, vier PV-Anlagen liefern 36 und sind nach rund 80 Tagen bezahlt. Der Samenroboter kommt mit 6 dazu.
 - Pflanzen, Kreuzen und Gestalten bleiben Handarbeit.
 - **Später möglich:** Lüftungsklappen, Akku, Klimaanlage, Jäteroboter.

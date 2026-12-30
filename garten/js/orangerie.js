@@ -1,11 +1,11 @@
-/* Orangerie, der zweite Flügel hinter der alten Tür, ohne Grafik: Auftrag, Bauzeit, Ofen und welche Pflanze wohin darf.
+/* Orangerie, der zweite Flügel hinter der alten Tür, ohne Grafik: Auftrag, Bauzeit, Wärmepumpe und welche Pflanze wohin darf.
    g.orangerie ist null oder {rest: Nächte bis zur Fertigstellung}. Bei 0 steht sie, und ihre Beete hängen hinten an g.beete und g.orte.
    Welches Beet im Warmen steht, sagt allein sein Ort (z < 0, siehe bau.js). */
 import {ARTEN} from './sorten.js';
 import {TROPENORTE,imWarmen as ortWarm} from './bau.js';
-export const PREIS=10000,BAUTAGE=7,OFEN=40;
+export const PREIS=10000,BAUTAGE=7,WAERME=40; /* WAERME: Strom der Wärmepumpe am Tag */
 /* Was nach jeder Nacht dazugekommen ist, Tag 1 bis 7 */
-export const BAUTEXT=['Der Platz hinter der alten Tür ist geräumt, und das Fundament liegt.','Der Boden ist gefliest, und der Sockel ist gemauert.','Die Pfeiler und Fensterbögen stehen.','Der Dachstuhl sitzt.','Das Glas ist eingesetzt.','Der Kachelofen ist gesetzt.','Die Orangerie ist fertig! Tippe auf die alte Tür, um hineinzugehen.'];
+export const BAUTEXT=['Der Platz hinter der alten Tür ist geräumt, und das Fundament liegt.','Der Boden ist gefliest, und der Sockel ist gemauert.','Die Pfeiler und Fensterbögen stehen.','Der Dachstuhl sitzt.','Das Glas ist eingesetzt.','Die Wärmepumpe ist angeschlossen.','Die Orangerie ist fertig! Tippe auf die alte Tür, um hineinzugehen.'];
 export const tropisch=k=>ARTEN[k.slice(0,2)].gruppe==='Tropen';
 export const imWarmen=(g,b)=>ortWarm(g.orte[b]);
 /* Tropenpflanzen wachsen nur in der Orangerie, alle anderen nur im Gewächshaus */
@@ -16,5 +16,5 @@ export function hindernis(g,tuer){return g.orangerie?'Die Orangerie ist schon be
 export function beauftragen(g,tuer){if(hindernis(g,tuer))return false;g.geld-=PREIS;g.orangerie={rest:BAUTAGE};return true}
 /* Eine Nacht auf der Baustelle. Ergebnis: Text zum Fortschritt oder '' */
 export function bauNacht(g){const o=g.orangerie;if(!o?.rest)return'';if(!--o.rest)for(const q of TROPENORTE){g.orte.push([...q]);g.beete.push(Array(g.beete[0].length).fill(null))}return BAUTEXT[BAUTAGE-1-o.rest]}
-/* Der Ofen brennt nur, solange dort etwas wächst und er nicht abgeschaltet ist */
-export const ofenAn=g=>fertig(g)&&!g.technik.aus.ofen&&g.beete.some((l,b)=>imWarmen(g,b)&&l.some(p=>p));
+/* Die Wärmepumpe läuft nur, solange dort etwas wächst und sie nicht abgeschaltet ist */
+export const heizt=g=>fertig(g)&&!g.technik.aus.waerme&&g.beete.some((l,b)=>imWarmen(g,b)&&l.some(p=>p));
