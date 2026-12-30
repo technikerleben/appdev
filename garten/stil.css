@@ -144,6 +144,8 @@ dialog .schalter[aria-checked=true] i{background:var(--on);color:var(--ont);bord
 #technik button[aria-pressed=true]{background:var(--on);color:var(--ont)}#technik button:disabled{opacity:.45;cursor:default}
 #technik ol{list-style:none;margin:0;padding:0;display:grid;gap:5px}#technik li{display:flex;align-items:center;gap:6px}#technik li b{flex:1;white-space:nowrap}#technik li button{padding:0 9px;font-size:15px}
 @media(max-height:430px){#technik{padding:2px 14px 8px}#technik .kopf button{min-height:42px}body:not(.nah,.bau) #links:has(#technikauf:not([hidden])){display:grid;grid-template-columns:auto auto}#links:has(#technikauf:not([hidden])) button{width:100%}}
+/* Handys quer: kleine Knöpfe mit dem Wort unter dem Bild. So bleiben Beete und Text frei */
+@media(max-height:430px){body:not(.nah,.bau) #links{display:grid;grid-template-columns:auto auto;gap:5px}body:not(.nah,.bau) #links:has(#technikauf:not([hidden])){grid-template-columns:auto auto auto}#links button{width:74px!important;min-height:46px;padding:2px;flex-direction:column;gap:0;font-size:12.5px;line-height:1.1}#links button svg{width:22px;height:22px}#links img{width:24px;height:24px}}
 
 /* Ein geliefertes Paket meldet sich, bis es ausgepackt ist */
 #paketda{pointer-events:auto;min-height:40px;padding:0 12px 0 9px;margin-right:auto;background:#ffc93c;color:#3a2817;border-color:#3a2817;font-weight:700;white-space:nowrap;animation:paketda 1.3s ease-in-out infinite alternate}
