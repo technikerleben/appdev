@@ -55,8 +55,8 @@ test('wer die Ernte abends von selbst zur Kiste bringt', async () => {
   g.besitz.wagen = true; assert.equal(R.traeger(g), 'wagen');
 });
 
-test('Ranunkelsamen gibt es immer zu kaufen, auch in alten Spielständen', async () => {
+for (const name of ['Ranunkel', 'Aubergine', 'Gurke']) test(`${name}: Samen gibt es immer zu kaufen`, async () => {
   const R = { ...(await import('../garten/js/regeln.js')), ...(await import('../garten/js/sorten.js')) }, g = R.neuerGarten();
-  const l = R.HANDEL.filter(k => R.lies(k).art.name === 'Ranunkel'); assert.equal(l.length, 2);
+  const l = R.HANDEL.filter(k => R.lies(k).art.name === name); assert.equal(l.length, 2);
   assert.ok(R.bestellen(g, { [l[0]]: 2 })); R.nacht(g); R.auspacken(g); assert.equal(g.samen[l[0]], 2); assert.ok(R.pflanzen(g, 4, 0, l[0]));
 });
