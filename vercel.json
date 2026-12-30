@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "claude/project-thread-t6qpjn": false } },
   "cleanUrls": true,
   "redirects": [
     { "source": "/", "destination": "/trmnl-recipe/", "permanent": false }

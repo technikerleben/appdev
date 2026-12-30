@@ -41,6 +41,21 @@ export function teile(k,x,y,z,wuchs,samen,gib){
      else if(A==='jb'){/* hängende Rispe */const R=.034*m*b,k=s.form?7:4;for(let e=0;e<k;e++)teil('kugel',X+Math.cos(e*2.4)*R*.7,y-.02-e*R*1.15,Z+Math.sin(e*2.4)*R*.7,ruhe,R*(1-e*.05),R*(1-e*.05),R*(1-e*.05),f)}
      else if(A==='hd')for(let e=0;e<3;e++){const R=.042*m*b;teil('kugel',X+Math.cos(e*2.1)*R,y-.02-e%2*R*.6,Z+Math.sin(e*2.1)*R,ruhe,R,R*(s.form?.7:1),R,f)}
      else{const R=.055*m*b;teil('kugel',X,y-.05-R,Z,ruhe,R,R*(s.form?1.5:1.05),R,f);blatt(X,y-.05-R*(s.form?2.3:1.9),Z,2.6,w,R*.7,0x8a6238,'zipfel')}}}},
+  /* Bäumchen mit runder Krone. Zitrusfrüchte hängen in der Krone, Kakao wächst direkt am Stamm. */
+  baum(){const kk=A==='kk',m=s.mass,Y=H*(kk?.78:.7),R=(kk?.2:.24)*(.45+.55*g),n=kk?20:34;teil('stiel',0,0,0,ruhe,kk?.04:.03,Y,kk?.04:.03,0x8a6238);
+   for(let i=0;i<n;i++){const t=(i+.5)/n,h=1-2*t,q=Math.sqrt(1-h*h),w=dreh0+i*GOLD;blatt(Math.cos(w)*q*R*.6,Y+h*R*.75,Math.sin(w)*q*R*.6,kk?1.5+t*.8:.5+t*1.5,w,(kk?.3:.17)*(.45+.55*g),kk?(i%5?[0x3f7a35,0x55923f][i%2]:0xa9683c):[0x3a7a34,0x4f9240,0x2f6a30][i%3],'blatt',kk?.62:.95)}
+   if(b<=0)return;
+   if(kk){const f=s.form?[1,1.25,1]:[.78,1.75,.78],r1=.072*m*b;for(let i=0;i<5;i++){const w=dreh0+i*2.2,ab=.035+r1*f[0],h=H*(.2+.1*i);teil('kugel',Math.cos(w)*ab,h,Math.sin(w)*ab,dreh(0,w,0),r1*f[0],r1*f[1],r1*f[2],reifFarbe())}return}
+   const r1=(A==='zi'?.058:.068)*m*b,oval=A==='zi'?!s.form:s.form,anz=Math.round(9/Math.sqrt(m));
+   for(let i=0;i<anz;i++){const t=(i+.5)/anz,h=.55-1.35*t,q=Math.sqrt(Math.max(.1,1-h*h)),w=dreh0+i*2.4,x=Math.cos(w)*q*R*1.12,z=Math.sin(w)*q*R*1.12,y=Y+h*R*.95;teil('kugel',x,y,z,ruhe,r1*(oval?.88:1),r1*(oval?1.32:1),r1*(oval?.88:1),reifFarbe())}
+   for(let i=0;i<4;i++){const w=dreh0+i*1.6+.5;for(let j=0;j<5;j++)teil('zipfel',Math.cos(w)*R*.8,Y+R*.75,Math.sin(w)*R*.8,dreh(1.2,j*1.257,0),.05,.05,.05,0xfdf8ee)}},
+  /* Orchidee: breite Blätter am Boden, darüber zwei Bögen voller Blüten */
+  orchidee(){const m=s.mass;for(let i=0;i<6;i++)blatt(0,.02,0,1.05+(i%2)*.2,dreh0+i*1.05,.36*g,[0x4a8a3e,0x3b7836][i%2],'blatt',.55);
+   for(let j=0;j<2;j++){const w=dreh0+j*2.7,punkt=t=>[Math.cos(w)*(.03+.27*t*t),H*(1.12*t-.24*t*t*t),Math.sin(w)*(.03+.27*t*t)];let a=punkt(0);
+    for(let i=1;i<=5;i++){const e=punkt(i/5),v=V(e[0]-a[0],e[1]-a[1],e[2]-a[2]),l=v.length();teil('stiel',...a,new T.Quaternion().setFromUnitVectors(AUF,v.normalize()),.011,l,.011,0x6f8f3f);a=e}
+    if(b<=0)continue;for(let i=0;i<5;i++){const[px,h,pz]=punkt(.5+i*.125),R=.105*m*b*(1-i*.08),kopf=dreh(1.05,w+(i%2?.75:-.75),0),schmal=s.form?.55:1.15;
+     for(let q=0;q<5;q++)teil('zipfel',px,h,pz,kopf.clone().multiply(dreh(1.4,q*1.257,0)),R*2*schmal,R*(s.form?1.25:1),R,c.set(s.farbe).offsetHSL(0,0,q%2?-.02:.01).getHex());
+     const o=V(0,R*.16,R*.14).applyQuaternion(kopf);teil('kugel',px+o.x,h+o.y,pz+o.z,kopf,R*.24,R*.2,R*.3,k[2]==='3'?0xb8452e:0xc2356e)}}},
   knolle(){if(A==='mh'){/* Möhre: feines Laub, die Wurzel schaut aus der Erde */const R=.12*s.mass*(.35+.65*b)*g,lang=s.form;for(let i=0;i<9;i++){const w=dreh0+i*GOLD,n=.12+r()*.32,L=a.hoch*g*(.75+r()*.3),q=dreh(n,w,0),o=V(0,1,0).applyQuaternion(q);teil('halm',0,R*.6,0,q,L,L,L,pick());for(let j=1;j<5;j++)blatt(o.x*L*j*.2,R*.6+o.y*L*j*.2,o.z*L*j*.2,.7,w+(j%2?1.3:-1.3),.13*g)}
     return teil('kugel',0,lang?R*.2:R*.25,0,ruhe,R*(lang?.72:1.05),R*(lang?1.9:1),R*(lang?.72:1.05),s.farbe)}
    const R=.13*s.mass*(.35+.65*b)*g,oben=R*(s.form?1.35:1);for(let i=0;i<6;i++)blatt(0,oben,0,.12+r()*.4,dreh0+i*1.05,.34*g);{teil('kugel',0,s.form?R*.15:R*.3,0,ruhe,R*(s.form?.8:1),R*(s.form?1.7:1),R*(s.form?.8:1),s.farbe)}},

@@ -19,15 +19,17 @@ test('ohne Wasser wächst nichts, aber nichts stirbt', async () => {
   R.giessen(g, 4, 0); assert.equal(p.welk, false); R.nacht(g); assert.equal(p.tage, 1);
 });
 
-test('jede Art bringt genau die geplanten Ernten und 1,6 bis 2,4 Münzen je Tag', async () => {
+test('jede Art bringt genau die geplanten Ernten und 1,6 bis 2,4 Münzen je Tag, Tropen vor dem Heizen 3 bis 3,8', async () => {
   const R = await laden();
   for (const [k, a] of Object.entries(R.ARTEN)) {
-    const g = R.neuerGarten(), s = k + '000'; g.samen = { [s]: 1 }; R.pflanzen(g, 0, 0, s);
+    const g = R.neuerGarten(), s = k + '000', warm = a.gruppe === 'Tropen'; g.samen = { [s]: 1 }; g.geld = 9999;
+    if (warm) { g.orangerie = { rest: 0 }; g.orte[0] = [2.8, -1.95]; }
+    assert.ok(R.pflanzen(g, 0, 0, s));
     let tage = 0, ernten = 0;
     while (g.beete[0][0]) { R.giessen(g, 0, 0); R.nacht(g); tage++; ernten += R.ernten(g, 0, 0); assert.ok(tage < 60); }
     assert.equal(ernten, a.weitere + 1, a.name);
     const gewinn = (ernten * a.erloes - a.saat) / tage;
-    assert.ok(gewinn >= 1.55 && gewinn <= 2.45, `${a.name}: ${gewinn}`);
+    assert.ok(warm ? gewinn >= 3 && gewinn <= 3.8 : gewinn >= 1.55 && gewinn <= 2.45, `${a.name}: ${gewinn}`);
   }
 });
 
