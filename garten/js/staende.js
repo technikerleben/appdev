@@ -1,7 +1,7 @@
 /* Fünf Speicherstände, ohne Grafik. Das laufende Spiel sichert sich weiter selbst in seinem eigenen Fach (spiel.js).
    Ein Speicherstand ist eine Kopie davon: {zeit, st}. ablage ist localStorage oder im Test ein Ersatz. */
 export const ANZAHL=5;
-const fach=i=>'gewaechshaus_stand_'+(i+1);
+export const fach=i=>'gewaechshaus_stand_'+(i+1);
 /* Ergebnis: null, wenn das Fach leer oder unlesbar ist */
 export function lesen(ablage,i){try{const a=JSON.parse(ablage.getItem(fach(i)));return Array.isArray(a?.st?.efeu)&&a.st.garten?a:null}catch{return null}}
 /* false, wenn der Browser nichts ablegen kann. Der alte Stand bleibt dann erhalten. */
