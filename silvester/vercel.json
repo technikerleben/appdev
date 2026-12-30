@@ -5,6 +5,10 @@
   "installCommand": "",
   "outputDirectory": ".",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/silvester", "destination": "/", "permanent": false },
+    { "source": "/silvester/", "destination": "/", "permanent": false }
+  ],
   "rewrites": [
     {
       "source": "/silvester/:path*",

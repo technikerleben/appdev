@@ -2,6 +2,10 @@
 
 Ein Silvesterabenteuer für Familien. Funki möchte das Feuerwerk starten, aber die Wichtel haben das Steuerpult verstellt. Die Uhr rückt mit den fünf Reparaturen vor. Beim Suchen gibt es kein Zeitlimit.
 
+**Spielen:** https://silvester-wichtel.vercel.app
+
+Dahinter steht das Vercel-Projekt `silvester-wichtel` mit dem Stammordner `silvester/`. Live ist, was auf `main` liegt. `silvester/vercel.json` leitet dort die Pfade aus `<base href="/silvester/">` um, beides gehört zusammen. Die alte Adresse `appdev-pi.vercel.app/silvester` bleibt erreichbar. Spielstände gelten je Adresse und ziehen nicht mit um.
+
 Das Spiel ist eine statische Seite unter `/silvester/`. Zum lokalen Spielen im Wurzelverzeichnis des Repos `python3 -m http.server 8000` starten und [das Spiel](http://localhost:8000/silvester/) im Browser öffnen. Die Gestaltung basiert auf [Der leere Baum](https://github.com/technikerleben/der-leere-baum).
 
 ## Änderungen ausprobieren und zurücknehmen
