@@ -36,6 +36,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Intro (30.12., Wunsch von Christoph):** Video von 27,5 Sekunden. Beim allerersten Öffnen in einem frischen Browser erscheint ein Startbildschirm mit „Spielen“ und „Intro ansehen“, von selbst spielt es nie. Danach geht es immer direkt ins Spiel, das Intro steht im Menü. Geprüft in Chromium quer (740 × 340) und hochkant (390 × 760), auch mit altem Spielstand. Noch nicht auf einem echten Gerät geprüft.
 - **Gießen verbessert (30.12., Review auf Wunsch von Christoph):** Mehrere Beete lassen sich hintereinander antippen, der Erntehelfer gießt mit, der Knopf „Schlafen“ zeigt die Zahl durstiger Pflanzen, Beete am Schlauch gelten nicht mehr als durstig, „Gießen“ in der Beetansicht gießt sofort, der Tropfschlauch reicht für drei Beete. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760). Noch nicht auf einem echten Gerät geprüft. Idee, nicht entschieden: Pflanzen mit verschieden großem Durst.
 - **Testkind und auswirkungen (30.12., Wunsch von Christoph):** Ein neues Spiel bis Tag 11 und ein nachgebauter Garten ab Tag 74. Behoben: Die Lücke neben „Technik“ schluckte Tipps, der Warenkorb schob sich hochkant über die Ware, die Samenliste im Beet war bei vielen Sorten zu lang, ein zweiter Gang zur Kiste ging in der Reihe verloren. Dazu sieben Kleinigkeiten an Einkauf und Texten. Geprüft mit nachgestellten Fingertipps auf 390 × 760, 360 × 640 und 844 × 390. Noch nicht auf einem echten Gerät geprüft.
+- **Passendes in der Hand (30.12., Wunsch von Christoph):** Früher hielt die Figur die Grabegabel bei jeder Arbeit, auch beim Fensterputzen. Jetzt siehe „In der Hand“. Geprüft in Chromium am PC, noch nicht auf einem echten Gerät.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -147,6 +148,19 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 **Werkzeuge:** Gartenschere, Schaufel und Gießkanne von Anfang an. Der Knopf der Schere verschwindet, sobald kein grüner Efeu mehr da ist (`werkzeuge`). Die Grabegabel liegt unter Efeu, das Kittmesser unter Giersch. Jedes Werkzeug liegt unter Bewuchs, den man schon entfernen kann. **Gabel und Messer haben keinen Knopf** (entschieden am 29.12.2026): Einmal gefunden, wirken sie von selbst. Ist nichts in der Hand, zählt ein Tipp knapp daneben für das nächste Gierschfeld oder die nächste kaputte Scheibe (`gierschUnter`, `scheibeUnter`), solange kein anderes Ziel gemeint ist. Die gute Gartenschere kappt den nächsten grünen Efeustamm gleich mit.
 
 **Scheiben:** Sind Kittmesser und Fensterglas da, leuchten kaputte, frei liegende Scheiben golden. Ein Tipp setzt eine Scheibe aus dem Vorrat ein (`garten.material.glas`). `st.ganz` merkt sich die Nummern in `scheiben`, deshalb deren Reihenfolge nie ändern. Kaputte Scheiben sind trüber. Ist alles frei und heil (`garten.heil`), bringt jede verkaufte Ernte 1 Münze mehr. Die Zahl ist eine erste Setzung.
+
+**In der Hand:** Auf dem Weg zu einer Arbeit und währenddessen hält die Figur nur das dafür passende Ding, sonst nichts. Danach ist das gewählte Werkzeug wieder da. Neue Arbeit: den Gegenstand als `mit` an `geh` oder `anstellen` übergeben, ohne Angabe bleibt die Hand leer (`zeigTeil`).
+
+| Arbeit | In der Hand |
+|---|---|
+| Glas putzen | Lappen, links ein Eimer |
+| Streben streichen | Pinsel, links die Lackdose |
+| Scheibe ersetzen | Kittmesser |
+| Türscharniere einsetzen | Schraubendreher |
+| Grünen Efeu kappen | Gartenschere |
+| Giersch und Ackerwinde ausgraben | Grabegabel, falls gefunden |
+| Gießen, ernten, Ernte zur Holzkiste bringen | Gießkanne, Erntekorb |
+| Efeu abziehen, aufheben, Paket auspacken, Tür öffnen, ansehen | leer |
 
 **Renovieren** (`js/haus.js`, Spielstand `st.haus`)
 
