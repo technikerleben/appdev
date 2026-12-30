@@ -100,6 +100,17 @@ dialog .schalter[aria-checked=true] i{background:var(--on);color:var(--ont);bord
 @media(max-width:600px){#menue .spalten{grid-template-columns:minmax(0,1fr)}}
 @media(max-height:430px){#menue{padding:2px 14px 8px}#menue h3{margin:2px 0 3px;font-size:15px}#menue .kopf button{min-height:40px}#menue ol{gap:3px}#menue section>button{margin-bottom:4px}#menue p{font-size:14px}#menue section p{position:absolute;top:13px;left:104px;right:70px;margin:0}}
 
+/* Spielregeln: Kapitel zum Aufklappen, nur eines ist offen */
+#menue:has(.regeln){padding-top:0}#menue:has(.regeln) .kopf{position:sticky;top:0;z-index:1;padding:6px 0 4px;background:var(--panel)}
+#menue details{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;margin-bottom:6px;padding:0 14px;scroll-margin:60px 0 8px}#menue details[open]{padding-bottom:12px}
+#menue summary{min-height:44px;margin:0 -14px;padding:0 14px;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;line-height:1.15;border-radius:inherit}
+#menue summary::-webkit-details-marker{display:none}#menue summary::after{content:'';flex:none;margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}#menue [open]>summary::after{transform:translateY(2px) rotate(225deg)}
+#menue .regeln p{font-size:16px;margin:4px 0 8px}#menue .regeln :is(ul,ol){display:block;list-style:revert;margin:4px 0 8px;padding-left:22px;font-size:16px}#menue .regeln li{display:list-item;margin-bottom:5px}
+#menue .tabelle{overflow-x:auto}#menue table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.2}#menue :is(th,td){padding:5px 8px 5px 0;text-align:left;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent);vertical-align:bottom}
+@media(max-width:600px){#menue table{font-size:14px}#menue :is(th,td){padding-right:6px}}
+/* Quer am Handy fällt eine Überschrift weg, damit alle Knöpfe zu sehen sind */
+@media(max-height:430px){#menue #hspiel{display:none}#menue details{scroll-margin-top:52px}}
+
 /* Züchten in der Beetansicht: Kreuzen und Samen ziehen kommen dazu, sobald etwas reif ist */
 #nah #nahtools:has(.zucht){grid-template-columns:repeat(6,1fr);gap:5px}#nah #nahtools:has(.zucht) button{grid-column:span 3;flex-direction:row;gap:4px;padding:0 3px;font-size:14px;line-height:1.05}
 #nah #nahtools:has(.zucht):has(#duengen) button{grid-column:span 2;flex-direction:column;gap:0}#nah #nahtools svg{flex:none}#nah #nahtools:has(#duengen) .zucht{order:1}#nah #nahtools:has(#duengen) button.zucht{grid-column:span 3;flex-direction:row;gap:4px}
@@ -137,3 +148,5 @@ dialog .schalter[aria-checked=true] i{background:var(--on);color:var(--ont);bord
 @keyframes paketda{from{box-shadow:0 0 0 0 rgb(255 201 60/.9)}to{box-shadow:0 0 0 9px rgb(255 201 60/0)}}
 /* Hochkant steht der Hinweis in der zweiten Zeile neben den Werkzeugen */
 @media(max-width:560px){#paketda{order:2;font-size:15px;min-height:42px}}
+/* Kleine Handys quer: Stand, Paket-Hinweis und Werkzeuge passen sonst nicht in eine Zeile */
+@media(min-width:561px) and (max-width:680px){#oben{gap:5px;inset:8px 8px auto}#stand{font-size:13.5px;padding:8px 9px}#paketda{font-size:14px;padding:0 8px 0 6px;gap:5px}#tools{gap:4px}#tools button{min-width:42px;width:42px}}
