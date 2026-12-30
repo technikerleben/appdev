@@ -1,14 +1,31 @@
 /* Regeln für den Baumodus, ohne Grafik: Wo darf ein Beet stehen, und bleibt der Weg dorthin frei?
    Ein Ort ist die Mitte des Beets [x,z], bei gedrehten Beeten [x,z,1]. g.orte läuft parallel zu g.beete. */
 /* OT: So weit reicht das Laufraster hinter die Rückwand, dort steht die Orangerie */
-export const HAUS={LX:14,LZ:8,PX:5,PB:5,PZ:11,OT:6.5},R=.25,NX=HAUS.LX/R,NZ=(HAUS.PZ+HAUS.OT)/R;
-const {LX,LZ,PX,PB,PZ,OT}=HAUS;
+/* ZV: So weit reicht es vor der Doppeltür, dort liegt der Vorgarten */
+export const HAUS={LX:14,LZ:8,PX:5,PB:5,PZ:11,OT:6.5,ZV:18.5},R=.25,NX=HAUS.LX/R,NZ=(HAUS.ZV+HAUS.OT)/R;
+const {LX,LZ,PX,PB,PZ,OT,ZV}=HAUS,PM=PX+PB/2;
 /* Orangerie hinter der alten Tür: Grundriss und ihre vier festen Beete. Alles mit z < 0 liegt im Warmen. */
 export const ORANGERIE={X1:1,X2:9.8,Z1:-6.2,M:5.4},TROPENORTE=[[2.8,-1.95],[8,-1.95],[2.8,-4.35],[8,-4.35]];
 export const imWarmen=([,z])=>z<0,imHaus=orte=>orte.filter(o=>!imWarmen(o));
 /* Ofen und Palmen [x1,x2,z1,z2], mit Abstand für die Füße */
 const WARMDINGE=[[4.55,6.25,-6.2,-4.6],[1,2.1,-6.2,-5.2],[8.7,9.8,-6.2,-5.2]];
 const warmFrei=(x,z)=>{const{X1,X2,Z1}=ORANGERIE;return x>5&&x<5.85&&z>-.5&&z<.5||x>X1+.4&&x<X2-.4&&z>Z1+.4&&z<-.4&&!WARMDINGE.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)};
+/* Vorgarten: Platz der Dinge als [x, z, Drehung] und der Boden, den sie versperren [x1,x2,z1,z2], schon mit Abstand für die Füße.
+   Die Mitte vor der Tür bleibt frei. Neue Dinge nur dort, wo man alle anderen noch erreicht, das prüft ein Test. */
+export const VORGARTEN={
+ bank:{ort:[4.5,12.7,.95],zu:[[3.8,5.1,12,13.4]]},vogelbad:{ort:[11,12.9,-.6],zu:[[10.35,11.65,12.25,13.55]]},sortierer:{ort:[11.7,10.3,.5],zu:[[10.9,12.5,9.6,11]]},
+ laterne:{zu:[[5.85,6.45,11.45,12.05],[8.55,9.15,11.45,12.05],[5.85,6.45,13.4,14],[8.55,9.15,13.4,14]]},
+ teich:{ort:[2.6,14.9,.12],zu:[[.75,4.45,13.85,16],[1.4,3.8,13.5,16.35]]},futterhaus:{ort:[1.5,12.2,.5],zu:[[1,2,11.7,12.7]]},nistkasten:{ort:[3.2,10,.6],zu:[[2.85,3.55,9.65,10.35]]},
+ grill:{ort:[10,15.8,.55],zu:[[8.85,11.15,14.8,16.8]]},pizzaofen:{ort:[12.9,15.7,.45],zu:[[11.75,14,14.6,16.95]]},fahne:{ort:[5.7,16,0],zu:[[5.35,6.05,15.65,16.35]]},
+ bienen:{orte:[[13.15,11.75,.35],[13.2,10.75,.45],[13.1,9.75,.3]],zu:[[12.7,14,9.2,12.25]]}};
+/* Buchskugeln und die offenen Türflügel stehen immer da */
+const VORNE=[[4.8,6,11.5,12.7],[9,10.2,11.5,12.7],[5.9,6.95,10.8,11.95],[8.05,9.1,10.8,11.95]];
+/* Was im Vorgarten im Weg steht. da(k): Gibt es dieses Ding schon? */
+export const vorgarten=da=>[...VORNE,...Object.entries(VORGARTEN).flatMap(([k,v])=>da(k)?v.zu:[])];
+export const draussen=(x,z)=>z>PZ+.2||z>LZ+.6&&(x<PX||x>PX+PB);
+/* Höhe des Bodens: drinnen liegen Platten, vor der Tür geht es über eine Stufe hinunter */
+export const boden=(x,z)=>!draussen(x,z)?.04:Math.abs(x-PM)<.9&&z<PZ+.6?-.11:-.27;
+const vorFrei=(x,z)=>x>=.45&&x<=LX-.35&&(z>=PZ+.35&&z<=ZV-.35||z>=9.2&&z<PZ+.35&&(x<PX-.4||x>PX+PB+.4)||Math.abs(x-PM)<.5&&z>PZ-.5&&z<PZ+.5);
 /* Anfangsplätze. 0 bis 3 tragen Ackerwinde, deshalb die Reihenfolge nie ändern. */
 export const ORTE=[[3.1,2.55],[3.1,4.35],[10.9,2.55],[10.9,6.15],[3.1,6.15],[10.9,4.35]];
 export const BEETPREIS=50,HOECHSTENS=12;
@@ -30,8 +47,9 @@ const LAUFDINGE=[[12.75,14,1.7,5.65],[12.4,14,6.3,7.7],[5,6,8.3,9.8],[9,10,8.4,9
 export const feld=(x,z)=>Math.min(NZ-1,Math.max(0,(z+OT)/R|0))*NX+Math.min(NX-1,Math.max(0,x/R|0));
 export const ort=i=>[(i%NX+.5)*R,((i/NX|0)+.5)*R-OT];
 /* Laufraster: 1 = versperrt. Was man vom Eingang aus nicht erreicht, zählt auch als versperrt. */
-const begehbar=(orte,i)=>{const[x,z]=ort(i),a=.45;return(drin(x,z)&&x>=a&&z>=a&&x<=LX-.35&&!(z>LZ-.35&&(x<PX+.4||x>PX+PB-.4))&&z<=PZ-.35||z<.5&&warmFrei(x,z)&&orte.some(imWarmen))&&!orte.some(o=>auf(o,x,z,1.55,.8))&&!LAUFDINGE.some(([a1,b1,c1,d1])=>x>a1&&x<b1&&z>c1&&z<d1)};
-export function gitter(orte){const d=new Uint8Array(NX*NZ).fill(1),frei=i=>begehbar(orte,i);
+const begehbar=(orte,i,vor)=>{const[x,z]=ort(i),a=.45;if(vor&&z>PZ-.5&&vorFrei(x,z)||vor&&draussen(x,z))return vorFrei(x,z)&&!vor.some(([a1,b1,c1,d1])=>x>a1&&x<b1&&z>c1&&z<d1);return(drin(x,z)&&x>=a&&z>=a&&x<=LX-.35&&!(z>LZ-.35&&(x<PX+.4||x>PX+PB-.4))&&z<=PZ-.35||z<.5&&warmFrei(x,z)&&orte.some(imWarmen))&&!orte.some(o=>auf(o,x,z,1.55,.8))&&!LAUFDINGE.some(([a1,b1,c1,d1])=>x>a1&&x<b1&&z>c1&&z<d1)};
+/* vor: Hindernisse im Vorgarten, siehe vorgarten(). Ohne Angabe endet der Weg an der Doppeltür, so rechnet der Baumodus. */
+export function gitter(orte,vor){const d=new Uint8Array(NX*NZ).fill(1),frei=i=>begehbar(orte,i,vor);
  const s=feld(7.5,10.4),l=[s];if(!frei(s))return d;d[s]=0;
  while(l.length){const c=l.pop(),x=c%NX,y=c/NX|0;for(const[X,Y]of[[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){const n=Y*NX+X;if(X>=0&&Y>=0&&X<NX&&Y<NZ&&d[n]&&frei(n)){d[n]=0;l.push(n)}}}return d}
 /* Abgeschnittene Fläche in Feldern: frei, aber vom Eingang aus nicht zu erreichen */
