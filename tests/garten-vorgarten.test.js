@@ -9,8 +9,8 @@ test('durch die Doppeltür geht es in den Vorgarten, auch wenn dort alles steht'
   assert.equal(R.gitter(g.orte)[R.feld(7.5, 13)], 1, 'für den Baumodus endet der Weg an der Tür');
   for (const da of [() => false, () => true]) {
     const vor = R.vorgarten(da), d = R.gitter(g.orte, vor);
-    for (const [x, z] of [[7.5, 11.4], [7.5, 13], [.9, 9.6], [12.4, 12.7], [13.4, 17.4], [.6, 16.6], [8.5, 9.6], [7.4, 14], [7.6, 17]]) assert.equal(d[R.feld(x, z)], 0, `${x}, ${z}`);
-    for (const [k, v] of Object.entries(R.VORGARTEN)) for (const [x, z] of v.orte ?? (v.ort ? [v.ort] : [])) assert.equal(d[R.feld(x, z)], +da(k), k);
+    for (const [x, z] of [[7.5, 11.4], [7.5, 13], [.9, 9.6], [11.5, 13.3], [13.1, 12.5], [11.9, 10.6], [2.6, 11], [3.3, 14.6], [8.5, 9.6], [7.3, 13.9], [7.6, 17]]) assert.equal(d[R.feld(x, z)], 0, `${x}, ${z}`);
+    for (const [k, v] of Object.entries(R.VORGARTEN)) for (const [x, z] of v.orte ?? (v.ort ? [v.ort] : [])) assert.equal(d[R.feld(x, z)], +(da(k) || R.KAESTEN.some(([a, b, c, e]) => x > a && x < b && z > c && z < e)), k);
     /* Neben jedem Ding kann die Figur stehen */
     for (const [k, v] of Object.entries(R.VORGARTEN)) for (const [a, b, c, e] of v.zu) assert.ok(d.some((q, i) => { const [x, z] = R.ort(i); return !q && x > a - .5 && x < b + .5 && z > c - .5 && z < e + .5; }), k);
     /* Durch die Hauswand kommt niemand, nur durch die Tür */

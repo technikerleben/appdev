@@ -10,18 +10,23 @@ export const imWarmen=([,z])=>z<0,imHaus=orte=>orte.filter(o=>!imWarmen(o));
 /* Wärmepumpe und Palmen [x1,x2,z1,z2], mit Abstand für die Füße */
 const WARMDINGE=[[4.55,6.25,-6.2,-4.6],[1,2.1,-6.2,-5.2],[8.7,9.8,-6.2,-5.2]];
 const warmFrei=(x,z)=>{const{X1,X2,Z1}=ORANGERIE;return x>5&&x<5.85&&z>-.5&&z<.5||x>X1+.4&&x<X2-.4&&z>Z1+.4&&z<-.4&&!WARMDINGE.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)};
-/* Vorgarten: Platz der Dinge als [x, z, Drehung] und der Boden, den sie versperren [x1,x2,z1,z2], schon mit Abstand für die Füße.
-   Die Mitte vor der Tür bleibt frei. Neue Dinge nur dort, wo man alle anderen noch erreicht, das prüft ein Test. */
+/* Vorgarten: eine Terrasse vor der Doppeltür. Links wird gekocht und gegessen, rechts liegt die ruhige Ecke mit Bank und Teich, dahinter stehen die Bienen.
+   Platz der Dinge als [x, z, Drehung] und der Boden, den sie versperren [x1,x2,z1,z2], schon mit Abstand für die Füße. Die Mitte bleibt frei. Ein Test prüft, dass man alles erreicht.
+   Die Kamera schaut meist von vorn rechts, deshalb zeigen die Dinge nach vorn oder nach rechts. */
+export const TERRASSE=[.7,13.8,11.25,17.95];
+/* Gemauerte Blumenkästen [x1,x2,z1,z2]: hinter der Bank und vorn links und rechts vom Zugang */
+export const KAESTEN=[[10.55,12.5,11.2,11.65],[1,5.75,17.3,17.75],[9.25,13.5,17.3,17.75]];
 export const VORGARTEN={
- bank:{ort:[4.5,12.7,.95],zu:[[3.8,5.1,12,13.4]]},vogelbad:{ort:[11,12.9,-.6],zu:[[10.35,11.65,12.25,13.55]]},sortierer:{ort:[11.7,10.3,.5],zu:[[10.9,12.5,9.6,11]]},
- laterne:{zu:[[5.85,6.45,11.45,12.05],[8.55,9.15,11.45,12.05],[5.85,6.45,13.4,14],[8.55,9.15,13.4,14]]},
- teich:{ort:[2.6,14.9,.12],zu:[[.75,4.45,13.85,16],[1.4,3.8,13.5,16.35]]},futterhaus:{ort:[1.5,12.2,.5],zu:[[1,2,11.7,12.7]]},nistkasten:{ort:[3.2,10,.6],zu:[[2.85,3.55,9.65,10.35]]},
- grill:{ort:[10,15.8,.55],zu:[[8.85,11.15,14.8,16.8]]},pizzaofen:{ort:[12.9,15.7,.45],zu:[[11.75,14,14.6,16.95]]},fahne:{ort:[5.7,16,0],zu:[[5.35,6.05,15.65,16.35]]},
- bienen:{orte:[[13.15,11.75,.35],[13.2,10.75,.45],[13.1,9.75,.3]],zu:[[12.7,14,9.2,12.25]]}};
-/* Der Raritätenhändler steht nur an manchen Tagen da, geradeaus vor der Tür. Links und rechts kommt man an ihm vorbei */
-VORGARTEN.haendler={ort:[7.6,15.2,.45],zu:[[6.55,8.7,14.35,16.05]]};
-/* Buchskugeln und die offenen Türflügel stehen immer da */
-const VORNE=[[4.8,6,11.5,12.7],[9,10.2,11.5,12.7],[5.9,6.95,10.8,11.95],[8.05,9.1,10.8,11.95]];
+ grill:{ort:[1.75,13.25,1.571],zu:[[.9,2.65,12.1,14.3]]},pizzaofen:{ort:[1.85,15.75,1.571],zu:[[.75,3,14.55,16.95]]},theke:{ort:[1.65,14.45,1.571],zu:[[.9,2.45,14,14.95]]},
+ tisch:{ort:[4.6,14.75,.4],zu:[[3.55,5.65,14.15,15.35],[4,5.2,13.7,15.8]]},
+ bank:{ort:[11.5,12.3,0],zu:[[10.45,12.55,11.75,12.9]]},teich:{ort:[11.85,15.25,.06],zu:[[10,13.7,14.3,16.2],[10.6,13.1,13.95,16.55]]},vogelbad:{ort:[9.3,14.95,-.5],zu:[[8.7,9.9,14.35,15.55]]},
+ futterhaus:{ort:[10.85,11.42,.3],zu:[[10.4,11.3,11,11.85]]},nistkasten:{ort:[12.25,11.42,.35],zu:[[11.9,12.75,11,11.85]]},fahne:{ort:[1.25,11.65,0],zu:[[.85,1.65,11.25,12.1]]},
+ laterne:{zu:[[5.85,6.45,11.45,12.05],[8.55,9.15,11.45,12.05],[5.75,6.35,17,17.6],[8.65,9.25,17,17.6]]},sortierer:{ort:[2.6,9.95,.25],zu:[[1.75,3.45,9.25,10.6]]},
+ bienen:{orte:[[10.95,9.6,.15],[11.95,9.6,.1],[12.95,9.6,.05]],zu:[[10.4,13.5,9.1,10.2]]}};
+/* Der Raritätenhändler steht nur an manchen Tagen da, geradeaus vor der Tür. Links kommt man an ihm vorbei */
+VORGARTEN.haendler={ort:[7.35,15.2,.45],zu:[[6.3,8.45,14.35,16.05]]};
+/* Buchskugeln, die offenen Türflügel und die Blumenkästen stehen immer da */
+const VORNE=[[4.8,6,11.5,12.7],[9,10.2,11.5,12.7],[5.9,6.95,10.8,11.95],[8.05,9.1,10.8,11.95],...KAESTEN.map(([a,b,c,d])=>[a-.22,b+.22,c-.22,d+.22])];
 /* Was im Vorgarten im Weg steht. da(k): Gibt es dieses Ding schon? */
 export const vorgarten=da=>[...VORNE,...Object.entries(VORGARTEN).flatMap(([k,v])=>da(k)?v.zu:[])];
 export const draussen=(x,z)=>z>PZ+.2||z>LZ+.6&&(x<PX||x>PX+PB);

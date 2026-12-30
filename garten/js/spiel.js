@@ -158,7 +158,7 @@ const pumpeNetz=ding('pumpe',13.6,.04,6.42,.5,-1.57),helferNetz=ding('helfer',9.
 /* Was fest steht und keinen Weg versperrt: neue Technik und Gemütliches. Die Plätze im Vorgarten stehen in bau.js */
 const draus=(k,m)=>{const[x,z,d]=Bau.VORGARTEN[k].ort;return ding(k,x,-.3,z,m,d)};
 const festNetz={mischer:ding('mischer',13.55,.04,7.62,.42,2.4),anzucht:ding('anzucht',13.4,1,4.72,.56,-1.57),sortierer:draus('sortierer',.85),bank:draus('bank',1.05),vogelbad:draus('vogelbad',.95),laterne:new T.Group(),kette:new T.Group()};
-const LATERNEN=[[PM-1.35,PZ+.75],[PM+1.35,PZ+.75],[PM-1.35,PZ+2.7],[PM+1.35,PZ+2.7]],BIRNEN=[];
+const LATERNEN=[[PM-1.35,PZ+.75],[PM+1.35,PZ+.75],[PM-1.45,PZ+6.3],[PM+1.45,PZ+6.3]],BIRNEN=[];
 {const s=new Satz();DING.laterne[1](s);const q=s.bau(new T.Group());for(const[x,z]of LATERNEN){const g=q.clone();g.scale.setScalar(.52);g.position.set(x,-.27,z);festNetz.laterne.add(g)}
  const k=new Satz(),y=x=>3.05-.38*Math.sin(x/LX*4*Math.PI)**2;for(let x=0;x<LX;x+=.5){k.stab([x,y(x),LZ/2],[x+.5,y(x+.5),LZ/2],.014,0x3a2817);if(x)BIRNEN.push([x,y(x)-.14,LZ/2])}for(const[x,h,z]of BIRNEN)k.add(rohr(.035,.045,.07,8),0x3a2817,x,h+.1,z);k.bau(festNetz.kette);
  BIRNEN.forEach(([x,h,z],i)=>{const m=new T.Mesh(kugel(.085,10),new T.MeshBasicNodeMaterial({color:[0xffd25a,0xff9f5a,0xffe9a0][i%3]}));m.position.set(x,h,z);festNetz.kette.add(m)});for(const k of['laterne','kette']){festNetz[k].visible=false;scene.add(festNetz[k])}}
@@ -176,7 +176,7 @@ const roboNetz=ding('saatrobo',0,0,0,.42);
 function stelleRoboter(){const g=st.garten,l=Garten.roboBeete(g);roboNetz.visible=!!g.besitz.saatrobo;if(l.length){const o=BEETE[l[st.tag%l.length]],[x,z]=Bau.lokal(o,1.24,.5);roboNetz.position.set(x,.44,z);roboNetz.rotation.y=.35+(o[2]?Math.PI/2:0)}else{roboNetz.position.set(9.5,.04,8.2);roboNetz.rotation.y=-.5}}
 const schildForm=(()=>{const s=new Satz();s.stab([-1.22,.2,.6],[-1.22,.86,.6],.03,0x7d4c28).add(kiste(.44,.32,.05),0x5fae9c,-1.22,.92,.62).add(rohr(.085,.05,.05,10),0x5a3823,-1.22,.9,.66,Math.PI/2);return s.bau(new T.Group())})();
 const beetTechnik=[];
-const hatDing=k=>k==='bienen'?Garten.stoecke(st.garten)>0:k==='haendler'?st.garten.haendler.ware.length>0:!!st.garten.besitz[k];
+const hatDing=k=>k==='tisch'?!!(st.garten.besitz.grill||st.garten.besitz.pizzaofen):k==='theke'?!!(st.garten.besitz.grill&&st.garten.besitz.pizzaofen):k==='bienen'?Garten.stoecke(st.garten)>0:k==='haendler'?st.garten.haendler.ware.length>0:!!st.garten.besitz[k];
 function zeigTechnik(){const g=st.garten,t=g.technik;zeigOrangerie();vorhof.zeig(hatDing,Garten.stoecke(g));zulaufNetz.visible=!!g.besitz.tonne;for(const k in festNetz)festNetz[k].visible=!!g.besitz[k];stelleKatze();pumpeNetz.visible=!!g.besitz.pumpe;helferNetz.visible=!!g.besitz.helfer;solarNetz.forEach((n,i)=>n.visible=i<t.solar);solarBaum.position.x=t.solar>4?5.5:0;stelleRoboter();
  beetNetz.forEach((n,b)=>{let q=beetTechnik[b];if(!q){q=beetTechnik[b]={s:schlauchForm.clone(),l:lampenForm.clone(),h:new T.Mesh(kiste(2.6,1.7,1.1),scheinMat)};q.h.position.y=1.3;q.r=schildForm.clone();n.add(q.s,q.l,q.h,q.r)}q.r.visible=!!Garten.roboSorte(g,b);
   q.s.visible=beetFrei(b)&&Garten.amSchlauch(g,b);q.l.visible=t.licht.includes(b);q.h.visible=nah===null&&t.licht.includes(b)&&Garten.waechst(g,b)})}
@@ -481,7 +481,7 @@ const paketGeh=()=>geh(6.7,9.6,paketTipp,V(5.95,0,10.3));
 $('paketda').onclick=()=>{if(schlafend)return;shop.beutelZu();if(nah!==null)beetZu();paketGeh()};
 function paketTipp(){if(!Garten.anzahl(st.garten.paket))return;const l=Garten.auspacken(st.garten);dicht=laufraster();klang('paket');licht();sag('Ausgepackt: '+l.slice(0,4).map(([k,n])=>Garten.WAREN[k]&&!Garten.WAREN[k].menge&&n===1?warenname(k):`${n}× ${warenname(k)}`).join('; ')+(l.length>4?` und ${l.length-4===1?'eine weitere Sache':l.length-4+' weitere Sachen'}`:'')+'.'+(l.some(([k])=>k==='lampe')&&st.garten.technik.lampen>st.garten.technik.licht.length?' Die Lampe hängst du unter „Technik“ auf.':'')+(l.some(([k])=>k==='schlauch')&&!st.garten.besitz.pumpe?` In welchen ${Garten.SCHLAUCHBEETE} Beeten der Schlauch liegt, bestimmst du unter „Technik“.`:'')+(l.some(([k])=>k==='saatrobo')?' Unter „Samenroboter“ gibst du ihm ein Beet und eine Sorte.':'')+(l.some(([k])=>k in Bau.VORGARTEN)?' Geh durch die Doppeltür, draußen steht etwas Neues.':'')+(l.some(q=>q[0]==='scharnier')?' Tippe auf die alte Tür in der Rückwand, um die Scharniere anzubringen.':'')+(l.some(q=>q[0]==='lack')?' Tippe auf eine golden schimmernde Wand, um sie zu streichen.':''))}
 /* Der Raritätenhändler bleibt bis zum Abend */
-const haendlerDa=()=>hatDing('haendler'),haendlerGeh=()=>geh(7.4,14,()=>{if(!haendlerDa()||schlafend)return;klang('raschel');gedrueckt.clear();stand.auf();sag(hatWare(st.garten)?'Der Raritätenhändler zeigt dir, was er heute dabeihat.':'Der Raritätenhändler hat alles verkauft und strahlt.')},V(Bau.VORGARTEN.haendler.ort[0],0,Bau.VORGARTEN.haendler.ort[1]));
+const haendlerDa=()=>hatDing('haendler'),haendlerGeh=()=>geh(7.3,13.9,()=>{if(!haendlerDa()||schlafend)return;klang('raschel');gedrueckt.clear();stand.auf();sag(hatWare(st.garten)?'Der Raritätenhändler zeigt dir, was er heute dabeihat.':'Der Raritätenhändler hat alles verkauft und strahlt.')},V(Bau.VORGARTEN.haendler.ort[0],0,Bau.VORGARTEN.haendler.ort[1]));
 $('haendlerda').onclick=()=>{if(schlafend)return;shop.beutelZu();if(nah!==null)beetZu();haendlerGeh()};
 /* Dünger wirkt sofort auf das ganze gezeigte Beet */
 function duengen(b){const g=st.garten;if(g.geduengt.includes(b))return sag('Dieses Beet ist schon gedüngt.');if(!Garten.duengen(g,b))return sag('Hier wächst gerade nichts, was Dünger braucht.');klang('erde');maleBeete();anzeige();sichern();
@@ -666,16 +666,17 @@ ziel(1.1,1.2,1.1,13.1,.6,7,()=>1,()=>geh(12.2,7.3,()=>sag(st.garten.besitz.tonne
 katzeZiel=ziel(.75,.95,.75,0,0,0,()=>katzeNetz.visible,()=>{katzeFroh=1;klang('raschel');const l=['Die Katze schnurrt und schließt die Augen.','Die Katze reckt sich und gähnt.','Die Katze stupst deine Hand an.','Die Katze sieht dich an, als gehöre ihr das Gewächshaus.'];sag(l[Math.random()*l.length|0])});stelleKatze();
 /* Vorgarten: Die Figur geht hin, dann passiert etwas. vor: Platz, an dem sie steht */
 {const hin=(k,w,h,d,vor,tu,[x,z]=Bau.VORGARTEN[k].ort)=>ziel(w,h,d,x,h/2-.3,z,()=>hatDing(k),()=>geh(...vor,tu,V(x,0,z))),feuer=(k,an,aus)=>()=>{const brennt=vorhof.feuer(k);klang(brennt?'raschel':'giess');sag(brennt?an:aus)};
- hin('bank',1.5,1.1,1.4,[5.4,13.4],()=>sag('Die Gartenbank. Von hier sieht man das ganze Gewächshaus.'));
- hin('vogelbad',1.2,1.2,1.2,[10.1,13.2],()=>sag('Das Rotkehlchen badet und lässt sich nicht stören.'));
- hin('sortierer',1.5,1.2,1,[11.6,11.4],()=>sag('Die Sortiermaschine. Ordentlich sortiert bringt jedes Stück 1 Münze mehr.'));
- hin('teich',3.4,.4,2.4,[4.6,14.3],()=>{vorhof.froh('teich');klang('giess');sag('Die Goldfische kommen angeschwommen. Sie hoffen auf Futter.')});
- hin('futterhaus',1,1.8,.9,[2.3,12.5],()=>{vorhof.froh('futterhaus');klang('erde');sag('Du streust Körner nach. Die Meise hat schon darauf gewartet.')});
- hin('nistkasten',.8,2.1,.8,[3.9,10.6],()=>{vorhof.froh('nistkasten');klang('raschel');sag(st.nacht?'Im Nistkasten ist es still. Die Meise schläft.':'Eine kleine Meise schaut heraus.')});
- hin('grill',2,1.1,1.5,[8.6,16.1],feuer('grill','Das Holz knistert, und die Glut wird langsam rot. Bald gibt es Gemüsespieße.','Das Feuer ist gelöscht.'));
- hin('pizzaofen',1.9,2.1,1.8,[12.1,17.4],feuer('pizzaofen','Der Ofen ist angeheizt. Belegt wird mit deinen eigenen Tomaten.','Die Glut im Ofen ist aus.'));
- hin('fahne',.7,3,.7,[6.4,15.4],()=>sag('Die grüne Fahne mit deinem Gewächshaus. Man sieht sie schon von der Straße.'));
- Bau.VORGARTEN.bienen.orte.forEach((o,i)=>ziel(.9,1.3,.9,o[0],.3,o[1],()=>Garten.stoecke(st.garten)>i,()=>geh(12.4,11.5,()=>{const n=Garten.blueten(st.garten);sag(`${st.nacht?'Die Bienen sind im Stock und summen leise.':'Es summt.'} Heute Nacht gibt es Honig für ${muenzen(Garten.honig(st.garten))}. ${n?`${n===1?'Eine Blume blüht':n+' Blumen blühen'} gerade.`:'Lass reife Blumen im Beet stehen, dann wird es mehr.'}`)},V(o[0],0,o[1]))))}
+ hin('bank',1.7,1.1,.9,[11.5,13.3],()=>sag('Die Gartenbank. Hinter dir summt es in den Blumen, vor dir glitzert das Wasser.'));
+ hin('vogelbad',1.2,1.2,1.2,[9.3,13.9],()=>sag('Das Rotkehlchen badet und lässt sich nicht stören.'));
+ hin('sortierer',1.5,1.2,1,[2.6,11],()=>sag('Die Sortiermaschine. Ordentlich sortiert bringt jedes Stück 1 Münze mehr.'));
+ hin('teich',3.4,.4,2.4,[11.5,13.6],()=>{vorhof.froh('teich');klang('giess');sag('Die Goldfische kommen angeschwommen. Sie hoffen auf Futter.')});
+ hin('futterhaus',1,1.8,.8,[10.8,10.6],()=>{vorhof.froh('futterhaus');klang('erde');sag('Du streust Körner nach. Die Meise hat schon darauf gewartet.')});
+ hin('nistkasten',.8,2.1,.7,[12.2,10.6],()=>{vorhof.froh('nistkasten');klang('raschel');sag(st.nacht?'Im Nistkasten ist es still. Die Meise schläft.':'Eine kleine Meise schaut heraus.')});
+ hin('grill',1.4,1.1,2,[3,13.2],feuer('grill','Das Holz knistert, und die Glut wird langsam rot. Bald gibt es Gemüsespieße.','Das Feuer ist gelöscht.'));
+ hin('pizzaofen',1.9,2.1,1.9,[3.3,16.1],feuer('pizzaofen','Der Ofen ist angeheizt. Belegt wird mit deinen eigenen Tomaten.','Die Glut im Ofen ist aus.'));
+ hin('fahne',.7,3,.7,[2.2,11.6],()=>sag('Die grüne Fahne mit deinem Gewächshaus. Man sieht sie schon von der Straße.'));
+ hin('tisch',2,1,2,[5.9,14.7],()=>sag(st.nacht?'Die Lichterkette leuchtet, und auf dem Tisch stehen noch die Teller.':'Der Tisch ist gedeckt, mit Tomaten aus dem eigenen Beet.'));
+ Bau.VORGARTEN.bienen.orte.forEach((o,i)=>ziel(.9,1.3,.9,o[0],.3,o[1],()=>Garten.stoecke(st.garten)>i,()=>geh(o[0],10.6,()=>{const n=Garten.blueten(st.garten);sag(`${st.nacht?'Die Bienen sind im Stock und summen leise.':'Es summt.'} Heute Nacht gibt es Honig für ${muenzen(Garten.honig(st.garten))}. ${n?`${n===1?'Eine Blume blüht':n+' Blumen blühen'} gerade.`:'Lass reife Blumen im Beet stehen, dann wird es mehr.'}`)},V(o[0],0,o[1]))))}
 ziel(1,1.3,2.1,13.35,.65,4.5,()=>1,()=>geh(12.6,4.5,()=>sag(st.garten.besitz.anzucht?'Das Anzuchtregal. Hier bekommen frische Samen einen Tag Vorsprung.':'Der Pflanztisch. Die Töpfe sind leer, aber heil.'),V(13.35,0,4.5)));
 /* Die Orangerie von außen: hineingehen oder nach dem Bau fragen. Drinnen zählt der Boden. */
 {const{X1,X2,Z1}=Bau.ORANGERIE,mx=(X1+X2)/2,mz=Z1/2;ziel(X2-X1,3.2,-Z1-.3,mx,1.6,mz-.15,()=>!!st.garten.orangerie&&!drueben(),()=>{if(!Ora.fertig(st.garten))return sag(baustand());const b=beetUnter(b=>Ora.imWarmen(st.garten,b),.15);b>=0?beetGeh(b):hinein()});
