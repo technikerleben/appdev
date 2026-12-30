@@ -313,15 +313,18 @@ fig.position.set(PM,.04,9.6);fig.rotation.y=-2.6;
 
 /* Wegsuche auf einem 25-cm-Raster */
 const {R,NX,NZ,feld}=Bau;let dicht=Bau.gitter(BEETE);
-function weg(zx,zz){const s=feld(fig.position.x,fig.position.z);let z=feld(zx,zz);
- if(dicht[z]){let b=1e9,q=z;for(let i=0;i<dicht.length;i++)if(!dicht[i]){const d=(i%NX-z%NX)**2+((i/NX|0)-(z/NX|0))**2;if(d<b)b=d,q=i}z=q}
+function freiesFeld(zx,zz,d=dicht){const z=feld(zx,zz);if(!d[z])return z;let b=1e9,q=z;for(let i=0;i<d.length;i++)if(!d[i]){const a=(i%NX-z%NX)**2+((i/NX|0)-(z/NX|0))**2;if(a<b)b=a,q=i}return q}
+function weg(zx,zz){const z=freiesFeld(zx,zz);return route(fig.position,new Set([z]),dicht)?.weg??[feldMitte(z)]}
+const feldMitte=c=>V((c%NX+.5)*R,.04,((c/NX|0)+.5)*R);
+/* Kürzester Weg zum nächsten der Zielfelder, null ohne Verbindung. eng: Felder, die möglichst gemieden und nicht schräg abgekürzt werden */
+function route(start,ziele,dicht,eng){const s=feld(start.x,start.z);let ende=-1;
  const von=new Int32Array(NX*NZ).fill(-1),k=new Float32Array(NX*NZ).fill(1e9),offen=new Set([s]);k[s]=0;
- while(offen.size){let c=-1,b=1e9;for(const o of offen)if(k[o]<b)b=k[o],c=o;offen.delete(c);if(c===z)break;const x=c%NX,y=c/NX|0;
-  for(let dx=-1;dx<2;dx++)for(let dy=-1;dy<2;dy++){const X=x+dx,Y=y+dy,n=Y*NX+X;if(X<0||Y<0||X>=NX||Y>=NZ||dicht[n]||(dx&&dy&&(dicht[y*NX+X]||dicht[Y*NX+x])))continue;const g=k[c]+(dx&&dy?1.414:1);if(g<k[n]-1e-4){k[n]=g;von[n]=c;offen.add(n)}}}
- const l=[];for(let c=z;c>=0&&c!==s;c=von[c])l.unshift(V((c%NX+.5)*R,.04,((c/NX|0)+.5)*R));
+ while(offen.size){let c=-1,b=1e9;for(const o of offen)if(k[o]<b)b=k[o],c=o;offen.delete(c);if(ziele.has(c)){ende=c;break}const x=c%NX,y=c/NX|0;
+  for(let dx=-1;dx<2;dx++)for(let dy=-1;dy<2;dy++){const X=x+dx,Y=y+dy,n=Y*NX+X;if(X<0||Y<0||X>=NX||Y>=NZ||dicht[n]||(dx&&dy&&(dicht[y*NX+X]||dicht[Y*NX+x])))continue;const g=k[c]+(dx&&dy?1.414:1)*(eng?.[n]?1.6:1);if(g<k[n]-1e-4){k[n]=g;von[n]=c;offen.add(n)}}}
+ if(ende<0)return null;const l=[];for(let c=ende;c>=0&&c!==s;c=von[c])l.unshift(feldMitte(c));
  /* Ecken glätten: Zwischenpunkte auf freier Sichtlinie auslassen */
- const frei=(a,b)=>{const n=Math.ceil(a.distanceTo(b)/.08);for(let i=0;i<=n;i++){const q=a.clone().lerp(b,i/n);if(dicht[feld(q.x,q.z)])return false}return true};
- const aus=[];let a=fig.position.clone();while(l.length){let i=l.length-1;while(i>0&&!frei(a,l[i]))i--;a=l[i];aus.push(a);l.splice(0,i+1)}return aus}
+ const frei=(a,b)=>{const n=Math.ceil(a.distanceTo(b)/.08);for(let i=0;i<=n;i++){const q=a.clone().lerp(b,i/n),c=feld(q.x,q.z);if(dicht[c]||eng?.[c])return false}return true};
+ const aus=[];let a=V(start.x,.04,start.z);while(l.length){let i=l.length-1;while(i>0&&!frei(a,l[i]))i--;a=l[i];aus.push(a);l.splice(0,i+1)}return{weg:aus,ende}}
 
 /* ---------- 6 Licht, Tag und Nacht ---------- */
 const hemi=new T.HemisphereLight(),sonne=new T.DirectionalLight();sonne.position.set(-3,14,-2.5);sonne.target.position.set(7,0,4.8);const gegen=new T.DirectionalLight();gegen.position.set(16,9,14);gegen.target.position.set(7,0,4);scene.add(hemi,sonne,sonne.target,gegen,gegen.target);
@@ -398,13 +401,14 @@ function tuerTat(){const h=st.haus,g=st.garten;st.tuer=true;if(kaputt(TUERGLAS)&
 /* Heil ist das Haus erst, wenn kein Efeu mehr eine Scheibe verdeckt und keine kaputt ist */
 function pruefeGlas(){st.garten.heil=!kaputte().length&&WAND.every(i=>st.efeu[i]==='weg')}
 function schlafen(){if(schlafend)return;schlafend=true;pfad=[];/* Wohin die Figur noch unterwegs war, das erledigt sie vor dem Schlafen */const rest=arbeit.splice(0),noch=tun;tun=null;if(rest.length)rest.forEach(erledige);else if(noch)noch.f();if(rest.length||noch){anzeige();sichern()}const d=$('dunkel');d.textContent='Tag '+(st.tag+1);d.classList.add('an');
- setTimeout(()=>{st.tag++;let t=0,w=0;st.efeu.forEach((z,i)=>{if(z==='gekappt'){st.efeu[i]='trocken';t++}});st.winde.forEach((z,k)=>{if(z>0&&st.tag>=z){st.winde[k]=0;winde[k].ziel=1;w++}});const gn=Garten.gierschNacht(st.giersch,st.tag,st.messer?-1:Garten.MESSERFELD);gn.forEach(j=>giersch[j].ziel=1);const n=Garten.nacht(st.garten,Math.random,st.kompost);st.kompost-=n.kompost;st.kompost+=Garten.kompostieren(st.garten);if(n.erloes)klang('muenze');
+ setTimeout(()=>{st.tag++;let t=0,w=0;st.efeu.forEach((z,i)=>{if(z==='gekappt'){st.efeu[i]='trocken';t++}});st.winde.forEach((z,k)=>{if(z>0&&st.tag>=z){st.winde[k]=0;winde[k].ziel=1;w++}});const gn=Garten.gierschNacht(st.giersch,st.tag,st.messer?-1:Garten.MESSERFELD);gn.forEach(j=>giersch[j].ziel=1);fahrtAb();const n=Garten.nacht(st.garten,Math.random,st.kompost);st.kompost-=n.kompost;st.kompost+=Garten.kompostieren(st.garten);if(n.erloes)klang('muenze');
   const neu=n.kreuz.filter(q=>q.neu).map(q=>q.k),alt=n.kreuz.filter(q=>!q.neu);
   const rest=Garten.anzahl(st.garten.ernte),zahl=(n,eins,viele)=>n===1?eins:`${n} ${viele}`;
   /* Wichtiges zuerst, höchstens drei Meldungen. Was die Pflanzen brauchen, steht immer am Ende. Das Paket hat dazu seinen eigenen Knopf. */
   const m=[rest&&`Im Erntekorb ${rest===1?'liegt noch ein Stück':`liegen noch ${rest} Stück`}. Bring ihn zur Holzkiste.`,n.geschenk&&'Vor der Tür liegen zwei Samentütchen, ein Geschenk der Nachbarn.',n.still&&(n.still===1?'Ein Gerät stand still, weil das Geld für den Strom fehlte.':`${n.still} Geräte standen still, weil das Geld für den Strom fehlte.`),n.erloes&&`Deine Ernte hat ${muenzen(n.erloes)} gebracht${n.strom?`, der Strom hat ${n.strom} gekostet`:''}.`,!n.erloes&&n.strom&&`Der Strom hat ${muenzen(n.strom)} gekostet.`,alt.length&&(alt.length===1?`Aus der Kreuzung wurde: ${warenname(alt[0].k)}.`:`${alt.length} Kreuzungen brachten bekannte Sorten.`),n.samen.length&&`${n.samen.length*Garten.samenzahl(st.garten)} eigene Samen sind fertig${n.gesaet?`, ${n.gesaet} davon hat der Samenroboter gleich wieder gesät`:' und liegen im Beutel'}.`,w&&'Die Ackerwinde ist wieder ausgetrieben. Ihre Wurzel muss heraus.',t&&'Der gekappte Efeu ist trocken und lässt sich abziehen.',gn.length&&'Der Giersch ist ein Stück zurückgekrochen.',n.paket&&!n.geschenk&&'An der Doppeltür steht ein Paket.'].filter(Boolean).slice(0,3);
   if(n.reif||n.welk)m.push(!n.reif?zahl(n.welk,'Eine Pflanze ist welk.','Pflanzen sind welk.'):zahl(n.reif,'Eine Pflanze ist reif','Pflanzen sind reif')+(n.welk?`, ${n.welk===1?'eine ist':n.welk+' sind'} welk.`:'.'));
-  sag(m.join(' ')||'Ein neuer Morgen im Gewächshaus.');maleBeete();anzeige();sichern();d.classList.remove('an');schlafend=false;if(neu.length){klang('fund');buch.neu(neu)}},1300)}
+  if(n.fahrt)m.push(`Der Erntehelfer fährt los und holt ${n.fahrt===1?'eine reife Pflanze':n.fahrt+' reife Pflanzen'}.`);
+  sag(m.join(' ')||'Ein neuer Morgen im Gewächshaus.');losfahren();maleBeete();anzeige();sichern();d.classList.remove('an');schlafend=false;if(neu.length){klang('fund');buch.neu(neu)}},1300)}
 /* Ein Tipp aufs Beet: pflanzen, ernten oder gießen, je nachdem, was gerade passt */
 /* Ein Beet, das mit der Kanne angetippt wurde, wird gegossen, auch wenn inzwischen etwas anderes in der Hand liegt */
 function mitWerkzeug(w,f){const alt=[werkzeug,inHand];if(werkzeug===w)return f();werkzeug=w;inHand=null;f();[werkzeug,inHand]=alt;maleBeete()}
@@ -481,11 +485,11 @@ const ZUCHT={pinsel:'Kreuzen',tuete:'Samen ziehen'};
 const WERK=[['Schaufel','<path d="M12 2v11M9 2h6M7 11h10v4q0 5-5 7-5-2-5-7z"/>','schaufel'],['Gießkanne','<path d="M6 10h9v10H6zM15 15l6-6M19 7l3 3M8 10c0-6 6-6 6 0"/>','kanne'],['Erntekorb','<path d="M3 11h18l-2 9H5zM7 11q0-7 5-7t5 7M9 14v3M12 14v3M15 14v3"/>','korb'],['Gartenschere','<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16 17 3M16 16 7 3"/>','schere'],
  ['Pinsel','<path d="M20 3 11 12M9 11l4 4q-1 5-9 6 2-2 2-5t3-5z"/>','pinsel'],['Samentüte','<path d="M6 3h12v18H6zM6 7h12M12 17v-4M12 13q-3 0-3-3 3 0 3 3M12 13q3 0 3-3-3 0-3 3"/>','tuete']],werkzeuge=()=>WERK.filter(w=>!ZUCHT[w[2]]&&(w[2]!=='schere'||gruen()));
 function zeigStand(){$('stand').innerHTML=`Tag ${st.tag} · ${muenzen(st.garten.geld)} · ${st.kompost} Kompost${klemmt?'<b>Nicht gespeichert</b>':''}`}
-function anzeige(){const g=st.garten;zeigTechnik();zeigRost();zeigTuer();tuerGlanz.visible=!!g.besitz.scharnier&&!st.haus.tuer&&st.efeu[2]==='weg';$('technikauf').hidden=!hatTechnik();$('roboauf').hidden=!g.besitz.saatrobo;zeigStand();
+function anzeige(){const g=st.garten;zeigTechnik();zeigRost();zeigTuer();zeigKiste();tuerGlanz.visible=!!g.besitz.scharnier&&!st.haus.tuer&&st.efeu[2]==='weg';$('technikauf').hidden=!hatTechnik();$('roboauf').hidden=!g.besitz.saatrobo;zeigStand();
  if(werkzeug==='schere'&&!gruen())werkzeug=null;
  if(inHand&&!g.samen[inHand]){inHand=null;maleBeete()}
  $('beutelauf').innerHTML=inHand?`${ware.hol(inHand)}<b>${g.samen[inHand]}×</b>`:`<svg viewBox="0 0 24 24"><path d="M6 8h12l1.500 9q.5 4-4 4h-7q-4.500 0-4-4zM8 8q-2-3 0-5h8q2 2 0 5M12 18v-4M12 14q-3 0-3-3 3 0 3 3"/></svg><b>${Garten.anzahl(g.samen)}</b>`;
- const paketDa=Garten.anzahl(g.paket)>0;paketNetz.visible=paketPfeil.visible=paketGlanz.visible=paketDa;$('paketda').hidden=!paketDa;kisteVoll.visible=Garten.anzahl(g.kiste)>0;
+ const paketDa=Garten.anzahl(g.paket)>0;paketNetz.visible=paketPfeil.visible=paketGlanz.visible=paketDa;$('paketda').hidden=!paketDa;
  $('tools').innerHTML=werkzeuge().map(([n,p,id])=>`<button data-werk="${id}" class="zettel" aria-pressed="${werkzeug===id}" aria-label="${n}"><svg viewBox="0 0 24 24">${p}</svg></button>`).join('');zeigTeil();
  $('licht').innerHTML=st.nacht?'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>':'<svg viewBox="0 0 24 24"><path d="M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg>';
  stelleTon(st.ton);stelleHintergrund(st.hinter);stimmung(st.nacht?'nacht':'tag');
@@ -525,7 +529,7 @@ function nahPanel(){if(nah===null)return;const g=st.garten,l=Object.entries(g.sa
 /* Die gewählte Art in Sicht holen, nur beim Öffnen eines Beets */
 const zeigArt=()=>$('naharten').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'});
 $('nah').onclick=e=>{const b=e.target.closest('button');if(!b||schlafend)return;const d=b.dataset;
- if(d.art){nahArt=d.art;inHand=null;maleBeete();nahPanel();return void($('nahsamen').scrollTop=0)}if(d.samen)return nimmSamen(d.samen===inHand?null:d.samen);if(d.werk)return greifen(d.werk);if(b.id==='duengen')return duengen(nah);if(b.id==='nahalle'){const k=inHand,n=Garten.allePflanzen(st.garten,nah,k);if(n){klang('pflanzen');maleBeete();sag(`${n}× ${warenname(k)} gepflanzt. Vergiss das Gießen nicht.`)}anzeige();return sichern()}if(b.id==='nahhelfer'){sag(Garten.helferDarf(st.garten,nah)?`Der Helfer erntet in ${beetName(nah)} wieder jeden Abend, was reif ist.`:`Der Helfer lässt ${beetName(nah)} ab jetzt in Ruhe.`);anzeige();return sichern()}if(b.id==='nahrobo')return roboAuf(nah);if(b.id==='nahzu')return beetZu();if(b.id==='nahshop')return shop.auf();if(b.id==='nahschlaf')return schlafen();
+ if(d.art){nahArt=d.art;inHand=null;maleBeete();nahPanel();return void($('nahsamen').scrollTop=0)}if(d.samen)return nimmSamen(d.samen===inHand?null:d.samen);if(d.werk)return greifen(d.werk);if(b.id==='duengen')return duengen(nah);if(b.id==='nahalle'){const k=inHand,n=Garten.allePflanzen(st.garten,nah,k);if(n){klang('pflanzen');maleBeete();sag(`${n}× ${warenname(k)} gepflanzt. Vergiss das Gießen nicht.`)}anzeige();return sichern()}if(b.id==='nahhelfer'){sag(Garten.helferDarf(st.garten,nah)?`Der Helfer erntet in ${beetName(nah)} wieder jeden Morgen, was reif ist.`:`Der Helfer lässt ${beetName(nah)} ab jetzt in Ruhe.`);anzeige();return sichern()}if(b.id==='nahrobo')return roboAuf(nah);if(b.id==='nahzu')return beetZu();if(b.id==='nahshop')return shop.auf();if(b.id==='nahschlaf')return schlafen();
  const l=reihe().filter(beetFrei),i=l.indexOf(nah),h=inHand;beetAuf(l[(i+(b.id==='nahvor'?l.length-1:1))%l.length]);inHand=h};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&nah!==null&&!shop.istAuf()&&!document.querySelector('dialog[open]'))beetZu()},true);
 function nahTipp(){if(nahk<.8)return;const y=.4,t=strahl.ray.at((y-strahl.ray.origin.y)/strahl.ray.direction.y,V(0,0,0)),[bx,bz]=nahOrt,i=platzVon(nah),da=st.garten.beete[nah][i];
@@ -549,7 +553,7 @@ function bauProbe(x,z){[x,z]=Bau.raster(x,z);if(x===bau.x&&z===bau.z)return;bau.
 /* Nach jedem Umbau: Laufwege neu rechnen und die Figur notfalls zur Seite stellen */
 function umgebaut(b){const[x,z]=BEETE[b];beetNetz[b].position.set(x,0,z);beetZiel[b].position.set(x,.65,z);beetZiel[b].updateMatrixWorld();dicht=Bau.gitter(BEETE);
  const p=fig.position;if(dicht[feld(p.x,p.z)]){let d=1e9,q=null;dicht.forEach((v,i)=>{if(v)return;const[a,c]=Bau.ort(i),e=Math.hypot(a-p.x,c-p.z);if(e<d)d=e,q=[a,c]});p.set(q[0],.04,q[1])}
- maleBeete();anzeige();sichern()}
+ if(fahrt?.pfad)naechstes();maleBeete();anzeige();sichern()}
 /* Loslassen: passt der Platz, bleibt das Beet dort, sonst rutscht es zurück. Ein neues Beet wartet auf „Hier bauen“. */
 function bauAb(){if(!bau)return;bau.griff=null;if(bau.b<0){bauZeig();return sag(bau.grund||'Passt. Ziehe es noch zurecht oder tippe auf „Hier bauen“.')}
  const{b,x,z}=bau,[ax,az]=BEETE[b];if(x===ax&&z===az)return bauZeig();const grund=Bau.verschieben(st.garten,b,x,z,wildwuchs());if(grund){bauWeg();return sag(grund+' Das Beet bleibt, wo es war.')}
@@ -638,7 +642,7 @@ function tippen(x,y){if(schlafend)return;if(shop.beutelOffen())return shop.beute
 const ring=new T.Mesh(new T.RingGeometry(.2,.27,28).rotateX(-Math.PI/2),new T.MeshBasicNodeMaterial({color:0xffffff,transparent:true,depthWrite:false}));ring.userData.t=0;scene.add(ring);
 let winkel=0,schwung=0,zoom=innerHeight<480?2.1:1.55;const finger=new Map();let start=null,abstand=0;
 const el=ren.domElement;
-el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);schwung=0;finger.set(e.pointerId,[e.clientX,e.clientY]);if(finger.size===1){start={x:e.clientX,y:e.clientY,w:nah===null?winkel:nahw,n:nah===null?neig:nahn,zug:false};if(bauAn)bauRunter(e)}else if(bauAn){start.zug=true;/* zweiter Finger: Ziehen abbrechen */if(bau?.griff){const a=BEETE[bau.b]??[bau.x,bau.z];bauProbe(...a);bau.griff=null;bauZeig()}}else{start.zug=true;const[a,b]=[...finger.values()];abstand=Math.hypot(a[0]-b[0],a[1]-b[1])/zoom}});
+el.addEventListener('pointerdown',e=>{folgt=false;el.setPointerCapture(e.pointerId);schwung=0;finger.set(e.pointerId,[e.clientX,e.clientY]);if(finger.size===1){start={x:e.clientX,y:e.clientY,w:nah===null?winkel:nahw,n:nah===null?neig:nahn,zug:false};if(bauAn)bauRunter(e)}else if(bauAn){start.zug=true;/* zweiter Finger: Ziehen abbrechen */if(bau?.griff){const a=BEETE[bau.b]??[bau.x,bau.z];bauProbe(...a);bau.griff=null;bauZeig()}}else{start.zug=true;const[a,b]=[...finger.values()];abstand=Math.hypot(a[0]-b[0],a[1]-b[1])/zoom}});
 el.addEventListener('pointermove',e=>{if(!finger.has(e.pointerId))return;finger.set(e.pointerId,[e.clientX,e.clientY]);
  if(bauAn){if(start&&finger.size===1){if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>(e.pointerType==='touch'?10:5))start.zug=true;if(start.zug)bauZieh(e)}return}
  if(finger.size===2&&nah!==null)start.zug=true;else if(finger.size===2){const[a,b]=[...finger.values()];zoom=Math.max(.9,Math.min(3.4,Math.hypot(a[0]-b[0],a[1]-b[1])/abstand))}
@@ -662,7 +666,7 @@ function buehne(alt){st.efeu.forEach((z,i)=>{klar[i]=+(z==='weg')});for(const f 
  for(const o of efeu)for(const q of[o.pf,o.stamm])if(q)q.visible=!alt;if(alt)for(const o of efeu)if(o.schnitt)o.schnitt.visible=false;for(const o of damals)for(const q of[o.pf,o.stamm])if(q)q.visible=alt;
  gabel.visible=!st.gabel;messerNetz.visible=!alt&&messerNetz.visible;kisteVoll.visible=Garten.anzahl(st.garten.kiste)>0;saat.gruppe.visible=!alt;zeigTechnik();zeigRost();for(const n in rost)rost[n].mat.emissiveIntensity=0;/* ohne den goldenen Hinweis */zeigTuer(true);licht()}
 function fotos(drehung,cAlt,cNeu){const w=innerWidth,h=innerHeight;damals??=PLATZ.map((p,i)=>baueEfeu(p,i,efeu[i].pos));
- const echt=st,hand=[werkzeug,inHand],weg=[fig,ring,flugNetz,paketNetz,paketPfeil,paketGlanz,glanz,tuerGlanz],war=weg.map(q=>q.visible),kl=[...klar],bl={...blank},ty=tuerNetz.rotation.y;
+ const echt=st,hand=[werkzeug,inHand],weg=[fig,ring,flugNetz,fruchtNetz,paketNetz,paketPfeil,paketGlanz,glanz,tuerGlanz],war=weg.map(q=>q.visible),kl=[...klar],bl={...blank},ty=tuerNetz.rotation.y;
  const a=Math.PI/4+winkel+drehung*Math.PI/4,kx=Math.sin(a),kz=Math.cos(a),D=Math.max(32,38/Math.max(w/h,.5))/1.12,e=.6;
  for(const n in STUECKE){const q=STUECKE[n];q.voll.visible=q.nx*kx+q.nz*kz<=q.ab}for(const[f,x,y]of FIRSTE)f.visible=STUECKE[x].voll.visible||STUECKE[y].voll.visible;
  for(const q of kulisse.l)q.o.visible=Math.cos(a-q.r)<q.ab;gegen.position.set(7+kx*13,9,4+kz*13);
@@ -673,6 +677,51 @@ function fotos(drehung,cAlt,cNeu){const w=innerWidth,h=innerHeight;damals??=PLAT
 const vergl=vergleich($('vergleich'),{male:fotos,tag:()=>st.tag,zu(){for(const o of damals??[]){o.pf.removeFromParent();o.pf.dispose();if(o.stamm){o.stamm.removeFromParent();o.stamm.traverse(q=>q.geometry?.dispose())}}damals=null}});
 const menu=menue($('menue'),{st:()=>st,vergleich:()=>vergl.auf(),schalte(k){st[k]=!st[k];anzeige();sichern()},wechsle});
 $('menueauf').onclick=()=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();menu.auf()};
+
+/* ---------- Morgenfahrt des Erntehelfers ---------- */
+/* fahrt ist null oder {tut, pfad, t, b, last}. tut: warten, hin (zum Beet b), ernte, kiste, leeren, heim. last: so viel Ernte liegt noch auf ihm */
+const PARK=[9.5,.04,9.45,-.9],KORB=.6,kugelMat=toon(0xffffff,{}),kugeln=(r,n,l)=>haufen(kugel(r,10),kugelMat,Array.from({length:n},(_,i)=>({p:V(...l?.[i]??[0,-9,0]),q:dreh(0,0,0),s:1,c:0xffffff})));
+/* Ladung im Korb und Greifarm fahren mit, fruchtNetz zeigt die Früchte in der Luft */
+const ladung=kugeln(.13,9,[[0,.98,0],[.19,.96,.05],[-.18,.96,.08],[.05,.96,.2],[-.06,.96,-.2],[.16,.96,-.15],[-.17,.96,-.12],[.08,1.13,.05],[-.08,1.13,-.03]]),fruchtNetz=kugeln(.085,10),fruechte=[];ladung.count=0;ladung.visible=fruchtNetz.visible=false;scene.add(fruchtNetz);
+const arm=(()=>{const s=new Satz(),g=new T.Group();s.stab([0,0,0],[0,.62,0],.035,F.stahl).stab([-.1,.62,0],[.1,.62,0],.03,F.stahl);for(const q of[-1,1])s.stab([q*.1,.62,0],[q*.06,.78,0],.028,0xa3421f);s.bau(g);g.position.set(-.42,.5,.12);g.rotation.x=-.35;return g})();helferNetz.add(ladung,arm);
+let fahrt=null,folge=0,folgt=false; /* folgt: Die Kamera begleitet ihn, bis der Spieler ins Bild tippt */
+/* Voll sieht die Kiste erst aus, wenn er abgeladen hat */
+function zeigKiste(){kisteVoll.visible=Garten.anzahl(st.garten.kiste)>(fahrt?.last??0)}
+function zeigLadung(){ladung.count=Math.min(9,fahrt?.last??0);ladung.visible=ladung.count>0}
+function fahrtAb(){fahrt=null;fruechte.length=0;fruchtNetz.visible=false;helferNetz.position.set(...PARK);helferNetz.rotation.set(0,PARK[3],0);arm.rotation.x=-.35;zeigLadung()}
+function losfahren(){fahrtAb();if(st.garten.technik.fahrt)fahrt={tut:'warten',pfad:null,t:0,last:0,geduld:0};folgt=!!fahrt}
+/* Wohin als Nächstes: das Beet mit dem kürzesten Weg, dann zur Kiste, dann auf den Parkplatz. Um die Figur macht er einen Bogen, wenn Platz ist. */
+function naechstes(){const g=st.garten,p=helferNetz.position,l=Garten.fahrtziele(g),um=dicht.slice(),beet=new Map();fahrt.t=0;
+ dicht.forEach((_,i)=>{const[x,z]=Bau.ort(i);if(Math.hypot(x-fig.position.x,z-fig.position.z)<.6)um[i]=1});
+ const fahr=(d,felder)=>{const z=new Set(felder);if(!z.size)return null;const eng=d.map((v,i)=>+(!v&&[-1,1,-NX,NX,-NX-1,-NX+1,NX-1,NX+1].some(a=>d[i+a]??1)));return route(p,z,d,eng)};
+ if(l.length){const plaetze=d=>{beet.clear();for(const b of l){const[x,z]=BEETE[b],a=Bau.davor(d,BEETE[b]),m=a.filter(q=>Math.abs(q[0]-x)<.7&&Math.abs(q[1]-z)>.7),/* Lieber auf der Seite zur Kamera, sonst verdecken ihn die Pflanzen */v=m.filter(q=>(q[1]-z)*Math.cos(Math.PI/4+winkel)>0);for(const q of v.length?v:m.length?m:a)beet.set(feld(...q),b)}return beet.keys()};
+  const r=fahr(um,plaetze(um))??fahr(dicht,plaetze(dicht));if(r){fahrt.tut='hin';fahrt.b=beet.get(r.ende);fahrt.pfad=r.weg;return}
+  /* Kein Weg zu diesen Beeten: Das erledigt er ohne Fahrt */for(const b of l)fahrt.last+=Garten.helferErnte(g,b).length;maleBeete()}
+ if(g.technik.fahrt){g.technik.fahrt=false;sichern()}
+ fahrt.tut=fahrt.last?'kiste':'heim';const[x,z]=fahrt.last?[8.5,9.6]:PARK.filter((_,i)=>i%2===0);fahrt.pfad=(fahr(um,[freiesFeld(x,z,um)])??fahr(dicht,[freiesFeld(x,z)]))?.weg??[];if(!fahrt.last)fahrt.pfad.push(V(...PARK.slice(0,3)))}
+function helferDreh(w,dt){const q=helferNetz.rotation,u=w-q.y,v=Math.atan2(Math.sin(u),Math.cos(u));q.y+=v*Math.min(1,dt*8)}
+const wirf=(von,zu,c,ab)=>{if(!ruhig&&fruechte.length<10)fruechte.push({von,zu,c,t:-ab})};
+const imKorb=()=>helferNetz.position.clone().setY(KORB+.04);
+function fahre(dt){if(!fahrt)return;const f=fahrt,p=helferNetz.position,g=st.garten;f.t+=dt;let hub=-.35;
+ if(f.tut==='warten'){if(f.t>1)naechstes()}
+ else if(f.pfad?.length){const z=f.pfad[0],dx=z.x-p.x,dz=z.z-p.z,l=Math.hypot(dx,dz),s=dt*2.2,fx=fig.position.x-p.x,fz=fig.position.z-p.z;
+  /* Steht die Figur im Weg, wartet er kurz und sucht dann einen Umweg */
+  if(Math.hypot(fx,fz)<.62&&fx*dx+fz*dz>0&&f.geduld<.8){f.geduld+=dt;if(f.geduld>=.8)naechstes()}
+  else{if(l<=s){p.set(z.x,.04,z.z);f.pfad.shift();f.t=0}else{p.x+=dx/l*s;p.z+=dz/l*s;helferDreh(Math.atan2(dx,dz),dt)}p.y=.04+(ruhig?0:Math.abs(Math.sin(f.t*13))*.012);if(Math.hypot(fx,fz)>.9)f.geduld=0}}
+ else if(f.tut==='hin'){if(Garten.fahrtziele(g).includes(f.b)){f.tut='ernte';f.pfad=null;f.t=0;f.n=-1}else naechstes()}
+ else if(f.tut==='ernte'){const[x,z]=BEETE[f.b];helferDreh(Math.abs(p.z-z)>.7?(z>p.z?0:Math.PI):Math.atan2(x-p.x,z-p.z),dt);
+  if(f.t>.4&&f.n<0){const l=Garten.fahrtziele(g).includes(f.b)?Garten.helferErnte(g,f.b):[];f.n=l.length;l.forEach(([i,k],j)=>{const[a,c]=platz(f.b,i),q=lies(k);if(f.last+j<9)ladung.setColorAt(f.last+j,c1.set(q.farbe));wirf(V(a,.5+q.art.hoch*.5,c),imKorb,q.farbe,j*.09)});if(l.length)ladung.instanceColor.needsUpdate=true;
+   f.last+=l.length;if(!Garten.fahrtziele(g).length)g.technik.fahrt=false;if(l.length){klang('ernte');st.kompost+=Garten.kompostieren(g);maleBeete();zeigStand();if(nah!==null)nahPanel();if(nah===f.b)sag(`Der Erntehelfer hat hier ${l.length===1?'eine Pflanze':l.length+' Pflanzen'} geerntet.`)}sichern()}
+  if(f.n>=0&&f.t>.8)zeigLadung();hub=ruhig?.9:.95+.45*Math.sin(f.t*11);if(f.n>=0&&f.t>1.1+f.n*.09)naechstes()}
+ else if(f.tut==='kiste'){f.tut='leeren';f.pfad=null;f.t=0;f.n=-1}
+ else if(f.tut==='leeren'){const k=kisteNetz.position;helferDreh(Math.atan2(k.x-p.x,k.z-p.z),dt);
+  if(f.t>.45&&f.n<0){f.n=ladung.count;for(let i=0;i<f.n;i++){ladung.getColorAt(i,c1);wirf(imKorb(),()=>k.clone().setY(.5),c1.getHex(),i*.07)}ladung.visible=false;klang('erde')}
+  if(f.n>=0&&f.t>1.1){f.last=0;zeigKiste()}hub=ruhig?.9:.8+.5*Math.sin(f.t*9);if(f.n>=0&&f.t>1.3+f.n*.07)naechstes()}
+ else{/* geparkt */helferDreh(PARK[3],dt);if(f.t>.9)return fahrtAb()}
+ arm.rotation.x+=(hub-arm.rotation.x)*Math.min(1,dt*12);
+ for(let i=fruechte.length;i--;)if((fruechte[i].t+=dt/.55)>1)fruechte.splice(i,1);fruchtNetz.visible=fruechte.length>0;
+ for(let i=0;i<10;i++){const q=fruechte[i],a=q&&Math.max(0,q.t);if(q&&q.t>-.4){const o=q.von.clone().lerp(q.zu(),a);fruchtNetz.setMatrixAt(i,M.makeTranslation(o.x,o.y+Math.sin(a*Math.PI)*.55,o.z));fruchtNetz.setColorAt(i,c1.set(q.c))}else fruchtNetz.setMatrixAt(i,M.makeScale(0,0,0))}
+ fruchtNetz.instanceMatrix.needsUpdate=fruchtNetz.instanceColor.needsUpdate=true}
 
 /* ---------- 9 Schleife ---------- */
 winde.forEach((w,k)=>{w.s=w.ziel=st.winde[k]===0?1:0});giersch.forEach((w,k)=>{w.s=w.ziel=st.giersch[k]===0?1:0});
@@ -691,7 +740,7 @@ function schliesse(){const d=dialog();if(d){if(d.dispatchEvent(new Event('cancel
 addEventListener('popstate',e=>{if(e.state?.offen)return;istOffen()?schliesse():history.back()});
 function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())history.pushState({offen:true},'');schonen(t-vorher);if(stufe&&++takt%4===0)ren.shadowMap.needsUpdate=true;/* Das erste Bild kann einen Zeitstempel vor dem Start tragen, ohne Grenze springt die Kamera kurz in den Baumodus */const dt=Math.max(0,Math.min(.05,(t-vorher)/1000));vorher=t;
  const w=innerWidth,h=innerHeight,g=ren.getSize(new T.Vector2());if(g.x!==w||g.y!==h){ren.setSize(w,h);cam.aspect=w/h;vergl.neu()}if(vergl.offen())return;
- const d=Math.max(32,38/Math.max(cam.aspect,.5))/zoom,a0=Math.PI/4+winkel,e0=neig,k=weich((zoom-1)/.5);const mitte=blick.clone().lerp(V(LX/2+(fig.position.x-LX/2)*1.25,1.1,fig.position.z*.8+.6),k);
+ const d=Math.max(32,38/Math.max(cam.aspect,.5))/zoom,a0=Math.PI/4+winkel,e0=neig,k=weich((zoom-1)/.5);folge=fahrt&&folgt?Math.min(1,folge+dt/1.6):Math.max(0,folge-dt/1.6);const wer=fig.position.clone().lerp(helferNetz.position,weich(folge)),mitte=blick.clone().lerp(V(LX/2+(wer.x-LX/2)*1.25,1.1,wer.z*.8+.6),k);
  if(!bauAn)for(const k of gedrueckt)if(k in HOCH)neige((nah===null?neig:nahn)+HOCH[k]*dt);else nah===null?winkel+=TASTE[k]*dt*1.8:nahw+=TASTE[k]*dt*1.8;if(!finger.size&&!ruhig&&Math.abs(schwung)>.0004){winkel+=schwung;schwung*=Math.exp(-dt*5)}else if(finger.size)schwung*=Math.exp(-dt*9);
  nahk=nah===null?Math.max(0,nahk-dt/(ruhig?.01:.55)):Math.min(1,nahk+dt/(ruhig?.01:.55));const kk=weich(nahk);bauk=bauAn?Math.min(1,bauk+dt/(ruhig?.01:.55)):Math.max(0,bauk-dt/(ruhig?.01:.55));const kb=weich(bauk),offen=Math.max(kk,kb)<.25,a=a0+(Math.round(a0/6.2832)*6.2832+nahw*(1-kb)-a0)*Math.max(kk,kb);
  const kx=Math.sin(a),kzz=Math.cos(a);for(const n in STUECKE){const q=STUECKE[n],p=q.nx*kx+q.nz*kzz,zu=q.zu===null?p>q.ab:q.zu?p>q.ab-.05:p>q.ab+.05;if(zu!==q.zu){q.zu=zu}/* Von weit oben läge das Dach im Weg */q.voll.visible=!zu&&offen&&!(q.ab<0&&neig>.8)}
@@ -708,6 +757,8 @@ function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())his
   const v=lauf;lauf+=dt*9;if((v/Math.PI|0)!==(lauf/Math.PI|0))klang('schritt')}else lauf+=(Math.round(lauf/Math.PI)*Math.PI-lauf)*Math.min(1,dt*10);
  const sw=Math.sin(lauf)*.65;teil.bl.rotation.x=sw;teil.br.rotation.x=-sw;teil.al.rotation.x=-sw*.7;teil.ar.rotation.x=sw*.7;teil.rumpf.position.y=Math.abs(sw)*.04;
  if(akt){akt+=dt;const q=Math.sin(Math.min(1,akt/.8)*Math.PI);/* Mit der Gabel wird tief gestochen, mit Eimer oder Dose bleibt der linke Arm unten */const a=(geraet==='gabel'?-.75:-1.5)*q+Math.sin(akt*22)*.18*q;teil.ar.rotation.x=a;if(!LINKS[geraet])teil.al.rotation.x=a;if(akt>.8){akt=0;geraet=null;zeigTeil()}}
+ /* Der Erntehelfer wartet, solange ein Fenster die Sicht verdeckt */
+ if(!istOffenOben())fahre(dt);
  /* Efeu */
  efeu.forEach((o,i)=>{if(!o.pf)return;const z=st.efeu[i]==='trocken'||(st.efeu[i]==='weg'&&o.welk>.5)?1:0;if(z&&o.welk<1)o.welk=Math.min(1,o.welk+dt*2);const se=.25+o.welk*.7;if(Math.abs(o.pf.season-se)>.001)o.pf.season=se;
   if(o.zitter>0){o.zitter-=dt*1.6;const y=Math.sin(t*.06)*.035*Math.max(0,o.zitter);o.pf.position.set(o.pos.x+y,o.pos.y,o.pos.z+y)}
@@ -729,6 +780,6 @@ function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())his
  ren.render(scene,cam)}
 pruefeGlas();licht();maleBeete();anzeige();zeigTuer(true);$('knoepfe').hidden=$('links').hidden=false;
 sag(altesHaus&&st.efeu.includes('weg')?'Neu zu tun: Das Glas ist noch schmutzig, und die Streben rosten. Tippe auf eine Wand.':st.tag>1||st.kompost?'Willkommen zurück im Gewächshaus.':'Alles zugewachsen. Unter dem Efeu am Boden glänzt etwas. Tippe darauf.');
-window.spiel={st:()=>st,bau:()=>bau,nah:()=>nah,platz,saat,ziele,cam,ren,fig,teil};
+window.spiel={st:()=>st,bau:()=>bau,nah:()=>nah,platz,saat,ziele,cam,ren,fig,teil,helfer:helferNetz,fahrt:()=>fahrt};losfahren();
 ren.setAnimationLoop(bild);
 aufbruch(localStorage_());

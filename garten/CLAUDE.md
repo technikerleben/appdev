@@ -40,6 +40,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Ranunkeln (30.12., Wunsch von Christoph):** neue Blume, zwei Grundsorten (rosa und orange) stehen immer im Einkauf. Geprüft in Chromium hochkant (390 × 760), noch nicht auf einem echten Gerät.
 - **Auberginen und Gurken (30.12., Wunsch von Christoph):** zwei neue Gemüse, stehen immer im Einkauf. Geprüft in Chromium hochkant (390 × 760), noch nicht auf einem echten Gerät.
 - **Samenroboter (30.12., Wunsch von Christoph):** zieht in gewählten Beeten dauerhaft Samen einer Sorte, siehe „Wasser und Strom“. Eigener Knopf links, dazu ein Knopf in der Beetansicht. Geprüft mit nachgestellten Fingertipps hochkant (390 × 760) und quer (740 × 340), am PC (1280 × 800) und mit einem nachgebauten Garten an Tag 74. Noch nicht auf einem echten Gerät geprüft.
+- **Erntehelfer fährt morgens (30.12., Wunsch von Christoph):** Man sieht ihn nach dem Aufwachen jedes reife Beet abfahren, ernten, in die Holzkiste abladen und daneben parken, siehe „Morgenfahrt“. Geprüft in Chromium hochkant (390 × 760) und quer (740 × 340) mit einem nachgebauten Garten an Tag 74. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -260,11 +261,12 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | Anzuchtregal | 4, nur mit frischer Saat | Gegossene Saat wächst in der ersten Nacht einen Tag mehr |
 | Sortiermaschine | 0 | Jedes verkaufte Stück bringt 1 Münze mehr. Bewusst ohne Strom, sonst wäre sie bei kleiner Ernte ein Verlust |
 | Pflanzenlicht, je Beet eines | 6 | Doppelter Wuchs. Ohne wachsende Pflanzen kein Verbrauch |
-| Erntehelfer | 6 | Erntet abends alles Reife, gießt, was davon weiterträgt, und bringt es samt Erntekorb zur Kiste. Samenpflanzen und ausgenommene Beete bleiben stehen |
+| Erntehelfer | 6 | Erntet morgens alles Reife, gießt, was davon weiterträgt, und bringt es zur Kiste (`fahrtziele`, `helferErnte`). Leert abends den Erntekorb. Samenpflanzen und ausgenommene Beete bleiben stehen |
 | Samenroboter (`saatrobo`) | 6, nur mit Beet | Zieht in seinen Beeten immer weiter Samen einer Sorte (`roboArbeit`) |
 | PV-Anlage (`solar`), höchstens 4 | – | Liefert Strom für 9 Münzen |
 
-- **Ablauf der Nacht:** Strom prüfen, Helfer erntet, Schlauch gießt, Pflanzen wachsen, Erlös und Stromkosten werden verrechnet, Schlauch gießt für den neuen Tag. Der Helfer kommt abends, damit reife Pflanzen einen Tag lang zum Kreuzen bereitstehen.
+- **Ablauf der Nacht:** Rest der Morgenfahrt erledigen, Strom prüfen, Erntekorb leeren, Schlauch gießt, Pflanzen wachsen, Erlös und Stromkosten werden verrechnet, Schlauch gießt für den neuen Tag, der Helfer fährt los.
+- **Morgenfahrt** (`fahrt`, `naechstes`, `fahre` in `spiel.js`): `g.technik.fahrt` heißt, dass er noch unterwegs ist. Jedes Beet wird erst geerntet, wenn er davorsteht. Nach dem Neuladen fährt er weiter, Schlafen erledigt den Rest sofort (`fahrtEnde`). Die Ernte zählt gleich zur Kiste, voll sieht sie erst nach dem Abladen aus. Die Kamera begleitet ihn, bis man ins Bild tippt. Solange ein Fenster offen ist, wartet er. Bezahlt wird wie früher am Morgen danach. Zum Kreuzen muss man ein Beet vorher ausnehmen, denn reife Pflanzen stehen nicht mehr einen Tag lang bereit.
 - **Samenroboter:** `g.technik.saat` merkt je Beet die Sorte. In alten Spielständen fehlt das Feld, deshalb nur über `roboSorte`, `roboBeete` und `stelleRobo` lesen und ändern. Er arbeitet abends und morgens: Alles Reife setzt Samen an, freie Plätze werden neu gesät, alles wird gegossen. Fremde Sorten im Beet reifen ebenso aus, damit keine verloren geht. Er sät nur eigene Samen aus dem Beutel und kauft nichts nach. Der Erntehelfer lässt seine Beete aus. Die Figur des Roboters sitzt täglich auf einem anderen seiner Beete, ein Schild markiert jedes.
 - **Durst** immer mit `ohneWasser` oder `durstZahl` abfragen, nicht mit `durstig`: Was der Schlauch über Nacht gießt, zählt nicht. Fehlt der Pumpe der Strom, zählt es wieder.
 - **`g.technik.schlauch`** ist eine Liste, in alten Spielständen eine Nummer. Deshalb nur über `schlaeuche(g)` lesen.

@@ -31,11 +31,20 @@ test('Pflanzenlicht verdoppelt den Wuchs und zieht nur Strom, wenn etwas wächst
   assert.ok(R.haenge(g, 0)); assert.deepEqual(g.technik.licht, []);
 });
 
-test('der Erntehelfer erntet, verkauft und lässt Samenpflanzen und ausgenommene Beete stehen', async () => {
+test('der Erntehelfer erntet morgens Beet für Beet und lässt Samenpflanzen und ausgenommene Beete stehen', async () => {
   const R = await laden(), g = garten(R); g.besitz.helfer = true; g.technik.ohne = [1];
-  g.beete[0][0] = pflanze('ra010', 2); g.beete[0][1] = pflanze('ra010', 2); g.beete[1][0] = pflanze('ra010', 2); R.ausreifen(g, 0, 1);
-  const geld = g.geld, r = R.nacht(g); assert.equal(r.geerntet, 1); assert.equal(r.erloes, 7); assert.equal(g.geld, geld + 7 - 6);
+  g.beete[0][0] = pflanze('ra010', 1); g.beete[0][0].nass = true; g.beete[0][1] = pflanze('ra010', 2); g.beete[1][0] = pflanze('ra010', 2); g.beete[2][0] = pflanze('ra010', 2); R.ausreifen(g, 0, 1);
+  const geld = g.geld, r = R.nacht(g); assert.equal(r.fahrt, 2); assert.equal(r.reif, 0); assert.equal(r.erloes, 0); assert.equal(g.geld, geld - 6);
+  assert.ok(g.beete[0][0], 'steht noch, bis er davor ist'); assert.deepEqual(R.fahrtziele(g), [0, 2]);
+  assert.deepEqual(R.helferErnte(g, 0), [[0, 'ra010']]); assert.deepEqual(R.fahrtziele(g), [2]); assert.deepEqual(g.kiste, { ra010: 1 }); assert.deepEqual(g.ernte, {});
   assert.equal(g.beete[0][0], null); assert.ok(g.beete[0][1]); assert.ok(g.beete[1][0]);
+  const s = R.nacht(g); assert.equal(s.erloes, 14, 'Schlafen erledigt den Rest der Fahrt'); assert.equal(g.beete[2][0], null);
+});
+
+test('ohne Strom, abgeschaltet oder ohne reife Pflanzen fährt der Erntehelfer nicht', async () => {
+  const R = await laden(), g = garten(R); g.besitz.helfer = true; assert.equal(R.nacht(g).fahrt, 0); assert.equal(g.technik.fahrt, false);
+  g.beete[0][0] = pflanze('ra010', 2); g.geld = 0; assert.equal(R.nacht(g).fahrt, 0); g.geld = 100; g.technik.aus.helfer = true; assert.equal(R.nacht(g).fahrt, 0); assert.deepEqual(R.fahrtziele(g), []);
+  g.technik.aus.helfer = false; assert.equal(R.nacht(g).fahrt, 1); g.technik.aus.helfer = true; assert.deepEqual(R.fahrtziele(g), []); R.nacht(g); assert.ok(g.beete[0][0]);
 });
 
 test('Solar deckt den Bedarf, ohne Geld steht still, was zu viel ist, und nie entstehen Schulden', async () => {
@@ -56,9 +65,9 @@ test('Der Erntehelfer lässt ausgenommene Beete stehen, bis sie wieder erlaubt s
   const g = R.neuerGarten(); g.besitz.helfer = true; g.geld = 100;
   const reif = () => ({ k: 'to010', tage: 99, nass: true, ernten: 0 });
   g.beete[0][0] = reif(); g.beete[1][0] = reif();
-  assert.equal(R.helferDarf(g, 1), false); R.nacht(g);
+  assert.equal(R.helferDarf(g, 1), false); R.nacht(g); R.fahrtEnde(g);
   assert.ok(g.beete[1][0].tage >= 99); assert.ok(!g.beete[0][0] || g.beete[0][0].tage < 99);
-  assert.equal(R.helferDarf(g, 1), true); R.nacht(g);
+  assert.equal(R.helferDarf(g, 1), true); R.nacht(g); R.fahrtEnde(g);
   assert.ok(!g.beete[1][0] || g.beete[1][0].tage < 99);
 });
 
@@ -80,6 +89,6 @@ test('was der Schlauch nachts gießt, gilt nicht als durstig, außer der Pumpe f
 test('der Erntehelfer gießt, was nach dem Ernten weiterträgt, aber nichts anderes', async () => {
   const R = await laden(), g = garten(R); g.besitz.helfer = true;
   g.beete[0][0] = pflanze('to010', 5); g.beete[0][1] = pflanze('to010', 1); g.beete[1][0] = pflanze('ra010', 2);
-  const r = R.nacht(g); assert.equal(r.geerntet, 2); assert.equal(r.welk, 1); assert.equal(g.beete[0][0].welk, false); assert.equal(g.beete[0][0].tage, 4);
+  const r = R.nacht(g); assert.equal(r.fahrt, 2); R.fahrtEnde(g); assert.equal(r.welk, 1); assert.equal(g.beete[0][0].welk, false); assert.equal(g.beete[0][0].tage, 3); assert.ok(g.beete[0][0].nass);
   assert.ok(g.beete[0][1].welk); assert.equal(g.beete[1][0], null);
 });
