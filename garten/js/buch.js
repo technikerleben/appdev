@@ -9,7 +9,7 @@ export function samenbuch(el,spiel){
  const buch=()=>spiel.g().buch,zahl=a=>alleSorten(a).filter(k=>buch()[k]).length;
  const merkmale=k=>beschreibe(k).split(', ').slice(1).join(', ');
  const feld=k=>`<label>Eigener Name<input data-name="${k}" maxlength="${NAMENLAENGE}" autocomplete="off" enterkeyhint="done" placeholder="Noch ohne Namen" value="${buch()[k].n??''}"></label>`;
- const eltern=k=>buch()[k].e?`<p>Gekreuzt aus:</p><div class="eltern">${buch()[k].e.map(e=>`<span>${spiel.bild(e)}${warenname(e)}</span>`).join('<b>×</b>')}</div>`:benennbar(k)?'<p>Aus dem Überraschungstütchen.</p>':'<p>Gibt es im Einkauf.</p>';
+ const eltern=k=>buch()[k].e?`<p>Gekreuzt aus:</p><div class="eltern">${buch()[k].e.map(e=>`<span>${spiel.bild(e)}${warenname(e)}</span>`).join('<b>×</b>')}</div>`:benennbar(k)?'<p>Eine seltene Sorte aus dem Einkauf.</p>':'<p>Gibt es im Einkauf.</p>';
  const kopf=(t,zurueck)=>`<div class="kopf">${zurueck?'<button id="buchzurueck" aria-label="Zurück zur Übersicht">‹</button>':''}<h2>${t}</h2><button id="buchzu" aria-label="Samenbuch schließen">×</button></div>`;
  function male(){
   if(neue.length)el.innerHTML=`${kopf(neue.length===1?'Eine neue Sorte!':`${neue.length} neue Sorten!`)}<div class="neue">${neue.map(k=>`<article>${spiel.bild(k)}<div><b>${ARTEN[k.slice(0,2)].name}</b><p>${merkmale(k)}</p>${feld(k)}</div></article>`).join('')}</div><p>${neue.length===1?'Der Samen liegt':'Die Samen liegen'} im Beutel. Für die Entdeckung gibt es ${muenzen(LOHN*neue.length)}.</p><button id="eintragen">Ins Samenbuch</button>`;

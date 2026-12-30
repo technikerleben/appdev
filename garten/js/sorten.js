@@ -20,12 +20,17 @@ export const ARTEN={
  ko:{name:'Kosmee',gruppe:'Blumen',bau:'blume',hoch:1.05,saat:6,tage:4,weitere:0,abstand:0,erloes:15,teil:'Blüte',farben:[BLUETE[0],BLUETE[4],BLUETE[6],BLUETE[1]],formen:['einfach','gefüllt']},
  so:{name:'Sonnenblume',gruppe:'Blumen',bau:'blume',hoch:1.6,saat:7,tage:5,weitere:0,abstand:0,erloes:18,teil:'Blüte',farben:[BLUETE[1],BLUETE[2],['rostrot',0x9a3d22],['zitronengelb',0xf5e27a]],formen:['einfach','gefüllt']},
  mo:{name:'Mohn',gruppe:'Blumen',bau:'blume',hoch:.8,saat:5,tage:3,weitere:0,abstand:0,erloes:11,teil:'Blüte',farben:[BLUETE[3],BLUETE[2],BLUETE[4],BLUETE[0],BLUETE[5]],formen:['einfach','gefüllt']},
- er:{name:'Erdbeere',gruppe:'Obst',bau:'beere',hoch:.36,saat:8,tage:4,weitere:4,abstand:2,erloes:6,teil:'Frucht',farben:[['rot',0xd8322e],['weiß',0xf4e6d0],['rosa',0xe88a94]],formen:['rund','spitz']},
+ er:{name:'Erdbeere',gruppe:'Beeren',bau:'beere',hoch:.36,saat:8,tage:4,weitere:4,abstand:2,erloes:6,teil:'Frucht',farben:[['rot',0xd8322e],['weiß',0xf4e6d0],['rosa',0xe88a94]],formen:['rund','spitz']},
  ch:{name:'Chili',gruppe:'Gemüse',bau:'stab',hoch:.7,saat:9,tage:5,weitere:4,abstand:2,erloes:7,teil:'Frucht',farben:[['rot',0xd2301f],['gelb',0xf2c230],['orange',0xee8428],['violett',0x5b3566]],formen:['lang','kugelig']},
  mh:{name:'Möhre',gruppe:'Gemüse',bau:'knolle',hoch:.5,saat:3,tage:3,weitere:0,abstand:0,erloes:9,teil:'Wurzel',farben:[['orange',0xee7a22],['gelb',0xf0c03c],['violett',0x6b2f5c],['weiß',0xf2e8d2]],formen:['rund','lang']},
  pe:{name:'Petersilie',gruppe:'Kräuter',bau:'busch',hoch:.42,saat:4,tage:3,weitere:3,abstand:2,erloes:5,teil:'Blatt',farben:[['grün',0x4f9a34],['dunkelgrün',0x2f6e34],['hellgrün',0x8cbf48]],formen:['glatt','kraus']},
  sb:{name:'Salbei',gruppe:'Kräuter',bau:'busch',hoch:.52,saat:7,tage:4,weitere:4,abstand:3,erloes:8,teil:'Blatt',farben:[['graugrün',0x9db399],['purpur',0x7d5a78],['goldgelb',0xc3c25e]],formen:['breitblättrig','schmalblättrig']},
- mg:{name:'Margerite',gruppe:'Blumen',bau:'blume',hoch:.72,saat:4,tage:3,weitere:0,abstand:0,erloes:10,teil:'Blüte',farben:[['weiß',0xfbf6ea],BLUETE[1],BLUETE[4]],formen:['einfach','gefüllt']}
+ mg:{name:'Margerite',gruppe:'Blumen',bau:'blume',hoch:.72,saat:4,tage:3,weitere:0,abstand:0,erloes:10,teil:'Blüte',farben:[['weiß',0xfbf6ea],BLUETE[1],BLUETE[4]],formen:['einfach','gefüllt']},
+ hb:{name:'Himbeere',gruppe:'Beeren',bau:'strauch',hoch:1.25,saat:12,tage:6,weitere:6,abstand:2,erloes:7,teil:'Frucht',farben:[['rot',0xd42a4a],['gelb',0xf0b83a],['purpur',0x7a2452],['aprikose',0xf09a5c]],formen:['rund','kegelig']},
+ jb:{name:'Johannisbeere',gruppe:'Beeren',bau:'strauch',hoch:1.05,saat:14,tage:6,weitere:5,abstand:3,erloes:10,teil:'Frucht',farben:[['rot',0xd8261f],['weiß',0xf3e9c8],['schwarz',0x2c2238],['rosa',0xea8f9c]],formen:['kurze Rispe','lange Rispe']},
+ hd:{name:'Heidelbeere',gruppe:'Beeren',bau:'strauch',hoch:.8,saat:18,tage:7,weitere:5,abstand:3,erloes:11,teil:'Frucht',farben:[['blau',0x43549c],['hellblau',0x8fa8dc],['rosa',0xe87f9e]],formen:['rund','flach']},
+ sg:{name:'Stachelbeere',gruppe:'Beeren',bau:'strauch',hoch:.9,saat:10,tage:5,weitere:4,abstand:3,erloes:9,teil:'Frucht',farben:[['grün',0xa9c94e],['gelb',0xf0cc48],['rot',0xa8303c]],formen:['rund','oval']},
+ bb:{name:'Brombeere',gruppe:'Beeren',bau:'strauch',hoch:1.35,saat:13,tage:6,weitere:7,abstand:2,erloes:7,teil:'Frucht',farben:[['schwarz',0x32203c],['dunkelrot',0x8a1f3a],['weiß',0xf1e6cc]],formen:['rund','länglich']}
 };
 export const kennung=(art,f,g,m)=>`${art}${f}${g}${m}`;
 export function lies(k){const art=ARTEN[k.slice(0,2)],[f,g,m]=[...k.slice(2)].map(Number);
@@ -33,7 +38,7 @@ export function lies(k){const art=ARTEN[k.slice(0,2)],[f,g,m]=[...k.slice(2)].ma
  return{k,art,farbe:art.farben[f][1],farbname:art.farben[f][0],mass:GROESSE[g][1],groesse:GROESSE[g][0],form:m,formname:art.formen[m]}}
 export const alleSorten=art=>{const a=ARTEN[art],l=[];a.farben.forEach((_,f)=>GROESSE.forEach((_,g)=>a.formen.forEach((_,m)=>l.push(kennung(art,f,g,m)))));return l};
 export const beschreibe=k=>{const s=lies(k);return`${s.art.name}, ${s.farbname}, ${s.groesse}, ${s.formname}`};
-/* Grundsorten im Versandhandel. Alle übrigen Sorten entstehen später durch Kreuzen oder als Fund. */
-export const HANDEL=['to010','to110','ra010','ra110','ba010','ba110','sl010','sl110','ri111','ri010','da411','da110','pa011','pa110','sa011','sa210','la010','la210','ko010','ko110','so010','so210','mo010','mo310','er010','er111','ch010','ch111','mh011','mh110','pe010','pe111','sb010','sb110','mg010','mg110'];
-/* Inhalt eines Überraschungstütchens: erst die Art auslosen, dann eine Sorte, die der Shop nicht führt */
+/* Grundsorten im Versandhandel, je Art zwei. Alle übrigen Sorten entstehen durch Kreuzen, stecken im Tütchen oder sind Sorte des Tages. */
+export const HANDEL=['to010','to110','ra010','ra110','ba010','ba110','sl010','sl110','ri111','ri010','da411','da110','pa011','pa110','sa011','sa210','la010','la210','ko010','ko110','so010','so210','mo010','mo310','er010','er111','ch010','ch111','mh011','mh110','pe010','pe111','sb010','sb110','mg010','mg110','hb010','hb110','jb010','jb210','hd010','hd110','sg011','sg210','bb010','bb111'];
+/* Eine seltene Sorte, fürs Überraschungstütchen und als Sorte des Tages: erst die Art auslosen, dann eine Sorte, die der Shop nicht führt */
 export function selten(zufall=Math.random){const arten=Object.keys(ARTEN),l=alleSorten(arten[zufall()*arten.length|0]).filter(k=>!HANDEL.includes(k));return l[zufall()*l.length|0]}
