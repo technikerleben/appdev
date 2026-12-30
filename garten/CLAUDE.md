@@ -41,6 +41,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Auberginen und Gurken (30.12., Wunsch von Christoph):** zwei neue Gemüse, stehen immer im Einkauf. Geprüft in Chromium hochkant (390 × 760), noch nicht auf einem echten Gerät.
 - **Samenroboter (30.12., Wunsch von Christoph):** zieht in gewählten Beeten dauerhaft Samen einer Sorte, siehe „Wasser und Strom“. Eigener Knopf links, dazu ein Knopf in der Beetansicht. Geprüft mit nachgestellten Fingertipps hochkant (390 × 760) und quer (740 × 340), am PC (1280 × 800) und mit einem nachgebauten Garten an Tag 74. Noch nicht auf einem echten Gerät geprüft.
 - **Erntehelfer fährt morgens (30.12., Wunsch von Christoph):** Man sieht ihn nach dem Aufwachen jedes reife Beet abfahren, ernten, in die Holzkiste abladen und daneben parken, siehe „Morgenfahrt“. Geprüft in Chromium hochkant (390 × 760) und quer (740 × 340) mit einem nachgebauten Garten an Tag 74. Noch nicht auf einem echten Gerät geprüft.
+- **Raritätenhändler (30.12., Wunsch von Christoph):** kommt mit einem Karren vor die Doppeltür und verkauft drei Raritäten aus verschiedenen Bereichen, siehe „Raritätenhändler“. Geprüft mit nachgestellten Klicks auf 390 × 760, 360 × 640, 740 × 340, 568 × 320 und am PC (1280 × 800), auch mit einem nachgebauten Garten an Tag 74 ohne das neue Feld. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -248,6 +249,17 @@ Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look
 - Neue Ware: ein Eintrag in `WAREN`, ein Bild in `DING` und, falls sie wirkt, die Regel dazu. Die Kapitel im Menü listen Werkzeug und Gemütliches von selbst auf, Technik nicht. Das Paket steht morgens an der Doppeltür.
 - `bilder.js` malt die Warenbilder beim Öffnen mit der Grafik des Spiels. Gelingt das auf einem Gerät nicht, erscheint ein Farbtupfer als Ersatz.
 
+## Raritätenhändler
+
+Regeln in `js/haendler.js`, Fenster in `js/auslage.js`, Spielstand `g.haendler`.
+
+- **Wann (Vorgabe von Christoph, 30.12.2026):** zum ersten Mal am Morgen, nachdem mehr als 1000 Münzen da waren, danach in zufälligen Abständen von 5 bis 15 Tagen. Er bleibt einen Tag. In alten Spielständen zählt auch ein gekauftes Gerät über 1000 Münzen als Beweis (`warReich`).
+- **Was (Vorgabe):** drei seltene Sorten aus drei verschiedenen Bereichen (Gemüse, Kräuter, Blumen, Beeren). Zuerst kommt, was im Samenbuch fehlt.
+- **Raritäten** (`RAR` in `sorten.js`): je Art eine Farbe, die es sonst nirgends gibt. Sie steht nicht in `farben`, sondern hat in der Kennung immer die Farbe 8 (`to810`). So liefern Tütchen, Sorte des Tages und Zufall sie nie. `alleSorten` lässt sie aus, `raritaeten` nennt sie. 26 Farben ergeben 162 Sorten.
+- **Kreuzen:** Ist ein Elternteil eine Rarität, kann der Nachwuchs die Farbe erben. So entstehen die übrigen Größen und Formen, auch mit 20 Münzen Lohn.
+- **Preis** (`rarpreis`): 100 und das Zwanzigfache des Saatguts, also 160 bis 460 Münzen für zwei Samen. Erste Setzung. Die Ernte bringt nicht mehr als andere Sorten.
+- **Neue Art:** Ohne Eintrag in `RAR` hat sie keine Rarität, und der Händler bietet sie nicht an.
+
 ## Wasser und Strom
 
 Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besitz` und `g.technik`. Neue Unterfelder von `g.technik` werden in alten Spielständen nicht von selbst ergänzt.
@@ -289,6 +301,8 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | `js/haus.js` | Regeln fürs Putzen, Streichen und die alte Tür, ohne Grafik, mit Tests |
 | `js/vergleich.js` | Vorher und nachher mit Schieber |
 | `js/zucht.js` | Regeln fürs Kreuzen und Samenbuch, ohne Grafik, mit Tests |
+| `js/haendler.js` | Regeln des Raritätenhändlers, ohne Grafik, mit Tests |
+| `js/auslage.js` | Fenster des Raritätenhändlers |
 | `js/buch.js` | Samenbuch und Anzeige neuer Sorten |
 | `js/technik.js` | Fenster zum Schalten der Geräte und Verteilen auf die Beete |
 | `js/robo.js` | Fenster des Samenroboters: Beet und Sorte wählen |

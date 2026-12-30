@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="stil.css"></head><body>
 <div id="welt"></div>
-<div id="oben"><span id="stand" class="zettel">Tag 1</span><button id="paketda" class="zettel" hidden><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9M7.500 5.500l9 5"/></svg><span>Paket ist da</span></button><div id="tools" aria-label="Werkzeuge"></div></div>
+<div id="oben"><span id="stand" class="zettel">Tag 1</span><button id="paketda" class="zettel" aria-label="Paket ist da" hidden><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9M7.500 5.500l9 5"/></svg><span>Paket ist da</span></button><button id="haendlerda" class="zettel" aria-label="Händler ist da" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24"><path d="M4 18h16M7 18V8q0-2 2-2h6q2 0 2 2v10M7 14h10"/></svg><span>Händler<i> ist da</i></span></button><div id="tools" aria-label="Werkzeuge"></div></div>
 <div id="unten"><p id="text" class="zettel" aria-live="polite">Das Gewächshaus wird aufgebaut …</p>
 <div id="knoepfe" hidden>
 <button id="licht" class="zettel" aria-label="Zwischen Tag und Nacht wechseln"></button>
@@ -35,6 +35,7 @@
 </aside>
 <div id="shop" hidden></div>
 <dialog id="buch" class="zettel" aria-label="Samenbuch"></dialog>
+<dialog id="haendler" class="zettel" aria-label="Raritätenhändler"></dialog>
 <dialog id="technik" class="zettel" aria-label="Technik"></dialog>
 <dialog id="robo" class="zettel" aria-label="Samenroboter"></dialog>
 <dialog id="menue" class="zettel" aria-label="Menü"></dialog>
