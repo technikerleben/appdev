@@ -25,8 +25,8 @@ export const WAREN={
  schlauch:{rubrik:3,name:'Tropf\u00adschlauch',preis:1400,text:'Gießt jeden Tag ein Beet deiner Wahl, ganz ohne Strom.',einmal:true,braucht:'tonne'},
  pumpe:{rubrik:3,name:'Pumpe',preis:1200,strom:5,text:'Bringt den Tropfschlauch in alle Beete. Braucht Strom für 5 Münzen am Tag.',einmal:true,braucht:'schlauch'},
  lampe:{rubrik:3,name:'Pflanzen\u00adlicht',preis:600,strom:6,text:'Ein Beet wächst doppelt so schnell. Braucht Strom für 6 Münzen am Tag.',zaehlt:'lampen',hoechstens:12},
- helfer:{rubrik:3,name:'Erntehelfer',preis:1800,strom:6,text:'Erntet jeden Abend und bringt alles zur Kiste. Braucht Strom für 6 Münzen am Tag.',einmal:true},
- solar:{rubrik:3,name:'Solarplatte',preis:700,text:'Liefert jeden Tag Strom für 9 Münzen.',zaehlt:'solar',hoechstens:4}};
+ helfer:{rubrik:3,name:'Erntehelfer',preis:1800,strom:6,text:'Erntet jeden Abend in den Beeten, die du erlaubst. Braucht Strom für 6 Münzen am Tag.',einmal:true},
+ solar:{rubrik:3,name:'PV-Anlage',preis:700,text:'Liefert jeden Tag Strom für 9 Münzen.',zaehlt:'solar',hoechstens:4}};
 export const preis=id=>WAREN[id]?.preis??art(id).saat;
 export const summe=korb=>Object.entries(korb).reduce((s,[k,n])=>s+preis(k)*n,0);
 
@@ -80,6 +80,8 @@ export function ernteBeet(g,b){let n=0;for(let i=0;i<PLAETZE;i++)n+=ernten(g,b,i
 /* Das Grün von je vier abgeernteten Pflanzen ergibt einen Kompost. Ergebnis: wie viel neu dazukommt */
 export function kompostieren(g){const n=g.gruen/4|0;g.gruen%=4;return n}
 /* Gedüngt wächst ein Beet in der nächsten Nacht zwei Tage statt einem, sofern es gegossen ist */
+/* Darf der Erntehelfer in dieses Beet? Schaltet um. */
+export function helferDarf(g,b){const o=g.technik.ohne,i=o.indexOf(b);i<0?o.push(b):o.splice(i,1);return i>=0}
 export const waechst=(g,b)=>g.beete[b].some(p=>p&&!reif(p));
 export function duengen(g,b){if(!g.material.duenger||g.geduengt.includes(b)||!waechst(g,b))return false;plus(g.material,'duenger',-1);g.geduengt.push(b);return true}
 export function verkaufen(g){const n=anzahl(g.ernte);for(const k in g.ernte)plus(g.kiste,k,g.ernte[k]);g.ernte={};return n}

@@ -71,7 +71,7 @@ button.rund.klein{min-width:36px;width:36px;height:36px;min-height:36px;backgrou
 #nah .paar{display:grid;grid-template-columns:1fr 1fr;gap:7px}#nah .paar button{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;padding:0 6px;gap:6px}
 #nahtools:has(#duengen){grid-template-columns:repeat(3,1fr)}#nahtools:has(#duengen) button{flex-direction:column;gap:0;padding:2px;font-size:14px;line-height:1.1}
 #nah button[aria-pressed=true],#nah .paar button:active{background:var(--on);color:var(--ont)}
-#nahsamen{flex:1;overflow:auto;align-content:start;min-height:0}#nahsamen p{margin:4px;font-size:15px}#nahsamen span{line-height:1.15;font-size:15px}
+#nahhelfer{flex:none;min-height:42px;padding:0 10px;text-align:left;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;font-size:15px}#nahhelfer[hidden]{display:none}#nahsamen{flex:1;overflow:auto;align-content:start;min-height:0}#nahsamen p{margin:4px;font-size:15px}#nahsamen span{line-height:1.15;font-size:15px}
 body.nah :is(#links,#tools,#knoepfe){display:none}
 body.nah #unten{right:calc(clamp(214px,30vw,300px) + 12px)}
 @media(orientation:portrait){#nah{inset:auto 0 0;width:auto;height:42%;border-left:0;border-top:2px solid var(--ink)}body.nah #unten{right:8px;bottom:calc(42% + 8px)}#nahsamen{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
@@ -89,9 +89,9 @@ body.bau :is(#links,#tools,#knoepfe){display:none}
 #menue section button,#menue .frage button{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;min-height:44px}
 #menue section>button{width:100%;justify-content:flex-start;margin-bottom:6px;text-align:left;line-height:1.1}
 #menue button:active,#menue #ja{background:var(--on);color:var(--ont)}#menue button:disabled{opacity:.6;cursor:default}
-dialog .schalter span{flex:1}dialog .schalter i{flex:none;width:44px;height:26px;border:2px solid currentColor;border-radius:13px;position:relative}
-dialog .schalter i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:currentColor;opacity:.55;transition:left .15s}
-dialog .schalter[aria-checked=true] i{background:var(--on);color:var(--ont);border-color:var(--ink)}dialog .schalter[aria-checked=true] i::after{left:21px;opacity:1}
+:is(dialog .schalter,#nahhelfer) span{flex:1}:is(dialog .schalter,#nahhelfer) i{flex:none;width:44px;height:26px;border:2px solid currentColor;border-radius:13px;position:relative}
+:is(dialog .schalter,#nahhelfer) i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:currentColor;opacity:.55;transition:left .15s}
+:is(dialog .schalter,#nahhelfer)[aria-checked=true] i{background:var(--on);color:var(--ont);border-color:var(--ink)}:is(dialog .schalter,#nahhelfer)[aria-checked=true] i::after{left:21px;opacity:1}
 #menue ol{list-style:none;margin:0;padding:0;display:grid;gap:5px}#menue li{display:flex;align-items:center;gap:7px}#menue li>b{width:16px;flex:none}#menue li>span{flex:1;line-height:1.15}#menue li small{display:block;font-size:13.5px}#menue li button{padding:0 9px;font-size:15px}
 #menue .frage{max-width:460px;margin:auto;padding:8px 0 4px}#menue .frage .paar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 @media(max-width:600px){#menue .spalten{grid-template-columns:minmax(0,1fr)}}

@@ -5,7 +5,7 @@ const laden = () => import('../garten/js/regeln.js');
 const pflanze = (k, tage = 0) => ({ k, tage, nass: false, welk: false, ernten: 0 });
 const garten = R => { const g = R.neuerGarten(); g.samen = { ra010: 9 }; g.geld = 1000; return g; };
 
-test('Technik baut aufeinander auf, Solarplatten sind auf vier begrenzt', async () => {
+test('Technik baut aufeinander auf, PV-Anlagen sind auf vier begrenzt', async () => {
   const R = await laden(), g = garten(R); g.geld = 20000;
   assert.equal(R.bestellen(g, { schlauch: 1 }), false); assert.equal(R.bestellen(g, { tonne: 1, pumpe: 1 }), false);
   assert.ok(R.bestellen(g, { tonne: 1, schlauch: 1, pumpe: 1, lampe: 2, solar: 3 })); assert.equal(g.geld, 20000 - 800 - 1400 - 1200 - 1200 - 2100);
@@ -49,4 +49,15 @@ test('Solar deckt den Bedarf, ohne Geld steht still, was zu viel ist, und nie en
 test('volle Regentonne: das durstigste andere Beet wird mitgegossen', async () => {
   const R = await laden(), g = garten(R); g.beete[2][0] = pflanze('ra010'); g.beete[3][0] = pflanze('ra010'); g.beete[3][1] = pflanze('ra010');
   assert.equal(R.mitgiessen(g, 2), -1); g.besitz.tonne = true; assert.equal(R.mitgiessen(g, 2), 3); assert.ok(g.beete[3][1].nass); assert.equal(R.mitgiessen(g, 2), -1);
+});
+
+test('Der Erntehelfer lässt ausgenommene Beete stehen, bis sie wieder erlaubt sind', async () => {
+  const R = await import('../garten/js/regeln.js');
+  const g = R.neuerGarten(); g.besitz.helfer = true; g.geld = 100;
+  const reif = () => ({ k: 'to010', tage: 99, nass: true, ernten: 0 });
+  g.beete[0][0] = reif(); g.beete[1][0] = reif();
+  assert.equal(R.helferDarf(g, 1), false); R.nacht(g);
+  assert.ok(g.beete[1][0].tage >= 99); assert.ok(!g.beete[0][0] || g.beete[0][0].tage < 99);
+  assert.equal(R.helferDarf(g, 1), true); R.nacht(g);
+  assert.ok(!g.beete[1][0] || g.beete[1][0].tage < 99);
 });
