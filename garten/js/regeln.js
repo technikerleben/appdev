@@ -72,9 +72,9 @@ export function pflanzen(g,b,i,k){if(g.beete[b][i]||!g.samen[k])return false;plu
 export function giessen(g,b,i=0){const n=g.besitz.kanne?PLAETZE:6,ab=j=>Math.abs(j%5-i%5)+Math.abs((j/5|0)-(i/5|0));
  const l=g.beete[b].map((p,j)=>p&&durstig(p)?j:-1).filter(j=>j>=0).sort((x,y)=>ab(x)-ab(y)).slice(0,n);
  for(const j of l){const p=g.beete[b][j];p.nass=true;p.welk=false}g.gegossen+=l.length;return l.length}
-/* Erntet alle reifen Pflanzen derselben Art im Beet */
-export function ernten(g,b,i){const q=g.beete[b][i];if(!q||!erntereif(q))return 0;let n=0;
- g.beete[b].forEach((p,j)=>{if(!p||!erntereif(p)||p.k.slice(0,2)!==q.k.slice(0,2))return;const a=art(p.k);plus(g.ernte,p.k);n++;if(p.ernten<a.weitere){p.ernten++;p.tage=a.tage-a.abstand;p.nass=false}else{g.beete[b][j]=null;g.gruen++}});return n}
+/* Erntet genau diese Pflanze, damit andere zum Kreuzen stehen bleiben. Ergebnis: 1 oder 0 */
+export function ernten(g,b,i){const p=g.beete[b][i];if(!p||!erntereif(p))return 0;const a=art(p.k);
+ plus(g.ernte,p.k);if(p.ernten<a.weitere){p.ernten++;p.tage=a.tage-a.abstand;p.nass=false}else{g.beete[b][i]=null;g.gruen++}return 1}
 /* Mit dem Erntekorb: alles Reife im Beet, egal welche Art */
 export function ernteBeet(g,b){let n=0;for(let i=0;i<PLAETZE;i++)n+=ernten(g,b,i);return n}
 /* Das Grün von je vier abgeernteten Pflanzen ergibt einen Kompost. Ergebnis: wie viel neu dazukommt */

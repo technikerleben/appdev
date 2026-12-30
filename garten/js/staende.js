@@ -6,6 +6,9 @@ const fach=i=>'gewaechshaus_stand_'+(i+1);
 export function lesen(ablage,i){try{const a=JSON.parse(ablage.getItem(fach(i)));return Array.isArray(a?.st?.efeu)&&a.st.garten?a:null}catch{return null}}
 /* false, wenn der Browser nichts ablegen kann. Der alte Stand bleibt dann erhalten. */
 export function schreiben(ablage,i,st,zeit=Date.now()){try{ablage.setItem(fach(i),JSON.stringify({zeit,st}));return true}catch{return false}}
+/* Das laufende Spiel ablegen. zuletzt: was diese Seite zuletzt gelesen oder geschrieben hat. Liegt dort etwas anderes,
+   hat ein anderer Tab weitergespielt, und sein Stand bleibt unberührt. Ergebnis: 'ok', 'fremd' oder 'fehler' */
+export function laufendes(ablage,name,text,zuletzt){try{const da=ablage.getItem(name);if(da!==null&&da!==zuletzt)return'fremd';ablage.setItem(name,text);return'ok'}catch{return'fehler'}}
 /* Ton, Hintergrund und Tageslicht sind Einstellungen, kein Fortschritt */
 const kern=st=>JSON.stringify({...st,ton:0,hinter:0,nacht:0});
 /* In welchem Fach liegt genau dieses Spiel? -1: in keinem */

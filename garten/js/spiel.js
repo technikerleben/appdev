@@ -12,6 +12,7 @@ import * as Zucht from './zucht.js';
 import {samenbuch} from './buch.js';
 import {technik} from './technik.js';
 import {menue} from './menue.js';
+import {laufendes} from './staende.js';
 import {klang,stelleTon,stelleHintergrund,stimmung} from './ton.js';
 const {createPlant,painterly,commonIvy,apple,hydrangea,mergeGeometries}=T;
 
@@ -21,17 +22,35 @@ const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- 1 Spielstand ---------- */
 const FACH='gewaechshaus_2',ALT='gewaechshaus_ecke_1',EFEU=10,WINDE=4;
 const frisch=()=>({tag:1,nacht:false,efeu:Array(EFEU).fill('gruen'),gewarnt:Array(EFEU).fill(false),riss:Array(EFEU).fill(false),winde:Array(WINDE).fill(0),giersch:Array(Garten.GIERSCH.length).fill(0),ganz:[],gabel:false,messer:false,kompost:0,ton:true,hinter:true,tuer:false,garten:Garten.neuerGarten()});
-let st=frisch();
+let st=frisch(),zuletzt=null;try{zuletzt=localStorage.getItem(FACH)}catch{}
 /* Listen dürfen wachsen: Fehlendes wird mit dem Anfangszustand aufgefüllt. Die Nummern bestehender Plätze nie ändern. */
 try{const a=JSON.parse(localStorage.getItem(FACH)??localStorage.getItem(ALT));if(Array.isArray(a?.efeu)){const neu=a.efeu.length<EFEU||!a.giersch;a.hinter??=a.ton??true;for(const k of['efeu','gewarnt','riss','winde','giersch'])a[k]=st[k].map((v,i)=>a[k]?.[i]??v);if(neu)a.fertig=false;a.garten={...st.garten,...a.garten};st={...st,...a}}}catch{}
 Zucht.buchen(st.garten);nenneAus(()=>st.garten.buch);
 /* wechselt: Ein anderer Spielstand ist abgelegt, die Seite lädt gleich neu. Bis dahin darf nichts mehr hineinschreiben. */
 let wechselt=false;
-const sichern=()=>{if(!wechselt)try{localStorage.setItem(FACH,JSON.stringify(st))}catch{}};
+let klemmt=false;
+const sichern=()=>{if(wechselt)return false;const t=JSON.stringify(st),e=laufendes(localStorage_(),FACH,t,zuletzt);if(e==='fremd'){andererTab();return false}
+ const neu=klemmt!==(e==='fehler');klemmt=e==='fehler';if(!klemmt)zuletzt=t;if(neu){zeigStand();if(klemmt)melde('Speichern klappt nicht','Der Browser legt gerade nichts ab. Du kannst weiterspielen, aber dein Fortschritt geht verloren, sobald du das Spiel schließt. Oft hilft es, Speicherplatz freizugeben oder den privaten Modus zu verlassen.','Verstanden')}return!klemmt};
+/* Schon der Zugriff kann verboten sein. Dann scheitert erst das Ablegen, und die Warnung erscheint. */
+function localStorage_(){try{return localStorage}catch{return null}}
+/* Meldung, die über allem liegt. Ohne tu schließt der Knopf sie, sonst bleibt sie stehen, bis er gedrückt ist. */
+let meldeTu=null;
+function melde(titel,text,knopf,tu=null){meldeTu=tu;const d=$('meldung');d.innerHTML='<h2></h2><p></p><button class="zettel"></button>';d.children[0].textContent=titel;d.children[1].textContent=text;d.children[2].textContent=knopf;d.children[2].onclick=()=>meldeTu?meldeTu():d.close();if(!d.open)d.showModal()}
+$('meldung').addEventListener('close',()=>{if(meldeTu)$('meldung').showModal()});
+const neuLaden=()=>{meldeTu=null;location.reload()};
+/* Zwei Tabs: Nur wer zuletzt gespielt hat, schreibt. Der andere bleibt stehen, bis er den neueren Stand lädt. */
+function andererTab(){if(wechselt)return;wechselt=true;melde('Anderswo weitergespielt','Das Spiel läuft schon in einem anderen Tab, und dort ist der neuere Stand. Dieser Tab speichert nichts mehr.','Hier weiterspielen',neuLaden)}
+addEventListener('storage',e=>{if(e.key===FACH&&e.newValue!==null&&e.newValue!==zuletzt)andererTab()});
 
 /* ---------- 2 Bühne ---------- */
 const ren=new T.WebGPURenderer({antialias:true});
 await ren.init();
+/* Handys nehmen Seiten im Hintergrund manchmal die Grafik weg. Neu laden baut alles aus dem gesicherten Spiel wieder auf.
+   Wiederholt es sich sofort oder wäre etwas nicht gesichert, entscheidet der Spieler. */
+let grafikWeg=false;
+ren.onDeviceLost=()=>{if(grafikWeg)return;grafikWeg=true;ren.setAnimationLoop(null);if(wechselt)return;const ok=sichern();if(wechselt)return;let vorhin=0;try{vorhin=+sessionStorage.getItem('gewaechshaus_grafik')||0;sessionStorage.setItem('gewaechshaus_grafik',Date.now())}catch{vorhin=Date.now()}
+ if(!ok||Date.now()-vorhin<30000)return melde('Die Grafik ist ausgefallen',ok?'Dein Spiel ist gesichert. Nach dem Neuladen geht es weiter.':'Dein Fortschritt seit dem letzten Speichern geht beim Neuladen verloren, weil der Browser nichts ablegt.','Neu laden',neuLaden);
+ const los=()=>{if(!document.hidden)neuLaden()};document.hidden?document.addEventListener('visibilitychange',los):los()};
 ren.setPixelRatio(Math.min(devicePixelRatio,1.75));
 ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFShadowMap;
 $('welt').append(ren.domElement);
@@ -290,7 +309,7 @@ function pruefeGlas(){st.garten.heil=!kaputte().length&&WAND.every(i=>st.efeu[i]
 function schlafen(){if(schlafend)return;schlafend=true;pfad=[];tun=null;const d=$('dunkel');d.textContent='Tag '+(st.tag+1);d.classList.add('an');
  setTimeout(()=>{st.tag++;let t=0,w=0;st.efeu.forEach((z,i)=>{if(z==='gekappt'){st.efeu[i]='trocken';t++}});st.winde.forEach((z,k)=>{if(z>0&&st.tag>=z){st.winde[k]=0;winde[k].ziel=1;w++}});const gn=Garten.gierschNacht(st.giersch,st.tag,st.messer?-1:Garten.MESSERFELD);gn.forEach(j=>giersch[j].ziel=1);const n=Garten.nacht(st.garten);st.kompost+=Garten.kompostieren(st.garten);if(n.erloes)klang('muenze');
   const neu=n.kreuz.filter(q=>q.neu).map(q=>q.k),alt=n.kreuz.filter(q=>!q.neu);
-  const m=[alt.length&&(alt.length===1?`Aus der Kreuzung wurde: ${warenname(alt[0].k)}.`:`${alt.length} Kreuzungen brachten bekannte Sorten.`),n.samen.length&&`${n.samen.length*Garten.SAMEN} eigene Samen sind fertig und liegen im Beutel.`,n.still&&(n.still===1?'Ein Gerät stand still, weil das Geld für den Strom fehlte.':`${n.still} Geräte standen still, weil das Geld für den Strom fehlte.`),n.erloes&&`Deine Ernte hat ${muenzen(n.erloes)} gebracht${n.strom?`, der Strom hat ${n.strom} gekostet`:''}.`,!n.erloes&&n.strom&&`Der Strom hat ${muenzen(n.strom)} gekostet.`,n.paket&&(n.geschenk?'Vor der Tür liegen zwei Samentütchen, ein Geschenk der Nachbarn.':'An der Doppeltür steht ein Paket.'),n.reif&&(n.reif===1?'Eine Pflanze ist reif.':`${n.reif} Pflanzen sind reif.`)+' Nimm den Erntekorb.',n.welk&&(n.welk===1?'Eine Pflanze hat Durst.':`${n.welk} Pflanzen haben Durst.`),gn.length&&'Der Giersch ist ein Stück zurückgekrochen.',w&&'Die Ackerwinde ist wieder ausgetrieben. Ihre Wurzel muss heraus.',t&&'Der gekappte Efeu ist trocken und lässt sich abziehen.'].filter(Boolean);
+  const rest=Garten.anzahl(st.garten.ernte),m=[rest&&`Im Erntekorb ${rest===1?'liegt noch ein Stück':`liegen noch ${rest} Stück`}. Bezahlt wird erst, was in der Holzkiste an der Doppeltür liegt.`,alt.length&&(alt.length===1?`Aus der Kreuzung wurde: ${warenname(alt[0].k)}.`:`${alt.length} Kreuzungen brachten bekannte Sorten.`),n.samen.length&&`${n.samen.length*Garten.SAMEN} eigene Samen sind fertig und liegen im Beutel.`,n.still&&(n.still===1?'Ein Gerät stand still, weil das Geld für den Strom fehlte.':`${n.still} Geräte standen still, weil das Geld für den Strom fehlte.`),n.erloes&&`Deine Ernte hat ${muenzen(n.erloes)} gebracht${n.strom?`, der Strom hat ${n.strom} gekostet`:''}.`,!n.erloes&&n.strom&&`Der Strom hat ${muenzen(n.strom)} gekostet.`,n.paket&&(n.geschenk?'Vor der Tür liegen zwei Samentütchen, ein Geschenk der Nachbarn.':'An der Doppeltür steht ein Paket.'),n.reif&&(n.reif===1?'Eine Pflanze ist reif.':`${n.reif} Pflanzen sind reif.`)+' Nimm den Erntekorb.',n.welk&&(n.welk===1?'Eine Pflanze hat Durst.':`${n.welk} Pflanzen haben Durst.`),gn.length&&'Der Giersch ist ein Stück zurückgekrochen.',w&&'Die Ackerwinde ist wieder ausgetrieben. Ihre Wurzel muss heraus.',t&&'Der gekappte Efeu ist trocken und lässt sich abziehen.'].filter(Boolean);
   sag(m.slice(0,3).join(' ')||'Ein neuer Morgen im Gewächshaus.');maleBeete();anzeige();sichern();d.classList.remove('an');schlafend=false;if(neu.length){klang('fund');buch.neu(neu)}},1300)}
 /* Ein Tipp aufs Beet: pflanzen, ernten oder gießen, je nachdem, was gerade passt */
 function beetTipp(b,i){const g=st.garten,p=g.beete[b][i],durst=g.beete[b].some(q=>q&&Garten.durstig(q));
@@ -300,7 +319,7 @@ function beetTipp(b,i){const g=st.garten,p=g.beete[b][i],durst=g.beete[b].some(q
  if(werkzeug==='kanne'&&!durst)return sag(g.beete[b].some(q=>q&&!Garten.reif(q))?'Dieses Beet ist für heute feucht genug.':g.beete[b].some(q=>q)?'Hier ist alles reif und braucht kein Wasser. Nimm den Erntekorb.':'In diesem Beet wächst noch nichts.');
  if(!p&&inHand){const k=inHand;if(Garten.pflanzen(g,b,i,k)){klang('pflanzen');maleBeete();sag(g.samen[k]?`${warenname(k)} gepflanzt. Tippe auf den nächsten Platz.`:`${warenname(k)} gepflanzt, das war der letzte Samen davon. Vergiss das Gießen nicht.`)}return}
  if(p?.reift&&!(werkzeug==='kanne'&&durst))return sag(`${warenname(p.k)} setzt Samen an, noch ${p.reift===1?'eine Nacht':p.reift+' Nächte'}. Mit „Samen ziehen“ kannst du es abbrechen.`);
- if(p&&Garten.reif(p)&&!(werkzeug==='kanne'&&durst)){const n=Garten.ernten(g,b,i);st.kompost+=Garten.kompostieren(g);klang('ernte');maleBeete();return sag(`${n}× ${lies(p.k).art.name} geerntet. Die Ernte kommt in die Kiste an der Doppeltür.`)}
+ if(p&&Garten.reif(p)&&!(werkzeug==='kanne'&&durst)){Garten.ernten(g,b,i);st.kompost+=Garten.kompostieren(g);klang('ernte');maleBeete();return sag(`${lies(p.k).art.name} geerntet, ${Garten.anzahl(g.ernte)} im Korb. Bring ihn noch zur Holzkiste an der Doppeltür. „Ernten“ nimmt das ganze Beet.`)}
  if(durst){const n=Garten.giessen(g,b,i),zwei=Garten.mitgiessen(g,b),rest=g.beete[b].some(q=>q&&Garten.durstig(q));klang('giess');tropfen(b);if(zwei>=0)tropfen(zwei);zeigTeil('kanne');setTimeout(zeigTeil,1100);maleBeete();return sag(rest?`${n} Pflanzen gegossen, die Kanne ist leer. Tippe noch einmal für den Rest.`:zwei>=0?`Gegossen, und das Wasser aus der Tonne hat auch für ${beetName(zwei)} gereicht.`:'Gegossen. Über Nacht wachsen sie weiter.')}
  if(p){const n=Garten.naechte(g,b,p);return sag(`${warenname(p.k)}: heute schon gegossen, reif in ${n===1?'einem Tag':n+' Tagen'}.`)}
  if(!Garten.anzahl(g.samen))return sag('Freie, lockere Erde. Samen bekommst du im Einkauf.');
@@ -352,7 +371,8 @@ const ZUCHT={pinsel:'Kreuzen',tuete:'Samen ziehen'};
 /* Die Schere steht nur da, solange es grünen Efeu zu kappen gibt */
 const WERK=[['Schaufel','<path d="M12 2v11M9 2h6M7 11h10v4q0 5-5 7-5-2-5-7z"/>','schaufel'],['Gießkanne','<path d="M6 10h9v10H6zM15 15l6-6M19 7l3 3M8 10c0-6 6-6 6 0"/>','kanne'],['Erntekorb','<path d="M3 11h18l-2 9H5zM7 11q0-7 5-7t5 7M9 14v3M12 14v3M15 14v3"/>','korb'],['Gartenschere','<circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8 16 17 3M16 16 7 3"/>','schere'],
  ['Pinsel','<path d="M20 3 11 12M9 11l4 4q-1 5-9 6 2-2 2-5t3-5z"/>','pinsel'],['Samentüte','<path d="M6 3h12v18H6zM6 7h12M12 17v-4M12 13q-3 0-3-3 3 0 3 3M12 13q3 0 3-3-3 0-3 3"/>','tuete']],werkzeuge=()=>WERK.filter(w=>!ZUCHT[w[2]]&&(w[2]!=='schere'||gruen()));
-function anzeige(){const g=st.garten;zeigTechnik();$('technikauf').hidden=!hatTechnik();$('stand').textContent=`Tag ${st.tag} · ${muenzen(g.geld)} · ${st.kompost} Kompost`;
+function zeigStand(){$('stand').innerHTML=`Tag ${st.tag} · ${muenzen(st.garten.geld)} · ${st.kompost} Kompost${klemmt?'<b>Nicht gespeichert</b>':''}`}
+function anzeige(){const g=st.garten;zeigTechnik();$('technikauf').hidden=!hatTechnik();zeigStand();
  if(werkzeug==='schere'&&!gruen())werkzeug=null;
  if(inHand&&!g.samen[inHand]){inHand=null;maleBeete()}
  $('beutelauf').innerHTML=inHand?`${ware.hol(inHand)}<b>${g.samen[inHand]}×</b>`:`<svg viewBox="0 0 24 24"><path d="M6 8h12l1.500 9q.5 4-4 4h-7q-4.500 0-4-4zM8 8q-2-3 0-5h8q2 2 0 5M12 18v-4M12 14q-3 0-3-3 3 0 3 3"/></svg><b>${Garten.anzahl(g.samen)}</b>`;
@@ -492,7 +512,7 @@ el.addEventListener('pointerup',hoch);el.addEventListener('pointercancel',hoch);
 el.addEventListener('wheel',e=>{e.preventDefault();if(!bauAn)zoom=Math.max(.9,Math.min(3.4,zoom*Math.exp(-e.deltaY*.0012)))},{passive:false});
 $('licht').onclick=()=>{st.nacht=!st.nacht;anzeige();sichern()};$('schlaf').onclick=schlafen;$('egal').onclick=()=>document.body.classList.add('egal');
 /* Ein anderer Spielstand: ablegen und die Seite neu laden, dann baut sich alles daraus auf. Der Ton bleibt eingestellt, wie er ist. */
-function wechsle(neu){if(wechselt)return;st={...neu??frisch(),ton:st.ton,hinter:st.hinter};sichern();wechselt=true;location.reload()}
+function wechsle(neu){if(wechselt)return;const alt=st;st={...neu??frisch(),ton:st.ton,hinter:st.hinter};if(!sichern()){st=alt;return}wechselt=true;location.reload()}
 const menu=menue($('menue'),{st:()=>st,schalte(k){st[k]=!st[k];anzeige();sichern()},wechsle});
 $('menueauf').onclick=()=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();menu.auf()};
 

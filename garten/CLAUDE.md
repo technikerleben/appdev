@@ -27,6 +27,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Spielregeln (30.12., Wunsch von Christoph):** Im Menü öffnet „Spielregeln“ dreizehn Kapitel zum Aufklappen, darunter Züchten und eine Vergleichstabelle aller Pflanzen. Die Texte stehen in `js/anleitung.js`, Zahlen und Preise kommen aus den Regeldateien. **Ändert sich eine Spielregel, dort den Text mit ändern.**
 - **App-Prüfer (30.12.):** Hauptweg, Züchten, Technik, Paket, Speicherstände und Störversuche mit nachgestellten Fingertipps, Ansichten in sieben Größen. Behoben: Auf kleinen Handys quer ragte der Kompoststand über seinen Rahmen und der Erntekorb an den Bildrand. Der Text zur ersten Lampe ist verständlicher. Noch nicht auf einem echten Gerät geprüft.
 - **Züchten sichtbar (30.12., Rückmeldung von Christoph):** Die beiden Knöpfe erschienen erst, wenn im Beet etwas reif war. Jetzt sind sie immer da, siehe Züchterei. Geprüft mit nachgestellten Fingertipps quer (800 × 360) und hochkant (390 × 760). Noch nicht auf einem echten Gerät geprüft.
+- **Review behoben (30.12., Wunsch von Christoph):** zwei Tabs überschreiben sich nicht mehr, Warnung bei gescheitertem Speichern, Erholung nach Grafikausfall, Erinnerung an volle Erntekörbe, ein Tipp erntet nur eine Pflanze. Geprüft mit nachgestellten Fingertipps und simuliertem Grafikausfall. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -142,11 +143,11 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 - **Werkzeuge oben rechts sind Knöpfe:** antippen nimmt sie in die Hand, noch einmal legt sie weg. Mit der Gießkanne wird immer gegossen, durstige Pflanzen sind blau markiert. Mit dem **Erntekorb** wird alles Reife im Beet geerntet, reife Pflanzen sind golden markiert. Mit der Schere genügt ein Tipp irgendwo auf den Efeu. Mit der **Schaufel** sind alle freien Pflanzplätze markiert, ein Tipp aufs Beet öffnet die Beetansicht mit den Samen. Samen und Werkzeug schließen sich aus.
 - **Grund:** Auf dem Handy liegen die Pflanzplätze nur rund 10 Pixel auseinander. Alles Wichtige muss deshalb auch ohne genaues Zielen gehen. Mit Kanne, Korb oder Samen in der Hand zählt nur das gemeinte Beet (`beetUnter`), auch wenn Tisch oder Ranken davor liegen. Auf flachen Bildschirmen rückt das Bild nach oben, damit die Knopfleiste kein Beet verdeckt.
-- Ohne Werkzeug in der Hand tut ein Tipp aufs Beet, was gerade passt: pflanzen (Samen in der Hand), reife Pflanzen derselben Art ernten oder gießen.
+- Ohne Werkzeug in der Hand tut ein Tipp aufs Beet, was gerade passt: pflanzen (Samen in der Hand), eine reife Pflanze ernten oder gießen. Geerntet wird dabei nur die angetippte, damit andere zum Kreuzen stehen bleiben. Der Erntekorb nimmt das ganze Beet.
 - Nur gegossene Pflanzen wachsen über Nacht. Trockene welken, sterben aber nie. Reife Pflanzen brauchen kein Wasser und bleiben stehen, bis man sie erntet. Blumen dürfen also einfach blühen.
 - Die kleine Kanne reicht je Tipp für 6 Pflanzen, die große für das ganze Beet.
 - **Dünger** (5 Münzen und 3 Kompost) gibt man in der Beetansicht. Das ganze Beet wächst in der nächsten Nacht zwei Tage statt einem, wenn es gegossen ist. Ohne Wasser wartet der Dünger (`garten.geduengt`).
-- Die Ernte kommt in die Kiste an der Doppeltür. Am nächsten Morgen ist sie bezahlt.
+- Die Ernte liegt zuerst im Erntekorb. Der Spieler bringt sie zur Kiste an der Doppeltür, am nächsten Morgen ist sie bezahlt. Bleibt sie über Nacht im Korb, erinnert der Morgentext zuerst daran.
 
 | Art | Saatgut | Erste Ernte | Weitere Ernten | Erlös je Ernte |
 | --- | --- | --- | --- | --- |
@@ -249,6 +250,9 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 - **Grafik:** `WebGPURenderer` mit Rückfall auf WebGL2. Ruckelt es, senkt `schonen()` erst die Schattenrate, dann die Auflösung.
 - **Spielstand:** `localStorage`, Schlüssel `gewaechshaus_2`, der alte `gewaechshaus_ecke_1` wird übernommen. Neue Felder in `frisch()` ergänzen. Efeu- und Beetplätze (`PLATZ`, `ORTE` in `bau.js`) nur hinten anhängen, sonst passen alte Spielstände nicht mehr.
 - **Speicherstände:** Das laufende Spiel sichert sich weiter selbst in `gewaechshaus_2`. Die fünf Stände (`gewaechshaus_stand_1` bis `_5`) sind Kopien davon, die nur auf Knopfdruck entstehen. Laden und Neustart gehen immer über `wechsle()`: ablegen, dann Seite neu laden. So laufen auch alte Stände durch das Auffüllen neuer Felder. Eine Frage kommt nur, wenn etwas verloren ginge.
+- **Zwei Tabs:** Vor jedem Sichern prüft `laufendes()`, ob dort noch liegt, was diese Seite zuletzt kannte. Wenn nicht, schreibt sie nichts mehr und bietet an, den neueren Stand zu laden.
+- **Speichern schlägt fehl:** einmal eine Meldung, danach steht „Nicht gespeichert“ im Stand oben, bis es wieder klappt.
+- **Grafik weg** (`ren.onDeviceLost`): Die Seite lädt sich neu, sobald sie sichtbar ist. Passiert es binnen 30 Sekunden noch einmal, fragt eine Meldung.
 - **Vollbild** endet beim Laden und beim Neustart, weil die Seite neu lädt. Auf dem iPhone gibt es für Webseiten kein Vollbild, der Knopf ist dort abgeschaltet.
 - **Fertige Modelle:** Derzeit keine. Geprüfte freie Quellen (CC0), falls nötig: Quaternius, Kenney, KayKit. Das gekaufte „Garden Essentials Pack“ dürfte nicht in ein öffentliches Repo.
 
