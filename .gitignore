@@ -4,3 +4,4 @@
 *.jks
 *.keystore
 release-private/
+node_modules/

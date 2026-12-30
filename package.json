@@ -3,9 +3,52 @@
   "version": "1.0.0",
   "private": true,
   "description": "Android EPUB reader and Küchenblatt TRMNL web app",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "npx vercel dev",
     "test": "node --test tests/*.test.js"
+  },
+  "workspaces": [
+    "adventure",
+    "evo-lab",
+    "garten",
+    "immerda",
+    "inseln",
+    "inseln2",
+    "krummfels",
+    "letzter-orbit",
+    "nebenfrequenz",
+    "notfallwissen",
+    "pest",
+    "schnitzeljagd",
+    "scoundrel",
+    "silvester",
+    "stoerrebrandt",
+    "tapak",
+    "tests",
+    "trmnl-recipe",
+    "vga"
+  ],
+  "dependencies": {
+    "@appdev/adventure": "1.0.0",
+    "@appdev/evo-lab": "1.0.0",
+    "@appdev/garten": "1.0.0",
+    "@appdev/immerda": "1.0.0",
+    "@appdev/inseln": "1.0.0",
+    "@appdev/inseln2": "1.0.0",
+    "@appdev/krummfels": "1.0.0",
+    "@appdev/letzter-orbit": "1.0.0",
+    "@appdev/nebenfrequenz": "1.0.0",
+    "@appdev/notfallwissen": "1.0.0",
+    "@appdev/pest": "1.0.0",
+    "@appdev/schnitzeljagd": "1.0.0",
+    "@appdev/scoundrel": "1.0.0",
+    "@appdev/silvester": "1.0.0",
+    "@appdev/stoerrebrandt": "1.0.0",
+    "@appdev/tapak": "1.0.0",
+    "@appdev/trmnl-recipe": "1.0.0",
+    "@appdev/vga": "1.0.0"
   }
 }
