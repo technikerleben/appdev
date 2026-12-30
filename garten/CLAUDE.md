@@ -5,7 +5,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 ## Stand · 30.12.2026
 
 - **Spielbar:** das ganze Gewächshaus freilegen (`/garten/`): 9 Efeuwände, Bodenefeu, 4 Beete mit Ackerwinde, 2 freie Beete. Dazu Grabegabel, Tür zum nächsten Flügel, Tag und Nacht, automatisches Speichern.
-- **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop „Einkauf“. 18 Arten mit 486 Sorten, davon 36 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
+- **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop „Einkauf“. 23 Arten mit 588 Sorten, davon 46 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
 - **Geprüft:** Spielablauf, Neuladen, Tag und Nacht, Quer- und Hochformat in Chromium mit WebGL2-Rückfall und den Sicherheitsregeln aus `vercel.json`. Regeln und Saatgutdaten mit `npm test` (`tests/garten*.test.js`).
 - **Rückmeldung von Christoph (29.12.):** Bauschritt 1 sieht gut aus und läuft flüssig, das Gewächshaus sollte größer sein. Umgesetzt nach zwei Referenzbildern.
 - **Rückmeldung vom Handy (29.12.):** Shop sieht gut aus, Warenbilder erscheinen, läuft flüssig mit vollen Beeten. Gießen ging nicht, weil die Werkzeugsymbole keine Knöpfe waren. Behoben.
@@ -30,6 +30,8 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Review behoben (30.12., Wunsch von Christoph):** zwei Tabs überschreiben sich nicht mehr, Warnung bei gescheitertem Speichern, Erholung nach Grafikausfall, Erinnerung an volle Erntekörbe, ein Tipp erntet nur eine Pflanze, der Morgentext nennt reife und welke Pflanzen immer, vor dem Schlafen wird Begonnenes erledigt, die Zurück-Taste schließt erst offene Fenster, auf Handys quer sind die Knöpfe links kleiner. Geprüft mit nachgestellten Fingertipps und simuliertem Grafikausfall. Noch nicht auf einem echten Gerät geprüft.
 - **Eigene Adresse (30.12., Wunsch von Christoph):** https://das-alte-gewaechshaus.vercel.app, siehe „Veröffentlichen“. Unter der alten Adresse bietet das Spiel bei jedem Start an, mit allen Spielständen umzuziehen. Geprüft in Chromium mit nachgestellten Adressen, noch nicht auf einem echten Gerät.
 - **Kamera, Erntehelfer, PV-Anlage (30.12., Wunsch von Christoph):** Senkrecht wischen oder Pfeil hoch und runter hebt und senkt die Kamera (`neige`, Grenzen in `NEIGUNG`). Von weit oben ist das Dach ausgeblendet. In der Beetansicht legt ein Schalter fest, ob der Erntehelfer dort erntet, dieselbe Einstellung wie unter „Technik“ (`helferDarf`). Die Solarplatte heißt PV-Anlage.
+- **Einkauf überarbeitet (30.12., Wunsch von Christoph):** Er fand zu viele Samen, zu wenig Technik und Werkzeug und die Gefäße sinnlos. Aus drei Entwürfen der Varianten-Arena hat er „A mit Teilen aus B und C“ gewählt, siehe „Versandhandel“. Dazu fünf neue Beeren. Geprüft mit nachgestellten Fingertipps quer (844 × 390) und hochkant (390 × 760) und mit einem alten Spielstand von Tag 70, am PC (1280 × 800) der Shop und der Aufbau im Haus. Noch nicht auf einem echten Gerät geprüft.
+- **Behoben (30.12.):** Hochkant waren breite Warenbilder an den Seiten abgeschnitten.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -61,7 +63,7 @@ Du hast eine alte Villa gekauft und erweckst ihr überwuchertes Gewächshaus zu 
 Eine Sorte ist eine Kennung aus fünf Zeichen: `to210` = Tomate, orange, mittel, rund. Aufbau: Art (2 Buchstaben), Farbe, Größe, Form.
 
 - `js/sorten.js` enthält alle Arten und Merkmale. **Listen nur hinten ergänzen, nie umsortieren**, sonst zeigen alte Spielstände andere Sorten.
-- `js/pflanze.js` baut daraus jede Pflanze aus fünf gemeinsamen Grundformen. Acht Bauformen genügen bisher: Stab, Knolle, Rosette, Busch, Horst, Ähre, Blume und Beere.
+- `js/pflanze.js` baut daraus jede Pflanze aus fünf gemeinsamen Grundformen. Neun Bauformen genügen bisher: Stab, Knolle, Rosette, Busch, Horst, Ähre, Blume, Beere und Strauch.
 - Alle Pflanzen einer Fläche teilen sich fünf Netze, damit das Smartphone wenig zeichnen muss.
 - Neue Art mit vorhandener Bauform: eine Zeile in `ARTEN`. Neue Bauform: eine Funktion in `pflanze.js`.
 
@@ -70,9 +72,9 @@ Eine Sorte ist eine Kennung aus fünf Zeichen: `to210` = Tomate, orange, mittel,
 | Gemüse | Tomate (63), Paprika (30), Radieschen (24), Salat (24), Chili (24), Möhre (24) |
 | Kräuter | Basilikum (18), Schnittlauch (18), Lavendel (24), Petersilie (18), Salbei (18) |
 | Blumen | Ringelblume (24), Dahlie (63), Kosmee (24), Sonnenblume (24), Mohn (30), Margerite (18) |
-| Obst | Erdbeere (18) |
+| Beeren | Erdbeere (18), Himbeere (24), Johannisbeere (24), Heidelbeere (18), Stachelbeere (18), Brombeere (18) |
 
-**Im Shop:** zwei Grundsorten je Art (`HANDEL` in `sorten.js`). Alle übrigen Sorten stecken im Überraschungstütchen (`selten`), oder entstehen durch Kreuzen. Von Christoph bestätigt am 29.12.2026.
+**Im Shop:** zwei Grundsorten je Art (`HANDEL` in `sorten.js`). Alle übrigen Sorten stecken im Überraschungstütchen (`selten`), sind Sorte des Tages oder entstehen durch Kreuzen. Von Christoph bestätigt am 29.12.2026.
 
 ## Größenbudget
 
@@ -84,7 +86,7 @@ Ziel: ganzer Ordner unter 3 MB, erstes Laden unter 600 KB. `tests/garten.test.js
 | `lib/textures` (Blatt- und Rindenbilder) | rund 70 KB |
 | `schrift/` | 47 KB |
 | `ton/` (12 Geräusche, 2 Schleifen) | rund 0,5 MB, lädt erst nach dem ersten Tippen |
-| Spielcode mit allen Sorten | siehe `js/`, zusammen unter 170 KB |
+| Spielcode mit allen Sorten | siehe `js/`, zusammen unter 200 KB |
 
 - Keine Fotos, keine 3D-Modelldateien, solange der Code dasselbe leisten kann.
 - Vor jeder neuen Datei über 50 KB: Nutzen und Größe hier eintragen.
@@ -171,10 +173,15 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 | Petersilie | 4 | Tag 3 | 3, alle 2 Tage | 5 |
 | Salbei | 7 | Tag 4 | 4, alle 3 Tage | 8 |
 | Margerite | 4 | Tag 3 | – | 10 |
+| Himbeere | 12 | Tag 6 | 6, alle 2 Tage | 7 |
+| Johannisbeere | 14 | Tag 6 | 5, alle 3 Tage | 10 |
+| Heidelbeere | 18 | Tag 7 | 5, alle 3 Tage | 11 |
+| Stachelbeere | 10 | Tag 5 | 4, alle 3 Tage | 9 |
+| Brombeere | 13 | Tag 6 | 7, alle 2 Tage | 7 |
 
 Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Ein Test prüft das. Farbe, Größe und Form ändern den Preis noch nicht.
 
-**Kosten:** Scheibe mit Kitt 8, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Dünger 5 und 3 Kompost, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, PV-Anlage 700 (vier zusammen 2800), Deko 5–30. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
+**Kosten:** Scheibe mit Kitt 8, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Sorte des Tages 15, Dünger 5 und 3 Kompost, Pflanzholz 60, Komposter 120, Bollerwagen 180, Samensieb 220, feine Pinsel 400, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, PV-Anlage 700 (vier zusammen 2800), Düngemischer 1000, Anzuchtregal 900, Sortiermaschine 1200, Gemütliches 40–350. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
 
 **Startsaatgut, bis es Leitideen gibt:** 4 Radieschen, 2 Basilikum, je 1 Tomate, Schnittlauch, Ringelblume und Dahlie.
 
@@ -182,8 +189,8 @@ Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine L
 
 **Züchterei:** Die Regeln stehen in `js/zucht.js`, das Ausreifen in `js/regeln.js`. „Kreuzen“ und „Samen ziehen“ stehen in der Beetansicht immer da. Geht es gerade nicht, sind sie blass und erklären beim Antippen, was fehlt (`zuchtFehlt`). Rosa markiert ist nur, was einen Partner hat (`partner`, `paare`).
 
-- **Samen ziehen** (`ausreifen`, `p.reift`): Eine reife Pflanze bleibt zwei Nächte stehen, gibt zwei Samen ihrer Sorte und macht dann Platz. Erntekorb und Ernte lassen sie stehen. Sie ist violett markiert, ein zweiter Tipp bricht ab.
-- **Kreuzen** (`g.kreuz`): zwei reife Pflanzen verschiedener Sorten derselben Art, auch aus verschiedenen Beeten. Höchstens drei Kreuzungen am Tag, sonst wären 20 Münzen je neuer Sorte die beste Einnahme. Am Morgen liegt je ein Samen im Beutel.
+- **Samen ziehen** (`ausreifen`, `p.reift`): Eine reife Pflanze bleibt zwei Nächte stehen, gibt zwei Samen ihrer Sorte (mit dem Samensieb drei) und macht dann Platz. Erntekorb und Ernte lassen sie stehen. Sie ist violett markiert, ein zweiter Tipp bricht ab.
+- **Kreuzen** (`g.kreuz`): zwei reife Pflanzen verschiedener Sorten derselben Art, auch aus verschiedenen Beeten. Höchstens drei Kreuzungen am Tag, mit den feinen Pinseln fünf, sonst wären 20 Münzen je neuer Sorte die beste Einnahme. Am Morgen liegt je ein Samen im Beutel.
 - **Vererbung:** Jedes Merkmal kommt von einem Elternteil. Manche Farbpaare ergeben zu 40 % eine dritte Farbe (`MISCH`, von Hand festgelegt), klein und groß zu 40 % mittel. Mit 20 % ändert sich ein Merkmal zufällig.
 - **Glücksschutz** (`g.leer`): Nach drei Kreuzungen ohne neue Sorte bringt die nächste sicher eine, die den Eltern ähnelt. Alle 63 Tomaten brauchen im Mittel rund 200 Kreuzungen.
 - **Samenbuch** (`g.buch`, `js/buch.js`): Was man besitzt, steht darin, auch aus alten Spielständen. 20 Münzen gibt es nur für gekreuzte Sorten, sonst wären Überraschungstütchen ein Geschäft. Eigene Namen gibt es für alles, was der Einkauf nicht führt.
@@ -193,8 +200,12 @@ Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine L
 Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look des Spiels passt. **Was man heute bestellt, kommt am nächsten Tag als Paket an.**
 
 - **Aufmachung, entschieden am 29.12.2026:** Onlineshop auf einem alten Tablet mit Suche, Rubriken, Karten und Warenkorb. Er heißt im Spiel **„Einkauf“** (Entwurfsname war „Grünpost“). Verworfen: Gartenkatalog und Samenschrank.
-- **Lieferbar:** 36 Samen, Überraschungstütchen, große Gießkanne, gute Gartenschere, Fensterglas, Dünger und die Technik. Das Paket steht morgens an der Doppeltür.
-- **Schon sichtbar, noch nicht lieferbar:** Tontopf, Holzkübel, Hängeampel. Freischalten: in `WAREN` (`regeln.js`) das Feld `bald` entfernen und die Wirkung einbauen.
+- **Aufbau, von Christoph gewählt am 30.12.2026:** Rubriken Samen, Werkzeug, Technik und Gemütliches. Samen sind in Gemüse, Kräuter, Blumen, Beeren und Seltenes geteilt. Jede Art hat nur eine Zeile, die Farbe wählt man mit einem Punkt darin. Zeilen statt Karten, damit auf dem Handy mehr ins Bild passt. Was man schon hat, rutscht ans Ende. Verworfen: täglich wechselnde Auswahl und Rubriken nach Vorhaben.
+- **Sorte des Tages** (`g.angebot`): jede Nacht eine andere seltene Sorte, vorher zu sehen. 20 Münzen fürs Samenbuch gibt es dafür nicht.
+- **Werkzeug mit Dauerwirkung** schließt die Lücke zwischen 45 und 600 Münzen: Pflanzholz (`allePflanzen`, Knopf „Beet füllen“), Komposter (`kompostieren`), Bollerwagen (leert abends den Erntekorb), Samensieb (`samenzahl`), feine Pinsel (`jeTag`).
+- **Gemütliches** ist nur fürs Auge und hat feste Plätze (`festNetz`), die keinen Laufweg versperren: Laternen, Gartenbank, Vogelbad, Lichterkette. Die Katze wechselt täglich den Platz (`KATZE`).
+- **Gefäße gestrichen** (30.12.2026): Tontopf, Holzkübel und Hängeampel hatten keinen Nutzen und waren nie lieferbar.
+- Neue Ware: ein Eintrag in `WAREN`, ein Bild in `DING` und, falls sie wirkt, die Regel dazu. Die Kapitel im Menü listen Werkzeug und Gemütliches von selbst auf, Technik nicht. Das Paket steht morgens an der Doppeltür.
 - `bilder.js` malt die Warenbilder beim Öffnen mit der Grafik des Spiels. Gelingt das auf einem Gerät nicht, erscheint ein Farbtupfer als Ersatz.
 
 ## Wasser und Strom
@@ -206,12 +217,15 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | Zulauf für die Regentonne | 0 | Beim Gießen wird das durstigste andere Beet mitgegossen (`mitgiessen`) |
 | Tropfschlauch, braucht den Zulauf | 0 | Gießt ein Beet nach Wahl |
 | Pumpe, braucht den Tropfschlauch | 5 | Der Schlauch gießt alle Beete |
+| Düngemischer, braucht den Tropfschlauch | 0, dafür 2 Kompost | Düngt nachts das gegossene Beet, in dem am meisten wächst (`mischen`) |
+| Anzuchtregal | 4, nur mit frischer Saat | Gegossene Saat wächst in der ersten Nacht einen Tag mehr |
+| Sortiermaschine | 0 | Jedes verkaufte Stück bringt 1 Münze mehr. Bewusst ohne Strom, sonst wäre sie bei kleiner Ernte ein Verlust |
 | Pflanzenlicht, je Beet eines | 6 | Doppelter Wuchs. Ohne wachsende Pflanzen kein Verbrauch |
 | Erntehelfer | 6 | Erntet abends alles Reife und bringt es samt Erntekorb zur Kiste. Samenpflanzen und ausgenommene Beete bleiben stehen |
 | PV-Anlage (`solar`), höchstens 4 | – | Liefert Strom für 9 Münzen |
 
 - **Ablauf der Nacht:** Strom prüfen, Helfer erntet, Schlauch gießt, Pflanzen wachsen, Erlös und Stromkosten werden verrechnet, Schlauch gießt für den neuen Tag. Der Helfer kommt abends, damit reife Pflanzen einen Tag lang zum Kreuzen bereitstehen.
-- **Keine Schulden:** Reicht das Geld nicht, stehen die letzten Geräte still (Reihenfolge: Pumpe, Helfer, Lampen).
+- **Keine Schulden:** Reicht das Geld nicht, stehen die letzten Geräte still (Reihenfolge: Pumpe, Helfer, Lampen, Anzuchtregal).
 - **Vollausbau:** Pumpe, Helfer und vier Lampen brauchen 35, vier PV-Anlagen liefern 36 und sind nach rund 80 Tagen bezahlt.
 - Pflanzen, Kreuzen und Gestalten bleiben Handarbeit.
 - **Später möglich:** Lüftungsklappen, Akku, Klimaanlage, Jäteroboter.

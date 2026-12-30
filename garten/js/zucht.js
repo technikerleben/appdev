@@ -3,7 +3,9 @@
    g.kreuz  Kreuzungen dieses Tages [[Sorte, Sorte]], am Morgen wird daraus je ein Samen
    g.leer   Kreuzungen in Folge ohne neue Sorte */
 import {ARTEN,alleSorten,HANDEL,kennung} from './sorten.js';
-export const JE_TAG=3,GEDULD=3,LOHN=20,LAUNE=.2,NAMENLAENGE=22;
+export const JE_TAG=3,MIT_PINSELN=5,GEDULD=3,LOHN=20,LAUNE=.2,NAMENLAENGE=22;
+/* So viele Kreuzungen gehen am Tag. Mehr davon gibt es nur mit den feinen Pinseln aus dem Einkauf. */
+export const jeTag=g=>g.besitz.feinpinsel?MIT_PINSELN:JE_TAG;
 /* Welche zwei Farben eine dritte ergeben. Alle anderen Paare geben nur die Farbe eines Elternteils weiter. */
 export const MISCH={
  to:'rot+gelb=orange,rot+weiß=rosa,rot+grün=schwarzrot,rosa+grün=schwarzrot,orange+weiß=gelb,schwarzrot+weiß=rosa',
@@ -21,7 +23,12 @@ export const MISCH={
  er:'rot+weiß=rosa',
  ch:'rot+gelb=orange',
  mh:'orange+weiß=gelb',
- pe:'dunkelgrün+hellgrün=grün'};
+ pe:'dunkelgrün+hellgrün=grün',
+ hb:'rot+gelb=aprikose,purpur+gelb=rot',
+ jb:'rot+weiß=rosa,schwarz+weiß=rot',
+ hd:'hellblau+rosa=blau',
+ sg:'grün+rot=gelb',
+ bb:'schwarz+weiß=dunkelrot'};
 /* Nummer der Mischfarbe oder -1 */
 export function mischfarbe(art,a,b){const f=ARTEN[art].farben.map(q=>q[0]);
  for(const z of MISCH[art]?.split(',')??[]){const[p,q,r]=z.split(/[+=]/).map(n=>f.indexOf(n));if(p===a&&q===b||p===b&&q===a)return r}return-1}
@@ -34,7 +41,7 @@ export function kind(a,b,zufall=Math.random){const art=a.slice(0,2),A=ARTEN[art]
  return kennung(art,f,g,s)}
 const fern=(a,b)=>{const p=werte(a),q=werte(b);return(p[0]!==q[0])+Math.abs(p[1]-q[1])+(p[2]!==q[2])};
 /* Darf man diese beiden kreuzen? Leer heißt ja, sonst steht hier der Grund. */
-export function hinderung(g,a,b){if(g.kreuz.length>=JE_TAG)return`Für heute ist Schluss: Der Pinsel reicht für ${JE_TAG} Kreuzungen am Tag.`;
+export function hinderung(g,a,b){if(g.kreuz.length>=jeTag(g))return`Für heute ist Schluss: Mehr als ${jeTag(g)} Kreuzungen gehen nicht am Tag.`;
  if(a&&b&&a.slice(0,2)!==b.slice(0,2))return`Das passt nicht zusammen. Zu ${ARTEN[a.slice(0,2)].name} gehört wieder ${ARTEN[a.slice(0,2)].name}.`;
  if(a&&a===b)return'Das ist dieselbe Sorte. Nimm eine andere Sorte dieser Art.';return''}
 /* In welchen Beeten steht eine reife Pflanze, die zu Sorte k passt: gleiche Art, andere Sorte? */
