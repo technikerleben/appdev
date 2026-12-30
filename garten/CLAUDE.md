@@ -27,7 +27,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Spielregeln (30.12., Wunsch von Christoph):** Im Menü öffnet „Spielregeln“ dreizehn Kapitel zum Aufklappen, darunter Züchten und eine Vergleichstabelle aller Pflanzen. Die Texte stehen in `js/anleitung.js`, Zahlen und Preise kommen aus den Regeldateien. **Ändert sich eine Spielregel, dort den Text mit ändern.**
 - **App-Prüfer (30.12.):** Hauptweg, Züchten, Technik, Paket, Speicherstände und Störversuche mit nachgestellten Fingertipps, Ansichten in sieben Größen. Behoben: Auf kleinen Handys quer ragte der Kompoststand über seinen Rahmen und der Erntekorb an den Bildrand. Der Text zur ersten Lampe ist verständlicher. Noch nicht auf einem echten Gerät geprüft.
 - **Züchten sichtbar (30.12., Rückmeldung von Christoph):** Die beiden Knöpfe erschienen erst, wenn im Beet etwas reif war. Jetzt sind sie immer da, siehe Züchterei. Geprüft mit nachgestellten Fingertipps quer (800 × 360) und hochkant (390 × 760). Noch nicht auf einem echten Gerät geprüft.
-- **Review behoben (30.12., Wunsch von Christoph):** zwei Tabs überschreiben sich nicht mehr, Warnung bei gescheitertem Speichern, Erholung nach Grafikausfall, Erinnerung an volle Erntekörbe, ein Tipp erntet nur eine Pflanze. Geprüft mit nachgestellten Fingertipps und simuliertem Grafikausfall. Noch nicht auf einem echten Gerät geprüft.
+- **Review behoben (30.12., Wunsch von Christoph):** zwei Tabs überschreiben sich nicht mehr, Warnung bei gescheitertem Speichern, Erholung nach Grafikausfall, Erinnerung an volle Erntekörbe, ein Tipp erntet nur eine Pflanze, der Morgentext nennt reife und welke Pflanzen immer, vor dem Schlafen wird Begonnenes erledigt, die Zurück-Taste schließt erst offene Fenster, auf Handys quer sind die Knöpfe links kleiner. Geprüft mit nachgestellten Fingertipps und simuliertem Grafikausfall. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -253,6 +253,7 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 - **Zwei Tabs:** Vor jedem Sichern prüft `laufendes()`, ob dort noch liegt, was diese Seite zuletzt kannte. Wenn nicht, schreibt sie nichts mehr und bietet an, den neueren Stand zu laden.
 - **Speichern schlägt fehl:** einmal eine Meldung, danach steht „Nicht gespeichert“ im Stand oben, bis es wieder klappt.
 - **Grafik weg** (`ren.onDeviceLost`): Die Seite lädt sich neu, sobald sie sichtbar ist. Passiert es binnen 30 Sekunden noch einmal, fragt eine Meldung.
+- **Zurück-Taste:** `istOffen()` und `schliesse()` in `spiel.js` kennen alles, was sich öffnen lässt. Neue Fenster dort ergänzen, außer sie sind ein `<dialog>`.
 - **Vollbild** endet beim Laden und beim Neustart, weil die Seite neu lädt. Auf dem iPhone gibt es für Webseiten kein Vollbild, der Knopf ist dort abgeschaltet.
 - **Fertige Modelle:** Derzeit keine. Geprüfte freie Quellen (CC0), falls nötig: Quaternius, Kenney, KayKit. Das gekaufte „Garden Essentials Pack“ dürfte nicht in ein öffentliches Repo.
 
