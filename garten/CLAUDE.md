@@ -2,7 +2,7 @@
 
 Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidungen. Vor jeder Arbeit lesen, bei jeder Änderung am Spiel oder am Plan im selben Commit aktualisieren.** Der Abschnitt „Stand“ beschreibt nur, was wirklich im Ordner liegt.
 
-## Stand · 29.12.2026
+## Stand · 30.12.2026
 
 - **Spielbar:** das ganze Gewächshaus freilegen (`/garten/`): 9 Efeuwände, Bodenefeu, 4 Beete mit Ackerwinde, 2 freie Beete. Dazu Grabegabel, Tür zum nächsten Flügel, Tag und Nacht, automatisches Speichern.
 - **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop „Einkauf“. 18 Arten mit 486 Sorten, davon 36 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
@@ -24,6 +24,8 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Wasser und Strom (30.12., Wunsch von Christoph):** Zulauf, Tropfschlauch, Pumpe, Pflanzenlicht, Erntehelfer und Solarplatten sind lieferbar, siehe Spielregeln. Geschaltet wird unter „Technik“, der Knopf erscheint mit dem ersten Gerät. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760). Noch nicht auf einem echten Gerät geprüft.
 - **Paket-Hinweis (30.12., Wunsch von Christoph):** Ein geliefertes Paket meldet sich mit einem goldenen Knopf „Paket ist da“, auch in der Beetansicht. Ein Tipp führt die Figur hin und packt aus. Über dem Paket hüpft ein Pfeil.
 - **Behoben (30.12.):** Beim Start sprang die Kamera auf langsamen Geräten kurz in die Ansicht des Baumodus.
+- **Spielregeln (30.12., Wunsch von Christoph):** Im Menü öffnet „Spielregeln“ dreizehn Kapitel zum Aufklappen, darunter Züchten und eine Vergleichstabelle aller Pflanzen. Die Texte stehen in `js/anleitung.js`, Zahlen und Preise kommen aus den Regeldateien. **Ändert sich eine Spielregel, dort den Text mit ändern.**
+- **App-Prüfer (30.12.):** Hauptweg, Züchten, Technik, Paket, Speicherstände und Störversuche mit nachgestellten Fingertipps, Ansichten in sieben Größen. Behoben: Auf kleinen Handys quer ragte der Kompoststand über seinen Rahmen und der Erntekorb an den Bildrand. Der Text zur ersten Lampe ist verständlicher. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -78,7 +80,7 @@ Ziel: ganzer Ordner unter 3 MB, erstes Laden unter 600 KB. `tests/garten.test.js
 | `lib/textures` (Blatt- und Rindenbilder) | rund 70 KB |
 | `schrift/` | 47 KB |
 | `ton/` (12 Geräusche, 2 Schleifen) | rund 0,5 MB, lädt erst nach dem ersten Tippen |
-| Spielcode mit allen Sorten | siehe `js/`, zusammen unter 150 KB |
+| Spielcode mit allen Sorten | siehe `js/`, zusammen unter 170 KB |
 
 - Keine Fotos, keine 3D-Modelldateien, solange der Code dasselbe leisten kann.
 - Vor jeder neuen Datei über 50 KB: Nutzen und Größe hier eintragen.
@@ -226,7 +228,8 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | `js/technik.js` | Fenster zum Schalten der Geräte und Verteilen auf die Beete |
 | `js/bau.js` | Regeln für den Baumodus und Laufwege, ohne Grafik, mit Tests |
 | `js/laden.js` | Einkauf und Samenbeutel |
-| `js/menue.js` | Menü mit Geräuschen, Vollbild, Neustart und Speicherständen |
+| `js/anleitung.js` | Texte der Spielregeln im Menü, mit Tests |
+| `js/menue.js` | Menü mit Spielregeln, Geräuschen, Vollbild, Neustart und Speicherständen |
 | `js/staende.js` | Speicherstände lesen und schreiben, ohne Grafik, mit Tests |
 | `js/bilder.js` | Malt Warenbilder zur Laufzeit |
 | `js/zeichnen.js` | Gemeinsamer Look: Tonstufen, Pinsel, Tuschelinien, Formen |
