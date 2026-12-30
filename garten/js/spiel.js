@@ -611,7 +611,7 @@ function buehne(alt){st.efeu.forEach((z,i)=>{klar[i]=+(z==='weg')});for(const f 
  beetNetz.forEach((n,b)=>{const o=st.garten.orte[b];n.visible=!!o;if(o)n.position.set(o[0],0,o[1])});
  winde.forEach((w,k)=>{const da=st.winde[k]===0;w.g.visible=da;w.g.scale.setScalar(1);if(da)w.g.position.set(st.garten.orte[k][0],.36,st.garten.orte[k][1])});giersch.forEach((w,k)=>{w.g.visible=st.giersch[k]===0;w.g.scale.setScalar(1)});
  for(const o of efeu)for(const q of[o.pf,o.stamm])if(q)q.visible=!alt;if(alt)for(const o of efeu)if(o.schnitt)o.schnitt.visible=false;for(const o of damals)for(const q of[o.pf,o.stamm])if(q)q.visible=alt;
- gabel.visible=!st.gabel;messerNetz.visible=!alt&&messerNetz.visible;kisteVoll.visible=Garten.anzahl(st.garten.kiste)>0;saat.gruppe.visible=!alt;zeigTechnik();zeigRost();zeigTuer(true);licht()}
+ gabel.visible=!st.gabel;messerNetz.visible=!alt&&messerNetz.visible;kisteVoll.visible=Garten.anzahl(st.garten.kiste)>0;saat.gruppe.visible=!alt;zeigTechnik();zeigRost();for(const n in rost)rost[n].mat.emissiveIntensity=0;/* ohne den goldenen Hinweis */zeigTuer(true);licht()}
 function fotos(drehung,cAlt,cNeu){const w=innerWidth,h=innerHeight;damals??=PLATZ.map((p,i)=>baueEfeu(p,i,efeu[i].pos));
  const echt=st,hand=[werkzeug,inHand],weg=[fig,ring,flugNetz,paketNetz,paketPfeil,paketGlanz,glanz,tuerGlanz],war=weg.map(q=>q.visible),kl=[...klar],bl={...blank},ty=tuerNetz.rotation.y;
  const a=Math.PI/4+winkel+drehung*Math.PI/4,kx=Math.sin(a),kz=Math.cos(a),D=Math.max(32,38/Math.max(w/h,.5))/1.12,e=.6;
