@@ -35,6 +35,15 @@ test('kreuzen geht nur mit zwei Sorten einer Art und dreimal am Tag', async () =
   assert.equal(r.kreuz.length, 3); assert.equal(Z.anzahl(g.samen), vorher + 3); assert.deepEqual(g.kreuz, []); assert.equal(Z.hinderung(g), '');
 });
 
+test('partner und paare finden nur reife Pflanzen derselben Art und anderer Sorte, auch in anderen Beeten', async () => {
+  const Z = await laden(), g = Z.neuerGarten();
+  assert.deepEqual(Z.paare(g), []);
+  g.beete[0][0] = reifePflanze('to010'); g.beete[0][1] = reifePflanze('to010'); g.beete[1][0] = reifePflanze('ra010'); g.beete[2][3] = reifePflanze('to110', 1);
+  assert.deepEqual(Z.paare(g), []); assert.deepEqual(Z.partner(g, 'to010'), []);
+  g.beete[2][3].tage = 9;
+  assert.deepEqual(Z.paare(g), ['to']); assert.deepEqual(Z.partner(g, 'to010'), [2]); assert.deepEqual(Z.partner(g, 'to110'), [0]); assert.deepEqual(Z.partner(g, 'ra010'), []);
+});
+
 test('nach drei Kreuzungen ohne neue Sorte kommt sicher eine, bis die Art vollständig ist', async () => {
   const Z = await laden();
   for (const art of ['to', 'mg', 'er']) {
