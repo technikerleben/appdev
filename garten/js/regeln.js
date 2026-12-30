@@ -114,6 +114,8 @@ export function helferDarf(g,b){const o=g.technik.ohne,i=o.indexOf(b);i<0?o.push
 export const waechst=(g,b)=>g.beete[b].some(p=>p&&!reif(p));
 export function duengen(g,b){if(!g.material.duenger||g.geduengt.includes(b)||!waechst(g,b))return false;plus(g.material,'duenger',-1);g.geduengt.push(b);return true}
 export function verkaufen(g){const n=anzahl(g.ernte);for(const k in g.ernte)plus(g.kiste,k,g.ernte[k]);g.ernte={};return n}
+/* Wer bringt den Erntekorb heute Abend zur Kiste, ohne dass man etwas tut? 'wagen', 'helfer' oder '' */
+export const traeger=g=>g.besitz.wagen?'wagen':stromplan(g,g.geld+kistenwert(g)).helfer?'helfer':'';
 export const kistenwert=g=>Object.entries(g.kiste).reduce((s,[k,n])=>s+(art(k).erloes+(g.heil?1:0)+(g.besitz.sortierer?1:0))*n,0);
 /* kompost: Vorrat des Spielers. Abziehen muss ihn der Aufrufer */
 export function bestellen(g,korb,kompost=0){const s=summe(korb);if(!s||s>g.geld||kompostpreis(korb)>kompost||Object.keys(korb).some(k=>!WAREN[k]&&!HANDEL.includes(k)&&k!==g.angebot||sperre(g,k,korb[k])&&!korb[WAREN[k].braucht]))return false;g.geld-=s;for(const k in korb)plus(g.bestellt,k,korb[k]);return true}
