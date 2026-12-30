@@ -30,6 +30,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Review behoben (30.12., Wunsch von Christoph):** zwei Tabs überschreiben sich nicht mehr, Warnung bei gescheitertem Speichern, Erholung nach Grafikausfall, Erinnerung an volle Erntekörbe, ein Tipp erntet nur eine Pflanze, der Morgentext nennt reife und welke Pflanzen immer, vor dem Schlafen wird Begonnenes erledigt, die Zurück-Taste schließt erst offene Fenster, auf Handys quer sind die Knöpfe links kleiner. Geprüft mit nachgestellten Fingertipps und simuliertem Grafikausfall. Noch nicht auf einem echten Gerät geprüft.
 - **Eigene Adresse (30.12., Wunsch von Christoph):** https://das-alte-gewaechshaus.vercel.app, siehe „Veröffentlichen“. Unter der alten Adresse bietet das Spiel bei jedem Start an, mit allen Spielständen umzuziehen. Geprüft in Chromium mit nachgestellten Adressen, noch nicht auf einem echten Gerät.
 - **Kamera, Erntehelfer, PV-Anlage (30.12., Wunsch von Christoph):** Senkrecht wischen oder Pfeil hoch und runter hebt und senkt die Kamera (`neige`, Grenzen in `NEIGUNG`). Von weit oben ist das Dach ausgeblendet. In der Beetansicht legt ein Schalter fest, ob der Erntehelfer dort erntet, dieselbe Einstellung wie unter „Technik“ (`helferDarf`). Die Solarplatte heißt PV-Anlage.
+- **Renovieren (30.12., Wunsch von Christoph):** Glas putzen, rostige Streben streichen, alte Tür reparieren und im Menü „Vorher und nachher“, siehe „Renovieren“. Behoben: Eine gesprungene Türscheibe ließ sich nie ersetzen, weil die Tür den Tipp abfing. Damit fehlte auch die Belohnung für heiles Glas. Geprüft in Chromium mit altem und neuem Spielstand, quer, hochkant und am PC. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -139,6 +140,15 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 **Scheiben:** Sind Kittmesser und Fensterglas da, leuchten kaputte, frei liegende Scheiben golden. Ein Tipp setzt eine Scheibe aus dem Vorrat ein (`garten.material.glas`). `st.ganz` merkt sich die Nummern in `scheiben`, deshalb deren Reihenfolge nie ändern. Kaputte Scheiben sind trüber. Ist alles frei und heil (`garten.heil`), bringt jede verkaufte Ernte 1 Münze mehr. Die Zahl ist eine erste Setzung.
 
+**Renovieren** (`js/haus.js`, Spielstand `st.haus`)
+
+- **Sieben Wände** (`WAENDE`), jede mit dem Dach darüber. Rück- und linke Seitenwand sind je Efeuplatz in Felder geteilt, die übrigen Wände sind ein Feld. Kennungen nie ändern.
+- **Putzen** kostet nichts und geht, sobald der Efeu vor dem Feld weg ist. Schmutziges Glas lässt nur die halbe Lichtbahn durch.
+- **Streichen:** eine Dose Rostschutzlack je Wand, erst wenn der Efeu dort ganz weg ist. Mit Lack im Vorrat schimmern die Wände golden.
+- **Alte Tür:** Der Tipp ersetzt erst die Scheibe, putzt dann, setzt dann die Scharniere ein. Fehlt etwas, nennt der Text es. Danach geht sie auf und zu, einmalig gibt es drei seltene Samen. Der Flügel dahinter ist nur Kulisse.
+- **Alte Spielstände** beginnen mit Rost und Schmutz, auch wenn schon alles frei ist.
+- **Vorher und nachher** (`js/vergleich.js`, `fotos` und `buehne` in `spiel.js`): zwei Standbilder aus demselben Blickwinkel, dazwischen ein Schieber. Das alte Bild ist immer ein frisches Spiel (`frisch()`), braucht also keinen gespeicherten Anfang. **Was sich im Haus sichtbar ändert, muss `buehne` auch kennen.**
+
 **Wurzelsperre gestrichen (29.12.):** überflüssig, weil ein ganz geräumter Fleck wegbleibt.
 
 **Gärtnern**
@@ -174,7 +184,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Ein Test prüft das. Farbe, Größe und Form ändern den Preis noch nicht.
 
-**Kosten:** Scheibe mit Kitt 8, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Dünger 5 und 3 Kompost, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, PV-Anlage 700 (vier zusammen 2800), Deko 5–30. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
+**Kosten:** Scheibe mit Kitt 8, Rostschutzlack 40 (sieben Dosen fürs ganze Haus), Türscharniere 60, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Dünger 5 und 3 Kompost, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, PV-Anlage 700 (vier zusammen 2800), Deko 5–30. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
 
 **Startsaatgut, bis es Leitideen gibt:** 4 Radieschen, 2 Basilikum, je 1 Tomate, Schnittlauch, Ringelblume und Dahlie.
 
@@ -193,7 +203,7 @@ Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine L
 Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look des Spiels passt. **Was man heute bestellt, kommt am nächsten Tag als Paket an.**
 
 - **Aufmachung, entschieden am 29.12.2026:** Onlineshop auf einem alten Tablet mit Suche, Rubriken, Karten und Warenkorb. Er heißt im Spiel **„Einkauf“** (Entwurfsname war „Grünpost“). Verworfen: Gartenkatalog und Samenschrank.
-- **Lieferbar:** 36 Samen, Überraschungstütchen, große Gießkanne, gute Gartenschere, Fensterglas, Dünger und die Technik. Das Paket steht morgens an der Doppeltür.
+- **Lieferbar:** 36 Samen, Überraschungstütchen, große Gießkanne, gute Gartenschere, Türscharniere, Fensterglas, Rostschutzlack, Dünger und die Technik. Das Paket steht morgens an der Doppeltür.
 - **Schon sichtbar, noch nicht lieferbar:** Tontopf, Holzkübel, Hängeampel. Freischalten: in `WAREN` (`regeln.js`) das Feld `bald` entfernen und die Wirkung einbauen.
 - `bilder.js` malt die Warenbilder beim Öffnen mit der Grafik des Spiels. Gelingt das auf einem Gerät nicht, erscheint ein Farbtupfer als Ersatz.
 
@@ -227,6 +237,8 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | `js/sorten.js` | Arten und Merkmale als Daten |
 | `js/pflanze.js` | Baut Pflanzen aus einer Kennung |
 | `js/regeln.js` | Regeln fürs Gärtnern und Bestellen, ohne Grafik, mit Tests |
+| `js/haus.js` | Regeln fürs Putzen, Streichen und die alte Tür, ohne Grafik, mit Tests |
+| `js/vergleich.js` | Vorher und nachher mit Schieber |
 | `js/zucht.js` | Regeln fürs Kreuzen und Samenbuch, ohne Grafik, mit Tests |
 | `js/buch.js` | Samenbuch und Anzeige neuer Sorten |
 | `js/technik.js` | Fenster zum Schalten der Geräte und Verteilen auf die Beete |
