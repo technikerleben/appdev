@@ -1,5 +1,6 @@
 {
   "git": { "deploymentEnabled": { "claude/project-thread-vsxt1t": false } },
+  "installCommand": "",
   "cleanUrls": true,
   "redirects": [
     { "source": "/", "destination": "/trmnl-recipe/", "permanent": false }
