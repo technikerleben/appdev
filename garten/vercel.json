@@ -5,6 +5,10 @@
   "installCommand": "",
   "outputDirectory": ".",
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/garten", "destination": "/", "permanent": false },
+    { "source": "/garten/", "destination": "/", "permanent": false }
+  ],
   "rewrites": [
     {
       "source": "/garten/:path*",
