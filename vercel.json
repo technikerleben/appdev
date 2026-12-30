@@ -1,4 +1,5 @@
 {
+  "installCommand": "",
   "cleanUrls": true,
   "redirects": [
     { "source": "/", "destination": "/trmnl-recipe/", "permanent": false }
