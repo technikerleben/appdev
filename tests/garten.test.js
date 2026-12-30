@@ -27,10 +27,11 @@ test('unbekannte Kennung wird abgelehnt', async () => {
   for (const k of ['xx000', 'to900', 'to030', 'to009']) assert.throws(() => lies(k));
 });
 
-test('Größenbudget: der ganze Ordner bleibt unter 3 MB', () => {
+test('Größenbudget: der Ordner ohne das Intro bleibt unter 3 MB, das Intro unter 15 MB', () => {
   const groesse = d => fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) =>
-    e.name === 'node_modules' ? n : n + (e.isDirectory() ? groesse(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size), 0);
+    ['node_modules', 'film'].includes(e.name) ? n : n + (e.isDirectory() ? groesse(path.join(d, e.name)) : fs.statSync(path.join(d, e.name)).size), 0);
   assert.ok(groesse(ordner) < 3 * 1024 * 1024);
+  assert.ok(groesse(path.join(ordner, 'film')) < 15 * 1024 * 1024);
 });
 
 test('zu jedem Geräusch und jeder Hintergrundschleife liegt eine Datei bereit', async () => {
@@ -38,4 +39,13 @@ test('zu jedem Geräusch und jeder Hintergrundschleife liegt eine Datei bereit',
   const namen = [...Object.keys(LAUT), ...Object.keys(SCHLEIFEN)];
   const da = fs.readdirSync(path.join(ordner, 'ton')).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4));
   assert.deepEqual(da.sort(), namen.sort());
+});
+
+test('Startbildschirm nur in einem frischen Browser', async () => {
+  const { frisch } = await import('../garten/js/film.js');
+  assert.equal(frisch({}), true);
+  assert.equal(frisch({ anderes_spiel: '1' }), true);
+  for (const k of ['gewaechshaus_2', 'gewaechshaus_ecke_1', 'gewaechshaus_stand_3', 'gewaechshaus_intro']) assert.equal(frisch({ [k]: '1' }), false, k);
+  assert.equal(frisch({}, '#umzug=abc'), false);
+  assert.equal(frisch(null), false);
 });

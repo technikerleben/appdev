@@ -1,8 +1,8 @@
 /* Geräusche aus ton/*.mp3 (ElevenLabs), Schritte und kleine Melodien erzeugt der Browser.
    Fehlt eine Datei oder lädt sie noch, springt ein erzeugter Ersatz ein. */
 /* an: Aktionsgeräusche, hinter: Hintergrund. Beide haben einen eigenen Schalter. */
-let ac=null,regler=null,an=true,hinter=true,frei=false;
-function kontext(){if(!ac){ac=new AudioContext();regler=ac.createGain();regler.gain.value=+an;regler.connect(ac.destination)}if(ac.state!=='running'&&!document.hidden)ac.resume();return ac}
+let ac=null,regler=null,an=true,hinter=true,frei=false,still=false;
+function kontext(){if(!ac){ac=new AudioContext();regler=ac.createGain();regler.gain.value=+an;regler.connect(ac.destination)}if(ac.state!=='running'&&!document.hidden&&!still)ac.resume();return ac}
 
 /* ---------- Erzeugte Klänge ---------- */
 function rausch(ab,d,f,q,g){const b=ac.createBuffer(1,ac.sampleRate*d,ac.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;
@@ -41,6 +41,8 @@ async function spiele(){const n=hinter&&frei?soll:null;if(ist?.n===(n??undefined
  if(ist){const{q,g}=ist,t=ac.currentTime;ist=null;g.gain.setTargetAtTime(0,t,.5);q.stop(t+3)}
  if(!n)return;const c=kontext(),q=c.createBufferSource(),g=c.createGain();q.buffer=puffer[n];q.loop=true;q.loopStart=RAND;q.loopEnd=RAND+LAENGE;
  g.gain.value=0;g.gain.setTargetAtTime(SCHLEIFEN[n],c.currentTime,.8);q.connect(g).connect(c.destination);q.start(0,RAND);ist={n,q,g}}catch{/* ohne Ton weiterspielen */}}
+/* Solange das Intro läuft, schweigt das Spiel */
+export function ruhe(v){still=v;if(ac)v||document.hidden?ac.suspend():ac.resume()}
 export function stelleTon(v){an=v;if(regler)regler.gain.value=+v;if(v&&frei)Object.keys(LAUT).forEach(hole)}
 export function stelleHintergrund(v){hinter=v;spiele()}
 
@@ -48,4 +50,4 @@ export function stelleHintergrund(v){hinter=v;spiele()}
 if(typeof document!=='undefined'){
  const los=()=>{if(an||hinter)try{kontext()}catch{return}if(frei)return;frei=true;stelleTon(an);spiele()};
  for(const e of['pointerup','keydown'])addEventListener(e,los,true);
- document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()})}
+ document.addEventListener('visibilitychange',()=>{if(ac)document.hidden||still?ac.suspend():ac.resume()})}
