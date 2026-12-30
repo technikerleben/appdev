@@ -74,7 +74,7 @@ button.rund.klein{min-width:36px;width:36px;height:36px;min-height:36px;backgrou
 /* Beetansicht: Leiste rechts, hochkant unten */
 .kopf{display:flex;align-items:center;gap:4px}.kopf h2,.kopf>b{flex:1}.kopf button{border:0;background:none;font-size:28px;line-height:1;border-radius:12px;padding:0;min-width:46px}
 #nah{--breit:clamp(214px,30vw,300px);position:absolute;inset:0 0 0 auto;width:var(--breit);z-index:2;background:var(--panel);border-left:2px solid var(--ink);padding:6px 10px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px}
-#nah .kopf>b{text-align:center;font-size:19px;white-space:nowrap}
+#nah .kopf>b{text-align:center;font-size:19px;white-space:nowrap}#nah .kopf>b.lang{white-space:normal;hyphens:manual;font-size:16px;line-height:1.05}
 #nah .paar{display:grid;grid-template-columns:1fr 1fr;gap:7px}#nah .paar button{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;padding:0 6px;gap:6px}
 #nahtools:has(#duengen){grid-template-columns:repeat(3,1fr)}#nahtools:has(#duengen) button{flex-direction:column;gap:0;padding:2px;font-size:14px;line-height:1.1}
 #nahalle{flex:none;min-height:44px;padding:2px 10px;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;font-size:15px;line-height:1.1}
@@ -89,6 +89,12 @@ body.nah #unten{right:calc(clamp(214px,30vw,300px) + 12px)}
 /* Baumodus: Grundriss von oben, unten nur Bauen und Fertig */
 body.bau :is(#links,#tools,#knoepfe){display:none}
 #bauknoepfe button{white-space:nowrap}#bauneu:disabled{opacity:.55;cursor:default}
+
+/* Orangerie bestellen */
+#orangerie{color:inherit;width:min(480px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:6px 16px 14px;overflow:auto}#orangerie::backdrop{background:rgb(40 28 14/.5)}
+#orangerie h2{margin:0;font-size:22px}#orangerie p{margin:4px 0 8px}#orangerie ul{margin:0 0 12px;padding-left:20px;font-size:16px}#orangerie li{margin-bottom:4px}
+#orabau{width:100%;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:var(--on);color:var(--ont);font-weight:700}#orabau:disabled{background:none;color:inherit;opacity:.6;cursor:default}
+@media(max-height:430px){#orangerie{padding:2px 14px 8px;width:min(620px,calc(100vw - 20px))}#orangerie .kopf button{min-height:40px}#orangerie ul{margin-bottom:6px}#orangerie li{margin-bottom:1px}}
 
 /* Menü: Geräusche, Vollbild, Neustart und Speicherstände */
 #menue{color:inherit;width:min(700px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:8px 16px 14px;overflow:auto;overscroll-behavior:contain}

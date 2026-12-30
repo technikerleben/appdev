@@ -1,7 +1,14 @@
 /* Regeln für den Baumodus, ohne Grafik: Wo darf ein Beet stehen, und bleibt der Weg dorthin frei?
    Ein Ort ist die Mitte des Beets [x,z]. g.orte läuft parallel zu g.beete. */
-export const HAUS={LX:14,LZ:8,PX:5,PB:5,PZ:11},R=.25,NX=HAUS.LX/R,NZ=HAUS.PZ/R;
-const {LX,LZ,PX,PB,PZ}=HAUS;
+/* OT: So weit reicht das Laufraster hinter die Rückwand, dort steht die Orangerie */
+export const HAUS={LX:14,LZ:8,PX:5,PB:5,PZ:11,OT:6.5},R=.25,NX=HAUS.LX/R,NZ=(HAUS.PZ+HAUS.OT)/R;
+const {LX,LZ,PX,PB,PZ,OT}=HAUS;
+/* Orangerie hinter der alten Tür: Grundriss und ihre vier festen Beete. Alles mit z < 0 liegt im Warmen. */
+export const ORANGERIE={X1:1,X2:9.8,Z1:-6.2,M:5.4},TROPENORTE=[[2.8,-1.95],[8,-1.95],[2.8,-4.35],[8,-4.35]];
+export const imWarmen=([,z])=>z<0,imHaus=orte=>orte.filter(o=>!imWarmen(o));
+/* Ofen und Palmen [x1,x2,z1,z2], mit Abstand für die Füße */
+const WARMDINGE=[[4.55,6.25,-6.2,-4.6],[1,2.1,-6.2,-5.2],[8.7,9.8,-6.2,-5.2]];
+const warmFrei=(x,z)=>{const{X1,X2,Z1}=ORANGERIE;return x>5&&x<5.85&&z>-.5&&z<.5||x>X1+.4&&x<X2-.4&&z>Z1+.4&&z<-.4&&!WARMDINGE.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)};
 /* Anfangsplätze. 0 bis 3 tragen Ackerwinde, deshalb die Reihenfolge nie ändern. */
 export const ORTE=[[3.1,2.55],[3.1,4.35],[10.9,2.55],[10.9,6.15],[3.1,6.15],[10.9,4.35]];
 export const BEETPREIS=50,HOECHSTENS=12;
@@ -12,10 +19,10 @@ export const raster=(x,z)=>[.1+.3*Math.round((x-.1)/.3),.15+.3*Math.round((z-.15
 const DINGE=[[12.9,13.8,1.8,5.55],[12.6,13.6,6.5,7.5],[5.3,6,8.4,9.65],[9.1,9.75,8.45,9.15],[8.8,9.8,9.85,10.65],[5.5,6.4,9.95,10.6],[4.8,6,0,.9],[6.7,8.4,10.2,11]];
 /* Dieselben Dinge mit Abstand für die Füße der Figur */
 const LAUFDINGE=[[12.75,14,1.7,5.65],[12.4,14,6.3,7.7],[5,6,8.3,9.8],[9,10,8.4,9.2],[8.75,9.85,9.8,10.7],[5.4,6.5,9.85,10.7]];
-export const feld=(x,z)=>Math.min(NZ-1,Math.max(0,z/R|0))*NX+Math.min(NX-1,Math.max(0,x/R|0));
-export const ort=i=>[(i%NX+.5)*R,((i/NX|0)+.5)*R];
+export const feld=(x,z)=>Math.min(NZ-1,Math.max(0,(z+OT)/R|0))*NX+Math.min(NX-1,Math.max(0,x/R|0));
+export const ort=i=>[(i%NX+.5)*R,((i/NX|0)+.5)*R-OT];
 /* Laufraster: 1 = versperrt. Was man vom Eingang aus nicht erreicht, zählt auch als versperrt. */
-const begehbar=(orte,i)=>{const[x,z]=ort(i),a=.45;return drin(x,z)&&x>=a&&z>=a&&x<=LX-.35&&!(z>LZ-.35&&(x<PX+.4||x>PX+PB-.4))&&z<=PZ-.35&&!orte.some(([bx,bz])=>Math.abs(x-bx)<1.55&&Math.abs(z-bz)<.8)&&!LAUFDINGE.some(([a1,b1,c1,d1])=>x>a1&&x<b1&&z>c1&&z<d1)};
+const begehbar=(orte,i)=>{const[x,z]=ort(i),a=.45;return(drin(x,z)&&x>=a&&z>=a&&x<=LX-.35&&!(z>LZ-.35&&(x<PX+.4||x>PX+PB-.4))&&z<=PZ-.35||z<.5&&warmFrei(x,z)&&orte.some(imWarmen))&&!orte.some(([bx,bz])=>Math.abs(x-bx)<1.55&&Math.abs(z-bz)<.8)&&!LAUFDINGE.some(([a1,b1,c1,d1])=>x>a1&&x<b1&&z>c1&&z<d1)};
 export function gitter(orte){const d=new Uint8Array(NX*NZ).fill(1),frei=i=>begehbar(orte,i);
  const s=feld(7.5,10.4),l=[s];if(!frei(s))return d;d[s]=0;
  while(l.length){const c=l.pop(),x=c%NX,y=c/NX|0;for(const[X,Y]of[[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){const n=Y*NX+X;if(X>=0&&Y>=0&&X<NX&&Y<NZ&&d[n]&&frei(n)){d[n]=0;l.push(n)}}}return d}
@@ -38,7 +45,7 @@ export function freierOrt(orte,wild=[]){const l=[];for(let x=.1;x<LX;x+=.3)for(l
  l.sort((a,b)=>Math.hypot(a[0]-7.6,a[1]-4.5)-Math.hypot(b[0]-7.6,b[1]-4.5));return l.find(([x,z])=>!hindernis(orte,-1,x,z,wild))??null}
 export const leer=(g,b)=>g.beete[b].every(p=>!p);
 /* Verschieben kostet nichts, geht aber nur unbepflanzt. Ergebnis: '' oder der Grund */
-export function verschieben(g,b,x,z,wild){if(!leer(g,b))return'Hier wächst noch etwas. Verschieben geht erst, wenn das Beet leer ist.';
+export function verschieben(g,b,x,z,wild){if(imWarmen(g.orte[b]))return'Die Beete der Orangerie sind gemauert.';if(!leer(g,b))return'Hier wächst noch etwas. Verschieben geht erst, wenn das Beet leer ist.';
  const h=hindernis(g.orte,b,x,z,wild);if(!h)g.orte[b].splice(0,2,x,z);return h}
-export function bauen(g,x,z,wild){if(g.orte.length>=HOECHSTENS)return`Mehr als ${HOECHSTENS} Beete passen nicht ins Gewächshaus.`;if(g.geld<BEETPREIS)return`Ein neues Beet kostet ${BEETPREIS} Münzen.`;
+export function bauen(g,x,z,wild){if(imHaus(g.orte).length>=HOECHSTENS)return`Mehr als ${HOECHSTENS} Beete passen nicht ins Gewächshaus.`;if(g.geld<BEETPREIS)return`Ein neues Beet kostet ${BEETPREIS} Münzen.`;
  const h=hindernis(g.orte,-1,x,z,wild);if(!h){g.geld-=BEETPREIS;g.orte.push([x,z]);g.beete.push(Array(g.beete[0].length).fill(null))}return h}
