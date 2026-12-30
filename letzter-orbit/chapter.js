@@ -76,6 +76,7 @@ function descend(){
  }
  s.air-=12;enter('canyon',32,1);
  rideCable(false,()=>{
+  if(first&&singleTrip)return popup('Silberschlucht','Zwei Paar Stiefel. Bis zur Luke. Dann wird aus einem Paar ein Strich.',[],'Seil aushaken');
   if(first)popup(chapterTitle,'Silberschlucht · 180 Meter unter dem Funkmast|Das Seil schwingt noch. Vor der Kapsel liegen zwei Paar Fußspuren. Daneben im Staub eine Nachricht, mit einem Handschuh geschrieben.|„Drei, hör den Funk ab.“',[],'Seil aushaken')
  })
 }

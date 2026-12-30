@@ -82,8 +82,12 @@ function openIntro(replay=false){
    function paint(){voice.textContent=speech.enabled?'Stimmen an':'Stimmen aus';voice.setAttribute('aria-pressed',speech.enabled)}
    paint()
   }
-  if(!replay)settingsButton();
-  skip=button(replay?'Zurück':'Direkt spielen',finish);
+  if(!replay){
+   settingsButton();
+   if(typeof oneTrip!=='undefined')for(const entry of oneTrip.switchOption())button(...entry).className='version'
+  }
+  skip=button(replay?'Zurück':typeof singleTrip!=='undefined'&&singleTrip?'Ein Flug reicht starten':'Direkt spielen',finish);
+  if(!replay&&typeof singleTrip!=='undefined'&&singleTrip)skip.className='version launchTrip';
  }
  function settingsButton(){
   button('Ton & Tipps',()=>{

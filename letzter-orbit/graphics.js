@@ -379,7 +379,7 @@ function render(s,p,t){
    glow(307+j*1.6+Math.sin(j+a)*4,99-k*5,6,'#a4edff',.11*(1-k))
   }
   glow(132,111,12,'#ff9b4c',.48+.18*Math.sin(a*3));
-  if(!s.grounded&&!s.bag.includes('cable')){
+  if(!singleTrip&&!s.grounded&&!s.bag.includes('cable')){
    gear(g,'cable',418,130,21,21)
   }
   if(s.unlocked){
@@ -419,7 +419,7 @@ function render(s,p,t){
   if(s.grounded){
    g.save();g.translate(125,110);g.rotate(.66);gear(g,'cable',-7,-15,14,30);g.restore();
    sparks(g,119,108,t-p.repairAt)
-  }else sparks(g,119,108,t%2300);
+  }else if(!singleTrip)sparks(g,119,108,t%2300);
   glow(63,102,13,aqua,.2+.1*Math.sin(a*3));
   if(s.online){
    lamp(420,128,true);
@@ -497,7 +497,7 @@ function render(s,p,t){
    gear(g,'winch',434,121,35,27);
    if(s.done)glow(466,136,4,aqua,.75)
    if(s.mast)sparks(g,424,113,t-p.repairAt);
-   if(s.done)for(let k=0;k<3;k++){
+   if(s.done&&!singleTrip)for(let k=0;k<3;k++){
     const f=(a*.41+k/3)%1;
     g.strokeStyle='#9fffee';g.lineWidth=.72;g.globalAlpha=1-f;
     g.beginPath();g.arc(444,21,8+f*38,2.52,3.66);g.stroke()
@@ -507,6 +507,7 @@ function render(s,p,t){
   }
  }
  if(['hangar','canyon'].includes(room))drawDeck(g,s,p,t,glow,lamp);
+ if(singleTrip)tripArt.markers(g,room,t);
  if(room==='pit'){g.restore();return}
  if(room==='land'||room==='ridge')foreground(g,room,p,a,false,glow);
  let actor=p,height=sceneHeight(room,p);
