@@ -513,7 +513,7 @@ const hoch=e=>{const war=finger.delete(e.pointerId);if(bauAn){if(war&&!finger.si
 el.addEventListener('touchend',e=>e.preventDefault(),{passive:false});
 el.addEventListener('pointerup',hoch);el.addEventListener('pointercancel',hoch);
 el.addEventListener('wheel',e=>{e.preventDefault();if(!bauAn)zoom=Math.max(.9,Math.min(3.4,zoom*Math.exp(-e.deltaY*.0012)))},{passive:false});
-$('licht').onclick=()=>{st.nacht=!st.nacht;anzeige();sichern()};$('schlaf').onclick=schlafen;$('egal').onclick=()=>document.body.classList.add('egal');
+$('licht').onclick=()=>{st.nacht=!st.nacht;anzeige();sichern()};$('schlaf').onclick=schlafen;
 /* Ein anderer Spielstand: ablegen und die Seite neu laden, dann baut sich alles daraus auf. Der Ton bleibt eingestellt, wie er ist. */
 function wechsle(neu){if(wechselt)return;const alt=st;st={...neu??frisch(),ton:st.ton,hinter:st.hinter};if(!sichern()){st=alt;return}wechselt=true;location.reload()}
 const menu=menue($('menue'),{st:()=>st,schalte(k){st[k]=!st[k];anzeige();sichern()},wechsle});

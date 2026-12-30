@@ -44,7 +44,7 @@ Du hast eine alte Villa gekauft und erweckst ihr überwuchertes Gewächshaus zu 
 
 | Thema | Entschieden |
 | --- | --- |
-| Geräte | iPad quer, Smartphone quer, PC. Hochkant geht mit Hinweis |
+| Geräte | iPad quer, Smartphone quer, PC. Smartphone hochkant spielt sich sehr gut (Rückmeldung von Christoph, 30.12.), deshalb ohne Hinweis zum Drehen |
 | Ansicht | 3D, schräg von oben, mit Figur. Tippen zum Laufen und Handeln. 360° drehbar, die Wand oder Dachfläche im Weg verschwindet ganz |
 | Gewächshaus | Hauptschiff mit steilem Satteldach, Quergiebel mit Doppeltür, Ziegelsockel, Kamin, First mit Zierspitzen, gepflasterter Vorplatz mit Buchskugeln. Vorbild: zwei Fotos klassischer Glashäuser |
 | Stil | „Bilderbuch“ bei Tag, „Verwunschen“ bei Nacht. Der Spieler schaltet frei um, unabhängig von den Spieltagen |
