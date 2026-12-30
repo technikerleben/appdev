@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "claude/project-thread-p6u2g8": false } },
   "installCommand": "",
   "cleanUrls": true,
   "redirects": [
