@@ -26,6 +26,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Behoben (30.12.):** Beim Start sprang die Kamera auf langsamen Geräten kurz in die Ansicht des Baumodus.
 - **Spielregeln (30.12., Wunsch von Christoph):** Im Menü öffnet „Spielregeln“ dreizehn Kapitel zum Aufklappen, darunter Züchten und eine Vergleichstabelle aller Pflanzen. Die Texte stehen in `js/anleitung.js`, Zahlen und Preise kommen aus den Regeldateien. **Ändert sich eine Spielregel, dort den Text mit ändern.**
 - **App-Prüfer (30.12.):** Hauptweg, Züchten, Technik, Paket, Speicherstände und Störversuche mit nachgestellten Fingertipps, Ansichten in sieben Größen. Behoben: Auf kleinen Handys quer ragte der Kompoststand über seinen Rahmen und der Erntekorb an den Bildrand. Der Text zur ersten Lampe ist verständlicher. Noch nicht auf einem echten Gerät geprüft.
+- **Züchten sichtbar (30.12., Rückmeldung von Christoph):** Die beiden Knöpfe erschienen erst, wenn im Beet etwas reif war. Jetzt sind sie immer da, siehe Züchterei. Geprüft mit nachgestellten Fingertipps quer (800 × 360) und hochkant (390 × 760). Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -176,7 +177,7 @@ Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine L
 
 **Leitideen (Schritt 4):** Sie bestimmen nur das Startsaatgut, gesperrt wird nichts. Kräutergarten 4 Basilikum und 2 Schnittlauch, Blumenzucht 4 Ringelblumen und 1 Dahlie, Gemüselabor 4 Radieschen und 2 Tomaten, Frei je 1 Samen der sechs Arten oben.
 
-**Züchterei:** Die Regeln stehen in `js/zucht.js`, das Ausreifen in `js/regeln.js`. In der Beetansicht erscheinen „Kreuzen“ und „Samen ziehen“, sobald dort etwas reif ist.
+**Züchterei:** Die Regeln stehen in `js/zucht.js`, das Ausreifen in `js/regeln.js`. „Kreuzen“ und „Samen ziehen“ stehen in der Beetansicht immer da. Geht es gerade nicht, sind sie blass und erklären beim Antippen, was fehlt (`zuchtFehlt`). Rosa markiert ist nur, was einen Partner hat (`partner`, `paare`).
 
 - **Samen ziehen** (`ausreifen`, `p.reift`): Eine reife Pflanze bleibt zwei Nächte stehen, gibt zwei Samen ihrer Sorte und macht dann Platz. Erntekorb und Ernte lassen sie stehen. Sie ist violett markiert, ein zweiter Tipp bricht ab.
 - **Kreuzen** (`g.kreuz`): zwei reife Pflanzen verschiedener Sorten derselben Art, auch aus verschiedenen Beeten. Höchstens drei Kreuzungen am Tag, sonst wären 20 Münzen je neuer Sorte die beste Einnahme. Am Morgen liegt je ein Samen im Beutel.

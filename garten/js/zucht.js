@@ -37,6 +37,11 @@ const fern=(a,b)=>{const p=werte(a),q=werte(b);return(p[0]!==q[0])+Math.abs(p[1]
 export function hinderung(g,a,b){if(g.kreuz.length>=JE_TAG)return`Für heute ist Schluss: Der Pinsel reicht für ${JE_TAG} Kreuzungen am Tag.`;
  if(a&&b&&a.slice(0,2)!==b.slice(0,2))return`Das passt nicht zusammen. Zu ${ARTEN[a.slice(0,2)].name} gehört wieder ${ARTEN[a.slice(0,2)].name}.`;
  if(a&&a===b)return'Das ist dieselbe Sorte. Nimm eine andere Sorte dieser Art.';return''}
+/* In welchen Beeten steht eine reife Pflanze, die zu Sorte k passt: gleiche Art, andere Sorte? */
+const reife=l=>l.filter(p=>p&&p.tage>=ARTEN[p.k.slice(0,2)].tage).map(p=>p.k);
+export const partner=(g,k)=>g.beete.flatMap((l,b)=>reife(l).some(q=>q!==k&&q.slice(0,2)===k.slice(0,2))?[b]:[]);
+/* Arten, von denen gerade zwei verschiedene Sorten reif sind */
+export const paare=g=>[...new Set(g.beete.flatMap(reife).filter(k=>partner(g,k).length).map(k=>k.slice(0,2)))];
 export function kreuzen(g,a,b){if(hinderung(g,a,b))return false;g.kreuz.push([a,b]);return true}
 /* Am Morgen. Nach GEDULD vergeblichen Kreuzungen kommt sicher eine neue Sorte, und zwar eine, die den Eltern ähnelt. */
 export function reifen(g,zufall=Math.random){const l=g.kreuz;g.kreuz=[];return l.map(([a,b])=>{

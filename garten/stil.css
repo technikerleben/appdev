@@ -111,9 +111,12 @@ dialog .schalter[aria-checked=true] i{background:var(--on);color:var(--ont);bord
 /* Quer am Handy fällt eine Überschrift weg, damit alle Knöpfe zu sehen sind */
 @media(max-height:430px){#menue #hspiel{display:none}#menue details{scroll-margin-top:52px}}
 
-/* Züchten in der Beetansicht: Kreuzen und Samen ziehen kommen dazu, sobald etwas reif ist */
+/* Züchten in der Beetansicht: Kreuzen und Samen ziehen stehen immer da, blass solange es nicht geht */
+#nahtools .noch>*{opacity:.6}#nahtools .noch{border-style:dashed!important}
 #nah #nahtools:has(.zucht){grid-template-columns:repeat(6,1fr);gap:5px}#nah #nahtools:has(.zucht) button{grid-column:span 3;flex-direction:row;gap:4px;padding:0 3px;font-size:14px;line-height:1.05}
 #nah #nahtools:has(.zucht):has(#duengen) button{grid-column:span 2;flex-direction:column;gap:0}#nah #nahtools svg{flex:none}#nah #nahtools:has(#duengen) .zucht{order:1}#nah #nahtools:has(#duengen) button.zucht{grid-column:span 3;flex-direction:row;gap:4px}
+/* Hochkant alle Knöpfe in einer Reihe, damit Platz für die Samen bleibt */
+@media(orientation:portrait){#nah #nahtools:has(.zucht){display:flex}#nah #nahtools:has(.zucht) button{flex:1 1 0;order:0!important;flex-direction:column!important;justify-content:flex-start;gap:1px!important;padding:4px 2px;font-size:13.5px;line-height:1}}
 /* Hochkant zwei Spalten, sonst verdeckt der vierte Knopf ein Beet */
 @media(max-width:560px){#links{display:grid;grid-template-columns:auto auto;gap:6px}#links button{width:100%}}
 @media(max-height:430px){#links{gap:5px}#links button{min-height:44px}#nah #nahtools:has(.zucht) svg{width:21px;height:21px}}
