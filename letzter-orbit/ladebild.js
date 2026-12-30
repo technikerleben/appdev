@@ -75,33 +75,42 @@ function walker(role,side,travel,t,grip){
  limb(role,1,hip-62,...hand,43,1,.16);
  g.restore()
 }
-function patient(t,grip){
+function patient(t,grip,sitting=0,offset=0){
  const breath=1.6*Math.sin(2.4*t),y=-150;
  // Ennas Blick geht zum Fußende. Die Schiene und die Flasche fahren mit.
  for(const k of [-1,1]){
   const x=84+k*7;
-  part('enna','boot',x,y+3,-1.23,.14);
-  limb('enna',-30,y,x,y+3,62,-1,.137,true)
+  const footY=y+3-19*sitting;
+  part('enna','boot',x,footY,-1.23,.14);
+  limb('enna',-30,y,x,footY,62,-1,.137,true)
  }
- part('enna','body',-32,y+breath,-.73+.036*Math.sin(t*1.2),.135);
+ part('enna','body',-32,y+breath,-.73+.58*sitting+.036*Math.sin(t*1.2),.135);
  // Ihr Ellenbogen liegt auf dem Kissen. Beim Lösen bleibt die Länge des Unterarms konstant.
+ if(sitting){
+  const angle=-.73+.58*sitting;
+  limb('enna',-32+61*Math.sin(angle),y-61*Math.cos(angle),-94-offset,-157+offset*.52,42,-1,.143)
+ }else{
  const elbowX=-71-7*grip;
  part('enna','hand',elbowX,-151,4.24-2.37*grip,.139,.14);
  part('enna','arm',-76,y-39+breath,-Math.atan2(elbowX+76,38),.134,.148);
- g.save();g.translate(44,-159);g.rotate(1.46);gear('brace',-16,-39,33,78);g.restore();
- for(const x of [25,63]){bar(x,-179,x+2,-139,7,'#34253b');bar(x-1,-175,x,-143,2,'#b59276')}
+ }
+ g.save();g.translate(44,-159-13*sitting);g.rotate(1.46-.16*sitting);gear('brace',-16,-39,33,78);g.restore();
+ for(const x of [25,63]){const dy=-.18*(x+30)*sitting;bar(x,-179+dy,x+2,-139+dy,7,'#34253b');bar(x-1,-175+dy,x,-143+dy,2,'#b59276')}
 }
-function cot(t,x,grip){
+function cot(t,x,grip,sitting=0,shift=0){
  oval(0,1,164,9,'#06061499');gear('cot',-168,-170,336,176);
  for(const dx of [-114,103]){
   g.save();g.translate(dx,-19);g.rotate(x/18);
   oval(0,0,8,8,'#956f5c');oval(0,0,6,6,'#392c3f');
   bar(-5,0,5,0,2,'#ecc291');g.restore()
  }
- patient(t,grip);
+ g.save();
+ // Von der Sitzschale hinter der Liege nach vorn. Die Hand stützt sich am Polster ab.
+ g.translate(shift,-shift*.52);
+ patient(t,grip,sitting,shift);g.restore();
  for(const side of [-1,1])bar(136*side,-129,170*side,-129,7,'#d08150');
  rect(143,-133,19,8,'#e94332');
- g.beginPath();g.moveTo(-92,-105);g.bezierCurveTo(-145,-95,-155,-176,-118,-202);
+ g.beginPath();g.moveTo(-92,-105);g.bezierCurveTo(-145,-95,-155,-176,-118+sitting*61+shift,-202-shift*.52);
  g.strokeStyle='#12192b';g.lineWidth=7;g.stroke();g.strokeStyle='#5e99a5';g.lineWidth=3;g.stroke();
  gear('pack',-119,-123,49,56);
  rect(-32,-127,105,6,'#231727');rect(-30,-126,99,2,'#eda376');
@@ -318,6 +327,20 @@ return {load,lines,paint(canvas,mode,...args){
  g=canvas.getContext('2d',{alpha:false});
  if(mode==='gauge')gauge(...args);
  else if(!ready)return false;
+ else if(mode==='transfer'){
+  const [step,u]=args,close=step===1;
+  const f=ease(u,0,1),zoom=close?2.45+1.25*f:1.39+.08*f;
+  g.setTransform(1.5,0,0,1.5,0,0);g.imageSmoothingQuality='high';
+  rect(0,0,960,450,'#12162c');
+  if(backgrounds.lock.width)g.drawImage(backgrounds.lock,0,0,960,450);
+  rect(0,0,960,450,'#180f2a88');glow(680,100,331,'#f9864445');
+  g.save();g.translate(480,225);g.scale(zoom,zoom);g.translate(close?74:0,close?179:144);
+  const progress=step===2?f:0;
+  rect(-60,-173,174,20,'#382538');rect(-56,-175,166,6,'#a06c58');
+  bar(-55,-161,-81,-156,13,'#665067');bar(108,-161,131,-149,13,'#665067');
+  walker('jona',1,0,0,0);cot(0,0,0,1-progress*.95,24*(1-progress));
+  walker('medic',-1,0,0,0);g.restore()
+ }
  else if(mode==='plan')planImage(...args);
  else if(mode==='seat'){
   const [A,stage]=args;

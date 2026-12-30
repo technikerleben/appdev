@@ -12,7 +12,8 @@ const items={
  boom:['Antennenstütze','Teleskopstab mit zwei Spannleinen. Damit lässt sich der Mast aufrichten.']
 };
 for(const [id,description] of Object.entries(rescueItems))items[id]=[plan.objects[id],description];
-const storage='letzter-orbit.1',fresh=()=>({room:'land',air:38,energy:65,log:[],bag:['tool','scanner'],pump:false,cuff:false,caseOpen:false,spareOpen:false,mast:false,tuned:false,done:false,x:182,y:174,face:1});
+if(singleTrip)oneTrip.setup();
+const storage=singleTrip?'letzter-orbit.einflug.1':'letzter-orbit.1',fresh=()=>({room:'land',air:38,energy:65,log:[],bag:['tool','scanner'],pump:false,cuff:false,caseOpen:false,spareOpen:false,mast:false,tuned:false,done:false,x:182,y:174,face:1});
 let s=fresh(),persistent=true,returning=false,flight=null;
 // Compare the entire last snapshot. A paused tab must never overwrite a later save.
 let lastSave=null,blocked='',pendingSave=null,writing=false;
@@ -22,7 +23,8 @@ function validSave(value){
   [value.x,value.y,value.air].every(Number.isFinite)&&
   (value.log==null||Array.isArray(value.log))&&
   (!value.cargo||loading.valid(value.cargo))&&
-  (!value.flight||validFlight(value.flight))&&
+  (!value.flight||!singleTrip&&validFlight(value.flight))&&
+  (!value.voyage||singleTrip&&oneTrip.valid(value))&&
   (!value.checkpoint||validSave(value.checkpoint))&&(!value.rescueSave||validSave(value.rescueSave))
 }
 function decodeSave(raw){
@@ -50,7 +52,7 @@ try{
 }catch{stopWriting('unavailable')}
 migrate();
 // A separate preview may seed an empty slot only. Even a cleared ground game wins.
-if(!returning&&persistent){
+if(!singleTrip&&!returning&&persistent){
  try{
   const old=JSON.parse(localStorage.getItem('letzter-orbit.4'));
   if(old?.started&&validFlight(old)){s.flight=old;returning=true}
@@ -104,7 +106,7 @@ function save(){
  if(!blocked)writeSnapshot(JSON.stringify(s))
 }
 const tone=effects.tone;
-function roomSound(){effects.scene(s.room)}
+function roomSound(){effects.scene(singleTrip&&s.voyage?'':s.room)}
 function say(msg,ai=false){
  if(flight)return flight.say(msg,ai);
  if(examining||repairing)return examLines([[ai?'ari':'suit',msg]]);
@@ -146,6 +148,7 @@ function basicTraining(){
  ],[],'An die Arbeit')
 }
 function objective(){
+ if(singleTrip&&s.done)return oneTrip.goal();
  if(s.done)return secondGoal();
  if(!s.pump)return 'Der Sauerstoff wird knapp. Repariere den Generator in Kapsel 03.';
  if(!s.cuff)return 'Am Handschuh entweicht Luft. Flicke die Dichtung.';
@@ -154,6 +157,7 @@ function objective(){
  return 'Ruf Kapsel 07 über den Funkmast.'
 }
 function hint(){
+ if(singleTrip&&s.done)return oneTrip.goal(true);
  if(!s.pump)return has('hose')?'Benutze den Druckschlauch mit dem Generator links in der Kapsel.':'Draußen hängen links an Kapsel 03 Schläuche. Löse den roten mit dem Multitool.';
  if(!s.cuff)return 'Öffne den orangefarbenen Werkzeugkoffer auf dem Sitz der Kapsel. Er enthält ein Flickset.';
  if(!s.tuned)return 'Benutze den Scanner aus dem Inventar mit dem Radar der Kapsel.';
@@ -166,11 +170,12 @@ function hint(){
 }
 function menu(){
  quiet();
- openBoard((s.rescueSave?'III':s.chapter2?'II':'I')+' · '+rooms[s.room],saveMessage(),[
+ openBoard((singleTrip?'Ein Flug reicht':s.rescueSave?'III':s.chapter2?'II':'I')+' · '+rooms[s.room],saveMessage(),[
  ...flightOptions(),
+ ...oneTrip.switchOption(),
  ['Anzugdisplay',()=>panel()],['Karte',()=>panel('map')],['Logbuch',()=>panel('log')],
  ...(globalThis.openIntro?[['Intro ansehen',()=>openIntro(true)]]:[]),
- ...(s.done?[['Funkspruch abspielen',ending]]:[]),
+ ...(!singleTrip&&s.done?[['Funkspruch abspielen',ending]]:[]),
  ['Steuerung',()=>popup('Steuerung','Tippe auf den Boden zum Laufen. Tippe auf die Dinge, um sie zu benutzen. „Ansehen“ und danach ein Ziel zeigt dir Details. Weitere Aktionen findest du unter „Mehr“.|Wähle einen Gegenstand und danach sein Ziel oder einen zweiten Gegenstand. Erneutes Antippen oder Esc hebt die Auswahl auf.|'+(prefs.hints?'„Ziele“ oder die Leertaste zeigt alle erreichbaren Dinge als Tasten. ARI kennt dein Ziel. ':'')+'Verschiebe die Landschaft mit den Pfeilen oder per Wischgeste.|Über die Sauerstoffanzeige oder A öffnest du das Anzugdisplay. Dort findest du Scanner, Karte und Logbuch.|Die Sprechblase oben schaltet Stimmen ein und aus. Der Lautsprecher regelt die Geräusche.')],
  ...(s.rescueSave?[[ 'Kapitel neu starten',()=>popup('Neustart','Zum Handrad im Hangar zurückkehren? Nur der Fortschritt in Kapitel III geht verloren.',[['Neu starten',restartRescue]],'Abbrechen')]]:s.checkpoint?[['Kapitel neu starten',()=>popup('Neustart','Zum ersten Abstieg zurückkehren? Dein Fortschritt in Kapitel II geht verloren.',[['Neu starten',()=>{s=s.checkpoint;person.dest=null;descend()}]],'Abbrechen')]]:[]),
  [s.checkpoint||s.rescueSave?'Ganzes Spiel neu starten':'Kapitel neu starten',()=>popup('Neustart','Den gesamten Spielstand löschen?',[['Neu starten',restartCampaign]],'Abbrechen')]
@@ -230,6 +235,7 @@ for(const [id,name]of Object.entries(verbs)){
  $('verbs').append(b)
 }
 function ui(){
+ if(singleTrip){oneTrip.syncFlight();s.done=s.pump&&s.cuff;if(s.room==='hangar')s.plotted=true}
  syncRecords();
  const detail=examining||repairing;
  world.dataset.room=detail?'exam':s.room;
@@ -238,7 +244,7 @@ function ui(){
  $('exam').setAttribute('aria-label',repairing?'Sicherungskasten':'Ennas Bein untersuchen');
  $('exam').dataset.done=String(seen('a0'));
  $('energy').textContent=s.energy+'%';
- $('place').textContent=repairing?'Sicherungskasten':examining?'Untersuchung':rooms[s.room];
+ $('place').textContent=singleTrip&&s.voyage?'Ein Flug reicht':repairing?'Sicherungskasten':examining?'Untersuchung':rooms[s.room];
  $('stats').dataset.low=String(s.air<25);
  $('stats').setAttribute('aria-label','Anzugdisplay öffnen · '+(s.air<25?'Achtung, wenig Luft. ':'')+'Sauerstoff '+s.air+' %, Energie '+s.energy+' %');
  $('air').textContent=(s.air<25?'! ':'')+s.air+'%';$('stats').style.color=s.air<25?'#ff8b67':'';
@@ -330,6 +336,10 @@ function obj(id,name,box,x,def,look,extra){
  return {id,name,box,x,default:def,look,extra,kind}
 }
 function nearby(){
+ const list=baseObjects();
+ return singleTrip&&!repairing&&!examining?oneTrip.targets(list):list
+}
+function baseObjects(){
  if(repairing)return cabinetObjects();
  if(examining)return examObjects();
  if(decks[s.room])return rescueObjects();
@@ -445,8 +455,9 @@ function figureHeight(p){
  return sceneHeight(s.room,p)
 }
 function handle(id,v,item){
+ if(singleTrip&&oneTrip.act(id,v,item))return;
  if(id==='runners'||id==='cylinder')return loading.recover(id,v,item);
- if(s.plotted){
+ if(s.plotted||singleTrip&&id==='spare'){
   const o=nearby().find(o=>o.id===id);
   if(o?.allowed)return rescueAction(o,item,v)
  }
@@ -522,7 +533,7 @@ function takeCord(){
 }
 function openCase(){
  if(s.caseOpen)return say('Der Koffer ist leer.');
- s.caseOpen=s.cuff=true;s.bag.push('rod');tone(770);
+ s.caseOpen=s.cuff=true;if(singleTrip)return say('Der Handschuh ist dicht.');s.bag.push('rod');tone(770);
  say('Der Handschuh ist geflickt. Den Teleskopstab nehme ich auch mit.')
 }
 function radio(){
@@ -596,7 +607,9 @@ function frame(t){
   const aboveHelmet=person.y-figureHeight(person)-6;
   el.style.top=Math.max(el.offsetHeight+4,$('scene').offsetTop+aboveHelmet*$('scene').offsetHeight/200)+'px';
  }
- render(s,person,now);requestAnimationFrame(frame)
+ if(singleTrip&&s.voyage)oneTrip.drawFlight(now);
+ else render(s,person,now);
+ requestAnimationFrame(frame)
 }
 // One page, one event loop, one campaign. Only scene-specific inputs change.
 const sharedInputs=['canvas','menu','ari','detect','inspect'];
@@ -612,6 +625,7 @@ function switchDeck(flying){
  world.scrollLeft=0
 }
 function takeControls(){
+ if(singleTrip)return oneTrip.controls();
  if(flight||(!s.flight&&(!seen('e2')||s.room!=='pit')))return;
  const initial=!s.flight;
  person.dest=null;reset();switchDeck(true);

@@ -11,7 +11,7 @@ const rescueItems={
  pack:'Der Zeiger steht auf voll. Das Set gehört an die Ladeplattform der MÖWE.'
 };
 const seen=id=>s.log.includes(id);
-const ready=id=>plan.available(plan.byId[id],new Set(s.log));
+const ready=id=>singleTrip&&['a1','b2'].includes(id)?!seen(id):plan.available(plan.byId[id],new Set(s.log));
 Object.assign(records,{
  fuseOut:['Gebrochene Sicherung','Die beiden Hälften sind raus. Die Kontakte im Kasten liegen schräg gegenüber.'],
  examStart:['Ennas Anzug','ARI meldet normale Werte. Enna sagt „Gut“.'],
@@ -61,6 +61,7 @@ function complete(id){
 // Only a newly completed boarding requirement triggers a call. The saved log
 // already tells us which call comes next, even in saves from older versions.
 function jonaUpdate(status,reply){
+ if(singleTrip)return popup('Bordfunk',[['suit',status],['radio',seen('a4')?'Ich bleib am Fußende.':'Ich sag’s Enna.'],...(reply?[['enna',reply]]:[])],[],'Verstanden');
  const done=plan.byId.e1.need.filter(seen).length;
  const lines=[
   'Noch 31 Minuten. Enna sagt, das ist reichlich. Sie hat mich jetzt dreimal gefragt, wie spät es ist.',
@@ -122,6 +123,7 @@ function rescueGoal(tip=false){
 }
 function crewHelpOptions(){return prefs.hints?[['ARI fragen',jobHelp]]:[]}
 function jobHelp(){
+ if(singleTrip)return ari();
  if(!prefs.hints)return;
  const choices=flightOptions();
  for(const [id,title] of plan.groups){
@@ -165,6 +167,7 @@ function sideDoor(){
  }]],'Noch warten')
 }
 function crewTalk(who){
+ if(singleTrip)return oneTrip.talk(who);
  if(s.bedOut&&!seen('a0'))return popup('Außenschleuse',[
   ['suit','Die Liege ist da. Bevor wir dich bewegen, sehe ich mir dein Bein an.'],
   ['enna','Solange du mir vorher sagst, was du machst.']
@@ -203,7 +206,7 @@ function conveyor(item){
  complete('s3');say('Passt in die Handfläche. Hoffentlich auch in den Kasten.')
 }
 function thirdSeat(item,v){
- if(!seen('s4'))return say('Die Klappe hat keinen Strom. Ich muss erst das Licht im Flur reparieren.');
+ if(!singleTrip&&!seen('s4'))return say('Die Klappe hat keinen Strom. Ich muss erst das Licht im Flur reparieren.');
  if(seen('a1'))return say('Sitz drei ist umgeklappt. Platz für die Liege.');
  if(!s.folded){
   remember('folded');return say('Sitz drei klappt um. Darunter steckt ein Griff mit zwei Krallen.')
@@ -227,12 +230,13 @@ function oxygen(item){
   seen('supply')?'Erst die Leitung zur Schleuse und jetzt eine Flasche für mich. Diesmal fliegt die Luft mit.':'Darf ich mal hören? … Ja. Das leise Zischen. Jetzt glaube ich dir, dass wir zu dritt fliegen.')
 }
 function spareBottle(item,v){
+ if(singleTrip&&seen('b2'))return say('Das Fach ist leer.');
  if(seen('b2'))return say('Das Fach ist leer. Die großen Flaschen links bleiben hier.');
  if(!s.spareOpen){
   remember('spareOpen');return say('Eine kleine Ersatzflasche. Der Zeiger steht auf voll.')
  }
  if(v==='open')return say('Die Klappe ist schon offen. Die Flasche liegt noch drin.');
- if(complete('b2'))say('Eine für Enna. Mein eigener Vorrat bleibt, wo er ist.')
+ if(complete('b2'))say(singleTrip?'Die hier hat’s weich gehabt. Noch voll.':'Eine für Enna. Mein eigener Vorrat bleibt, wo er ist.')
 }
 function gauge3(n,total){
  const bar=document.createElement('div');bar.className='checkbar';
@@ -261,7 +265,8 @@ function lever(inPanel=false){
 }
 function boarding(){
  if(seen('e1'))return enter('pit',240,1,'Alle da. Wieso zählt der Computer nur zwei?');
- const missing=[['a4','Enna zur Plattform bringen'],['b4','Ennas Sauerstoff prüfen'],['c4',s.pumping?'Tankschläuche lösen':'MÖWE betanken']].filter(([id])=>!seen(id));
+ const missing=[['a4','Enna zur Plattform bringen'],['b4','Ennas Sauerstoff prüfen'],['c4',singleTrip?'Leitung am Heck prüfen':s.pumping?'Tankschläuche lösen':'MÖWE betanken']].filter(([id])=>!seen(id));
+ if(singleTrip&&seen('c4')&&!seen('yoke'))missing.push(['yoke','Joch an der Winde einrasten']);
  if(missing.length){
   popup('Ladeplattform / Noch offen',missing.map(([,text])=>text).join('|'),crewHelpOptions(),'Weiter');
   return gauge3(3-missing.length,3)
@@ -285,6 +290,7 @@ function flightOptions(){
  return seen('e2')&&s.room==='pit'?[['Ans Steuer',takeControls]]:[]
 }
 function finale(){
+ if(singleTrip)return oneTrip.controls();
  popup('MÖWE / Besatzung',[
   ['ari','Drei Personen erfasst. Für die Startfreigabe fehlen noch Gurte und Kurs.'],
   ['enna','So. Jetzt kannst du mich auf die Liste setzen.'],
@@ -357,6 +363,7 @@ function rescueObjects(){
  const door=(to,box,x,at,face,first,extra='')=>spot('to'+to,rooms[to],box,x,'go','Hier geht es zum Bereich „'+rooms[to]+'“.',()=>{
   if(to==='hall'&&!seen('s2'))return say(prefs.hints?rescueHint('s2'):'Ich will erst wissen, wie es den beiden geht.');
   if((to==='engine'||to==='med')&&!seen('s4'))return say('Die Tür rührt sich nicht. Am Sicherungskasten blinkt etwas.');
+  if(singleTrip&&s.room==='pit')oneTrip.exit();
   enter(to,at,face,first)
  },extra);
  const enna=(box,x)=>spot('patient','Enna',box,x,'talk',seen('a0')?'Enna hält das Bein ruhig. Sie hat mich längst gesehen.':'Enna hält ihr Bein ganz still. Jona hat es verbunden.',(_,v)=>v==='use'?askExam():crewTalk('enna'));
@@ -402,7 +409,7 @@ function rescueObjects(){
   spot('seats','Sitzplan',[135,115,209,71],240,'use','Der Bordcomputer zählt die Besatzung.',()=>seatPlan()),
   spot('skyline','Horizont',[116,23,240,78],240,'look','Von hier sieht der Planet fast friedlich aus.')
  ];
- if(s.room==='canyon'&&seen('s4'))return [
+ if(s.room==='canyon'&&(singleTrip||seen('s4')))return [
   spot('spare',s.spareOpen&&!seen('b2')?'Ersatzflasche im Notfach':'Notfach unter der Rampe',[125,133,42,29],192,s.spareOpen&&!seen('b2')?'take':'open',seen('b2')?'Das Fach ist leer.':s.spareOpen?'Im offenen Fach liegt eine volle Ersatzflasche.':'Das Dreieck von der Packliste.',spareBottle)
  ];
  if(s.room!=='hangar')return [];
@@ -413,7 +420,7 @@ function rescueObjects(){
   ...(seen('s4')?[
    spot('stern','Tankklappe',[114,65,44,32],150,'open','Zwei Pfeile. Einer führt zur Fähre, der andere von ihr weg.',stern),
    spot('port','Sauerstoffanschluss',[304,99,26,32],289,s.connected&&!seen('b4')?'push':'look',seen('b4')?'Der Zeiger steht im grünen Feld.':s.connected?'Das Set ist angeschlossen. Die Prüftaste leuchtet gelb.':'Eine dreieckige Buchse für die Luft am dritten Platz.',oxygen),
-   spot('lift',s.cargo?.path&&!seen('e1')?'Nachprobe':'Ladehebel',[350,111,34,45],389,'use',s.cargo?.path?'Die Kartusche ist leer. Die Liege steht an den Anschlägen.':'Drei Lampen. Liege, Luft und Treibstoff.',boarding),
+   spot('lift',s.cargo?.path&&!seen('e1')?'Nachprobe':'Ladehebel',[350,111,34,45],389,'use',s.cargo?.path?'Die Kartusche ist leer. Die Liege steht an den Anschlägen.':singleTrip?'Drei Lampen. Liege, Luft und Leitung.':'Drei Lampen. Liege, Luft und Treibstoff.',boarding),
    ...(seen('a4')&&!seen('e1')&&!s.cargo?.path?[enna([229,112,72,48],224),jona([330,98,20,59],306)]:[])
   ]:[])
  ]
