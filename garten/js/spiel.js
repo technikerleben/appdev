@@ -12,6 +12,7 @@ import * as Zucht from './zucht.js';
 import {samenbuch} from './buch.js';
 import {technik} from './technik.js';
 import {menue} from './menue.js';
+import {laeuft as filmLaeuft} from './film.js';
 import {laufendes} from './staende.js';
 import {ankunft as einzug,aufbruch} from './umzug.js';
 import {klang,stelleTon,stelleHintergrund,stimmung} from './ton.js';
@@ -571,7 +572,7 @@ const dialog=()=>document.querySelector('dialog[open]:not(#meldung)'),istOffen=(
 const istOffenOben=()=>!!document.querySelector('dialog[open]')||shop.istAuf()||shop.beutelOffen();
 function schliesse(){const d=dialog();if(d){if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close()}else if(shop.istAuf())shop.zu();else if(shop.beutelOffen())shop.beutelZu();else if(bauAn)$('bauzu').click();else beetZu()}
 addEventListener('popstate',e=>{if(e.state?.offen)return;istOffen()?schliesse():history.back()});
-function bild(t){if(!history.state?.offen&&istOffen())history.pushState({offen:true},'');schonen(t-vorher);if(stufe&&++takt%4===0)ren.shadowMap.needsUpdate=true;/* Das erste Bild kann einen Zeitstempel vor dem Start tragen, ohne Grenze springt die Kamera kurz in den Baumodus */const dt=Math.max(0,Math.min(.05,(t-vorher)/1000));vorher=t;
+function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())history.pushState({offen:true},'');schonen(t-vorher);if(stufe&&++takt%4===0)ren.shadowMap.needsUpdate=true;/* Das erste Bild kann einen Zeitstempel vor dem Start tragen, ohne Grenze springt die Kamera kurz in den Baumodus */const dt=Math.max(0,Math.min(.05,(t-vorher)/1000));vorher=t;
  const w=innerWidth,h=innerHeight,g=ren.getSize(new T.Vector2());if(g.x!==w||g.y!==h){ren.setSize(w,h);cam.aspect=w/h}
  const d=Math.max(32,38/Math.max(cam.aspect,.5))/zoom,a0=Math.PI/4+winkel,e0=neig,k=weich((zoom-1)/.5);const mitte=blick.clone().lerp(V(LX/2+(fig.position.x-LX/2)*1.25,1.1,fig.position.z*.8+.6),k);
  if(!bauAn)for(const k of gedrueckt)if(k in HOCH)neige((nah===null?neig:nahn)+HOCH[k]*dt);else nah===null?winkel+=TASTE[k]*dt*1.8:nahw+=TASTE[k]*dt*1.8;if(!finger.size&&!ruhig&&Math.abs(schwung)>.0004){winkel+=schwung;schwung*=Math.exp(-dt*5)}else if(finger.size)schwung*=Math.exp(-dt*9);

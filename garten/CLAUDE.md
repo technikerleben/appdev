@@ -32,7 +32,11 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Kamera, Erntehelfer, PV-Anlage (30.12., Wunsch von Christoph):** Senkrecht wischen oder Pfeil hoch und runter hebt und senkt die Kamera (`neige`, Grenzen in `NEIGUNG`). Von weit oben ist das Dach ausgeblendet. In der Beetansicht legt ein Schalter fest, ob der Erntehelfer dort erntet, dieselbe Einstellung wie unter „Technik“ (`helferDarf`). Die Solarplatte heißt PV-Anlage.
 - **Einkauf überarbeitet (30.12., Wunsch von Christoph):** Er fand zu viele Samen, zu wenig Technik und Werkzeug und die Gefäße sinnlos. Aus drei Entwürfen der Varianten-Arena hat er „A mit Teilen aus B und C“ gewählt, siehe „Versandhandel“. Dazu fünf neue Beeren. Geprüft mit nachgestellten Fingertipps quer (844 × 390) und hochkant (390 × 760) und mit einem alten Spielstand von Tag 70, am PC (1280 × 800) der Shop und der Aufbau im Haus. Noch nicht auf einem echten Gerät geprüft.
 - **Behoben (30.12.):** Hochkant waren breite Warenbilder an den Seiten abgeschnitten.
+<<<<<<< HEAD
+- **Intro (30.12., Wunsch von Christoph):** Video von 27,5 Sekunden. Beim allerersten Öffnen in einem frischen Browser erscheint ein Startbildschirm mit „Spielen“ und „Intro ansehen“, von selbst spielt es nie. Danach geht es immer direkt ins Spiel, das Intro steht im Menü. Geprüft in Chromium quer (740 × 340) und hochkant (390 × 760), auch mit altem Spielstand. Noch nicht auf einem echten Gerät geprüft.
+=======
 - **Gießen verbessert (30.12., Review auf Wunsch von Christoph):** Mehrere Beete lassen sich hintereinander antippen, der Erntehelfer gießt mit, der Knopf „Schlafen“ zeigt die Zahl durstiger Pflanzen, Beete am Schlauch gelten nicht mehr als durstig, „Gießen“ in der Beetansicht gießt sofort, der Tropfschlauch reicht für drei Beete. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760). Noch nicht auf einem echten Gerät geprüft. Idee, nicht entschieden: Pflanzen mit verschieden großem Durst.
+>>>>>>> origin/main
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -79,13 +83,14 @@ Eine Sorte ist eine Kennung aus fünf Zeichen: `to210` = Tomate, orange, mittel,
 
 ## Größenbudget
 
-Ziel: ganzer Ordner unter 3 MB, erstes Laden unter 600 KB. `tests/garten.test.js` prüft die 3 MB.
+Ziel: ganzer Ordner ohne `film/` unter 3 MB, erstes Laden unter 600 KB. `film/` darf bis 15 MB haben. `tests/garten.test.js` prüft beide Größen.
 
 | Teil | Größe |
 | --- | --- |
 | `lib/grafik.js` (three.js und tree.js) | 1.056 KB, gepackt übertragen 307 KB |
 | `lib/textures` (Blatt- und Rindenbilder) | rund 70 KB |
 | `schrift/` | 47 KB |
+| `film/` (Intro hochkant und quer in 720p, zwei Startbilder) | 12,2 MB, Videos laden erst beim Ansehen, ein Startbild (bis 70 KB) nur beim allerersten Öffnen |
 | `ton/` (12 Geräusche, 2 Schleifen) | rund 0,5 MB, lädt erst nach dem ersten Tippen |
 | Spielcode mit allen Sorten | siehe `js/`, zusammen unter 200 KB |
 
@@ -254,6 +259,7 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | `js/anleitung.js` | Texte der Spielregeln im Menü, mit Tests |
 | `js/menue.js` | Menü mit Spielregeln, Geräuschen, Vollbild, Neustart und Speicherständen |
 | `js/staende.js` | Speicherstände lesen und schreiben, ohne Grafik, mit Tests |
+| `js/film.js`, `film/` | Startbildschirm und Introvideo |
 | `js/umzug.js` | Umzug der Spielstände auf die eigene Adresse, mit Tests |
 | `vercel.json` | Einstellungen der eigenen Adresse |
 | `js/bilder.js` | Malt Warenbilder zur Laufzeit |
@@ -274,6 +280,7 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 - **Spielstand:** `localStorage`, Schlüssel `gewaechshaus_2`, der alte `gewaechshaus_ecke_1` wird übernommen. Neue Felder in `frisch()` ergänzen. Efeu- und Beetplätze (`PLATZ`, `ORTE` in `bau.js`) nur hinten anhängen, sonst passen alte Spielstände nicht mehr.
 - **Speicherstände:** Das laufende Spiel sichert sich weiter selbst in `gewaechshaus_2`. Die fünf Stände (`gewaechshaus_stand_1` bis `_5`) sind Kopien davon, die nur auf Knopfdruck entstehen. Laden und Neustart gehen immer über `wechsle()`: ablegen, dann Seite neu laden. So laufen auch alte Stände durch das Auffüllen neuer Felder. Eine Frage kommt nur, wenn etwas verloren ginge.
 - **Umzug** (`js/umzug.js`): Browser trennen Spielstände nach Adresse. Die alte Seite packt alle Stände in den Teil des Links hinter `#`, die neue legt sie ab, bevor `spiel.js` den Spielstand liest. Liegt dort schon ein anderer Garten, fragt sie erst. Neue Fächer in `FAECHER` ergänzen. Die alte Adresse löscht nie etwas.
+- **Startbildschirm** (`js/film.js`): erscheint nur, wenn kein Fach mit `gewaechshaus` im Browser liegt. Er merkt sich das in `gewaechshaus_intro`. Neue Fächer deshalb immer mit `gewaechshaus` beginnen lassen. Während des Intros ruhen Grafik und Ton des Spiels.
 - **Zwei Tabs:** Vor jedem Sichern prüft `laufendes()`, ob dort noch liegt, was diese Seite zuletzt kannte. Wenn nicht, schreibt sie nichts mehr und bietet an, den neueren Stand zu laden.
 - **Speichern schlägt fehl:** einmal eine Meldung, danach steht „Nicht gespeichert“ im Stand oben, bis es wieder klappt.
 - **Grafik weg** (`ren.onDeviceLost`): Die Seite lädt sich neu, sobald sie sichtbar ist. Passiert es binnen 30 Sekunden noch einmal, fragt eine Meldung.
