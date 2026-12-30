@@ -47,3 +47,10 @@ test('Düngemischer düngt das vollste gegossene Beet und braucht Kompost, Sorti
   assert.equal(R.nacht(g, Math.random, 5).kompost, 0);
   g.kiste = { ra010: 3 }; const vorher = R.kistenwert(g); g.besitz.sortierer = true; assert.equal(R.kistenwert(g), vorher + 3);
 });
+
+test('wer die Ernte abends von selbst zur Kiste bringt', async () => {
+  const R = await laden(), g = R.neuerGarten(); assert.equal(R.traeger(g), '');
+  g.besitz.helfer = true; assert.equal(R.traeger(g), 'helfer'); g.technik.aus.helfer = true; assert.equal(R.traeger(g), '');
+  g.technik.aus.helfer = false; g.geld = 0; assert.equal(R.traeger(g), '', 'ohne Geld für Strom kommt er nicht');
+  g.besitz.wagen = true; assert.equal(R.traeger(g), 'wagen');
+});

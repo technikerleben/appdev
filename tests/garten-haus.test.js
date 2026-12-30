@@ -40,3 +40,10 @@ test('jedes Dach gehört zu einer Wand', async () => {
   const { H } = await laden();
   for (const [d, w] of [['dn', 'z'], ['ds', 's'], ['pdw', 'pw'], ['pdo', 'po'], ['x', 'x']]) assert.equal(H.wandVon(d), w);
 });
+
+test('Lack nur für Wände, die noch rosten, und ein Hinweis auf schmutzige Reste', async () => {
+  const H = await import('../garten/js/haus.js'), h = H.neuesHaus();
+  assert.equal(H.lackBedarf(h), 7); assert.equal(H.lackBedarf(h, 3), 4); h.lack = ['x', 'z']; assert.equal(H.lackBedarf(h, 9), 0);
+  h.sauber = [3]; assert.match(H.wandRest(h, 'x'), /Stück weiter/); h.sauber = [3, 4, 9]; assert.equal(H.wandRest(h, 'x'), '');
+  h.sauber = [0, 1, 6, 7, 8]; assert.match(H.wandRest(h, 'z'), /alten Tür/);
+});

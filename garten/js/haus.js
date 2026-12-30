@@ -22,4 +22,8 @@ export function streichen(h,material,n){if(h.lack.includes(n)||!material.lack)re
 /* Neue Scharniere dran, die Tür schwingt auf. In der Blechdose dahinter liegen seltene Samen. Ergebnis: ihre Kennungen */
 export const DOSE=3;
 export function tuerReparieren(h,g,zufall){if(h.tuer||!g.besitz.scharnier)return null;h.tuer=h.offen=true;const l=Array.from({length:DOSE},()=>selten(zufall));for(const k of l)g.samen[k]=(g.samen[k]||0)+1;buchen(g);return l}
+/* So viele Dosen Lack haben noch eine Wand vor sich. vorrat: was schon da oder bestellt ist */
+export const lackBedarf=(h,vorrat=0)=>Math.max(0,restLack(h)-vorrat);
+/* Wo an dieser gestrichenen Wand fehlt noch Glasputz? Ein Satz, oder '' */
+export function wandRest(h,n){const l=WAENDE[n].felder.filter(f=>!h.sauber.includes(f));return!l.length?'':l.every(f=>f===TUERFELD)?'Hier ist alles schön. Nur das Glas der alten Tür ist noch schmutzig.':'Hier ist alles schön. Ein Stück weiter an dieser Wand ist das Glas noch schmutzig.'}
 export const restPutzen=h=>FELDER.filter(f=>!h.sauber.includes(f)).length,restLack=h=>Object.keys(WAENDE).filter(n=>!h.lack.includes(n)).length;
