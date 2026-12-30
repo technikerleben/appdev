@@ -2,7 +2,20 @@
 
 Diese Datei ist der gemeinsame Arbeitsplan für `appdev/letzter-orbit`. Lies vor dem Einstieg die Übergabe und gleiche sie mit dem aktuellen Branch ab. Halte jeden neuen Workflow-Plan hier fest. Aktualisiere die Übergabe, wenn sich der Plan ändert oder du die Arbeit abgibst. Übernimm zwischenzeitliche Änderungen des anderen Systems.
 
-## Übergabe · 30.12.2026 · Codex
+## Übergabe · 30.12.2026 · Phase 5b · Hangar als 3D-Studie
+
+**Stand** – Separater Versuch zur MÖWE im Stil der 3D-Landestelle. Die spielbare Phase 5, ihre beiden Verladewege und ihre Spielstände bleiben unverändert. Die eigenständige Vorschau und die Arbeitsdatei liegen im ChatGPT-Projekt Kepler 03 als `Kepler-03-Hangar.html`, `Kepler-03-Hangar.jpg` und `Kepler-03-Hangar.blend`. Für die Weiterarbeit außerhalb des Projekts die Blender-Datei mitnehmen.
+
+**Arbeitsplan und Ergebnis**
+
+1. Zuerst die freie Spur für Enna festlegen. Scherenbühne 2,94 × 3,20 m. Der Hub um 1,46 m bringt das Deck auf Höhe der Kabine. Erst dann schließt die Schiebeplatte den Spalt von 18 cm. Enna rollt mit dem Kopf voran 3,43 m geradeaus. Die Gruppe braucht 2,44 m der 2,62 m breiten Seitenluke.
+2. Fähre und Hangar um diese Spur bauen. Die Triebwerke sitzen hinter der Luke. Verbogene Träger, abgerissene Kabel, aufgeschlitzte Verkleidung und Schutt zeigen die Absturzrichtung. Durch die offene Wand sieht man den Ringplaneten. Die Pilze wachsen zwischen den Trümmern.
+3. In Blender den Hub, das Ausfahren und das Einrollen getrennt animieren. In der Browserstudie lassen sich Totale, Luke, Seite und Hub beim Abspielen wechseln. Die Studie beginnt mit Enna auf der Trage und zeigt Weg A (Lift). Beide Helfer haben die Hände an den seitlichen Griffen.
+4. Freiraum am exportierten Modell prüfen. In der erneut geöffneten Blender-Datei an sechs Zeitpunkten Höhe, Scherenwinkel und Reihenfolge abgeglichen. In Chromium mit simulierter Touchbedienung bei 390 × 844 und 844 × 390 sowie am Desktop Kamerawechsel, Pause, Zeitregler und die Ankunft in der Kabine geprüft. Die Kamera senkt sich beim Einrollen, damit der Türsturz die Helme freigibt.
+
+**Offen** – Vor einer Übernahme die Szene auf einem echten Smartphone ansehen, den Handkontakt vor dem Hub sowie die Befestigung am Heck ausarbeiten. Für Weg B (Klammer) müssen die Schienen die Lücke überbrücken und Jona ans Fußende wechseln. Die Entscheidung über eine Integration steht aus. Der Spieltest aus Phase 6 bleibt offen.
+
+## Vorherige Übergabe · 30.12.2026 · Phase 5
 
 **Phase 5 ist spielbar bis zum Fangrahmen.** „Ein Flug reicht“ öffnet sich über das Startbild, das Bordmenü oder `?flug=1`. Ohne den Parameter startet weiterhin die bisherige Kampagne. Ihr Spielstand und die separate Wracksteg-Arbeit bleiben erhalten. Es gab keinen eigenen Deployment-Auftrag.
 
