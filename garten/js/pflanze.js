@@ -55,6 +55,9 @@ export function teile(k,x,y,z,wuchs,samen,gib){
     if(b<=0)continue;const R=(riese?.31:a.hoch<.7?.17:.19)*m*b,voll=s.form,ringe=voll?3:1,mz=A==='mo'&&!voll?5:voll===2?12:A==='ko'&&!voll?8:riese?15:11;
     /* Kopf leicht zur Sonne geneigt */
     const kopf=dreh(riese?.55:.28,.8+r()*.5,0);
+    /* Ranunkel: viele runde Blätter dicht übereinander, innen aufrecht wie eine Kugel. Offen zeigt sie die dunkle Mitte. */
+    if(A==='rk'){const lagen=s.form?3:5;for(let v=0;v<lagen;v++)for(let i=0;i<8;i++){const t=v/(s.form?4:lagen-1),L=R*(1.05-t*.3);teil('zipfel',px,h+v*.004,pz,kopf.clone().multiply(dreh(1.3-t*1.12,i*.785+v*.42,0)),L*2,L,L,c.set(s.farbe).offsetHSL(0,0,(v%2?.045:-.02)-(i%2)*.02).getHex())}
+     const M=R*(s.form?.3:.2),o=V(0,s.form?.02:R*.5,0).applyQuaternion(kopf);teil('kugel',px+o.x,h+o.y,pz+o.z,kopf,M,M*.8,M,s.form?0x2e2a22:0x9fb04a);continue}
     for(let v=0;v<ringe;v++)for(let i=0;i<mz;i++){const t=v/ringe,q2=kopf.clone().multiply(dreh(1.38-t*.85,i*6.283/mz+v*.28,0)),L=R*(1-t*.28),br=L*(A==='mg'?.72:A==='mo'?2:A==='ko'?1.45:voll===2?.62:1);teil('zipfel',px,h+.01+v*.012,pz,q2,br,L,L,c.set(s.farbe).offsetHSL(0,0,t*.07-(i%2)*.018).getHex())}
     if(!voll||riese){const M=R*(riese?.42:A==='mo'?.22:.27);teil('kugel',px,h+.015,pz,kopf,M,M*.5,M,mitte)}}}
  })[a.bau]()}

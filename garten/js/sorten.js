@@ -30,7 +30,8 @@ export const ARTEN={
  jb:{name:'Johannisbeere',gruppe:'Beeren',bau:'strauch',hoch:1.05,saat:14,tage:6,weitere:5,abstand:3,erloes:10,teil:'Frucht',farben:[['rot',0xd8261f],['weiß',0xf3e9c8],['schwarz',0x2c2238],['rosa',0xea8f9c]],formen:['kurze Rispe','lange Rispe']},
  hd:{name:'Heidelbeere',gruppe:'Beeren',bau:'strauch',hoch:.8,saat:18,tage:7,weitere:5,abstand:3,erloes:11,teil:'Frucht',farben:[['blau',0x43549c],['hellblau',0x8fa8dc],['rosa',0xe87f9e]],formen:['rund','flach']},
  sg:{name:'Stachelbeere',gruppe:'Beeren',bau:'strauch',hoch:.9,saat:10,tage:5,weitere:4,abstand:3,erloes:9,teil:'Frucht',farben:[['grün',0xa9c94e],['gelb',0xf0cc48],['rot',0xa8303c]],formen:['rund','oval']},
- bb:{name:'Brombeere',gruppe:'Beeren',bau:'strauch',hoch:1.35,saat:13,tage:6,weitere:7,abstand:2,erloes:7,teil:'Frucht',farben:[['schwarz',0x32203c],['dunkelrot',0x8a1f3a],['weiß',0xf1e6cc]],formen:['rund','länglich']}
+ bb:{name:'Brombeere',gruppe:'Beeren',bau:'strauch',hoch:1.35,saat:13,tage:6,weitere:7,abstand:2,erloes:7,teil:'Frucht',farben:[['schwarz',0x32203c],['dunkelrot',0x8a1f3a],['weiß',0xf1e6cc]],formen:['rund','länglich']},
+ rk:{name:'Ranunkel',gruppe:'Blumen',bau:'blume',hoch:.62,saat:8,tage:4,weitere:0,abstand:0,erloes:16,teil:'Blüte',farben:[BLUETE[4],BLUETE[2],BLUETE[0],BLUETE[1],BLUETE[3],['lachs',0xf29a7c]],formen:['gefüllt','offen']}
 };
 export const kennung=(art,f,g,m)=>`${art}${f}${g}${m}`;
 export function lies(k){const art=ARTEN[k.slice(0,2)],[f,g,m]=[...k.slice(2)].map(Number);
@@ -39,6 +40,6 @@ export function lies(k){const art=ARTEN[k.slice(0,2)],[f,g,m]=[...k.slice(2)].ma
 export const alleSorten=art=>{const a=ARTEN[art],l=[];a.farben.forEach((_,f)=>GROESSE.forEach((_,g)=>a.formen.forEach((_,m)=>l.push(kennung(art,f,g,m)))));return l};
 export const beschreibe=k=>{const s=lies(k);return`${s.art.name}, ${s.farbname}, ${s.groesse}, ${s.formname}`};
 /* Grundsorten im Versandhandel, je Art zwei. Alle übrigen Sorten entstehen durch Kreuzen, stecken im Tütchen oder sind Sorte des Tages. */
-export const HANDEL=['to010','to110','ra010','ra110','ba010','ba110','sl010','sl110','ri111','ri010','da411','da110','pa011','pa110','sa011','sa210','la010','la210','ko010','ko110','so010','so210','mo010','mo310','er010','er111','ch010','ch111','mh011','mh110','pe010','pe111','sb010','sb110','mg010','mg110','hb010','hb110','jb010','jb210','hd010','hd110','sg011','sg210','bb010','bb111'];
+export const HANDEL=['to010','to110','ra010','ra110','ba010','ba110','sl010','sl110','ri111','ri010','da411','da110','pa011','pa110','sa011','sa210','la010','la210','ko010','ko110','so010','so210','mo010','mo310','er010','er111','ch010','ch111','mh011','mh110','pe010','pe111','sb010','sb110','mg010','mg110','hb010','hb110','jb010','jb210','hd010','hd110','sg011','sg210','bb010','bb111','rk010','rk110'];
 /* Eine seltene Sorte, fürs Überraschungstütchen und als Sorte des Tages: erst die Art auslosen, dann eine Sorte, die der Shop nicht führt */
 export function selten(zufall=Math.random){const arten=Object.keys(ARTEN),l=alleSorten(arten[zufall()*arten.length|0]).filter(k=>!HANDEL.includes(k));return l[zufall()*l.length|0]}

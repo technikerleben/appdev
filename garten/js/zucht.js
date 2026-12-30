@@ -28,7 +28,8 @@ export const MISCH={
  jb:'rot+weiß=rosa,schwarz+weiß=rot',
  hd:'hellblau+rosa=blau',
  sg:'grün+rot=gelb',
- bb:'schwarz+weiß=dunkelrot'};
+ bb:'schwarz+weiß=dunkelrot',
+ rk:'rot+weiß=rosa,rot+gelb=orange,rosa+orange=lachs'};
 /* Nummer der Mischfarbe oder -1 */
 export function mischfarbe(art,a,b){const f=ARTEN[art].farben.map(q=>q[0]);
  for(const z of MISCH[art]?.split(',')??[]){const[p,q,r]=z.split(/[+=]/).map(n=>f.indexOf(n));if(p===a&&q===b||p===b&&q===a)return r}return-1}
