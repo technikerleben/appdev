@@ -1,0 +1,51 @@
+:root{color-scheme:dark;--sand:#e9d9b8;--ocker:#d39a45;--nacht:#0a0907;--blau:#7fc4ff;--platte:rgba(16,14,11,.82)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--nacht);color:var(--sand);font:16px/1.5 Barlow,"Segoe UI",sans-serif;overscroll-behavior:none}
+#bild{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:0}
+#bild:active{cursor:grabbing}
+header,nav,footer,#tiefe,#hinweis{position:fixed;z-index:3}
+header{left:max(18px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));pointer-events:none;text-shadow:0 1px 12px #000}
+h1{font:600 clamp(28px,5vw,44px)/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
+#lage{margin:4px 0 0;font-size:15px;opacity:.85}
+button{font:500 16px/1 Barlow,"Segoe UI",sans-serif;color:var(--sand);background:var(--platte);border:1px solid rgba(233,217,184,.28);border-radius:6px;min-height:44px;padding:0 15px;cursor:pointer}
+button:hover{border-color:var(--sand)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blau);outline-offset:2px}
+.stark{background:var(--ocker);color:#1b1206;border-color:transparent;font-weight:600}
+nav{right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:8px}
+footer{left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none}
+footer>*{pointer-events:auto}
+#zeit{display:flex}
+#zeit button{border-radius:0;font-size:15px}
+#zeit button+button{border-left:0}
+#zeit button:first-child{border-radius:6px 0 0 6px}
+#zeit button:last-child{border-radius:0 6px 6px 0}
+#zeit button[aria-pressed=true]{background:var(--sand);color:#1b1206}
+#tiefe{left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;max-width:760px;margin:auto}
+#hoehe{flex:1 0 100%;font:600 clamp(26px,5vw,38px)/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 12px #000}
+#weg{flex:1 1 140px;height:44px;accent-color:var(--ocker)}
+#hinweis{left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 64px);transform:translateX(-50%);margin:0;padding:8px 14px;background:var(--platte);border-radius:6px;font-size:15px;opacity:0;transition:opacity .5s;pointer-events:none;width:max-content;max-width:calc(100vw - 28px);text-align:center}
+#hinweis.an{opacity:1}
+body::before{content:"";position:fixed;inset:0 0 auto;height:120px;z-index:1;pointer-events:none;background:linear-gradient(rgba(6,5,4,.72),transparent)}
+#marken{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.marke{position:absolute;left:0;top:0;pointer-events:auto;min-height:44px;padding:0 13px 0 32px;font-size:15px;white-space:nowrap}
+.marke::before{content:"";position:absolute;left:12px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--ocker)}
+.marke.punkt{width:44px;padding:0;background:none;border:0;border-radius:50%}
+.marke.punkt::before{left:50%;margin-left:-7px;width:14px;height:14px;margin-top:-7px;background:rgba(233,217,184,.9);box-shadow:0 0 0 5px rgba(233,217,184,.22)}
+#blende{position:fixed;inset:0;z-index:4;background:#0a0907;display:grid;place-items:center;transition:opacity .7s;pointer-events:none}
+#blende.weg{opacity:0}
+#blende p{font:600 28px/1 "Barlow Condensed",sans-serif}
+dialog{color:var(--sand);background:#15120d;border:1px solid rgba(233,217,184,.25);border-radius:10px;padding:22px;width:min(580px,calc(100vw - 24px));max-height:min(84dvh,760px);overflow:auto}
+dialog::backdrop{background:rgba(5,4,3,.6)}
+dialog h2{font:600 32px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+dialog h3{font:600 17px/1.3 Barlow,sans-serif;margin:20px 0 4px;color:var(--ocker)}
+dialog p,dialog ul{margin:0 0 10px}
+dialog ul{padding-left:18px}
+dialog li{margin-bottom:6px}
+dialog .wahl{display:grid;gap:8px;margin:14px 0}
+dialog .wahl button{height:auto;padding:11px 14px;text-align:left;line-height:1.35}
+dialog .wahl small{display:block;font-size:14px;opacity:.75}
+#zu{margin-top:10px}
+@media(max-width:560px){#zeit button{padding:0 11px;font-size:14px}footer button{padding:0 12px}nav button{padding:0 10px;font-size:15px}#hinweis{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 112px)}h1{max-width:calc(100vw - 190px)}#lage{max-width:calc(100vw - 190px)}}
+@media(max-height:430px){h1{font-size:26px}#hoehe{flex:0 0 auto;font-size:26px}#hinweis{bottom:70px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}

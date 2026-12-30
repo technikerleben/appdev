@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Mahābala begehbar</title>
+<!-- Feste Basis, damit relative Pfade mit und ohne Schrägstrich am Ende funktionieren -->
+<base href="/mahabala/">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0907">
+<link rel="stylesheet" href="schriften.css">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<canvas id="bild" aria-label="3D-Ansicht"></canvas>
+<div id="marken"></div>
+<div id="blende"><p id="laden">Mahābala wird aufgebaut</p></div>
+<header>
+  <h1 id="ort">Mahābala</h1>
+  <p id="lage">Orbit</p>
+</header>
+<nav id="oben" aria-label="Werkzeuge">
+  <button id="orte" type="button">Orte</button>
+  <button id="ton" type="button" aria-pressed="false">Ton aus</button>
+</nav>
+<div id="tiefe" hidden>
+  <output id="hoehe"></output>
+  <input id="weg" type="range" min="0" max="1000" value="0" aria-label="Abstieg vor- und zurückspulen">
+  <button id="halt" type="button">Anhalten</button>
+  <button id="direkt" type="button">Überspringen</button>
+</div>
+<footer>
+  <div id="zeit" role="group" aria-label="Zeitpunkt" hidden></div>
+  <button id="handlung" type="button">Was hier passiert</button>
+  <button id="tauchen" type="button" class="stark">Abtauchen</button>
+</footer>
+<p id="hinweis" role="status"></p>
+<dialog id="karte"><div id="inhalt"></div><button type="button" id="zu">Schließen</button></dialog>
+<script type="module" src="js/start.js"></script>
+</body>
+</html>
