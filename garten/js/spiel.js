@@ -7,7 +7,7 @@ import {lies,ARTEN} from './sorten.js';
 import * as Garten from './regeln.js';
 import * as Bau from './bau.js';
 import * as Ora from './orangerie.js';
-import {orangerie,trog} from './fluegel.js';
+import {orangerie,trog,PUMPE} from './fluegel.js';
 import {warenbilder,DING} from './bilder.js';
 import {laden,muenzen,warenname,nenneAus} from './laden.js';
 import * as Zucht from './zucht.js';
@@ -654,7 +654,8 @@ ziel(1.5,1.2,.8,11.7,.25,10.3,()=>festNetz.sortierer.visible,()=>sag('Die Sortie
 ziel(1,1.3,2.1,13.35,.65,4.5,()=>1,()=>geh(12.6,4.5,()=>sag(st.garten.besitz.anzucht?'Das Anzuchtregal. Hier bekommen frische Samen einen Tag Vorsprung.':'Der Pflanztisch. Die Töpfe sind leer, aber heil.'),V(13.35,0,4.5)));
 /* Die Orangerie von außen: hineingehen oder nach dem Bau fragen. Drinnen zählt der Boden. */
 {const{X1,X2,Z1}=Bau.ORANGERIE,mx=(X1+X2)/2,mz=Z1/2;ziel(X2-X1,3.2,-Z1-.3,mx,1.6,mz-.15,()=>!!st.garten.orangerie&&!drueben(),()=>{if(!Ora.fertig(st.garten))return sag(baustand());const b=beetUnter(b=>Ora.imWarmen(st.garten,b),.15);b>=0?beetGeh(b):hinein()});
- ziel(1.5,2.2,1.2,5.4,1.1,Z1+.6,()=>Ora.fertig(st.garten)&&drueben(),()=>geh(5.4,-4.4,()=>sag(kaltText()||(Ora.heizt(st.garten)?`Die Wärmepumpe surrt leise. Sie braucht Strom für ${muenzen(Ora.WAERME)} am Tag.`:'Die Wärmepumpe wartet noch. Sie läuft, sobald hier etwas wächst.')),V(5.4,0,Z1)));
+ ziel(2.2,1.6,.9,5.4,.8,Z1+.5,()=>Ora.fertig(st.garten)&&drueben(),()=>geh(5.4,-5,()=>sag(kaltText()||(Ora.heizt(st.garten)?'Die Heizung ist angenehm warm. Die Wärme kommt von der Wärmepumpe draußen.':'Die Heizung ist noch kalt. Sie wird warm, sobald hier etwas wächst.')),V(5.4,0,Z1)));
+ ziel(1.1,1.4,1.8,...PUMPE,()=>Ora.fertig(st.garten),()=>sag(kaltText()||(Ora.heizt(st.garten)?`Die Wärmepumpe surrt leise. Sie braucht Strom für ${muenzen(Ora.WAERME)} am Tag.`:'Die Wärmepumpe wartet noch. Sie läuft, sobald in der Orangerie etwas wächst.')));
  ziel(X2-X1,.1,-Z1,mx,0,mz,()=>Ora.fertig(st.garten)&&drueben(),null)}
 ziel(LX,.1,LZ,LX/2,0,LZ/2,()=>1,null);ziel(PB,.1,PZ-LZ,PM,0,(PZ+LZ)/2,()=>1,null);
 const strahl=new T.Raycaster(),maus=new T.Vector2();
