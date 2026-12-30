@@ -41,6 +41,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Auberginen und Gurken (30.12., Wunsch von Christoph):** zwei neue Gemüse, stehen immer im Einkauf. Geprüft in Chromium hochkant (390 × 760), noch nicht auf einem echten Gerät.
 - **Samenroboter (30.12., Wunsch von Christoph):** zieht in gewählten Beeten dauerhaft Samen einer Sorte, siehe „Wasser und Strom“. Eigener Knopf links, dazu ein Knopf in der Beetansicht. Geprüft mit nachgestellten Fingertipps hochkant (390 × 760) und quer (740 × 340), am PC (1280 × 800) und mit einem nachgebauten Garten an Tag 74. Noch nicht auf einem echten Gerät geprüft.
 - **Erntehelfer fährt morgens (30.12., Wunsch von Christoph):** Man sieht ihn nach dem Aufwachen jedes reife Beet abfahren, ernten, in die Holzkiste abladen und daneben parken, siehe „Morgenfahrt“. Geprüft in Chromium hochkant (390 × 760) und quer (740 × 340) mit einem nachgebauten Garten an Tag 74. Noch nicht auf einem echten Gerät geprüft.
+- **Beete drehen (30.12., Wunsch von Christoph):** Im Baumodus dreht der Knopf „Drehen“ ein leeres oder neues Beet um 90°, siehe „Baumodus“. Geprüft in Chromium mit nachgestellten Fingertipps hochkant (390 × 760 und 360 × 640), am PC (1000 × 600) mit Maus und Taste R, samt Pflanzen, Neuladen und Erntehelfer am gedrehten Beet. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -126,8 +127,9 @@ Version 1 ist gelungen, wenn drei Spielstände nach einer Stunde sichtbar versch
 
 - Verschieben ist kostenlos und geht nur, wenn dieses eine Beet unbepflanzt ist. Andere Beete dürfen bepflanzt sein. Beete mit Ackerwinde bleiben stehen, bis die Wurzel heraus ist.
 - **Laufwege bleiben frei (Vorgabe von Christoph, 29.12.):** Vom Eingang aus muss man jedes Beet, Kiste, Paket und alte Tür erreichen, und kein größeres Stück Boden darf abgeschnitten werden. Beete dürfen aneinanderstoßen.
+- **Drehen** (`bauDrehen`, am PC auch Taste R) ist ebenso kostenlos und gilt nur für leere Beete. Passt das gedrehte Beet nicht an seinen Platz, bleibt es rot stehen, bis man es an einen freien Platz zieht, zurückdreht oder abbricht. Gespeichert wird es erst, wenn es passt.
 - Kein Beet auf Wildwuchs oder auf Boden, den der Giersch noch zurückholen kann.
-- Plätze liegen auf einem Raster von 30 cm. Der Spielstand merkt sie in `garten.orte`, parallel zu `garten.beete`. Neue Beete nur hinten anhängen.
+- Plätze liegen auf einem Raster von 30 cm. Der Spielstand merkt sie in `garten.orte`, parallel zu `garten.beete`: `[x,z]`, gedreht `[x,z,1]`. Maße und Pflanzplätze eines Beets deshalb immer über `auf`, `rand` und `lokal` in `bau.js` rechnen, Netze mit `stell` hinstellen. Die Beetansicht zeigt gedrehte Beete von ihrer Längsseite. Neue Beete nur hinten anhängen.
 
 **Beetansicht:** `nah` ist das gezeigte Beet oder `null`, `nahk` der Weg der Kamera (0–1), `nahw` die Drehung ums Beet. Wände, Dach, Figur und Ranken sind so lange ausgeblendet, ebenso Pflanzen in den Nachbarbeeten derselben Seite. Tipps landen in `nahTipp`, die Regeln bleiben in `beetTipp`. Mit Gießkanne oder Erntekorb in der Hand wirkt ein Tipp in der Übersicht weiter direkt aufs ganze Beet, ohne die Ansicht zu öffnen. Gepflanzt wird nur in der Beetansicht.
 
