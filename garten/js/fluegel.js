@@ -1,7 +1,7 @@
 /* Die Orangerie als Bild: Glasbau hinter der alten Tür, der in sieben Tagen wächst. Die Regeln stehen in orangerie.js, der Grundriss in bau.js */
 import * as T from '../lib/grafik.js';
 import {V,rng,toon,Satz,kiste,kugel,rohr,dreh,haufen,ZIPFEL} from './zeichnen.js';
-import {ORANGERIE,TROPENORTE} from './bau.js';
+import {ORANGERIE,PALMEN} from './bau.js';
 const {X1,X2,Z1,M}=ORANGERIE,E=3.3,FIRST=5,H=.5,ZM=Z1/2,G1=X1-Z1/2,G2=X2+Z1/2;
 /* Mitte der Wärmepumpe, rechts neben der Orangerie */
 export const PUMPE=[10.75,.5,-4.3];
@@ -56,10 +56,12 @@ export function orangerie(szene){
   const dose=new T.Group(),rad=w.bau(new T.Group());dose.position.set(v+.03,y+.12,z+.17);dose.rotation.y=Math.PI/2;dose.add(rad);luefter.push(rad);
   for(const q of[-.5,0,.5]){const h=r*Math.sqrt(1-q*q);s.stab([v+.08,y+.12-h,z+.17+q*r],[v+.08,y+.12+h,z+.17+q*r],.012,F.hell)}
   const g=teil(6,s);g.add(dose);const f=new T.Mesh(kiste(.03,.07,.16),anzeige);f.position.set(v-.01,.94,z-.55);g.add(f)}
- /* Zwei Palmen in den hinteren Ecken, sie ziehen als Letzte ein */
- {const s=new Satz(),l=[],q=rng(51);for(const[x,h]of[[X1+.62,1.75],[X2-.62,1.5]]){const z=Z1+.62;s.add(rohr(.36,.26,.5,14),0xc8683f,x,.3,z).add(rohr(.4,.4,.1,14),0xd2754a,x,.56,z).add(rohr(.33,.33,.03,14),0x5a3823,x,.62,z);for(let i=0;i<6;i++)s.add(rohr(.075,.1,h/6+.03,8),i%2?0x8a6238:0x9c7144,x,.6+(i+.5)*h/6,z);
-   for(let a=0;a<9;a++){const w=a*.7+q()*.3;for(let i=1;i<10;i++){const u=i/10,d=u*.72,y=.6+h+Math.sin(u*2.5)*.34-u*u*.42;for(const e of[-1,1])l.push({p:V(x+Math.sin(w)*d,y,z+Math.cos(w)*d),q:dreh(1.25,w+e*.95,0),s:.34*(1.1-u*.8),c:F.palme[q()*3|0]})}}}
-  const g=teil(7,s);g.add(haufen(ZIPFEL,toon(0xffffff,{side:T.DoubleSide}),l))}
+ /* Palmen in Kübeln, sie ziehen als Letzte ein */
+ const palmen=(liste,samen)=>{const s=new Satz(),l=[],q=rng(samen);for(const[x,z,h]of liste){const k=h<1?.72:1;s.add(rohr(.36,.26,.5,14),0xc8683f,x,.3,z).add(rohr(.4,.4,.1,14),0xd2754a,x,.56,z).add(rohr(.33,.33,.03,14),0x5a3823,x,.62,z);for(let i=0;i<6;i++)s.add(rohr(.075,.1,h/6+.03,8),i%2?0x8a6238:0x9c7144,x,.6+(i+.5)*h/6,z);
+   for(let a=0;a<9;a++){const w=a*.7+q()*.3;for(let i=1;i<10;i++){const u=i/10,d=u*.72*k,y=.6+h+(Math.sin(u*2.5)*.34-u*u*.42)*k;for(const e of[-1,1])l.push({p:V(x+Math.sin(w)*d,y,z+Math.cos(w)*d),q:dreh(1.25,w+e*.95,0),s:.34*k*(1.1-u*.8),c:F.palme[q()*3|0]})}}}
+  const g=teil(7,s);g.add(haufen(ZIPFEL,toon(0xffffff,{side:T.DoubleSide}),l));return g};
+ /* Die an den Seiten stünden in der Beetansicht im Bild, spiel.js blendet sie dort aus */
+ palmen(PALMEN.slice(0,6),51);waende.seite=palmen(PALMEN.slice(6),7);
  /* Baustelle: abgesteckter Platz am ersten Tag, danach Bretter, Steine und ein Gerüst */
  {const s=new Satz(),p=[[X1,-.4],[X2,-.4],[X2,Z1],[X1,Z1]];p.forEach(([x,z],i)=>{const[a,b]=p[(i+1)%4];s.stab([x,-.3,z],[x,.75,z],.04,F.brett).stab([x,.6,z],[a,.6,b],.014,0xa3421f)});teil(0,s,gruppe,0)}
  {const s=new Satz(),y=.06;for(let i=0;i<5;i++)s.add(kiste(2.3,.09,.24),i%2?F.brett:F.holz,2.7,y+.06+i*.1,-1.9+(i%2)*.1);for(let i=0;i<9;i++)s.add(kiste(.42,.19,.24),F.ziegel,7.4+(i%3)*.46,y+.1+(i/3|0)*.2,-2);

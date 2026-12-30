@@ -785,7 +785,7 @@ function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())his
  nahk=nah===null?Math.max(0,nahk-dt/(ruhig?.01:.55)):Math.min(1,nahk+dt/(ruhig?.01:.55));const kk=weich(nahk);bauk=bauAn?Math.min(1,bauk+dt/(ruhig?.01:.55)):Math.max(0,bauk-dt/(ruhig?.01:.55));const kb=weich(bauk),offen=Math.max(kk,kb)<.25,/* Ein gedrehtes Beet zeigt die Beetansicht von seiner Längsseite */dreh=nahk>0&&nahOrt[2]?Math.PI/2:0,a=a0+(Math.round((a0-dreh)/6.2832)*6.2832+(nahw+dreh)*(1-kb)-a0)*Math.max(kk,kb);
  const kx=Math.sin(a),kzz=Math.cos(a),drin2=hinten>.5,vorn=drin2&&kzz>0;for(const n in STUECKE){const q=STUECKE[n],p=q.nx*kx+q.nz*kzz,zu=q.zu===null?p>q.ab:q.zu?p>q.ab-.05:p>q.ab+.05;if(zu!==q.zu){q.zu=zu}/* Von weit oben läge das Dach im Weg */q.voll.visible=!zu&&offen&&!(q.ab<0&&neig>.8)&&!vorn}
  /* Von dem Flügel, in dem man gerade nicht ist, bleibt nur der Sockel, wenn er im Weg steht */
- const verdeckt=!drin2&&kzz<0;for(const q of ora.waende){const p=q.nx*kx+q.nz*kzz;q.zu=q.zu?p>q.ab-.05:p>q.ab+.05;q.voll.visible=!q.zu&&offen&&!verdeckt&&!(q.ab<0&&neig>.8)}if(bautag()>=4)ora.waende.first.visible=offen&&!verdeckt;
+ const verdeckt=!drin2&&kzz<0;for(const q of ora.waende){const p=q.nx*kx+q.nz*kzz;q.zu=q.zu?p>q.ab-.05:p>q.ab+.05;q.voll.visible=!q.zu&&offen&&!verdeckt&&!(q.ab<0&&neig>.8)}if(bautag()>=4)ora.waende.first.visible=offen&&!verdeckt;ora.waende.seite.visible=bautag()>=7&&offen;
  for(const[f,a,b]of FIRSTE)f.visible=offen&&(STUECKE[a].voll.visible||STUECKE[b].voll.visible);
  fig.visible=kk<.5;
  for(const q of kulisse.l)q.o.visible=Math.cos(a-q.r)<q.ab;gegen.position.set(7+kx*13,9,4+kzz*13);
