@@ -5,7 +5,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 ## Stand · 30.12.2026
 
 - **Spielbar:** das ganze Gewächshaus freilegen (`/garten/`): 9 Efeuwände, Bodenefeu, 4 Beete mit Ackerwinde, 2 freie Beete. Dazu Grabegabel, Tür zum nächsten Flügel, Tag und Nacht, automatisches Speichern.
-- **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop „Einkauf“. 23 Arten mit 588 Sorten, davon 46 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
+- **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop „Einkauf“. 24 Arten mit 624 Sorten, davon 48 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
 - **Geprüft:** Spielablauf, Neuladen, Tag und Nacht, Quer- und Hochformat in Chromium mit WebGL2-Rückfall und den Sicherheitsregeln aus `vercel.json`. Regeln und Saatgutdaten mit `npm test` (`tests/garten*.test.js`).
 - **Rückmeldung von Christoph (29.12.):** Bauschritt 1 sieht gut aus und läuft flüssig, das Gewächshaus sollte größer sein. Umgesetzt nach zwei Referenzbildern.
 - **Rückmeldung vom Handy (29.12.):** Shop sieht gut aus, Warenbilder erscheinen, läuft flüssig mit vollen Beeten. Gießen ging nicht, weil die Werkzeugsymbole keine Knöpfe waren. Behoben.
@@ -37,6 +37,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Gießen verbessert (30.12., Review auf Wunsch von Christoph):** Mehrere Beete lassen sich hintereinander antippen, der Erntehelfer gießt mit, der Knopf „Schlafen“ zeigt die Zahl durstiger Pflanzen, Beete am Schlauch gelten nicht mehr als durstig, „Gießen“ in der Beetansicht gießt sofort, der Tropfschlauch reicht für drei Beete. Geprüft mit nachgestellten Fingertipps quer (740 × 340) und hochkant (390 × 760). Noch nicht auf einem echten Gerät geprüft. Idee, nicht entschieden: Pflanzen mit verschieden großem Durst.
 - **Testkind und auswirkungen (30.12., Wunsch von Christoph):** Ein neues Spiel bis Tag 11 und ein nachgebauter Garten ab Tag 74. Behoben: Die Lücke neben „Technik“ schluckte Tipps, der Warenkorb schob sich hochkant über die Ware, die Samenliste im Beet war bei vielen Sorten zu lang, ein zweiter Gang zur Kiste ging in der Reihe verloren. Dazu sieben Kleinigkeiten an Einkauf und Texten. Geprüft mit nachgestellten Fingertipps auf 390 × 760, 360 × 640 und 844 × 390. Noch nicht auf einem echten Gerät geprüft.
 - **Passendes in der Hand (30.12., Wunsch von Christoph):** Früher hielt die Figur die Grabegabel bei jeder Arbeit, auch beim Fensterputzen. Jetzt siehe „In der Hand“. Geprüft in Chromium am PC, noch nicht auf einem echten Gerät.
+- **Ranunkeln (30.12., Wunsch von Christoph):** neue Blume, zwei Grundsorten (rosa und orange) stehen immer im Einkauf. Geprüft in Chromium hochkant (390 × 760), noch nicht auf einem echten Gerät.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -76,7 +77,7 @@ Eine Sorte ist eine Kennung aus fünf Zeichen: `to210` = Tomate, orange, mittel,
 | --- | --- |
 | Gemüse | Tomate (63), Paprika (30), Radieschen (24), Salat (24), Chili (24), Möhre (24) |
 | Kräuter | Basilikum (18), Schnittlauch (18), Lavendel (24), Petersilie (18), Salbei (18) |
-| Blumen | Ringelblume (24), Dahlie (63), Kosmee (24), Sonnenblume (24), Mohn (30), Margerite (18) |
+| Blumen | Ringelblume (24), Dahlie (63), Kosmee (24), Sonnenblume (24), Mohn (30), Margerite (18), Ranunkel (36) |
 | Beeren | Erdbeere (18), Himbeere (24), Johannisbeere (24), Heidelbeere (18), Stachelbeere (18), Brombeere (18) |
 
 **Im Shop:** zwei Grundsorten je Art (`HANDEL` in `sorten.js`). Alle übrigen Sorten stecken im Überraschungstütchen (`selten`), sind Sorte des Tages oder entstehen durch Kreuzen. Von Christoph bestätigt am 29.12.2026.
@@ -205,6 +206,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 | Petersilie | 4 | Tag 3 | 3, alle 2 Tage | 5 |
 | Salbei | 7 | Tag 4 | 4, alle 3 Tage | 8 |
 | Margerite | 4 | Tag 3 | – | 10 |
+| Ranunkel | 8 | Tag 4 | – | 16 |
 | Himbeere | 12 | Tag 6 | 6, alle 2 Tage | 7 |
 | Johannisbeere | 14 | Tag 6 | 5, alle 3 Tage | 10 |
 | Heidelbeere | 18 | Tag 7 | 5, alle 3 Tage | 11 |
