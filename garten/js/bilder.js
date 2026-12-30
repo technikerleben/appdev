@@ -7,6 +7,8 @@ import {ARTEN,lies} from './sorten.js';
 const H=0x9a6236,S=0xb4bebe,G=0x3f6b56,To=0xc8683f,E=0x5a3823,Bl=0x4b7f8c,ring=(R,d,a)=>new T.TorusGeometry(R,d,8,28,a);
 export const DING={
  glas:[1.35,s=>s.add(kiste(1.05,1.2,.05),0xbfe0dc,0,.65,0).add(kiste(1.15,.07,.09),G,0,.05,0).add(kiste(1.15,.07,.09),G,0,1.25,0).add(kiste(.07,1.2,.09),G,-.55,.65,0).add(kiste(.07,1.2,.09),G,.55,.65,0).add(kiste(.05,.7,.06),0xf4fffb,-.2,.75,.02,0,0,-.5).add(kiste(.05,.4,.06),0xf4fffb,.05,.6,.02,0,0,-.5)],
+ lack:[1.5,s=>s.add(rohr(.42,.42,.8,20),S,0,.42,0).add(rohr(.43,.43,.42,20),G,0,.42,0).add(rohr(.45,.45,.07,20),0xd5dcda,0,.84,0).add(rohr(.36,.36,.03,20),G,0,.88,0).add(ring(.44,.025,Math.PI),S,0,.8,0).stab([.1,.9,.1],[.42,1.5,.1],.045,H).add(kiste(.2,.16,.1),0xe0b54a,.12,.95,.1,0,0,-.49)],
+ scharnier:[1,s=>{for(const[x,y]of[[-.12,.72],[.12,.24]])s.add(kiste(.8,.3,.06),0xe0b54a,x+.3,y,0).add(rohr(.08,.08,.38,12),0xc4953a,x-.16,y,.03).add(kugel(.05),0x7d5a20,x+.2,y,.05).add(kugel(.05),0x7d5a20,x+.52,y,.05)}],
  messer:[1.2,s=>s.add(rohr(.09,.11,.6,12),H,0,.3,0).add(rohr(.12,.12,.06,12),0xe0b54a,0,.62,0).add(kiste(.3,.5,.04),S,0,.9,0)],
  tuete:[1.3,s=>s.add(kiste(.86,1.15,.1),0xf1e2bd,0,.6,0).add(kiste(.9,.2,.13),0x8c5ac0,0,1.12,0).add(ring(.17,.05,4.2),0xa3421f,0,.74,.07,0,0,-1.3).add(kiste(.09,.16,.06),0xa3421f,0,.47,.07).add(kugel(.065),0xa3421f,0,.3,.08)],
  duenger:[1.3,s=>s.add(rohr(.44,.5,.85,14),0xc9a873,0,.43,0).add(rohr(.2,.44,.2,14),0xc9a873,0,.95,0).add(rohr(.22,.22,.07,14),0xa3421f,0,1.06,0).add(rohr(.34,.18,.2,14),0xd8ba88,0,1.18,0).add(kugel(.15),0x4f8a35,-.09,.5,.42).add(kugel(.15),0x6fa83f,.11,.6,.41)],
