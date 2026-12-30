@@ -5,8 +5,8 @@ import {ORTE} from './bau.js';
 import {buchen,reifen} from './zucht.js';
 export const PLAETZE=10,BEETZAHL=6;
 export const art=k=>ARTEN[k.slice(0,2)];
-/* lampen, solar: Anzahl im Besitz. licht: Beete mit Lampe. schlauch: Beete am Tropfschlauch (in alten Spielständen eine einzelne Nummer). aus: abgeschaltete Geräte. ohne: Beete, die der Erntehelfer auslässt */
-export const neueTechnik=()=>({lampen:0,solar:0,licht:[],schlauch:[],aus:{pumpe:false,helfer:false},ohne:[]});
+/* lampen, solar: Anzahl im Besitz. licht: Beete mit Lampe. schlauch: Beete am Tropfschlauch (in alten Spielständen eine einzelne Nummer). aus: abgeschaltete Geräte. ohne: Beete, die der Erntehelfer auslässt. saat: Beete des Samenroboters {Nummer: Sorte} */
+export const neueTechnik=()=>({lampen:0,solar:0,licht:[],schlauch:[],aus:{pumpe:false,helfer:false},ohne:[],saat:{}});
 export const neuerGarten=()=>({geld:40,samen:{ra010:4,ba010:2,to010:1,sl010:1,ri111:1,da411:1},ernte:{},kiste:{},bestellt:{},paket:{},besitz:{},material:{},heil:false,gegossen:0,geduengt:[],gruen:0,buch:{},angebot:'er100',kreuz:[],leer:0,technik:neueTechnik(),orte:ORTE.map(o=>[...o]),beete:Array.from({length:BEETZAHL},()=>Array(PLAETZE).fill(null))});
 const plus=(o,k,n=1)=>{o[k]=(o[k]||0)+n;if(o[k]<=0)delete o[k]};
 export const anzahl=o=>Object.values(o).reduce((a,b)=>a+b,0);
@@ -37,6 +37,7 @@ export const WAREN={
  lampe:{rubrik:3,name:'Pflanzen\u00adlicht',preis:600,strom:6,text:'Ein Beet wächst doppelt so schnell. Braucht Strom für 6 Münzen am Tag.',zaehlt:'lampen',hoechstens:12},
  anzucht:{rubrik:3,name:'Anzuchtregal',preis:900,strom:4,text:'Samen wachsen in ihrer ersten Nacht einen Tag mehr. Braucht dann Strom für 4 Münzen.',einmal:true},
  helfer:{rubrik:3,name:'Erntehelfer',preis:1800,strom:6,text:'Erntet jeden Abend in den Beeten, die du erlaubst, und gießt, was weiterträgt. Braucht Strom für 6 Münzen am Tag.',einmal:true},
+ saatrobo:{rubrik:3,name:'Samen\u00adroboter',preis:1600,strom:6,text:'Zieht in den Beeten deiner Wahl immer weiter Samen einer Sorte: Er sät, gießt und sammelt sie ein. Braucht dann Strom für 6 Münzen am Tag.',einmal:true},
  sortierer:{rubrik:3,name:'Sortier\u00admaschine',preis:1200,text:'Jedes verkaufte Stück bringt 1 Münze mehr. Läuft mit einer Kurbel, ganz ohne Strom.',einmal:true},
  solar:{rubrik:3,name:'PV-Anlage',preis:700,text:'Liefert jeden Tag Strom für 9 Münzen.',zaehlt:'solar',hoechstens:4}};
 /* Sorte des Tages: eine seltene Sorte in g.angebot, sie wechselt jede Nacht */
@@ -55,9 +56,10 @@ export function sperre(g,k,n=1){const w=WAREN[k];if(w?.braucht&&!g.besitz[w.brau
 export const SONNE=9;
 /* Was läuft heute Nacht, was kostet es? Reicht das Geld nicht für alles, bleiben die letzten Geräte stehen. Schulden gibt es nie.
    Eine Lampe zieht nur Strom, solange in ihrem Beet etwas wächst. */
-export function stromplan(g,geld=Infinity){const t=g.technik,sonne=t.solar*SONNE,r={bedarf:0,sonne,kosten:0,pumpe:false,helfer:false,anzucht:false,licht:[],still:0};
+export function stromplan(g,geld=Infinity){const t=g.technik,sonne=t.solar*SONNE,r={bedarf:0,sonne,kosten:0,pumpe:false,helfer:false,saat:false,anzucht:false,licht:[],still:0};
  const an=(v,f)=>{if(Math.max(0,r.bedarf+v-sonne)>geld)return void r.still++;r.bedarf+=v;f()};
  if(g.besitz.pumpe&&!t.aus.pumpe)an(WAREN.pumpe.strom,()=>r.pumpe=true);if(g.besitz.helfer&&!t.aus.helfer)an(WAREN.helfer.strom,()=>r.helfer=true);
+ if(roboBeete(g).length)an(WAREN.saatrobo.strom,()=>r.saat=true);
  for(const b of t.licht)if(waechst(g,b))an(WAREN.lampe.strom,()=>r.licht.push(b));
  /* Das Anzuchtregal läuft nur, wenn frisch Gesätes da ist */
  if(vorgezogen(g)&&g.beete.some(l=>l.some(p=>p&&!p.tage)))an(WAREN.anzucht.strom,()=>r.anzucht=true);
@@ -70,8 +72,8 @@ export function schlaeuche(g){const t=g.technik;if(!Array.isArray(t.schlauch))t.
 export function legeSchlauch(g,b){const l=schlaeuche(g),i=l.indexOf(b);if(i>=0){l.splice(i,1);return true}if(l.length>=SCHLAUCHBEETE)return false;l.push(b);return true}
 /* Liegt der Tropfschlauch in diesem Beet? Die Pumpe schafft alle, ohne sie reicht der Druck der Tonne für drei */
 export const amSchlauch=(g,b,pumpe=g.besitz.pumpe&&!g.technik.aus.pumpe)=>!!g.besitz.schlauch&&(!!pumpe||schlaeuche(g).includes(b));
-/* Pflanzen in diesem Beet, die heute noch die Kanne brauchen. Was der Schlauch über Nacht gießt, zählt nicht, außer der Pumpe fehlt der Strom */
-export const ohneWasser=(g,b)=>amSchlauch(g,b,stromplan(g,g.geld+kistenwert(g)).pumpe)?[]:g.beete[b].filter(p=>p&&durstig(p));
+/* Pflanzen in diesem Beet, die heute noch die Kanne brauchen. Was Schlauch oder Samenroboter über Nacht gießen, zählt nicht, außer ihnen fehlt der Strom */
+export const ohneWasser=(g,b)=>{const plan=stromplan(g,g.geld+kistenwert(g));return amSchlauch(g,b,plan.pumpe)||plan.saat&&roboSorte(g,b)?[]:g.beete[b].filter(p=>p&&durstig(p))};
 export const durstZahl=g=>g.beete.reduce((n,_,b)=>n+ohneWasser(g,b).length,0);
 const tropfen=(g,pumpe)=>g.beete.forEach((l,b)=>{if(amSchlauch(g,b,pumpe))for(const p of l)if(p&&durstig(p)){p.nass=true;p.welk=false}});
 /* Lampe an ein Beet hängen oder wieder abnehmen. false, wenn keine frei ist */
@@ -111,6 +113,17 @@ export function kompostieren(g){const je=g.besitz.komposter?2:4,n=g.gruen/je|0;g
 /* Gedüngt wächst ein Beet in der nächsten Nacht zwei Tage statt einem, sofern es gegossen ist */
 /* Darf der Erntehelfer in dieses Beet? Schaltet um. */
 export function helferDarf(g,b){const o=g.technik.ohne,i=o.indexOf(b);i<0?o.push(b):o.splice(i,1);return i>=0}
+/* ---------- Samenroboter ---------- */
+/* Welche Sorte zieht der Roboter in welchem Beet? Alte Spielstände kennen das Feld nicht, deshalb nur hierüber lesen */
+const saatplan=g=>g.technik.saat??={};
+export const roboSorte=(g,b)=>g.besitz.saatrobo?saatplan(g)[b]??'':'';
+export const roboBeete=g=>g.besitz.saatrobo?Object.keys(saatplan(g)).map(Number):[];
+/* Sorte für ein Beet einstellen. Leer schickt den Roboter weg, die Pflanzen bleiben stehen */
+export function stelleRobo(g,b,k){const s=saatplan(g);if(k)s[b]=k;else delete s[b]}
+/* Zur Wahl steht, wovon es Samen gibt oder was in diesem Beet schon wächst */
+export const roboWahl=(g,b)=>[...new Set([...Object.keys(g.samen),...g.beete[b].filter(p=>p).map(p=>p.k),...(roboSorte(g,b)?[roboSorte(g,b)]:[])])];
+/* Er lässt alles Reife Samen ansetzen, sät freie Plätze neu und gießt. Auch fremde Sorten reifen aus, so geht keine verloren. Ergebnis: gesäte Samen */
+function roboArbeit(g){let n=0;for(const b of roboBeete(g)){const l=g.beete[b];for(const p of l)if(p&&reif(p))p.reift??=REIFEZEIT;for(let i=0;i<PLAETZE;i++)n+=pflanzen(g,b,i,roboSorte(g,b));for(const p of l)if(p&&durstig(p)){p.nass=true;p.welk=false}}return n}
 export const waechst=(g,b)=>g.beete[b].some(p=>p&&!reif(p));
 export function duengen(g,b){if(!g.material.duenger||g.geduengt.includes(b)||!waechst(g,b))return false;plus(g.material,'duenger',-1);g.geduengt.push(b);return true}
 export function verkaufen(g){const n=anzahl(g.ernte);for(const k in g.ernte)plus(g.kiste,k,g.ernte[k]);g.ernte={};return n}
@@ -126,14 +139,16 @@ export function auspacken(g,zufall){const p={...g.paket};for(let i=p.tuete||0;i-
 function mischen(g,kompost){const w=WAREN.mischer.kompostJeNacht;if(!g.besitz.mischer||g.technik.aus.mischer||kompost<w)return 0;let best=-1,d=0;g.beete.forEach((l,b)=>{const n=g.geduengt.includes(b)?0:l.filter(p=>p&&p.nass&&!reif(p)).length;if(n>d)d=n,best=b});if(best<0)return 0;g.geduengt.push(best);return w}
 /* kompost: Vorrat des Spielers. r.kompost sagt, was der Düngemischer davon verbraucht hat. Abziehen muss es der Aufrufer.
    Über Nacht: Gegossenes wächst, Trockenes welkt, die Kiste wird bezahlt, das Paket kommt */
-export function nacht(g,zufall=Math.random,kompost=0){const plan=stromplan(g,g.geld+kistenwert(g));let geerntet=0;
+export function nacht(g,zufall=Math.random,kompost=0){let plan=stromplan(g,g.geld+kistenwert(g)),geerntet=0;
+ /* Zuerst der Samenroboter. Was er sät, zählt danach schon für Lampen und Anzuchtregal */
+ if(plan.saat){roboArbeit(g);plan=stromplan(g,g.geld+kistenwert(g))}
  /* Abends: Der Erntehelfer räumt ab, gießt, was danach weiterträgt, und leert auch den Erntekorb. Danach läuft das Wasser */
- if(plan.helfer){g.beete.forEach((_,b)=>{if(g.technik.ohne.includes(b))return;const dran=g.beete[b].filter(p=>p&&erntereif(p));geerntet+=ernteBeet(g,b);for(const p of dran)if(!reif(p))p.nass=true});verkaufen(g)}if(g.besitz.wagen)verkaufen(g);tropfen(g,plan.pumpe);
+ if(plan.helfer){g.beete.forEach((_,b)=>{if(g.technik.ohne.includes(b)||roboSorte(g,b))return;const dran=g.beete[b].filter(p=>p&&erntereif(p));geerntet+=ernteBeet(g,b);for(const p of dran)if(!reif(p))p.nass=true});verkaufen(g)}if(g.besitz.wagen)verkaufen(g);tropfen(g,plan.pumpe);
  const r={kompost:mischen(g,kompost),erloes:kistenwert(g),strom:plan.kosten,still:plan.still,geerntet,paket:anzahl(g.bestellt)>0,welk:0,reif:0,geschenk:false,samen:[],kreuz:reifen(g,zufall)};
- g.beete.forEach((b,i)=>{const schub=1+g.geduengt.includes(i)+plan.licht.includes(i);let gewirkt=false;for(const p of b){if(!p)continue;if(reif(p)){/* Ausgereift: Die Pflanze gibt ihre Samen und macht Platz */if(p.reift&&!--p.reift){plus(g.samen,p.k,samenzahl(g));r.samen.push(p.k);b[b.indexOf(p)]=null;g.gruen++}continue}if(p.nass){p.tage=Math.min(art(p.k).tage,p.tage+schub+(plan.anzucht&&!p.tage));gewirkt=true;if(reif(p))r.reif++}else{p.welk=true;r.welk++}p.nass=false}
+ g.beete.forEach((b,i)=>{const schub=1+g.geduengt.includes(i)+plan.licht.includes(i);let gewirkt=false;for(const p of b){if(!p)continue;if(reif(p)){/* Ausgereift: Die Pflanze gibt ihre Samen und macht Platz */if(p.reift&&!--p.reift){plus(g.samen,p.k,samenzahl(g));r.samen.push(p.k);b[b.indexOf(p)]=null;g.gruen++}continue}if(p.nass){p.tage=Math.min(art(p.k).tage,p.tage+schub+(plan.anzucht&&!p.tage));gewirkt=true;if(reif(p)&&!(plan.saat&&roboSorte(g,i)))r.reif++}else{p.welk=true;r.welk++}p.nass=false}
   /* Ohne Wasser bleibt der Dünger für die nächste Nacht liegen */
   if(gewirkt)g.geduengt=g.geduengt.filter(j=>j!==i)});
- g.geld+=r.erloes-r.strom;g.kiste={};tropfen(g,plan.pumpe);for(const k in g.bestellt)plus(g.paket,k,g.bestellt[k]);g.bestellt={};g.angebot=selten(zufall);
+ g.geld+=r.erloes-r.strom;g.kiste={};/* Morgens sät er gleich wieder, dann steht das Beet am Tag voll da */r.gesaet=plan.saat?roboArbeit(g):0;tropfen(g,plan.pumpe);for(const k in g.bestellt)plus(g.paket,k,g.bestellt[k]);g.bestellt={};g.angebot=selten(zufall);
  /* Niemand bleibt stecken: ohne Geld, Samen, Pflanzen und Ernte liegen zwei Tütchen vor der Tür */
  if(g.geld<3&&!anzahl(g.samen)&&!anzahl(g.ernte)&&!anzahl(g.paket)&&g.beete.every(b=>b.every(p=>!p))){plus(g.paket,'ra010',2);r.geschenk=r.paket=true}
  return r}

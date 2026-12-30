@@ -39,6 +39,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Passendes in der Hand (30.12., Wunsch von Christoph):** Früher hielt die Figur die Grabegabel bei jeder Arbeit, auch beim Fensterputzen. Jetzt siehe „In der Hand“. Geprüft in Chromium am PC, noch nicht auf einem echten Gerät.
 - **Ranunkeln (30.12., Wunsch von Christoph):** neue Blume, zwei Grundsorten (rosa und orange) stehen immer im Einkauf. Geprüft in Chromium hochkant (390 × 760), noch nicht auf einem echten Gerät.
 - **Auberginen und Gurken (30.12., Wunsch von Christoph):** zwei neue Gemüse, stehen immer im Einkauf. Geprüft in Chromium hochkant (390 × 760), noch nicht auf einem echten Gerät.
+- **Samenroboter (30.12., Wunsch von Christoph):** zieht in gewählten Beeten dauerhaft Samen einer Sorte, siehe „Wasser und Strom“. Eigener Knopf links, dazu ein Knopf in der Beetansicht. Geprüft mit nachgestellten Fingertipps hochkant (390 × 760) und quer (740 × 340), am PC (1280 × 800) und mit einem nachgebauten Garten an Tag 74. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -218,7 +219,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Ein Test prüft das. Farbe, Größe und Form ändern den Preis noch nicht.
 
-**Kosten:** Scheibe mit Kitt 8, Rostschutzlack 40 (sieben Dosen fürs ganze Haus), Türscharniere 60, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Sorte des Tages 15, Dünger 5 und 3 Kompost, Pflanzholz 60, Komposter 120, Bollerwagen 180, Samensieb 220, feine Pinsel 400, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, PV-Anlage 700 (vier zusammen 2800), Düngemischer 1000, Anzuchtregal 900, Sortiermaschine 1200, Gemütliches 40–350. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
+**Kosten:** Scheibe mit Kitt 8, Rostschutzlack 40 (sieben Dosen fürs ganze Haus), Türscharniere 60, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Sorte des Tages 15, Dünger 5 und 3 Kompost, Pflanzholz 60, Komposter 120, Bollerwagen 180, Samensieb 220, feine Pinsel 400, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, Samenroboter 1600, PV-Anlage 700 (vier zusammen 2800), Düngemischer 1000, Anzuchtregal 900, Sortiermaschine 1200, Gemütliches 40–350. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
 
 **Startsaatgut, bis es Leitideen gibt:** 4 Radieschen, 2 Basilikum, je 1 Tomate, Schnittlauch, Ringelblume und Dahlie.
 
@@ -260,13 +261,15 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | Sortiermaschine | 0 | Jedes verkaufte Stück bringt 1 Münze mehr. Bewusst ohne Strom, sonst wäre sie bei kleiner Ernte ein Verlust |
 | Pflanzenlicht, je Beet eines | 6 | Doppelter Wuchs. Ohne wachsende Pflanzen kein Verbrauch |
 | Erntehelfer | 6 | Erntet abends alles Reife, gießt, was davon weiterträgt, und bringt es samt Erntekorb zur Kiste. Samenpflanzen und ausgenommene Beete bleiben stehen |
+| Samenroboter (`saatrobo`) | 6, nur mit Beet | Zieht in seinen Beeten immer weiter Samen einer Sorte (`roboArbeit`) |
 | PV-Anlage (`solar`), höchstens 4 | – | Liefert Strom für 9 Münzen |
 
 - **Ablauf der Nacht:** Strom prüfen, Helfer erntet, Schlauch gießt, Pflanzen wachsen, Erlös und Stromkosten werden verrechnet, Schlauch gießt für den neuen Tag. Der Helfer kommt abends, damit reife Pflanzen einen Tag lang zum Kreuzen bereitstehen.
+- **Samenroboter:** `g.technik.saat` merkt je Beet die Sorte. In alten Spielständen fehlt das Feld, deshalb nur über `roboSorte`, `roboBeete` und `stelleRobo` lesen und ändern. Er arbeitet abends und morgens: Alles Reife setzt Samen an, freie Plätze werden neu gesät, alles wird gegossen. Fremde Sorten im Beet reifen ebenso aus, damit keine verloren geht. Er sät nur eigene Samen aus dem Beutel und kauft nichts nach. Der Erntehelfer lässt seine Beete aus. Die Figur des Roboters sitzt täglich auf einem anderen seiner Beete, ein Schild markiert jedes.
 - **Durst** immer mit `ohneWasser` oder `durstZahl` abfragen, nicht mit `durstig`: Was der Schlauch über Nacht gießt, zählt nicht. Fehlt der Pumpe der Strom, zählt es wieder.
 - **`g.technik.schlauch`** ist eine Liste, in alten Spielständen eine Nummer. Deshalb nur über `schlaeuche(g)` lesen.
-- **Keine Schulden:** Reicht das Geld nicht, stehen die letzten Geräte still (Reihenfolge: Pumpe, Helfer, Lampen, Anzuchtregal).
-- **Vollausbau:** Pumpe, Helfer und vier Lampen brauchen 35, vier PV-Anlagen liefern 36 und sind nach rund 80 Tagen bezahlt.
+- **Keine Schulden:** Reicht das Geld nicht, stehen die letzten Geräte still (Reihenfolge: Pumpe, Helfer, Samenroboter, Lampen, Anzuchtregal).
+- **Vollausbau:** Pumpe, Helfer und vier Lampen brauchen 35, vier PV-Anlagen liefern 36 und sind nach rund 80 Tagen bezahlt. Der Samenroboter kommt mit 6 dazu.
 - Pflanzen, Kreuzen und Gestalten bleiben Handarbeit.
 - **Später möglich:** Lüftungsklappen, Akku, Klimaanlage, Jäteroboter.
 
@@ -286,6 +289,7 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | `js/zucht.js` | Regeln fürs Kreuzen und Samenbuch, ohne Grafik, mit Tests |
 | `js/buch.js` | Samenbuch und Anzeige neuer Sorten |
 | `js/technik.js` | Fenster zum Schalten der Geräte und Verteilen auf die Beete |
+| `js/robo.js` | Fenster des Samenroboters: Beet und Sorte wählen |
 | `js/bau.js` | Regeln für den Baumodus und Laufwege, ohne Grafik, mit Tests |
 | `js/laden.js` | Einkauf und Samenbeutel |
 | `js/anleitung.js` | Texte der Spielregeln im Menü, mit Tests |
