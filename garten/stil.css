@@ -154,6 +154,7 @@ dialog .schalter[aria-checked=true] i{background:var(--on);color:var(--ont);bord
 @media(min-width:561px) and (max-width:680px){#oben{gap:5px;inset:8px 8px auto}#stand{font-size:13.5px;padding:8px 9px}#paketda{font-size:14px;padding:0 8px 0 6px;gap:5px}#tools{gap:4px}#tools button{min-width:42px;width:42px}}
 
 /* Meldung über allem: anderer Tab, Speichern klappt nicht, Grafik weg */
-#meldung{color:inherit;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow:auto;padding:14px 18px}#meldung::backdrop{background:rgb(40 28 14/.6)}
-#meldung h2{margin:0;font-size:21px}#meldung p{margin:8px 0 14px}#meldung button{width:100%;background:var(--on);color:var(--ont)}
+#meldung,#umzug{color:inherit;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 16px);overflow:auto;padding:14px 18px}#meldung::backdrop,#umzug::backdrop{background:rgb(40 28 14/.6)}
+#meldung h2,#umzug h2{margin:0;font-size:21px}#meldung p,#umzug p{margin:8px 0 14px}#meldung button,#umzug button{width:100%;background:var(--on);color:var(--ont)}
 #stand b{display:block;color:var(--on);font-size:14px;line-height:1.2}
+#umzug button+button{margin-top:8px;background:none;color:inherit}#umzug [hidden]{display:none}

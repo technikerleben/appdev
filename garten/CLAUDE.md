@@ -28,6 +28,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **App-Prüfer (30.12.):** Hauptweg, Züchten, Technik, Paket, Speicherstände und Störversuche mit nachgestellten Fingertipps, Ansichten in sieben Größen. Behoben: Auf kleinen Handys quer ragte der Kompoststand über seinen Rahmen und der Erntekorb an den Bildrand. Der Text zur ersten Lampe ist verständlicher. Noch nicht auf einem echten Gerät geprüft.
 - **Züchten sichtbar (30.12., Rückmeldung von Christoph):** Die beiden Knöpfe erschienen erst, wenn im Beet etwas reif war. Jetzt sind sie immer da, siehe Züchterei. Geprüft mit nachgestellten Fingertipps quer (800 × 360) und hochkant (390 × 760). Noch nicht auf einem echten Gerät geprüft.
 - **Review behoben (30.12., Wunsch von Christoph):** zwei Tabs überschreiben sich nicht mehr, Warnung bei gescheitertem Speichern, Erholung nach Grafikausfall, Erinnerung an volle Erntekörbe, ein Tipp erntet nur eine Pflanze, der Morgentext nennt reife und welke Pflanzen immer, vor dem Schlafen wird Begonnenes erledigt, die Zurück-Taste schließt erst offene Fenster, auf Handys quer sind die Knöpfe links kleiner. Geprüft mit nachgestellten Fingertipps und simuliertem Grafikausfall. Noch nicht auf einem echten Gerät geprüft.
+- **Eigene Adresse (30.12., Wunsch von Christoph):** https://das-alte-gewaechshaus.vercel.app, siehe „Veröffentlichen“. Unter der alten Adresse bietet das Spiel bei jedem Start an, mit allen Spielständen umzuziehen. Geprüft in Chromium mit nachgestellten Adressen, noch nicht auf einem echten Gerät.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -233,6 +234,8 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | `js/anleitung.js` | Texte der Spielregeln im Menü, mit Tests |
 | `js/menue.js` | Menü mit Spielregeln, Geräuschen, Vollbild, Neustart und Speicherständen |
 | `js/staende.js` | Speicherstände lesen und schreiben, ohne Grafik, mit Tests |
+| `js/umzug.js` | Umzug der Spielstände auf die eigene Adresse, mit Tests |
+| `vercel.json` | Einstellungen der eigenen Adresse |
 | `js/bilder.js` | Malt Warenbilder zur Laufzeit |
 | `js/zeichnen.js` | Gemeinsamer Look: Tonstufen, Pinsel, Tuschelinien, Formen |
 | `js/ton.js` | Geräusche, Hintergrundschleifen und erzeugte Ersatzklänge |
@@ -244,12 +247,13 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 ## Technische Regeln
 
 - **Kein Build für den Spielcode.** Nur wenn `lib/grafik.js` einen neuen Namen aus three.js oder tree.js braucht: in `werkzeug/grafik.js` ergänzen und neu packen.
-- **Sicherheitsregeln aus `vercel.json`:** nur eigene Dateien, keine Skripte im HTML, keine fremden Server. Bilder nur als eigene Datei oder `data:`.
+- **Sicherheitsregeln aus `vercel.json`** (im Hauptordner für die alte Adresse, in `garten/` für die eigene)**:** nur eigene Dateien, keine Skripte im HTML, keine fremden Server. Bilder nur als eigene Datei oder `data:`.
 - **`<base href="/garten/">`** in jeder HTML-Datei, sonst brechen die Pfade ohne Schrägstrich am Ende.
 - **tree.js 1.1.0 lädt Blatt- und Rindenbilder nach.** Fehlt eines, werden Blätter zu eckigen Flächen, ohne Absturz. Bei neuen tree.js-Pflanzen auf 404 achten und das Bild in `werkzeug/bau.mjs` ergänzen.
 - **Grafik:** `WebGPURenderer` mit Rückfall auf WebGL2. Ruckelt es, senkt `schonen()` erst die Schattenrate, dann die Auflösung.
 - **Spielstand:** `localStorage`, Schlüssel `gewaechshaus_2`, der alte `gewaechshaus_ecke_1` wird übernommen. Neue Felder in `frisch()` ergänzen. Efeu- und Beetplätze (`PLATZ`, `ORTE` in `bau.js`) nur hinten anhängen, sonst passen alte Spielstände nicht mehr.
 - **Speicherstände:** Das laufende Spiel sichert sich weiter selbst in `gewaechshaus_2`. Die fünf Stände (`gewaechshaus_stand_1` bis `_5`) sind Kopien davon, die nur auf Knopfdruck entstehen. Laden und Neustart gehen immer über `wechsle()`: ablegen, dann Seite neu laden. So laufen auch alte Stände durch das Auffüllen neuer Felder. Eine Frage kommt nur, wenn etwas verloren ginge.
+- **Umzug** (`js/umzug.js`): Browser trennen Spielstände nach Adresse. Die alte Seite packt alle Stände in den Teil des Links hinter `#`, die neue legt sie ab, bevor `spiel.js` den Spielstand liest. Liegt dort schon ein anderer Garten, fragt sie erst. Neue Fächer in `FAECHER` ergänzen. Die alte Adresse löscht nie etwas.
 - **Zwei Tabs:** Vor jedem Sichern prüft `laufendes()`, ob dort noch liegt, was diese Seite zuletzt kannte. Wenn nicht, schreibt sie nichts mehr und bietet an, den neueren Stand zu laden.
 - **Speichern schlägt fehl:** einmal eine Meldung, danach steht „Nicht gespeichert“ im Stand oben, bis es wieder klappt.
 - **Grafik weg** (`ren.onDeviceLost`): Die Seite lädt sich neu, sobald sie sichtbar ist. Passiert es binnen 30 Sekunden noch einmal, fragt eine Meldung.
@@ -259,6 +263,10 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 
 ## Veröffentlichen
 
-Live ist, was auf `main` liegt: `appdev-pi.vercel.app/garten`. Größere Umbauten auf einem Branch bauen, Vercel erzeugt dazu eine Vorschau. Geprüfte Zwischenstände von `garten/` dürfen direkt auf `main` (von Christoph erlaubt am 29.12.2026). Vorher `npm test` und einen Spieltest im Browser ausführen. Für andere Ordner gilt das nicht.
+Live ist, was auf `main` liegt: **https://das-alte-gewaechshaus.vercel.app**. Dahinter steht das Vercel-Projekt `gewaechshaus` mit dem Stammordner `garten/`. `gewaechshaus.vercel.app` war vergeben. `garten/vercel.json` leitet dort die Pfade aus `<base href="/garten/">` um, beides gehört zusammen.
+
+Die alte Adresse `appdev-pi.vercel.app/garten` bleibt erreichbar, weil dort Spielstände liegen. Nicht umleiten und nicht abschalten, sonst kommt niemand mehr an sie heran.
+
+Größere Umbauten auf einem Branch bauen, Vercel erzeugt dazu eine Vorschau. Geprüfte Zwischenstände von `garten/` dürfen direkt auf `main` (von Christoph erlaubt am 29.12.2026). Vorher `npm test` und einen Spieltest im Browser ausführen. Für andere Ordner gilt das nicht.
 
 Spieltest ohne Zeichnen: `spiel.ren.render` durch `(s,c)=>{c.updateMatrixWorld()}` ersetzen, dann läuft das Spiel auch ohne Grafikkarte in voller Geschwindigkeit.

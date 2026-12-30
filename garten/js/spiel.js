@@ -13,6 +13,7 @@ import {samenbuch} from './buch.js';
 import {technik} from './technik.js';
 import {menue} from './menue.js';
 import {laufendes} from './staende.js';
+import {ankunft as einzug,aufbruch} from './umzug.js';
 import {klang,stelleTon,stelleHintergrund,stimmung} from './ton.js';
 const {createPlant,painterly,commonIvy,apple,hydrangea,mergeGeometries}=T;
 
@@ -22,6 +23,7 @@ const ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ---------- 1 Spielstand ---------- */
 const FACH='gewaechshaus_2',ALT='gewaechshaus_ecke_1',EFEU=10,WINDE=4;
 const frisch=()=>({tag:1,nacht:false,efeu:Array(EFEU).fill('gruen'),gewarnt:Array(EFEU).fill(false),riss:Array(EFEU).fill(false),winde:Array(WINDE).fill(0),giersch:Array(Garten.GIERSCH.length).fill(0),ganz:[],gabel:false,messer:false,kompost:0,ton:true,hinter:true,tuer:false,garten:Garten.neuerGarten()});
+await einzug(localStorage_());
 let st=frisch(),zuletzt=null;try{zuletzt=localStorage.getItem(FACH)}catch{}
 /* Listen dürfen wachsen: Fehlendes wird mit dem Anfangszustand aufgefüllt. Die Nummern bestehender Plätze nie ändern. */
 try{const a=JSON.parse(localStorage.getItem(FACH)??localStorage.getItem(ALT));if(Array.isArray(a?.efeu)){const neu=a.efeu.length<EFEU||!a.giersch;a.hinter??=a.ton??true;for(const k of['efeu','gewarnt','riss','winde','giersch'])a[k]=st[k].map((v,i)=>a[k]?.[i]??v);if(neu)a.fertig=false;a.garten={...st.garten,...a.garten};st={...st,...a}}}catch{}
@@ -571,3 +573,4 @@ pruefeGlas();licht();maleBeete();anzeige();$('knoepfe').hidden=$('links').hidden
 sag(st.tag>1||st.kompost?'Willkommen zurück im Gewächshaus.':'Alles zugewachsen. Unter dem Efeu am Boden glänzt etwas. Tippe darauf.');
 window.spiel={st:()=>st,bau:()=>bau,nah:()=>nah,platz,saat,ziele,cam,ren,fig};
 ren.setAnimationLoop(bild);
+aufbruch(localStorage_());
