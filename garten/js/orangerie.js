@@ -5,7 +5,7 @@ import {ARTEN} from './sorten.js';
 import {TROPENORTE,imWarmen as ortWarm} from './bau.js';
 export const PREIS=10000,BAUTAGE=7,WAERME=40; /* WAERME: Strom der Wärmepumpe am Tag */
 /* Was nach jeder Nacht dazugekommen ist, Tag 1 bis 7 */
-export const BAUTEXT=['Der Platz hinter der alten Tür ist geräumt, und das Fundament liegt.','Der Boden ist gefliest, und der Sockel ist gemauert.','Die Pfeiler und Fensterbögen stehen.','Der Dachstuhl sitzt.','Das Glas ist eingesetzt.','Die Wärmepumpe ist angeschlossen.','Die Orangerie ist fertig! Tippe auf die alte Tür, um hineinzugehen.'];
+export const BAUTEXT=['Der Platz hinter der alten Tür ist geräumt, und das Fundament liegt.','Der Boden ist gefliest, und der Sockel ist gemauert.','Die Pfeiler und Fensterbögen stehen.','Der Dachstuhl sitzt.','Das Glas ist eingesetzt.','Draußen steht die Wärmepumpe, drinnen die neue Heizung.','Die Orangerie ist fertig! Tippe auf die alte Tür, um hineinzugehen.'];
 export const tropisch=k=>ARTEN[k.slice(0,2)].gruppe==='Tropen';
 export const imWarmen=(g,b)=>ortWarm(g.orte[b]);
 /* Tropenpflanzen wachsen nur in der Orangerie, alle anderen nur im Gewächshaus */

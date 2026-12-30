@@ -7,8 +7,8 @@ const {LX,LZ,PX,PB,PZ,OT,ZV}=HAUS,PM=PX+PB/2;
 /* Orangerie hinter der alten Tür: Grundriss und ihre vier festen Beete. Alles mit z < 0 liegt im Warmen. */
 export const ORANGERIE={X1:1,X2:9.8,Z1:-6.2,M:5.4},TROPENORTE=[[2.8,-1.95],[8,-1.95],[2.8,-4.35],[8,-4.35]];
 export const imWarmen=([,z])=>z<0,imHaus=orte=>orte.filter(o=>!imWarmen(o));
-/* Wärmepumpe und Palmen [x1,x2,z1,z2], mit Abstand für die Füße */
-const WARMDINGE=[[4.55,6.25,-6.2,-4.6],[1,2.1,-6.2,-5.2],[8.7,9.8,-6.2,-5.2]];
+/* Heizung und Palmen [x1,x2,z1,z2], mit Abstand für die Füße */
+const WARMDINGE=[[4.45,6.35,-6.2,-5.2],[1,2.1,-6.2,-5.2],[8.7,9.8,-6.2,-5.2]];
 const warmFrei=(x,z)=>{const{X1,X2,Z1}=ORANGERIE;return x>5&&x<5.85&&z>-.5&&z<.5||x>X1+.4&&x<X2-.4&&z>Z1+.4&&z<-.4&&!WARMDINGE.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d)};
 /* Vorgarten: eine Terrasse vor der Doppeltür. Links wird gekocht und gegessen, rechts liegt die ruhige Ecke mit Bank und Teich, dahinter stehen die Bienen.
    Platz der Dinge als [x, z, Drehung] und der Boden, den sie versperren [x1,x2,z1,z2], schon mit Abstand für die Füße. Die Mitte bleibt frei. Ein Test prüft, dass man alles erreicht.

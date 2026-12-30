@@ -277,7 +277,7 @@ Regeln in `js/orangerie.js`, Grundriss und Beetplätze in `js/bau.js` (`ORANGERI
 - **Sieben Spieltage Bauzeit** (`BAUTAGE`). Jeden Morgen steht ein Stück mehr (`zeig(stufe,warm)`), der Text nennt den Fortschritt.
 - **Vier gemauerte Beete** kommen am Ende hinten an `g.orte` und `g.beete`. Ob ein Beet im Warmen liegt, sagt allein `z < 0` (`imWarmen`). Sie lassen sich nicht verschieben und zählen nicht zu den zwölf Beeten im Haus (`imHaus`).
 - **Trennung:** Tropenpflanzen wachsen nur in der Orangerie, alle anderen nur im Gewächshaus (`passt`). Der Shop zeigt „Tropen“ ab dem Auftrag, kaufen lassen sich die Samen erst mit fertiger Orangerie.
-- **Wärmepumpe** (Vorgabe von Christoph, 30.12.2026: elektrisch, dazu weitere PV-Anlagen): braucht Strom für 40 Münzen am Tag (`WAERME`), solange dort etwas wächst (`heizt`). Sie steht im `stromplan` an erster Stelle, denn ohne sie ruht die ganze Orangerie (`warm`, `kalt`). Schalter unter „Technik“ (`aus.waerme`). Bleibt es kalt, ruhen die Pflanzen, welken aber nicht, und Lampen dort bleiben aus.
+- **Wärmepumpe** (Vorgabe von Christoph, 30.12.2026: elektrisch, dazu weitere PV-Anlagen): braucht Strom für 40 Münzen am Tag (`WAERME`), solange dort etwas wächst (`heizt`). Sie steht im `stromplan` an erster Stelle, denn ohne sie ruht die ganze Orangerie (`warm`, `kalt`). Sie steht draußen rechts neben der Orangerie (`PUMPE` in `fluegel.js`), drinnen steht eine gusseiserne Heizung an der Rückwand (Wunsch von Christoph, 30.12.2026). Schalter unter „Technik“ (`aus.waerme`). Bleibt es kalt, ruhen die Pflanzen, welken aber nicht, und Lampen dort bleiben aus.
 - **Weitere PV-Anlagen:** Ab dem Auftrag passen zwölf statt vier (`SOLARMEHR`, `SOLAR`, `platzFuer`) in drei Reihen rechts neben das Haus. Zwölf liefern 108 Münzen Strom. Fünf decken die Wärmepumpe und sind nach rund 80 Tagen bezahlt.
 - **Ertrag:** Voll bepflanzt bleiben nach dem Heizen rund 2,2 bis 2,6 Münzen je Platz und Tag, mit genug PV-Anlagen 3 bis 3,8. Ein einzelnes Beet macht ohne Sonnenstrom Verlust.
 - Gießen, Schlauch, Lampen, Dünger, Erntehelfer und Samenroboter wirken dort wie im Haus.
@@ -314,6 +314,9 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 ## Vorgarten
 
 Der Boden vor der Doppeltür bis `HAUS.ZV`, dazu die Wiese links und rechts vom Quergiebel.
+
+- **Terrasse (Wunsch von Christoph, 30.12.):** „Die gemütlichen Dinge draußen müssen einen schönen Terrassenbereich ergeben und nicht einfach so rumstehen.“ Links Außenküche und Essplatz, rechts Bank, Teich und Vogelbad, dahinter die Bienen. Pflaster, Ziegelkante und Blumenkästen (`TERRASSE`, `KAESTEN`) sind immer da. Tisch und Lichterkette kommen mit Grill oder Pizzaofen, die Arbeitsplatte steht, sobald beide da sind. Neue Dinge ordnen sich einer Seite zu und bekommen keinen Einzelplatz auf der Wiese.
+- **Blickrichtung:** Die Kamera steht anfangs vorn rechts. Hohe Dinge gehören deshalb nach links oder nach hinten, sonst verdecken sie die Terrasse. Der Fahnenmast steht darum hinten links.
 
 - **Plätze und Hindernisse** stehen in `VORGARTEN` in `js/bau.js`. Ein Ding versperrt den Weg nur, wenn es da ist (`hatDing`). Nach jeder Änderung daran `dicht=laufraster()` rechnen, sonst läuft die Figur hindurch. Der Baumodus rechnet ohne Vorgarten.
 - **Neues Ding für draußen:** Eintrag in `WAREN`, Form in `DING`, Platz in `VORGARTEN`, Name in der Liste in `js/hof.js`, Tippziel bei `hin(…)` in `spiel.js`. Ein Test prüft, dass alles erreichbar bleibt.

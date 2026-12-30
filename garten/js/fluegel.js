@@ -3,6 +3,8 @@ import * as T from '../lib/grafik.js';
 import {V,rng,toon,Satz,kiste,kugel,rohr,dreh,haufen,ZIPFEL} from './zeichnen.js';
 import {ORANGERIE,TROPENORTE} from './bau.js';
 const {X1,X2,Z1,M}=ORANGERIE,E=3.3,FIRST=5,H=.5,ZM=Z1/2,G1=X1-Z1/2,G2=X2+Z1/2;
+/* Mitte der Wärmepumpe, rechts neben der Orangerie */
+export const PUMPE=[10.75,.5,-4.3];
 const F={rahmen:0xf3e8cd,stein:0xc9b38c,ziegel:0xb8613f,hell:0xe9d8b0,rot:0xc27a55,petrol:0x3f8c86,petrol2:0x5aa8a0,gold:0xe0b54a,holz:0x9a6236,brett:0xc99a62,palme:[0x4f9240,0x3f7f38,0x6aa84a]};
 const viereck=(a,b,c,d)=>[a,b,c,a,c,d].flat();
 /* Ergebnis: gruppe, waende [{voll, nx, nz, ab}] zum Ausblenden wie im Gewächshaus, glas (Material), luefter (drehen sich, wenn sie läuft), waermeOrt, zeig(stufe, warm). stufe null: noch nicht bestellt, 0 bis 7: Bautage */
@@ -33,16 +35,27 @@ export function orangerie(szene){
    s.stab(a,o.at(-1),.055,R).stab(b,o[0],.055,R).stab(a,b,.05,R);for(let i=1;i<6;i++){const t=i/6,x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t,k=nz?Math.min(1,Math.min(x-X1,X2-x)/(G1-X1)):Math.min(z-Z1,-z)/(-Z1/2),y=E+(FIRST-E)*k;s.stab([x,E,z],nz?[x,y,nz>0?ZM*k:Z1-ZM*k]:[nx<0?X1+(G1-X1)*k:X2-(X2-G2)*k,y,z],.028,R)}
    teil(4,s,voll);scheibe(ecken.length>3?viereck(a,b,o[0],o[1]):[a,b,o[0]].flat(),voll)}
   const s=new Satz();s.stab(l,r,.08,R);for(let x=G1+.2;x<G2;x+=.5)s.add(kugel(.05,8),R,x,FIRST+.13,ZM);for(const x of[G1,G2])s.stab([x,FIRST,ZM],[x,FIRST+.5,ZM],.04,R).add(kugel(.13),F.gold,x,FIRST+.56,ZM);const g=teil(4,s);waende.first=g}
- /* Wärmepumpe: innen das Gerät mit Lüfter und warmem Luftschlitz, draußen die zweite Hälfte, verbunden durch zwei Rohre */
+ /* Heizung an der Rückwand: gusseiserner Rippenheizkörper mit Goldzier und Steinplatte */
  const anzeige=new T.MeshBasicNodeMaterial({color:0x2a3330}),luefter=[];
- {const s=new Satz(),x=M,z=Z1+.55,G=0x55605e,K=0xb9713f;
-  const kasten=(y,z,r,v)=>{s.add(new T.TorusGeometry(r,.045,8,28),F.stein,x,y,z+v*.02).add(rohr(r,r,.03,24),0x2c4644,x,y,z,Math.PI/2);const w=new Satz();for(let i=0;i<5;i++){const a=i*Math.PI*.4;w.add(kiste(r*.78,.13,.02),F.petrol2,Math.cos(a)*r*.48,Math.sin(a)*r*.48,0,.35,0,a)}w.add(kugel(.06),F.gold,0,0,0);const g=w.bau(new T.Group());g.position.set(x,y,z+v*.05);luefter.push(g);
-   for(const q of[-1,1])s.stab([x+q*r*.35,y-r*.93,z+v*.1],[x+q*r*.35,y+r*.93,z+v*.1],.012,F.stein)};
-  s.add(kiste(1.15,.12,.8),F.stein,x,.12,z).add(kiste(1.05,1.6,.62),F.petrol,x,.96,z).add(kiste(1.15,.08,.72),F.stein,x,1.8,z).add(kiste(.86,.24,.03),0x2c4644,x,1.55,z+.32);
-  for(let i=0;i<3;i++)s.add(kiste(.84,.025,.06),F.petrol2,x,1.47+i*.08,z+.34);kasten(.86,z+.32,.36,1);
-  /* Rohre durch den Sockel nach draußen */for(const q of[-.68,.68])s.stab([x+q*.72,.3,z],[x+q,.3,z],.05,K).stab([x+q,.3,z],[x+q,.3,Z1-.7],.05,K);
-  const d=Z1-.75;s.add(kiste(1.5,.3,.7),F.stein,x,-.14,d).add(kiste(1.4,1,.55),0xe4dcc6,x,.52,d).add(kiste(1.5,.07,.65),G,x,1.05,d);kasten(.54,d-.29,.38,-1);
-  const g=teil(6,s);g.add(...luefter);const f=new T.Mesh(kiste(.16,.07,.03),anzeige);f.position.set(x+.38,.36,z+.32);g.add(f)}
+ {const s=new Satz(),x=M,z=Z1+.42,n=11,w=.15,L=n*w,y0=.2,y1=1.12;
+  for(let i=0;i<n;i++){const u=x+(i-(n-1)/2)*w;for(const q of[-.09,.09])s.add(rohr(.052,.052,y1-y0,10),F.petrol,u,(y0+y1)/2,z+q);for(const y of[y0,y1])s.add(kugel(.075,10),F.petrol,u,y,z-.09).add(kugel(.075,10),F.petrol,u,y,z+.09).add(kiste(.13,.12,.2),F.petrol,u,y,z);
+   s.add(kiste(.07,.05,.03),F.gold,u,(y0+y1)/2,z+.14)}
+  s.stab([x-L/2,y1-.05,z],[x+L/2,y1-.05,z],.045,F.petrol2).stab([x-L/2-.12,y0+.02,z],[x+L/2+.12,y0+.02,z],.045,F.petrol2).stab([x-L/2+.05,(y0+y1)/2,z+.14],[x+L/2-.05,(y0+y1)/2,z+.14],.018,F.gold);
+  for(const q of[-1,1])s.add(rohr(.05,.08,.16,10),F.gold,x+q*(L/2-.08),.12,z).stab([x+q*(L/2-.1),1.18,z],[x+q*(L/2-.1),1.34,z],.03,F.gold);
+  s.add(kiste(L+.3,.07,.52),F.rahmen,x,1.36,z).add(kiste(L+.2,.05,.42),F.stein,x,1.31,z);
+  /* Drehknopf und Rohre an der Wand entlang zur Wärmepumpe */s.add(rohr(.07,.07,.08,12),F.gold,x+L/2+.16,.36,z).stab([x+L/2+.16,y0+.02,z],[x+L/2+.16,.34,z],.03,0xb9713f);
+  for(const h of[.12,.22])s.stab([x+L/2+.1,h,z-.2],[X2-.16,h,z-.2],.028,0xb9713f).stab([X2-.16,h,z-.2],[X2-.16,h,-4.3],.028,0xb9713f).stab([X2-.16,h,-4.3],[X2+.6,h,-4.3],.028,0xb9713f);
+  teil(6,s)}
+ /* Die Wärmepumpe selbst steht draußen auf einem Kiesbett, der Lüfter bläst vom Haus weg */
+ {const s=new Satz(),[x,,z]=PUMPE,r=.44,y=.42,v=x+.34,D=0x2c4644;
+  s.add(kiste(1.15,.12,1.8),F.stein,x,-.26,z).add(kiste(.9,.1,1.5),F.hell,x,-.17,z);for(const q of[-.5,.5])s.add(kiste(.6,.1,.12),0x55605e,x,-.08,z+q);
+  s.add(kiste(.62,1.12,1.45),0xf1ead6,x,.53,z).add(kiste(.7,.07,1.53),F.petrol,x,1.12,z).add(kiste(.64,.08,1.47),F.petrol,x,.03,z);
+  for(let i=0;i<6;i++)s.add(kiste(.03,.035,.26),D,v-.02,.28+i*.1,z-.55);
+  s.add(new T.TorusGeometry(r,.045,8,30),F.petrol,v,y+.12,z+.17,0,Math.PI/2).add(rohr(r,r,.03,26),D,v-.02,y+.12,z+.17,0,0,Math.PI/2);
+  const w=new Satz();for(let i=0;i<5;i++){const a=i*Math.PI*.4;w.add(kiste(r*.78,.15,.02),F.petrol2,Math.cos(a)*r*.48,Math.sin(a)*r*.48,0,.35,0,a)}w.add(kugel(.07),F.gold,0,0,0);
+  const dose=new T.Group(),rad=w.bau(new T.Group());dose.position.set(v+.03,y+.12,z+.17);dose.rotation.y=Math.PI/2;dose.add(rad);luefter.push(rad);
+  for(const q of[-.5,0,.5]){const h=r*Math.sqrt(1-q*q);s.stab([v+.08,y+.12-h,z+.17+q*r],[v+.08,y+.12+h,z+.17+q*r],.012,F.hell)}
+  const g=teil(6,s);g.add(dose);const f=new T.Mesh(kiste(.03,.07,.16),anzeige);f.position.set(v-.01,.94,z-.55);g.add(f)}
  /* Zwei Palmen in den hinteren Ecken, sie ziehen als Letzte ein */
  {const s=new Satz(),l=[],q=rng(51);for(const[x,h]of[[X1+.62,1.75],[X2-.62,1.5]]){const z=Z1+.62;s.add(rohr(.36,.26,.5,14),0xc8683f,x,.3,z).add(rohr(.4,.4,.1,14),0xd2754a,x,.56,z).add(rohr(.33,.33,.03,14),0x5a3823,x,.62,z);for(let i=0;i<6;i++)s.add(rohr(.075,.1,h/6+.03,8),i%2?0x8a6238:0x9c7144,x,.6+(i+.5)*h/6,z);
    for(let a=0;a<9;a++){const w=a*.7+q()*.3;for(let i=1;i<10;i++){const u=i/10,d=u*.72,y=.6+h+Math.sin(u*2.5)*.34-u*u*.42;for(const e of[-1,1])l.push({p:V(x+Math.sin(w)*d,y,z+Math.cos(w)*d),q:dreh(1.25,w+e*.95,0),s:.34*(1.1-u*.8),c:F.palme[q()*3|0]})}}}
@@ -52,6 +65,6 @@ export function orangerie(szene){
  {const s=new Satz(),y=.06;for(let i=0;i<5;i++)s.add(kiste(2.3,.09,.24),i%2?F.brett:F.holz,2.7,y+.06+i*.1,-1.9+(i%2)*.1);for(let i=0;i<9;i++)s.add(kiste(.42,.19,.24),F.ziegel,7.4+(i%3)*.46,y+.1+(i/3|0)*.2,-2);
   s.add(rohr(.24,.2,.32,12),0x7f9aa3,6.3,y+.17,-3.4).add(rohr(.2,.2,.02,12),F.hell,6.3,y+.33,-3.4);teil(1,s,gruppe,6)}
  {const s=new Satz();for(const x of[3.4,5.4,7.4])for(const z of[Z1-.35,Z1-1.05])s.stab([x,-.3,z],[x,3.3,z],.04,F.brett);for(const h of[1.2,2.5])s.add(kiste(4.3,.07,.8),F.brett,5.4,h,Z1-.7);s.stab([3.4,-.2,Z1-1.05],[5.4,2.5,Z1-1.05],.03,F.brett).stab([7.4,-.2,Z1-1.05],[5.4,2.5,Z1-1.05],.03,F.brett);teil(3,s,gruppe,5)}
- return{gruppe,waende,glas,luefter,waermeOrt:[M,1.55,Z1+1.1],zeig(stufe,warm){gruppe.visible=stufe!==null;for(const q of teile)q.g.visible=stufe!==null&&stufe>=q.ab&&stufe<=q.bis;anzeige.color.set(warm?0x9df07a:0x2a3330)}}}
+ return{gruppe,waende,glas,luefter,waermeOrt:[M,.7,Z1+.95],zeig(stufe,warm){gruppe.visible=stufe!==null;for(const q of teile)q.g.visible=stufe!==null&&stufe>=q.ab&&stufe<=q.bis;anzeige.color.set(warm?0x9df07a:0x2a3330)}}}
 /* Gemauerter Trog statt Holzrahmen */
 export const trog=()=>{const s=new Satz();for(const q of[-1,1])s.add(kiste(2.7,.42,.12),F.ziegel,0,.21,q*.59).add(kiste(.12,.42,1.06),F.ziegel,q*1.29,.21,0).add(kiste(2.8,.06,.2),F.stein,0,.42,q*.58).add(kiste(.2,.06,1),F.stein,q*1.29,.42,0);return s.add(kiste(2.5,.34,1.08),0x4a2e1c,0,.2,0).bau(new T.Group())};
