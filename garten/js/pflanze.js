@@ -25,6 +25,17 @@ export function teile(k,x,y,z,wuchs,samen,gib){
   beere(){for(let i=0;i<16;i++)blatt(0,.03,0,.55+.75*(i%4)/3+r()*.15,dreh0+i*GOLD,(.3+r()*.07)*g);
    if(b>0)for(let i=0;i<6;i++){const w=dreh0+i*1.047,m=s.mass,q=.24+.05*(i%2),R=.075*m*b,x=Math.cos(w)*q,z=Math.sin(w)*q;stiel(0,0,x,z,.24*g,.008);if(i===5)for(let j=0;j<5;j++)teil('zipfel',x,.26*g,z,dreh(1.3,j*1.257,0),.075,.075,.075,0xfbf6ea);
     else{teil('kugel',x,.2*g,z,ruhe,R*(s.form?.82:1),R*(s.form?1.45:1.1),R*(s.form?.82:1),reifFarbe());for(let j=0;j<3;j++)blatt(x,.2*g+R*(s.form?1.2:.9),z,1.2,w+j*2.1,R*1.1,GRUEN[1])}}},
+  /* Beerensträucher: überhängende Ruten mit Laub, daran die Früchte je Art */
+  strauch(){const m=s.mass,ruten=A==='hd'||A==='sg'?7:6,lang=A==='hb'||A==='bb',holz=lang?0x7f8a4a:0x8a6238,punkt=(w,t)=>{const q=(lang?.05+.24*t*t:.03+.24*t);return[Math.cos(w)*q,H*(t-(lang?.16*t*t*t:0)),Math.sin(w)*q]};
+   for(let i=0;i<ruten;i++){const w=dreh0+i*GOLD,h=.78+r()*.22;let a=punkt(w,0);
+    for(const t of[.5,1]){const e=punkt(w,t*h),v=V(e[0]-a[0],e[1]-a[1],e[2]-a[2]),l=v.length();teil('stiel',...a,new T.Quaternion().setFromUnitVectors(AUF,v.normalize()),.013,l,.013,holz);a=e}
+    const n=lang?5:6;for(let j=0;j<n;j++){const[x,y,z]=punkt(w,h*(.3+.7*(j+1)/n));blatt(x,y,z,.85+r()*.5,w+j*GOLD,(A==='hd'?.13:A==='sg'?.15:.18)*(.5+.5*g),pick())}
+    if(b<=0)continue;
+    const je=lang?2:A==='sg'?3:A==='hd'?3:2;for(let j=0;j<je;j++){const[x,y,z]=punkt(w,h*(.52+.5*j/je+r()*.08)),u=w+(j%2?1:-1)*.8,X=x+Math.cos(u)*.14,Z=z+Math.sin(u)*.14,f=reifFarbe();
+     if(lang){/* aus kleinen Kügelchen */const R=.036*m*b,hoch=s.form?4:3;for(let e=0;e<hoch;e++)for(let q=0;q<(e===hoch-1?1:3);q++)teil('kugel',X+(e===hoch-1?0:Math.cos(q*2.1+e)*R*(s.form?.75-.12*e:.8)),y-.03-e*R*1.05,Z+(e===hoch-1?0:Math.sin(q*2.1+e)*R*(s.form?.75-.12*e:.8)),ruhe,R,R,R,f)}
+     else if(A==='jb'){/* hängende Rispe */const R=.034*m*b,k=s.form?7:4;for(let e=0;e<k;e++)teil('kugel',X+Math.cos(e*2.4)*R*.7,y-.02-e*R*1.15,Z+Math.sin(e*2.4)*R*.7,ruhe,R*(1-e*.05),R*(1-e*.05),R*(1-e*.05),f)}
+     else if(A==='hd')for(let e=0;e<3;e++){const R=.042*m*b;teil('kugel',X+Math.cos(e*2.1)*R,y-.02-e%2*R*.6,Z+Math.sin(e*2.1)*R,ruhe,R,R*(s.form?.7:1),R,f)}
+     else{const R=.055*m*b;teil('kugel',X,y-.05-R,Z,ruhe,R,R*(s.form?1.5:1.05),R,f);blatt(X,y-.05-R*(s.form?2.3:1.9),Z,2.6,w,R*.7,0x8a6238,'zipfel')}}}},
   knolle(){if(A==='mh'){/* Möhre: feines Laub, die Wurzel schaut aus der Erde */const R=.12*s.mass*(.35+.65*b)*g,lang=s.form;for(let i=0;i<9;i++){const w=dreh0+i*GOLD,n=.12+r()*.32,L=a.hoch*g*(.75+r()*.3),q=dreh(n,w,0),o=V(0,1,0).applyQuaternion(q);teil('halm',0,R*.6,0,q,L,L,L,pick());for(let j=1;j<5;j++)blatt(o.x*L*j*.2,R*.6+o.y*L*j*.2,o.z*L*j*.2,.7,w+(j%2?1.3:-1.3),.13*g)}
     return teil('kugel',0,lang?R*.2:R*.25,0,ruhe,R*(lang?.72:1.05),R*(lang?1.9:1),R*(lang?.72:1.05),s.farbe)}
    const R=.13*s.mass*(.35+.65*b)*g,oben=R*(s.form?1.35:1);for(let i=0;i<6;i++)blatt(0,oben,0,.12+r()*.4,dreh0+i*1.05,.34*g);{teil('kugel',0,s.form?R*.15:R*.3,0,ruhe,R*(s.form?.8:1),R*(s.form?1.7:1),R*(s.form?.8:1),s.farbe)}},
