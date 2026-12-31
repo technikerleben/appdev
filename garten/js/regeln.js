@@ -29,7 +29,7 @@ export const WAREN={
  wagen:{rubrik:1,name:'Bollerwagen',preis:180,text:'Bringt den Erntekorb abends von selbst zur Holzkiste.',einmal:true},
  sieb:{rubrik:1,name:'Samensieb',preis:220,text:'Beim Samenziehen bekommst du drei Samen statt zwei.',einmal:true},
  feinpinsel:{rubrik:1,name:'Feine Pinsel',preis:400,text:'Fünf Kreuzungen am Tag statt drei.',einmal:true},
- bienen:{rubrik:1,name:'Bienenstock',preis:240,text:'Bringt jeden Morgen Honig für 2 Münzen, dazu 1 Münze für jede Blume, die im Beet blüht. Höchstens 8 je Stock.',zaehlt:'bienen',hoechstens:3},
+ bienen:{rubrik:1,name:'Bienenstock',preis:240,text:'Bringt jeden Morgen Honig für 20 Münzen, dazu 10 Münzen für jede Blume, die im Beet blüht. Höchstens 80 je Stock.',zaehlt:'bienen',hoechstens:3},
  laterne:{rubrik:2,name:'Laternen',preis:40,text:'Vier Stück vor dem Eingang. Sie leuchten nachts.',einmal:true},
  bank:{rubrik:2,name:'Gartenbank',preis:80,text:'Ein Platz in der Sonne auf der Terrasse.',einmal:true},
  vogelbad:{rubrik:2,name:'Vogelbad',preis:95,text:'Steht vor der Tür. Ein Rotkehlchen ist schon da.',einmal:true},
@@ -70,10 +70,10 @@ export function sperre(g,k,n=1){const w=WAREN[k];if(!w&&tropisch(k)&&!fertig(g))
 
 /* ---------- Bienen ---------- */
 /* Jeder Stock bringt nachts etwas Honig, mehr für jede reife Blume, die noch im Gewächshaus steht. Alte Spielstände kennen g.technik.bienen nicht */
-export const HONIG={grund:2,hoechstens:8};
+export const HONIG={grund:20,blume:10,hoechstens:80};
 export const stoecke=g=>g.technik.bienen||0;
 export const blueten=g=>g.beete.reduce((n,l,b)=>n+(imWarmen(g,b)?0:l.filter(p=>p&&reif(p)&&art(p.k).gruppe==='Blumen').length),0);
-export const honig=g=>stoecke(g)&&Math.min(stoecke(g)*HONIG.hoechstens,stoecke(g)*HONIG.grund+blueten(g));
+export const honig=g=>stoecke(g)&&Math.min(stoecke(g)*HONIG.hoechstens,stoecke(g)*HONIG.grund+blueten(g)*HONIG.blume);
 
 /* ---------- Wasser und Strom ---------- */
 export const SONNE=9;

@@ -188,8 +188,12 @@ const rost={};for(const n in Haus.WAENDE)rost[n]={mat:toon(0xffffff,{map:rostBil
 {const gruen=toon(F.rahmen),nimm=(o,n)=>o.traverse(q=>{if(q.material===gruen)rost[n].netze.push(q)});for(const n in STUECKE)nimm(STUECKE[n].voll,Haus.wandVon(n));for(const[g,a]of FIRSTE)nimm(g,Haus.wandVon(a))}
 /* Mit Lack im Vorrat schimmern die Wände golden, die sich streichen lassen */
 function zeigRost(){for(const n in rost){const q=rost[n],neu=st.haus.lack.includes(n);q.mat.emissiveIntensity=!neu&&st.garten.material.lack&&Haus.rostfrei(st.efeu,n)?.5:0;for(const m of q.netze)m.material=neu?toon(F.rahmen):q.mat}}
-/* Alte Tür: schief, zu oder offen. sofort: ohne Schwung */
-function zeigTuer(sofort){const h=st.haus;tuerAlt.visible=!h.tuer;tuerNeu.visible=h.tuer;tuerNetz.rotation.z=h.tuer?0:-.045;tuerNetz.userData.ziel=!h.tuer?.13:h.offen?1.75:0;if(sofort)tuerNetz.rotation.y=tuerNetz.userData.ziel}
+/* Alte Tür: schief, zu oder offen. Sie ist zu, bis jemand hindurchgeht oder sie antippt, und fällt danach von selbst zu. sofort: ohne Schwung.
+   Zur fertigen Orangerie klappt sie ganz an die Wand, sonst stünde der Flügel dort im Laufweg. */
+let tuerAuf=false;const tuerSoll=()=>!st.haus.tuer?.13:!tuerAuf?0:Ora.fertig(st.garten)?2.85:1.75,
+ /* Steht jemand in der Tür oder dort, wo der Flügel schwingt? */
+ inTuer=p=>p.z<0?Math.hypot(p.x-TUERX,p.z)<1.5:Math.hypot(p.x-5.41,p.z)<1.1;
+function zeigTuer(sofort){const h=st.haus;tuerAlt.visible=!h.tuer;tuerNeu.visible=h.tuer;tuerNetz.rotation.z=h.tuer?0:-.045;tuerNetz.userData.ziel=tuerSoll();if(sofort)tuerNetz.rotation.y=tuerNetz.userData.ziel}
 /* Hinter der Tür: die Reste des nächsten Flügels, voller Farn */
 const altFluegel=new T.Group();
 {const s=new Satz(),l=[],q=rng(33);s.add(kiste(3.2,.1,2.6),F.stein,5.41,-.25,-1.55).add(kiste(.22,.5,2.4),F.ziegel,3.9,0,-1.5).add(kiste(.22,.3,1.5),F.ziegel,6.95,-.1,-1.05).add(kiste(1.7,.42,.22),F.ziegel,4.7,-.04,-2.75).stab([3.9,.2,-2.6],[3.98,1.9,-2.6],.05,0x8f4a26).stab([6.95,0,-.4],[6.85,1.3,-.4],.05,0x8f4a26);s.bau(altFluegel);
@@ -375,7 +379,7 @@ function erledige(a){if(a.fertig)return;a.fertig=true;a.f()}
 function weiter(){const a=arbeit[0];if(a)geh(...a.ort(),()=>{const da=arbeit[0]===a;if(da)arbeit.shift();erledige(a);if(da)weiter()},a.blick,a.mit,true)}
 /* mit nennt, was die Figur für diese Arbeit in der Hand hat, siehe zeigTeil. Ohne Angabe ist die Hand leer. */
 function geh(x,z,f,blick,mit=()=>'',reihum=false){if(!reihum)arbeit.length=0;pfad=weg(x,z);tun=f?{f,blick,mit}:null;akt=0;geraet=null;if(!pfad.length)ankunft();zeigTeil()}
-function ankunft(){if(!tun)return;if(tun.blick)fig.rotation.y=Math.atan2(tun.blick.x-fig.position.x,tun.blick.z-fig.position.z);const q=tun;geraet=q.mit();zeigTeil();tun=null;akt=.0001;setTimeout(()=>{q.f();anzeige();sichern()},ruhig?50:420)}
+function ankunft(){if(!tun)return;if(tun.blick)fig.rotation.y=Math.atan2(tun.blick.x-fig.position.x,tun.blick.z-fig.position.z);const q=tun;geraet=q.mit();zeigTeil();tun=null;akt=q.still?0:.0001;setTimeout(()=>{q.f();anzeige();sichern()},ruhig?50:420)}
 const vor=o=>o.w==='z'?[o.x,.85]:o.w==='x'?[.85,o.z]:[o.x-.2,o.z+1];
 function kappen(i){const o=efeu[i];if(st.efeu[i]!=='gruen')return ziehen(i);st.efeu[i]='gekappt';klang('schnipp');
  /* Die gute Schere nimmt den nächsten grünen Stamm gleich mit */
@@ -419,18 +423,22 @@ function tuerFehlt(){const g=st.garten,ka=kaputt(TUERGLAS),glas=ka?` Ihre Scheib
  return(st.haus.tuer?'':g.besitz.scharnier?'Die neuen Scharniere hast du schon. Tippe noch einmal auf die Tür.':'Die Tür klemmt, weil ihre Scharniere durchgerostet sind. Neue Türscharniere gibt es im Einkauf beim Werkzeug.')+glas}
 function tuerTat(){const h=st.haus,g=st.garten;st.tuer=true;if(Ora.fertig(g)&&!(kaputt(TUERGLAS)&&glasDa()))return hinein();if(kaputt(TUERGLAS)&&st.messer&&g.material.glas)return scheibeTipp(TUERGLAS);
  if(!h.sauber.includes(Haus.TUERFELD))return wandTat('z',Haus.TUERFELD,{x:5.41,z:.3});
- if(!h.tuer){const l=Haus.tuerReparieren(h,g);if(!l){klang('tuer');return sag(tuerFehlt())}zeigTuer();klang('tuer');klang('fund');return sag(`Die neuen Scharniere sitzen, und die Tür schwingt auf! Zwischen den Farnen steht eine Blechdose mit seltenen Samen: ${l.map(warenname).join('; ')}.`)}
- if(g.orangerie)return sag(baustand());h.offen=!h.offen;zeigTuer();klang('tuer');sag(h.offen?'Die Tür steht offen. Vom nächsten Flügel sind nur Mauerreste und Farne übrig. Unter „Bauen“ kannst du dort eine Orangerie bestellen.':'Die Tür ist zu.')}
+ if(!h.tuer){const l=Haus.tuerReparieren(h,g);if(!l){klang('tuer');return sag(tuerFehlt())}tuerAuf=true;zeigTuer();klang('tuer');klang('fund');return sag(`Die neuen Scharniere sitzen, und die Tür schwingt auf! Zwischen den Farnen steht eine Blechdose mit seltenen Samen: ${l.map(warenname).join('; ')}.`)}
+ if(g.orangerie){if(!tuerAuf)klang('tuer');tuerAuf=true;zeigTuer();return sag(baustand())}tuerAuf=!tuerAuf;zeigTuer();klang('tuer');sag(tuerAuf?'Die Tür steht offen. Vom nächsten Flügel sind nur Mauerreste und Farne übrig. Unter „Bauen“ kannst du dort eine Orangerie bestellen.':'Die Tür ist zu.')}
 /* Durch die Tür in die Orangerie und zurück */
 const drueben=()=>fig.position.z<-.1;
-function hinein(){geh(5.4,drueben()?1.6:-1.7,()=>sag(!drueben()?'Zurück im Gewächshaus.':kaltText()||'Warme, feuchte Luft. Hier wachsen die Tropenpflanzen. Tippe auf ein Beet.'))}
+function hinein(){geh(5.4,drueben()?1.6:-1.7,()=>sag(!drueben()?'Zurück im Gewächshaus.':kaltText()||'Warme, feuchte Luft. Hier wachsen die Tropenpflanzen. Tippe auf ein Beet.'));/* angekommen ist angekommen, hier greift sie nach nichts */if(tun)tun.still=true}
+/* Führt der Weg durch die geschlossene alte Tür, bleibt davor stehen, wer kommt, und öffnet sie. Ergebnis: true, solange sie noch nicht weit genug offen ist */
+function vorTuer(p,weg){if(!Ora.fertig(st.garten)||!inTuer(p)||p.z>.75||!weg.some(q=>q.z<0!==p.z<0))return false;
+ if(!tuerAuf){tuerAuf=true;zeigTuer();if(nah===null)klang('tuer');if(p===fig.position)akt=.0001}
+ return tuerSoll()-tuerNetz.rotation.y>.6}
 const baustand=()=>{const n=st.garten.orangerie.rest;return n===Ora.BAUTAGE?'Der Platz für die Orangerie ist abgesteckt. Morgen früh fangen die Bauleute an.':`${Ora.BAUTEXT[Ora.BAUTAGE-1-n]} Noch ${n===1?'eine Nacht':n+' Nächte'}.`};
 /* Warum es in der Orangerie gerade kalt ist, oder '' */
 const kaltText=()=>{const g=st.garten;return!Ora.fertig(g)?'':g.technik.aus.waerme?'Die Wärmepumpe ist aus, deshalb ruht hier alles. Einschalten kannst du sie unter „Technik“.':Garten.stromplan(g,g.geld+Garten.kistenwert(g)).kalt?'Für den Strom der Wärmepumpe fehlt das Geld, deshalb ruht hier alles.':''};
 /* Heil ist das Haus erst, wenn kein Efeu mehr eine Scheibe verdeckt und keine kaputt ist */
 function pruefeGlas(){st.garten.heil=!kaputte().length&&WAND.every(i=>st.efeu[i]==='weg')}
-/* Die Orangerie ist fertig: Netze und Tippflächen für ihre Beete, neue Laufwege, die Tür steht ab jetzt offen */
-function beeteNachziehen(){for(let b=beetNetz.length;b<BEETE.length;b++){beetNetz.push(neuesNetz(...BEETE[b]));neuesZiel(BEETE[b],b)}dicht=laufraster();st.haus.offen=true;zeigTuer();klang('fund')}
+/* Die Orangerie ist fertig: Netze und Tippflächen für ihre Beete, neue Laufwege */
+function beeteNachziehen(){for(let b=beetNetz.length;b<BEETE.length;b++){beetNetz.push(neuesNetz(...BEETE[b]));neuesZiel(BEETE[b],b)}dicht=laufraster();klang('fund')}
 /* wach: Bis dahin zählt kein Tipp auf „Schlafen“, sonst überspringt ein ungeduldiger zweiter Tipp den ganzen Tag */
 let wach=0;const DURCHATMEN=1200;
 function schlafen(){if(schlafend||performance.now()<wach)return;schlafend=true;pfad=[];/* Wohin die Figur noch unterwegs war, das erledigt sie vor dem Schlafen */const rest=arbeit.splice(0),noch=tun;tun=null;if(rest.length)rest.forEach(erledige);else if(noch)noch.f();if(rest.length||noch){anzeige();sichern()}const d=$('dunkel');d.textContent='Tag '+(st.tag+1);d.classList.add('an');
@@ -653,7 +661,7 @@ ziel(1.7,.5,1.1,6,.25,3.6,()=>st.efeu[5]==='weg'&&!st.gabel,()=>geh(5.8,4.5,()=>
 giersch.forEach((o,i)=>ziel(1,.5,1,o.x,.25,o.z,()=>st.giersch[i]===0,()=>geh(o.x,o.z,()=>gierschTipp(i),null,gabelMit)));
 ziel(1,.5,1,messerNetz.position.x,.25,messerNetz.position.z,()=>st.giersch[Garten.MESSERFELD]===-1&&!st.messer,()=>geh(messerNetz.position.x-.5,messerNetz.position.z+.4,()=>{st.messer=true;licht();klang('fund');sag('Kittmesser gefunden! Mit Fensterglas aus dem Einkauf ersetzt du damit kaputte Scheiben.')},messerNetz.position));
 /* Scheiben: antippbar, sobald sie kaputt und frei sind */
-const tuerGeh=()=>geh(5.41,.8,tuerTat,V(5.41,0,0),tuerMit);
+const tuerGeh=()=>Ora.fertig(st.garten)&&!(kaputt(TUERGLAS)&&glasDa())?hinein():geh(5.41,.8,tuerTat,V(5.41,0,0),tuerMit);
 /* Fehlt zum Ersetzen etwas, wird am selben Feld wenigstens geputzt oder gestrichen */
 const scheibeTat=i=>{const s=scheiben[i],g=st.garten;if(!(st.messer&&g.material.glas)&&['putzen','streichen'].includes(Haus.aufgabe(st.haus,st.efeu,g.material,s.w,s.platz)))return wandTat(s.w,s.platz,{x:s.p.x,z:s.p.z,w:s.w});scheibeTipp(i)};
 const scheibeGeh=i=>{if(i===TUERGLAS)return tuerGeh();const s=scheiben[i],p=s.p;s.w==='z'?geh(p.x,.85,()=>scheibeTat(i),V(p.x,0,0),()=>scheibeMit(i)):geh(.85,p.z,()=>scheibeTat(i),V(0,0,p.z),()=>scheibeMit(i))};
@@ -776,6 +784,7 @@ const wirf=(von,zu,c,ab)=>{if(!ruhig&&fruechte.length<10)fruechte.push({von,zu,c
 const imKorb=()=>helferNetz.position.clone().setY(KORB+.04);
 function fahre(dt){if(!fahrt)return;const f=fahrt,p=helferNetz.position,g=st.garten;f.t+=dt;let hub=-.35;
  if(f.tut==='warten'){if(f.t>1)naechstes()}
+ else if(f.pfad?.length&&vorTuer(p,f.pfad)){/* wartet, bis die alte Tür offen ist */}
  else if(f.pfad?.length){const z=f.pfad[0],dx=z.x-p.x,dz=z.z-p.z,l=Math.hypot(dx,dz),s=dt*2.2,fx=fig.position.x-p.x,fz=fig.position.z-p.z;
   /* Steht die Figur im Weg, wartet er kurz und sucht dann einen Umweg */
   if(Math.hypot(fx,fz)<.62&&fx*dx+fz*dz>0&&f.geduld<.8){f.geduld+=dt;if(f.geduld>=.8)naechstes()}
@@ -830,7 +839,7 @@ function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())his
  if(kb>0){/* Der ganze Grundriss füllt die Fläche über den Knöpfen */const oben=w>h*1.3?8:58,unten=w<=680?166:76/* fest, sonst rückt das Bild beim Ziehen mit der Textlänge */,b=Math.max(15.2/w,11.6/(h-oben-unten))*h/.4987;D+=(b-D)*kb;e+=(1.25-e)*kb;ox*=1-kb;oy+=(h/2-(oben+h-unten)/2-oy)*kb;mitte.lerp(V(LX/2,0,PZ/2),kb)}
  cam.position.set(mitte.x+Math.sin(a)*Math.cos(e)*D,mitte.y+Math.sin(e)*D,mitte.z+Math.cos(a)*Math.cos(e)*D);cam.lookAt(mitte);ox||oy?cam.setViewOffset(w,h,ox,oy,w,h):cam.view&&cam.clearViewOffset();cam.updateProjectionMatrix();scene.fog.near=d+9+(D-d)*kb;scene.fog.far=d+34+(D-d)*kb;
  /* Laufen */
- if(pfad.length){const z=pfad[0],q=z.clone().sub(fig.position).setY(0),l=q.length(),s=dt*2.9;if(l<=s){fig.position.copy(z);pfad.shift();if(!pfad.length)ankunft()}else{fig.position.addScaledVector(q.normalize(),s);let u=Math.atan2(q.x,q.z)-fig.rotation.y;u=Math.atan2(Math.sin(u),Math.cos(u));fig.rotation.y+=u*Math.min(1,dt*12)}
+ if(pfad.length&&!vorTuer(fig.position,pfad)){const z=pfad[0],q=z.clone().sub(fig.position).setY(0),l=q.length(),s=dt*2.9;if(l<=s){fig.position.copy(z);pfad.shift();if(!pfad.length)ankunft()}else{fig.position.addScaledVector(q.normalize(),s);let u=Math.atan2(q.x,q.z)-fig.rotation.y;u=Math.atan2(Math.sin(u),Math.cos(u));fig.rotation.y+=u*Math.min(1,dt*12)}
   const v=lauf;lauf+=dt*9;if((v/Math.PI|0)!==(lauf/Math.PI|0))klang('schritt')}else lauf+=(Math.round(lauf/Math.PI)*Math.PI-lauf)*Math.min(1,dt*10);
 {const y=Bau.boden(fig.position.x,fig.position.z);fig.position.y+=(y-fig.position.y)*(ruhig?1:Math.min(1,dt*14))}
  const sw=Math.sin(lauf)*.65;teil.bl.rotation.x=sw;teil.br.rotation.x=-sw;teil.al.rotation.x=-sw*.7;teil.ar.rotation.x=sw*.7;teil.rumpf.position.y=Math.abs(sw)*.04;
@@ -844,7 +853,8 @@ function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())his
    if(o.stamm)o.stamm.scale.y=Math.max(.01,1-s);if(q===1){o.pf.removeFromParent();o.pf.dispose();if(o.stamm){o.stamm.removeFromParent();o.schnitt.removeFromParent();o.schnitt.visible=false}o.pf=null}}});
  let neuLicht=false;PLATZ.forEach((_,i)=>{if(st.efeu[i]==='weg'&&klar[i]<1){klar[i]=Math.min(1,klar[i]+dt/1.6);neuLicht=true}});
  for(const f of st.haus.sauber)if(blank[f]<1){blank[f]=Math.min(1,blank[f]+dt/(ruhig?.01:.9));neuLicht=true}
- {const z=tuerNetz.userData.ziel,q=tuerNetz.rotation;if(Math.abs(z-q.y)>.001)q.y+=(z-q.y)*Math.min(1,dt*2.6)}if(tuerGlanz.visible)tuerGlanz.material.opacity=ruhig?.6:.35+.35*Math.sin(t*.004);
+ if(tuerAuf&&!inTuer(fig.position)&&!inTuer(helferNetz.position)){tuerAuf=false;zeigTuer()}
+ {const z=tuerNetz.userData.ziel,q=tuerNetz.rotation;if(Math.abs(z-q.y)>.001)q.y+=(z-q.y)*(ruhig?1:Math.min(1,dt*(z>q.y?5:2.6)))}if(tuerGlanz.visible)tuerGlanz.material.opacity=ruhig?.6:.35+.35*Math.sin(t*.004);
  const nz=st.nacht?1:0;if(nacht!==nz){nacht+=Math.sign(nz-nacht)*Math.min(Math.abs(nz-nacht),dt/(ruhig?.01:1.2));neuLicht=true}if(neuLicht)licht();
  [...winde,...giersch].forEach(o=>{o.s+=(o.ziel-o.s)*Math.min(1,dt*5);const s=Math.max(.001,o.s);o.g.visible=s>.02&&(nah===null||nahk<.25);o.g.scale.set(1,s,1)});
  festNetz.kette.visible=offen&&!vorn&&!!st.garten.besitz.kette;if(katzeFroh>0){katzeFroh=Math.max(0,katzeFroh-dt*1.4);const q=ruhig?0:Math.abs(Math.sin(katzeFroh*9))*katzeFroh*.12;katzeNetz.scale.set(.78,.78*(1+q),.78)}

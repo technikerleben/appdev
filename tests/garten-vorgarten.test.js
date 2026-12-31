@@ -29,8 +29,8 @@ test('Bienenstöcke: höchstens drei, auch in alten Spielständen', async () => 
 
 test('Honig: Grundertrag, mehr mit blühenden Blumen, mit Obergrenze', async () => {
   const R = await laden(), g = R.neuerGarten(); g.technik.bienen = 1; const geld = g.geld;
-  assert.equal(R.nacht(g).honig, 2); assert.equal(g.geld, geld + 2);
-  g.beete[4][0] = pflanze('ri010', 3); g.beete[4][1] = pflanze('to010', 9); g.beete[4][2] = pflanze('ri010', 0); assert.equal(R.blueten(g), 1); assert.equal(R.honig(g), 3);
-  for (let i = 0; i < 10; i++) g.beete[5][i] = pflanze('ri010', 3); assert.equal(R.honig(g), 8); g.technik.bienen = 2; assert.equal(R.honig(g), 15);
-  g.besitz.helfer = true; g.technik.fahrt = true; assert.equal(R.nacht(g).honig, 4, 'was der Helfer erntet, blüht abends nicht mehr');
+  assert.equal(R.nacht(g).honig, 20); assert.equal(g.geld, geld + 20);
+  g.beete[4][0] = pflanze('ri010', 3); g.beete[4][1] = pflanze('to010', 9); g.beete[4][2] = pflanze('ri010', 0); assert.equal(R.blueten(g), 1); assert.equal(R.honig(g), 30);
+  for (let i = 0; i < 10; i++) g.beete[5][i] = pflanze('ri010', 3); assert.equal(R.honig(g), 80); g.technik.bienen = 2; assert.equal(R.honig(g), 150);
+  g.besitz.helfer = true; g.technik.fahrt = true; assert.equal(R.nacht(g).honig, 40, 'was der Helfer erntet, blüht abends nicht mehr');
 });

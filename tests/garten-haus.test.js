@@ -31,7 +31,7 @@ test('die Tür braucht Scharniere aus dem Einkauf und gibt ihre Samen nur einmal
   G.nacht(g); G.auspacken(g);
   assert.equal(g.material.lack, 1);
   assert.equal(H.tuerReparieren(h, g).length, H.DOSE);
-  assert.ok(h.tuer && h.offen);
+  assert.ok(h.tuer);
   assert.equal(G.anzahl(g.samen), vorher + H.DOSE);
   assert.equal(H.tuerReparieren(h, g), null);
 });
