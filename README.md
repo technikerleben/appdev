@@ -96,8 +96,11 @@ Im Unterordner [`notfallwissen`](notfallwissen/) liegt eine mobiloptimierte, cli
 
 Bei einem Vercel-Deployment des Repository-Roots ist der Bereich über `/notfallwissen/` erreichbar; alternativ kann `notfallwissen/` als eigene statische Website veröffentlicht werden. Die App ist zunächst **online**; verlinkte Handbücher, ZIM-Archive und OSM-Karten werden nicht automatisch heruntergeladen. Es gibt bewusst keinen Service Worker.
 
-## Vercel: nur das geänderte Projekt veröffentlichen
+## Vercel: Tageslimit schonen
 
-An diesem Repo hängen vier Vercel-Projekte: `appdev` (ganzes Repo), `gewaechshaus` (`garten/`), `immerda` und `silvester-wichtel` (`silvester/`). Das kostenlose Konto erlaubt 100 Deployments am Tag. Damit Vercel unveränderte Projekte überspringt („Skip unaffected projects“), ist jeder App-Ordner ein npm-Workspace.
+An diesem Repo hängen vier Vercel-Projekte: `appdev` (ganzes Repo), `gewaechshaus` (`garten/`), `immerda` und `silvester-wichtel` (`silvester/`). Das kostenlose Konto erlaubt 100 Deployments am Tag.
 
-Ein neuer App-Ordner braucht deshalb eine `package.json` mit dem Namen `@appdev/<ordner>` und je einen Eintrag unter `workspaces` und `dependencies` in der `package.json` im Hauptordner. Danach `npm install --package-lock-only` ausführen. Änderungen außerhalb der eingetragenen Ordner veröffentlichen alle vier Projekte.
+- **Vorschauen:** Zu einem Branch baut nur `appdev` eine Vorschau. Alle Apps liegen dort unter ihrem Ordnernamen, etwa `/garten/`. In den anderen drei Projekten veröffentlicht nur `main`, geregelt über `git.deploymentEnabled` in deren `vercel.json`.
+- **main:** Ein Merge veröffentlicht derzeit alle vier Projekte. Vercels „Skip unaffected projects“ ist eingerichtet, übersprang am 31.12.2026 in zwei Tests aber nichts.
+
+Für „Skip unaffected projects“ ist jeder App-Ordner ein npm-Workspace. Ein neuer App-Ordner braucht deshalb eine `package.json` mit dem Namen `@appdev/<ordner>` und je einen Eintrag unter `workspaces` und `dependencies` in der `package.json` im Hauptordner. Danach `npm install --package-lock-only` ausführen.

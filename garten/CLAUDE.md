@@ -387,7 +387,7 @@ Der Boden vor der Doppeltür bis `HAUS.ZV`, dazu die Wiese links und rechts vom 
 
 Live ist, was auf `main` liegt: **https://das-alte-gewaechshaus.vercel.app**. Dahinter steht das Vercel-Projekt `gewaechshaus` mit dem Stammordner `garten/`. `gewaechshaus.vercel.app` war vergeben. `garten/vercel.json` leitet dort die Pfade aus `<base href="/garten/">` um, beides gehört zusammen.
 
-Vercel überspringt Projekte, deren Ordner sich nicht geändert hat (siehe README im Hauptordner). Eine Änderung an der `vercel.json` oder `package.json` im Hauptordner baut dagegen alle vier Projekte neu und verbraucht Plätze im Tageslimit.
+Vorschauen zu einem Branch baut nur das Projekt `appdev`, das Spiel liegt dort unter `/garten/`. Das Projekt `gewaechshaus` veröffentlicht nur `main` (`deploymentEnabled` in `garten/vercel.json`), das schont das Tageslimit von Vercel.
 
 Die alte Adresse `appdev-pi.vercel.app/garten` bleibt erreichbar, weil dort Spielstände liegen. Nicht umleiten und nicht abschalten, sonst kommt niemand mehr an sie heran.
 
