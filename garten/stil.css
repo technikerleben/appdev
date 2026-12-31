@@ -163,6 +163,15 @@ body.bau :is(#links,#tools,#knoepfe){display:none}
 @media(max-width:600px){#robo .spalten{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#robo .wo{grid-template-columns:repeat(3,1fr);max-height:200px}#robo .wo button{font-size:14px;padding:0 3px 0 7px;gap:2px}#robo .wo img{width:30px;height:30px}}
 @media(max-height:430px){#robo{padding:2px 14px 8px}#robo[open]{gap:2px}#robo .kopf button{min-height:42px}#robo .was{gap:4px}}
 
+/* Rückblick nach 365 Tagen */
+#jahr{color:inherit;width:min(720px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:6px 16px 14px;overflow:auto;overscroll-behavior:contain}#jahr::backdrop{background:rgb(40 28 14/.5)}
+#jahr h2{margin:0;font-size:22px;line-height:1.15}#jahr h3{margin:8px 0 4px;font-size:17px}#jahr p{margin:0 0 6px;font-size:16px;line-height:1.3}#jahr .klein{font-size:14px;margin:6px 0 0}
+#jahr .geschenk{display:flex;align-items:center;gap:14px}#jahr .geschenk img{width:104px;height:104px;flex:none}#jahr #zumbrunnen{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:var(--on);color:var(--ont);font-weight:700;min-height:44px}
+#jahr .spalten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:0 26px}#jahr .summe b{font-size:21px}
+#jahr table{border-collapse:collapse;width:100%;font-size:15.5px}#jahr td{padding:3px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}#jahr td+td{text-align:right;white-space:nowrap;padding-left:10px}
+#jahr ul{margin:0;padding:0;list-style:none;font-size:15.5px;line-height:1.25}#jahr li{padding:3px 0}
+@media(max-height:430px){#jahr{padding:2px 14px 8px}#jahr .geschenk img{width:72px;height:72px}}
+
 /* Technik */
 #technik{color:inherit;width:min(700px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:6px 16px 14px;overflow:auto;overscroll-behavior:contain}#technik::backdrop{background:rgb(40 28 14/.5)}
 #technik h2{margin:0;font-size:22px}#technik p{margin:0 0 8px;font-size:15px;line-height:1.3}#technik .strom{font-size:16px}#technik small{font-size:14px;white-space:nowrap}

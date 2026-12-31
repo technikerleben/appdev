@@ -17,6 +17,8 @@ import {technik} from './technik.js';
 import {samenroboter} from './robo.js';
 import {hatWare} from './haendler.js';
 import {haendlerFenster} from './auslage.js';
+import {faellig,nachtrag} from './rueckblick.js';
+import {jahresfenster} from './jahr.js';
 import {menue} from './menue.js';
 import * as Haus from './haus.js';
 import {vergleich} from './vergleich.js';
@@ -35,7 +37,7 @@ const frisch=()=>({tag:1,nacht:false,efeu:Array(EFEU).fill('gruen'),gewarnt:Arra
 await einzug(localStorage_());
 let st=frisch(),zuletzt=null,altesHaus=false,roh=null;try{zuletzt=localStorage.getItem(FACH)}catch{}
 /* Listen dürfen wachsen: Fehlendes wird mit dem Anfangszustand aufgefüllt. Die Nummern bestehender Plätze nie ändern. */
-try{const a=JSON.parse(localStorage.getItem(FACH)??localStorage.getItem(ALT));if(Array.isArray(a?.efeu)){roh=structuredClone(a);const neu=a.efeu.length<EFEU||!a.giersch;a.hinter??=a.ton??true;for(const k of['efeu','gewarnt','riss','winde','giersch'])a[k]=st[k].map((v,i)=>a[k]?.[i]??v);if(neu)a.fertig=false;altesHaus=!a.haus;a.haus={...st.haus,...a.haus};a.garten={...st.garten,...a.garten};st={...st,...a}}}catch{}
+try{const a=JSON.parse(localStorage.getItem(FACH)??localStorage.getItem(ALT));if(Array.isArray(a?.efeu)){roh=structuredClone(a);const neu=a.efeu.length<EFEU||!a.giersch;a.hinter??=a.ton??true;for(const k of['efeu','gewarnt','riss','winde','giersch'])a[k]=st[k].map((v,i)=>a[k]?.[i]??v);if(neu)a.fertig=false;altesHaus=!a.haus;a.haus={...st.haus,...a.haus};const zaehlt=!!a.garten?.bilanz;a.garten={...st.garten,...a.garten};st={...st,...a};/* Alte Gärten haben noch nicht mitgezählt */if(!zaehlt)st.garten.bilanz=nachtrag(st,Garten.STARTGELD)}}catch{}
 Zucht.buchen(st.garten);nenneAus(()=>st.garten.buch);
 /* wechselt: Ein anderer Spielstand ist abgelegt, die Seite lädt gleich neu. Bis dahin darf nichts mehr hineinschreiben. */
 let wechselt=false,gefuellt=null;
@@ -451,7 +453,7 @@ function schlafen(){if(schlafend||performance.now()<wach)return;schlafend=true;p
   if(oraNeu)m.unshift(n.bau);
   if(n.reif||n.welk)m.push(!n.reif?zahl(n.welk,'Eine Pflanze ist welk.','Pflanzen sind welk.'):zahl(n.reif,'Eine Pflanze ist reif','Pflanzen sind reif')+(n.welk?`, ${n.welk===1?'eine ist':n.welk+' sind'} welk.`:'.'));
   if(n.fahrt)m.push(`Der Erntehelfer fährt los und holt ${n.fahrt===1?'eine reife Pflanze':n.fahrt+' reife Pflanzen'}.`);
-  sag(m.join(' ')||'Ein neuer Morgen im Gewächshaus.');losfahren();maleBeete();anzeige();sichern();d.classList.remove('an');schlafend=false;wach=performance.now()+DURCHATMEN;if(neu.length){klang('fund');buch.neu(neu)}},1300)}
+  sag(m.join(' ')||'Ein neuer Morgen im Gewächshaus.');losfahren();maleBeete();anzeige();sichern();d.classList.remove('an');schlafend=false;wach=performance.now()+DURCHATMEN;if(neu.length){klang('fund');buch.neu(neu)}else jahr()},1300)}
 /* Ein Tipp aufs Beet: pflanzen, ernten oder gießen, je nachdem, was gerade passt */
 /* Ein Beet, das mit der Kanne angetippt wurde, wird gegossen, auch wenn inzwischen etwas anderes in der Hand liegt */
 function mitWerkzeug(w,f){const alt=[werkzeug,inHand];if(werkzeug===w)return f();werkzeug=w;inHand=null;f();[werkzeug,inHand]=alt;maleBeete()}
@@ -505,7 +507,13 @@ const shop=laden({g:()=>st.garten,kompost:()=>st.kompost,unnoetig:k=>k==='schere
  nimm(k){nimmSamen(k)},
  bestellt(k){if(Garten.bestellen(st.garten,k,st.kompost)){st.kompost-=Garten.kompostpreis(k);klang('muenze');sag('Bestellt! Morgen früh steht das Paket an der Doppeltür.')}anzeige();sichern()}});
 const stand=haendlerFenster($('haendler'),{g:()=>st.garten,bild:ware.hol,gekauft(k){klang('muenze');sag(`${warenname(k)} gekauft. Die Samen liegen im Beutel.`);anzeige();sichern()}});
-const buch=samenbuch($('buch'),{g:()=>st.garten,bild:ware.hol,geaendert(){anzeige();sichern()}});$('buchauf').onclick=()=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();buch.auf()};
+const buch=samenbuch($('buch'),{g:()=>st.garten,bild:ware.hol,geaendert(){anzeige();sichern()}});
+/* Nach 365 Tagen: Rückblick, Bilanz und der Brunnen. Liegt gerade ein anderes Fenster darüber, kommt es danach oder am nächsten Morgen */
+/* Sie stellt sich dahinter, sonst verdeckt sie ihn */const brunnenGeh=()=>geh(2.9,11.9,()=>{vorhof.froh('brunnen');klang('giess');sag('Der Brunnen plätschert vor sich hin. Er steht hier, seit dein erstes Jahr im Garten voll ist.')},V(Bau.VORGARTEN.brunnen.ort[0],0,Bau.VORGARTEN.brunnen.ort[1]));
+const rueck=jahresfenster($('jahr'),{st:()=>st,bild:ware.hol,hin(){folgt=false;beetZu();brunnenGeh()}});
+function jahr(){if(!faellig(st)||schlafend||wechselt||document.querySelector('dialog[open]'))return;st.garten.besitz.brunnen=true;dicht=laufraster();ausweichen();klang('fund');shop.beutelZu();gedrueckt.clear();anzeige();sichern();rueck.auf(true)}
+$('buch').addEventListener('close',jahr);
+$('buchauf').onclick=()=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();buch.auf()};
 const hatTechnik=()=>{const g=st.garten;return!!(Ora.fertig(g)||g.besitz.tonne||g.besitz.anzucht||g.besitz.sortierer||g.besitz.helfer||g.besitz.saatrobo||g.technik.lampen||g.technik.solar)};
 const robo=samenroboter($('robo'),{g:()=>st.garten,bild:ware.hol,beete:()=>reihe().filter(beetFrei).map(b=>[b,beetName(b)]),geaendert(){maleBeete();anzeige();sichern()}}),roboAuf=b=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();robo.auf(b)};$('roboauf').onclick=()=>roboAuf();
 const geraete=technik($('technik'),{g:()=>st.garten,beete:()=>reihe().filter(beetFrei).map(b=>[b,beetName(b)]),geaendert(){maleBeete();licht();anzeige();sichern()}});$('technikauf').onclick=()=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();geraete.auf()};
@@ -681,6 +689,7 @@ katzeZiel=ziel(.75,.95,.75,0,0,0,()=>katzeNetz.visible,()=>{katzeFroh=1;klang('r
 {const hin=(k,w,h,d,vor,tu,[x,z]=Bau.VORGARTEN[k].ort)=>ziel(w,h,d,x,h/2-.3,z,()=>hatDing(k),()=>geh(...vor,tu,V(x,0,z))),feuer=(k,an,aus)=>()=>{const brennt=vorhof.feuer(k);klang(brennt?'raschel':'giess');sag(brennt?an:aus)};
  hin('bank',1.7,1.1,.9,[11.5,13.3],()=>sag('Die Gartenbank. Hinter dir summt es in den Blumen, vor dir glitzert das Wasser.'));
  hin('vogelbad',1.2,1.2,1.2,[9.3,13.9],()=>sag('Das Rotkehlchen badet und lässt sich nicht stören.'));
+ ziel(1.5,1.4,1.5,Bau.VORGARTEN.brunnen.ort[0],.4,Bau.VORGARTEN.brunnen.ort[1],()=>hatDing('brunnen'),()=>brunnenGeh());
  hin('sortierer',1.5,1.2,1,[2.6,11],()=>sag('Die Sortiermaschine. Ordentlich sortiert bringt jedes Stück 1 Münze mehr.'));
  hin('teich',3.4,.4,2.4,[11.5,13.6],()=>{vorhof.froh('teich');klang('giess');sag('Die Goldfische kommen angeschwommen. Sie hoffen auf Futter.')});
  hin('futterhaus',1,1.8,.8,[10.8,10.6],()=>{vorhof.froh('futterhaus');klang('erde');sag('Du streust Körner nach. Die Meise hat schon darauf gewartet.')});
@@ -755,7 +764,7 @@ function fotos(drehung,cAlt,cNeu){const w=innerWidth,h=innerHeight;damals??=PLAT
  try{werkzeug=inHand=null;for(const q of weg)q.visible=false;maleBeete();buehne(false);if(!firstDa)ora.waende.first.visible=false;knipse(cNeu);st={...frisch(),nacht:echt.nacht};buehne(true);knipse(cAlt)}
  finally{st=echt;[werkzeug,inHand]=hand;buehne(false);kl.forEach((v,i)=>klar[i]=v);Object.assign(blank,bl);tuerNetz.rotation.y=ty;weg.forEach((q,i)=>q.visible=war[i]);licht();maleBeete();anzeige()}}
 const vergl=vergleich($('vergleich'),{male:fotos,tag:()=>st.tag,zu(){for(const o of damals??[]){o.pf.removeFromParent();o.pf.dispose();if(o.stamm){o.stamm.removeFromParent();o.stamm.traverse(q=>q.geometry?.dispose())}}damals=null}});
-const menu=menue($('menue'),{st:()=>st,geladen:()=>roh&&{roh,gefuellt},vergleich:()=>vergl.auf(),schalte(k){st[k]=!st[k];anzeige();sichern()},wechsle});
+const menu=menue($('menue'),{st:()=>st,geladen:()=>roh&&{roh,gefuellt},vergleich:()=>vergl.auf(),rueckblick:()=>rueck.auf(false),schalte(k){st[k]=!st[k];anzeige();sichern()},wechsle});
 $('menueauf').onclick=()=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();menu.auf()};
 
 /* ---------- Morgenfahrt des Erntehelfers ---------- */
@@ -873,4 +882,4 @@ window.spiel={st:()=>st,bau:()=>bau,nah:()=>nah,platz,saat,ziele,cam,ren,fig,tei
 /* So sah das Geladene nach dem Auffüllen neuer Felder aus. Daran erkennt das Menü, dass noch nichts passiert ist. */
 gefuellt=structuredClone(st);losfahren();
 ren.setAnimationLoop(bild);
-aufbruch(localStorage_());
+aufbruch(localStorage_());jahr();

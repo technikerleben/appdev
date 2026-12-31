@@ -4,7 +4,7 @@ import * as T from '../lib/grafik.js';
 import {Satz,V,kiste,kugel,rng,rohr,toon} from './zeichnen.js';
 import {DING} from './bilder.js';
 import {KAESTEN,TERRASSE,VORGARTEN} from './bau.js';
-const Y=-.3,MASS={teich:[1.62,1.25,1.12],futterhaus:.95,nistkasten:1.05,grill:1.1,pizzaofen:1.12,bienen:.85};
+const Y=-.3,MASS={teich:[1.62,1.25,1.12],futterhaus:.95,nistkasten:1.05,grill:1.1,pizzaofen:1.12,bienen:.85,brunnen:.72};
 /* Das Gewächshaus von vorn, wie es auf der Wiese steht: heller Strich auf grünem Tuch */
 function tuch(){const c=document.createElement('canvas');c.width=384;c.height=256;const g=c.getContext('2d');g.fillStyle='#2f7a45';g.fillRect(0,0,384,256);g.strokeStyle='#f3ead2';g.lineWidth=5;g.strokeRect(11,11,362,234);
  const zug=(b,...p)=>{g.lineWidth=b;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};g.lineJoin=g.lineCap='round';
@@ -45,7 +45,7 @@ const thekeForm=s=>s.add(kiste(.72,.8,.8),0xb8613f,0,.4,0).add(kiste(.78,.08,.92
 export function vorgartenBild(szene,schein){
  terrasse(szene,[7.5,11.5,3.76]);
  const netz={},stelle=(k,[x,z,d=0],form=DING[k][1])=>{const s=new Satz();form(s);const g=s.bau(new T.Group()),m=MASS[k]??1;Array.isArray(m)?g.scale.set(...m):g.scale.setScalar(m);g.position.set(x,Y,z);g.rotation.y=d;g.visible=false;szene.add(g);return g};
- for(const k of['teich','futterhaus','nistkasten','grill','pizzaofen'])netz[k]=stelle(k,VORGARTEN[k].ort);
+ for(const k of['teich','futterhaus','nistkasten','grill','pizzaofen','brunnen'])netz[k]=stelle(k,VORGARTEN[k].ort);
  const stoecke=VORGARTEN.bienen.orte.map(o=>stelle('bienen',o));
  netz.tisch=stelle('tisch',VORGARTEN.tisch.ort,tischForm);netz.theke=stelle('theke',VORGARTEN.theke.ort,thekeForm);
  /* Lichterkette über dem Essplatz, gehört zum Tisch */
@@ -60,6 +60,9 @@ export function vorgartenBild(szene,schein){
  /* Drei Goldfische ziehen ihre Runden knapp unter der Oberfläche */
  const wasser=.105,fische=[[0xee7a22,.5,1,0],[0xf3ead2,.34,-1.25,2],[0xd6402b,.62,.8,4]].map(([c,r,v,a])=>{const g=new Satz().add(kugel(.1,10).scale(.55,.3,1),c,0,0,0).add(new T.ConeGeometry(.07,.12,4).scale(1,1,.35),c,0,0,-.14,Math.PI/2).bau(new T.Group(),false);netz.teich.add(g);return{g,r,v,a}});
  const ringe=[0,1].map(i=>{const m=new T.Mesh(new T.RingGeometry(.9,1,26).rotateX(-Math.PI/2),new T.MeshBasicNodeMaterial({color:0xe9f7fb,transparent:true,opacity:0,depthWrite:false}));m.position.set([-.1,.3][i],wasser+.012,[.15,-.25][i]);netz.teich.add(m);return m});
+ /* Wasser im Brunnen: Von der Spitze springt es in die Schale, von der Schale läuft es in acht Strahlen ins Becken */
+ const STRAHLEN=8,JE=5,tropfen=new T.InstancedMesh(kugel(.032,6),new T.MeshBasicNodeMaterial({color:0xd9f2fa}),STRAHLEN*JE*2),TM=new T.Matrix4();tropfen.frustumCulled=false;netz.brunnen.add(tropfen);
+ const plaetschern=(t,mehr)=>{for(let i=0;i<STRAHLEN*JE;i++){const a=(i%STRAHLEN)/STRAHLEN*Math.PI*2,u=(t*.0011+(i/STRAHLEN|0)/JE+i%2*.1)%1,h=.2+.35*mehr,r=.05+.25*u,s=.4+.2*u;tropfen.setMatrixAt(i*2,TM.makeTranslation(Math.cos(a)*r,1.36+h*4*u*(1-u)-.27*u,Math.sin(a)*r));tropfen.setMatrixAt(i*2+1,TM.makeTranslation(Math.cos(a+.39)*s,1.09-.66*u*u,Math.sin(a+.39)*s))}tropfen.instanceMatrix.needsUpdate=true};plaetschern(300,0);
  /* Eine Meise frisst am Futterhäuschen, eine schaut aus dem Nistkasten */
  const gast=meise();netz.futterhaus.add(gast);const kind=meise();kind.scale.setScalar(.72);netz.nistkasten.add(kind);
  /* Feuer im Grill und im Ofen: Flammen, Schein und etwas Rauch */
@@ -76,6 +79,7 @@ export function vorgartenBild(szene,schein){
    if(netz.fahne.visible&&!ruhig)wehe(t);for(const l of kettenschein){l.visible=nacht>.05;l.material.opacity=.5*nacht}
    if(netz.teich.visible){const nah=froh.teich||0;for(const f of fische){const a=f.a+q*.00045*f.v,r=f.r*(1-.45*nah);f.g.position.set(Math.cos(a)*r,wasser-.005+.03*nah*Math.abs(Math.sin(t*.012+f.a)),Math.sin(a)*r);f.g.rotation.y=-a+(f.v>0?0:Math.PI)+(ruhig?0:Math.sin(t*.009+f.a)*.18)}
     ringe.forEach((m,i)=>{const u=ruhig?.5:(t*.0004+i*.5)%1;m.scale.setScalar(.05+.3*u);m.material.opacity=.55*(1-u)*(1-.5*nacht)})}
+   if(netz.brunnen.visible){tropfen.material.color.setScalar(1-.45*nacht);if(!ruhig)plaetschern(t,froh.brunnen||0)}
    if(netz.futterhaus.visible){/* Sie frisst eine Weile, fliegt fort und kommt wieder. Nachts schläft sie. */const u=(q/1000)%17,weg=u>13?Math.min(1,(u-13)/.9,(17-u)/.9):0;gast.visible=nacht<.5&&weg<.98;gast.position.set(.2+weg*1.2,1.09+weg*1.7+(froh.futterhaus&&!ruhig?Math.abs(Math.sin(t*.012))*.12:0),.1+weg*.5);gast.rotation.set(weg?0:Math.max(0,Math.sin(q*.006))*.6,.6+Math.round(Math.sin(q*.0007)*2)*.5,0)}
    if(netz.nistkasten.visible){const s=froh.nistkasten?1:nacht>.5?0:Math.max(0,Math.min(1,Math.sin(q*.0006)*4-1.6));kind.visible=s>.02;kind.position.set(0,1.38,.05+.13*s)}
    for(const k in feuer){const f=feuer[k],an=f.an&&netz[k].visible;f.g.visible=f.licht.visible=an;f.rauch.forEach((p,i)=>{p.visible=an&&!ruhig;if(!p.visible)return;const u=(t*.00028+i/4)%1,[x,y,z]=p.userData.ab;p.position.set(x+Math.sin(u*5+i)*.1+u*.2,y+u*1.3,z);p.scale.setScalar(.6+u*1.6);p.material.opacity=.42*(1-u)*Math.min(1,u*6)});if(!an)continue;
