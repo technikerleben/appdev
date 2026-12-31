@@ -1,5 +1,5 @@
 {
-  "git": { "deploymentEnabled": { "claude/project-thread-xugfh6": false } },
+  "git": { "deploymentEnabled": { "**": false, "main": true } },
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "buildCommand": "",
