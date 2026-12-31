@@ -1,5 +1,5 @@
 /* Menü: Spielregeln, Geräusche, Vollbild, Neustart und fünf Speicherstände */
-import {ANZAHL,lesen,schreiben,gespeichertIn} from './staende.js';
+import {ANZAHL,lesen,schreiben,gespeichertIn,unveraendert} from './staende.js';
 import {muenzen} from './laden.js';
 import {KAPITEL} from './anleitung.js';
 import {zeigFilm} from './film.js';
@@ -24,7 +24,7 @@ export function menue(el,spiel){
   (fokus&&el.querySelector(fokus)||el.querySelector('#nein,#zurueck,#menuezu'))?.focus({preventScroll:true})}
  const fragen=(titel,text,ja,tu,zurueck)=>{frage={titel,text,ja,tu,zurueck};male()};
  function sichere(i){const ok=schreiben(ablage,i,spiel.st());hinweis=ok?`In Stand ${i+1} gespeichert.`:'Speichern hat nicht geklappt. Der Browser lässt hier nichts ablegen.';male(`[data-sichern="${i}"]`)}
- const offen=()=>gespeichertIn(ablage,spiel.st())<0;
+ const offen=()=>gespeichertIn(ablage,spiel.st())<0&&!unveraendert(ablage,spiel.st(),spiel.geladen());
  function klick(e){if(e.target===el)return el.close();const b=e.target.closest('button');if(!b)return;const d=b.dataset,st=spiel.st();
   if(frage){const f=frage;frage=null;return b.id==='ja'?f.tu():male(f.zurueck)}
   hinweis='';

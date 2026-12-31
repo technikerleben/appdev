@@ -1,5 +1,6 @@
 /* Einkauf, der Onlineshop auf dem alten Tablet, und der Samenbeutel */
 import {beschreibe,lies,HANDEL,ARTEN} from './sorten.js';
+import {tropisch} from './orangerie.js';
 import {WAREN,art,preis,summe,kompostpreis,anzahl,sperre} from './regeln.js';
 /* Rubriken in der Leiste mit ihrer Nummer in WAREN */
 const RUB=[['Samen',0],['Werkzeug',1],['Technik',3],['Gemütliches',2]],GRUPPEN=[...new Set(Object.values(ARTEN).map(a=>a.gruppe)),'Seltenes'],$=i=>document.getElementById(i);
@@ -19,13 +20,13 @@ export function laden(spiel){
  const waren=Object.entries(WAREN).map(([k,w])=>({k,r:w.rubrik,gruppe:'Seltenes',einmal:w.einmal,suche:w.name+' '+w.text}));
  const tages=()=>({k:spiel.g().angebot,r:0,gruppe:'Seltenes',tages:true,suche:'Sorte des Tages selten '+beschreibe(spiel.g().angebot)});
  const hat=x=>!!x.einmal&&!!spiel.g().besitz[x.k];
- const weg=x=>(x.einmal&&(hat(x)?'Hast du schon':spiel.g().bestellt[x.k]||spiel.g().paket[x.k]?'Schon bestellt':korb[x.k]?'Liegt im Korb':spiel.unnoetig(x.k)))||(spiel.bedarf(x.k)<=(korb[x.k]||0)?'Mehr brauchst du nicht':'')||(!korb[WAREN[x.k]?.braucht]&&WAREN[x.k]?.braucht||WAREN[x.k]?.hoechstens?sperre(spiel.g(),x.k,(korb[x.k]||0)+1):'');
+ const weg=x=>(x.einmal&&(hat(x)?'Hast du schon':spiel.g().bestellt[x.k]||spiel.g().paket[x.k]?'Schon bestellt':korb[x.k]?'Liegt im Korb':spiel.unnoetig(x.k)))||(spiel.bedarf(x.k)<=(korb[x.k]||0)?'Mehr brauchst du nicht':'')||(!korb[WAREN[x.k]?.braucht]&&WAREN[x.k]?.braucht||WAREN[x.k]?.hoechstens||!WAREN[x.k]&&tropisch(x.k)?sperre(spiel.g(),x.k,(korb[x.k]||0)+1):'');
  const kosten=k=>muenzen(preis(k))+(WAREN[k]?.kompost?` + ${WAREN[k].kompost} Kompost`:''),teuer=(k,n)=>preis(k)*n>spiel.g().geld-summe(korb)||kompostpreis({...korb,[k]:(korb[k]||0)+n})>spiel.kompost()&&!!WAREN[k]?.kompost;
  function zeile(x){const k=x.k,w=weg(x),name=x.tages?'Sorte des Tages':kurz(k),text=x.tages?`${beschreibe(k)}. Nur heute zu haben. ${satz(k)}`:WAREN[k]?.text??satz(k);
   return`<article class="ware ${w?'zu':''}">${spiel.bild(k)}<div class="was"><b>${name}</b><small>${w?`<strong>${w}.</strong> `:''}${text}</small></div><div class="kauf">${x.l?`<span class="farben">${x.l.map(q=>`<button data-farbe="${q}" aria-pressed="${q===k}" aria-label="${kurz(q)}"><i style="background:${punkt(q)}"></i></button>`).join('')}</span>`:''}<b>${kosten(k)}</b>${w?'':`<span>${x.einmal||WAREN[k]?.hoechstens||spiel.bedarf(k)<Infinity?'':`<button data-plus="${k}" data-zahl="10" class="rund zehn" ${teuer(k,10)?'disabled':''} aria-label="10× ${name} in den Korb">+10</button>`}<button data-plus="${k}" class="rund" ${teuer(k,1)?'disabled':''} aria-label="${name} in den Korb${korb[k]?`, ${korb[k]} liegen schon darin`:''}">+${korb[k]?`<i class="im">${korb[k]}</i>`:''}</button></span>`}</div></article>`}
- function karten(){const alle=[...pflanzen,tages(),...waren],rest=spiel.g().geld-summe(korb);
+ function karten(){/* Von Tropenpflanzen ist erst die Rede, wenn die Orangerie bestellt ist */const da=!!spiel.g().orangerie;if(!da&&gruppe==='Tropen')gruppe=GRUPPEN[0];const alle=[...pflanzen.filter(x=>da||x.gruppe!=='Tropen'),tages(),...waren],rest=spiel.g().geld-summe(korb);
   const l=alle.filter(x=>such?x.suche.replaceAll('\u00ad','').toLowerCase().includes(such.toLowerCase()):x.r===rubrik&&(rubrik||x.gruppe===gruppe)).sort((a,b)=>hat(a)-hat(b));
-  $('gruppen').hidden=!!such||rubrik!==0;$('gruppen').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gruppe===gruppe));
+  $('gruppen').hidden=!!such||rubrik!==0;$('gruppen').querySelector('[data-gruppe=Tropen]').hidden=!da;$('gruppen').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gruppe===gruppe));
   $('karten').innerHTML=l.map(zeile).join('')||'<p>Dazu haben wir leider nichts.</p>';
   const s=summe(korb),fehlt=rest<0||kompostpreis(korb)>spiel.kompost();if(!s)klapp=false;$('korb').classList.toggle('leer',!s);$('korb').classList.toggle('klapp',klapp);$('korb').innerHTML=`<div class="korbkopf"><h2>Warenkorb</h2>${s?'<button id="leeren">Leeren</button>':''}</div><ul>${Object.entries(korb).map(([k,n])=>`<li>${spiel.bild(k)}<span>${n}× ${kurz(k)}</span><button data-minus="${k}" class="rund klein" aria-label="Eins weniger">−</button></li>`).join('')||'<li>Noch leer</li>'}</ul><button id="korbauf" aria-expanded="${klapp}">${klapp?'Korb zuklappen':`Korb ansehen (${anzahl(korb)})`}</button><span>${rest<0?`Es fehlen ${muenzen(-rest)}`:`Bleiben ${muenzen(rest)}`}${kompostpreis(korb)?`, ${spiel.kompost()-kompostpreis(korb)} Kompost`:''}<br><em>Lieferung: morgen früh</em></span><button id="kaufen" ${s&&!fehlt?'':'disabled'}>Bestellen${s?' · '+s:''}</button>`;
   el.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',!such&&+b.dataset.rub===rubrik))}

@@ -42,3 +42,14 @@ test('das laufende Spiel überschreibt nie den neueren Stand eines anderen Tabs'
   m.clear(); assert.equal(S.laufendes(a, 'x', 'drei', 'zwei'), 'ok');
   assert.equal(S.laufendes({ getItem: () => null, setItem() { throw new Error('voll'); } }, 'x', 'y', null), 'fehler'); assert.equal(S.laufendes(null, 'x', 'y', null), 'fehler');
 });
+
+test('Ein frisch geladener alter Stand gilt als gespeichert, bis etwas passiert', async () => {
+  const { schreiben, unveraendert } = await laden();
+  const m = {}, a = { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = v; } };
+  const roh = { tag: 70, efeu: [], garten: { geld: 5 } }, gefuellt = { ...roh, garten: { geld: 5, haendler: { in: null } } };
+  schreiben(a, 1, roh);
+  assert.equal(unveraendert(a, structuredClone(gefuellt), { roh, gefuellt }), true);
+  assert.equal(unveraendert(a, { ...gefuellt, tag: 71 }, { roh, gefuellt }), false);
+  assert.equal(unveraendert(a, gefuellt, null), false);
+  assert.equal(unveraendert({ getItem: () => null }, gefuellt, { roh, gefuellt }), false);
+});

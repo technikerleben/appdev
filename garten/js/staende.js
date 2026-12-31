@@ -11,5 +11,7 @@ export function schreiben(ablage,i,st,zeit=Date.now()){try{ablage.setItem(fach(i
 export function laufendes(ablage,name,text,zuletzt){try{const da=ablage.getItem(name);if(da!==null&&da!==zuletzt)return'fremd';ablage.setItem(name,text);return'ok'}catch{return'fehler'}}
 /* Ton, Hintergrund und Tageslicht sind Einstellungen, kein Fortschritt */
 const kern=st=>JSON.stringify({...st,ton:0,hinter:0,nacht:0});
+/* Hat sich seit dem Laden nichts getan? geladen: {roh: wie es im Browser lag, gefuellt: dasselbe mit den Feldern, die alte Stände noch nicht kennen} */
+export const unveraendert=(ablage,st,geladen)=>!!geladen?.gefuellt&&kern(st)===kern(geladen.gefuellt)&&gespeichertIn(ablage,geladen.roh)>=0;
 /* In welchem Fach liegt genau dieses Spiel? -1: in keinem */
 export function gespeichertIn(ablage,st){const k=kern(st);for(let i=0;i<ANZAHL;i++){const a=lesen(ablage,i);if(a&&kern(a.st)===k)return i}return-1}
