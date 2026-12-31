@@ -49,3 +49,12 @@ test('Startbildschirm nur in einem frischen Browser', async () => {
   assert.equal(frisch({}, '#umzug=abc'), false);
   assert.equal(frisch(null), false);
 });
+
+test('keine Variable im Spielcode verdeckt eine eingebundene Hilfsfunktion', () => {
+  // Am 31.12.2026 hieß eine Zahl in der Bildschleife „dreh“ wie die Funktion. Das Bild blieb stehen, sobald Blätter oder Tropfen flogen.
+  const ordner = path.join(__dirname, '..', 'garten', 'js');
+  for (const datei of fs.readdirSync(ordner)) {
+    const text = fs.readFileSync(path.join(ordner, datei), 'utf8'), namen = [...text.matchAll(/^import \{([^}]*)\} from '\.\/zeichnen\.js'/gm)].flatMap(m => m[1].split(','));
+    for (const n of namen) assert.doesNotMatch(text, new RegExp(`(?:const|let|var)\\s+(?:[^;\\n]*,)?(?:/\\*[^*]*\\*/)?${n}=(?![=>])`), `${datei}: ${n}`);
+  }
+});

@@ -43,14 +43,23 @@ test('Tropensamen: erst mit fertiger Orangerie, nie als Tütchen oder Sorte des 
   for (let i = 0; i < 400; i++) assert.equal(R.O.tropisch(R.selten()), false);
 });
 
-test('Wärmepumpe: braucht nur mit Pflanzen Strom, die Sonne liefert ihn, ohne Wärme ruht alles', async () => {
+test('Wärmepumpe: zählt immer zum Gesamtstrom, solange sie an ist, die Sonne liefert ihn, ohne Wärme ruht alles', async () => {
   const R = await laden(), g = gebaut(R), W = R.O.WAERME; let geld = g.geld;
-  assert.equal(R.nacht(g).strom, 0); assert.equal(g.geld, geld);
+  assert.equal(R.stromplan(g).bedarf, W, 'auch mit leeren Beeten'); assert.equal(R.nacht(g).strom, W); assert.equal(g.geld, geld - W); geld = g.geld;
   g.beete[6][0] = pflanze('zi010'); assert.equal(R.nacht(g).strom, W); assert.equal(g.geld, geld - W); assert.equal(g.beete[6][0].tage, 1);
   g.beete[6][0].nass = true; g.technik.solar = 2; assert.equal(R.nacht(g).strom, W - 2 * R.SONNE); g.technik.solar = 5; assert.equal(R.stromplan(g).kosten, 0);
   g.technik.solar = 0; g.technik.aus.waerme = true; geld = g.geld; let r = R.nacht(g); assert.equal(r.kalt, false); assert.equal(g.geld, geld); assert.equal(g.beete[6][0].tage, 2); assert.equal(g.beete[6][0].welk, false);
   g.technik.aus.waerme = false; g.beete[6][0].nass = true; g.geld = W - 1; r = R.nacht(g); assert.ok(r.kalt); assert.equal(r.still, 0); assert.equal(g.geld, W - 1); assert.equal(g.beete[6][0].tage, 2); assert.ok(g.beete[6][0].nass);
   g.technik.lampen = 1; g.technik.licht = [6]; assert.deepEqual(R.stromplan(g, 10).licht, [], 'in der Kälte bleibt das Licht aus'); assert.equal(R.stromplan(g, 99).kosten, W + 6);
+});
+
+test('Beregnungsanlage: gießt nur die Orangerie, braucht Strom und bringt jede dritte Nacht einen Tag mehr', async () => {
+  const R = await laden(), arm = R.neuerGarten(); arm.geld = 9999; assert.match(R.sperre(arm, 'beregnung'), /Orangerie/); assert.equal(R.bestellen(arm, { beregnung: 1 }), false);
+  const g = gebaut(R), W = R.O.WAERME, S = R.WAREN.beregnung.strom; assert.ok(R.bestellen(g, { beregnung: 1 })); R.nacht(g); R.auspacken(g);
+  g.samen.ka010 = 1; assert.ok(R.pflanzen(g, 6, 0, 'ka010')); g.beete[0][0] = { ...pflanze('to010'), nass: false }; const p = g.beete[6][0]; assert.ok(p.nass);
+  assert.deepEqual(R.ohneWasser(g, 6), []); assert.equal(R.ohneWasser(g, 0).length, 1); assert.equal(R.giesser(g, 6), 'die Beregnungsanlage');
+  const vorher = R.naechte(g, 6, p); let n = 0; for (; !R.reif(p); n++) assert.equal(R.nacht(g).strom, W + S); assert.equal(n, vorher); assert.equal(n, 12, '15 Tage in 12 Nächten'); assert.equal(g.beete[0][0].welk, true);
+  g.technik.aus.waerme = true; assert.equal(R.stromplan(g).bedarf, 0, 'ohne Wärme auch kein Regen'); g.technik.aus.waerme = false; g.technik.aus.beregnung = true; assert.equal(R.stromplan(g).bedarf, W);
 });
 
 test('Mit der Orangerie passen mehr PV-Anlagen, vorher nur vier', async () => {

@@ -16,5 +16,5 @@ export function hindernis(g,tuer){return g.orangerie?'Die Orangerie ist schon be
 export function beauftragen(g,tuer){if(hindernis(g,tuer))return false;g.geld-=PREIS;g.orangerie={rest:BAUTAGE};return true}
 /* Eine Nacht auf der Baustelle. Ergebnis: Text zum Fortschritt oder '' */
 export function bauNacht(g){const o=g.orangerie;if(!o?.rest)return'';if(!--o.rest)for(const q of TROPENORTE){g.orte.push([...q]);g.beete.push(Array(g.beete[0].length).fill(null))}return BAUTEXT[BAUTAGE-1-o.rest]}
-/* Die Wärmepumpe läuft nur, solange dort etwas wächst und sie nicht abgeschaltet ist */
-export const heizt=g=>fertig(g)&&!g.technik.aus.waerme&&g.beete.some((l,b)=>imWarmen(g,b)&&l.some(p=>p));
+/* Die Wärmepumpe läuft immer, solange sie eingeschaltet ist, auch bei leeren Beeten. So stimmt der Gesamtstrom mit dem überein, was am Schalter steht */
+export const heizt=g=>fertig(g)&&!g.technik.aus.waerme;

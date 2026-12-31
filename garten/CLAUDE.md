@@ -5,7 +5,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 ## Stand · 30.12.2026
 
 - **Spielbar:** das ganze Gewächshaus freilegen (`/garten/`): 9 Efeuwände, Bodenefeu, 4 Beete mit Ackerwinde, 2 freie Beete. Dazu Grabegabel, Tür zum nächsten Flügel, Tag und Nacht, automatisches Speichern.
-- **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop „Einkauf“. 30 Arten mit 774 Sorten, davon 60 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
+- **Neu:** Pflanzen, gießen, ernten, verkaufen und der Onlineshop „Einkauf“. 32 Arten mit 816 Sorten, davon 64 Grundsorten im Shop. Alle Sorten zeigt die Saatgutschau (`/garten/sorten`).
 - **Geprüft:** Spielablauf, Neuladen, Tag und Nacht, Quer- und Hochformat in Chromium mit WebGL2-Rückfall und den Sicherheitsregeln aus `vercel.json`. Regeln und Saatgutdaten mit `npm test` (`tests/garten*.test.js`).
 - **Rückmeldung von Christoph (29.12.):** Bauschritt 1 sieht gut aus und läuft flüssig, das Gewächshaus sollte größer sein. Umgesetzt nach zwei Referenzbildern.
 - **Rückmeldung vom Handy (29.12.):** Shop sieht gut aus, Warenbilder erscheinen, läuft flüssig mit vollen Beeten. Gießen ging nicht, weil die Werkzeugsymbole keine Knöpfe waren. Behoben.
@@ -46,6 +46,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Orangerie (30.12., Wunsch von Christoph):** Zweiter Glasraum hinter der alten Tür mit vier Tropenpflanzen, elektrischer Wärmepumpe und Platz für weitere PV-Anlagen, siehe „Orangerie“. Geprüft in Chromium mit nachgestellten Fingertipps hochkant (390 × 760) und quer (740 × 340), am PC (1000 × 640 und 1280 × 800) und mit einem Spielstand ohne das neue Feld. Noch nicht auf einem echten Gerät geprüft.
 - **Vorgarten (30.12., Wunsch von Christoph):** Die Figur läuft durch die Doppeltür nach draußen. Neu unter „Gemütliches“: Nistkasten, Vogelfutterhäuschen, Fahnenmast, Grillplatz, Fischteich, Pizzaofen. Neu beim Werkzeug: Bienenstöcke. Der Raritätenhändler steht etwas weiter vorn, damit man an ihm vorbeikommt. Siehe „Vorgarten“. Geprüft in Chromium hochkant (390 × 760), quer (740 × 340) und am PC, noch nicht auf einem echten Gerät.
 - **App-Prüfer über die Neuerungen (30.12., Wunsch von Christoph):** Drehen, Orangerie, Händler, Vorgarten und Roboter mit einem nachgebauten Garten ab Tag 74, ein Testkind bis Tag 82 und 18.000 durchgerechnete Spieltage. Keine Blockade, kein Verlust. Behoben: „Beet füllen“ schob sich unter den Finger, ein zweiter Tipp auf „Schlafen“ übersprang den neuen Tag, im Baumodus sprangen die Knöpfe, hochkant verdeckten die Knöpfe links die alte Tür, die fertige Orangerie ging im Morgentext unter, der Gießhinweis kam trotz Tropfschlauch, ein eben geladener alter Speicherstand galt als ungesichert. Geprüft in Chromium mit nachgestellten Fingertipps auf 390 × 760, 360 × 640 und 740 × 340 und am PC. Noch nicht auf einem echten Gerät geprüft.
+- **Orangerie nachgebessert (31.12., Rückmeldung von Christoph):** Der Strom der Wärmepumpe zählt immer zum Gesamtstrom, neu sind Beregnungsanlage und zwei Kaffeearten, das Anzuchtregal steht nicht mehr in den Blumentöpfen. Behoben: Seit den drehbaren Beeten blieb das Bild stehen, sobald Tropfen oder Blätter flogen, weil eine Zahl in `bild` so hieß wie die Funktion `dreh`. Ein Test sucht jetzt nach solchen Namen. Geprüft in Chromium hochkant (390 × 760) und am PC (1000 × 640), noch nicht auf einem echten Gerät.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -87,7 +88,7 @@ Eine Sorte ist eine Kennung aus fünf Zeichen: `to210` = Tomate, orange, mittel,
 | Kräuter | Basilikum (18), Schnittlauch (18), Lavendel (24), Petersilie (18), Salbei (18) |
 | Blumen | Ringelblume (24), Dahlie (63), Kosmee (24), Sonnenblume (24), Mohn (30), Margerite (18), Ranunkel (36) |
 | Beeren | Erdbeere (18), Himbeere (24), Johannisbeere (24), Heidelbeere (18), Stachelbeere (18), Brombeere (18) |
-| Tropen, nur in der Orangerie | Zitrone (24), Orange (18), Kakao (24), Orchidee (30) |
+| Tropen, nur in der Orangerie | Zitrone (24), Orange (18), Kakao (24), Orchidee (30), Kaffee Arabica (24), Kaffee Robusta (18) |
 
 **Im Shop:** zwei Grundsorten je Art (`HANDEL` in `sorten.js`). Alle übrigen Sorten stecken im Überraschungstütchen (`selten`), sind Sorte des Tages oder entstehen durch Kreuzen. Tropensorten gibt es nur im Shop und durch Kreuzen. Von Christoph bestätigt am 29.12.2026.
 
@@ -227,10 +228,12 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 | Orange | 75 | Tag 12 | 6, alle 4 Tage | 28 |
 | Kakao | 110 | Tag 14 | 5, alle 5 Tage | 42 |
 | Orchidee | 90 | Tag 16 | – | 145 |
+| Kaffee Arabica | 130 | Tag 15 | 5, alle 5 Tage | 45 |
+| Kaffee Robusta | 70 | Tag 11 | 7, alle 4 Tage | 24 |
 
 Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Tropenpflanzen bringen vor dem Heizen 3 bis 3,8. Ein Test prüft beides. Farbe, Größe und Form ändern den Preis noch nicht.
 
-**Kosten:** Scheibe mit Kitt 8, Rostschutzlack 40 (sieben Dosen fürs ganze Haus), Türscharniere 60, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Sorte des Tages 15, Dünger 5 und 3 Kompost, Pflanzholz 60, Komposter 120, Bollerwagen 180, Samensieb 220, feine Pinsel 400, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, Samenroboter 1600, PV-Anlage 700 (vier zusammen 2800), Düngemischer 1000, Anzuchtregal 900, Sortiermaschine 1200, Orangerie 10.000 und 40 am Tag, Bienenstock 240, Gemütliches 40–480. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
+**Kosten:** Scheibe mit Kitt 8, Rostschutzlack 40 (sieben Dosen fürs ganze Haus), Türscharniere 60, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Sorte des Tages 15, Dünger 5 und 3 Kompost, Pflanzholz 60, Komposter 120, Bollerwagen 180, Samensieb 220, feine Pinsel 400, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, Samenroboter 1600, PV-Anlage 700 (vier zusammen 2800), Düngemischer 1000, Anzuchtregal 900, Sortiermaschine 1200, Beregnungsanlage 2200, Orangerie 10.000 und 40 am Tag, Bienenstock 240, Gemütliches 40–480. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
 
 **Startsaatgut, bis es Leitideen gibt:** 4 Radieschen, 2 Basilikum, je 1 Tomate, Schnittlauch, Ringelblume und Dahlie.
 
@@ -280,7 +283,8 @@ Regeln in `js/orangerie.js`, Grundriss und Beetplätze in `js/bau.js` (`ORANGERI
 - **Vier gemauerte Beete** kommen am Ende hinten an `g.orte` und `g.beete`. Ob ein Beet im Warmen liegt, sagt allein `z < 0` (`imWarmen`). Sie lassen sich nicht verschieben und zählen nicht zu den zwölf Beeten im Haus (`imHaus`).
 - **Acht Palmen in Kübeln** (`PALMEN` in `bau.js`, Anzahl von Christoph bestätigt am 30.12.2026) sind Schmuck: sechs an der Rückwand, je eine an den Seiten. Mehr verdecken die Beete.
 - **Trennung:** Tropenpflanzen wachsen nur in der Orangerie, alle anderen nur im Gewächshaus (`passt`). Der Shop zeigt „Tropen“ ab dem Auftrag, kaufen lassen sich die Samen erst mit fertiger Orangerie.
-- **Wärmepumpe** (Vorgabe von Christoph, 30.12.2026: elektrisch, dazu weitere PV-Anlagen): braucht Strom für 40 Münzen am Tag (`WAERME`), solange dort etwas wächst (`heizt`). Sie steht im `stromplan` an erster Stelle, denn ohne sie ruht die ganze Orangerie (`warm`, `kalt`). Sie steht draußen rechts neben der Orangerie (`PUMPE` in `fluegel.js`), drinnen steht eine gusseiserne Heizung an der Rückwand (Wunsch von Christoph, 30.12.2026). Schalter unter „Technik“ (`aus.waerme`). Bleibt es kalt, ruhen die Pflanzen, welken aber nicht, und Lampen dort bleiben aus.
+- **Wärmepumpe** (Vorgabe von Christoph, 30.12.2026: elektrisch, dazu weitere PV-Anlagen): braucht Strom für 40 Münzen am Tag (`WAERME`), solange sie eingeschaltet ist, auch bei leeren Beeten (`heizt`). Vorher zählte sie nur mit Pflanzen, dann passte der Gesamtstrom nicht zur Angabe am Schalter (Rückmeldung von Christoph, 31.12.2026). Sie steht im `stromplan` an erster Stelle, denn ohne sie ruht die ganze Orangerie (`warm`, `kalt`). Sie steht draußen rechts neben der Orangerie (`PUMPE` in `fluegel.js`), drinnen steht eine gusseiserne Heizung an der Rückwand (Wunsch von Christoph, 30.12.2026). Schalter unter „Technik“ (`aus.waerme`). Bleibt es kalt, ruhen die Pflanzen, welken aber nicht, und Lampen dort bleiben aus.
+- **Beregnungsanlage** (`beregnung`, Wunsch von Christoph, 31.12.2026): 2200 Münzen, 8 Strom am Tag, ab dem Auftrag der Orangerie im Einkauf. Sie gießt alle Beete dort, ohne Regentonne und Tropfschlauch (`plan.regen`, `beregnet`). Weil die Pumpe das ebenfalls schafft, bringt sie zusätzlich jede dritte Nacht einen Tag Wuchs mehr (`REGENTAKT`, Zähler `g.technik.regen`). Ohne Wärmepumpe bleibt sie aus. Düsen und Schauer: `DUESEN` in `fluegel.js`.
 - **Weitere PV-Anlagen:** Ab dem Auftrag passen zwölf statt vier (`SOLARMEHR`, `SOLAR`, `platzFuer`) in drei Reihen rechts neben das Haus. Zwölf liefern 108 Münzen Strom. Fünf decken die Wärmepumpe und sind nach rund 80 Tagen bezahlt.
 - **Ertrag:** Voll bepflanzt bleiben nach dem Heizen rund 2,2 bis 2,6 Münzen je Platz und Tag, mit genug PV-Anlagen 3 bis 3,8. Ein einzelnes Beet macht ohne Sonnenstrom Verlust.
 - Gießen, Schlauch, Lampen, Dünger, Erntehelfer und Samenroboter wirken dort wie im Haus.
@@ -301,7 +305,8 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | Pflanzenlicht, je Beet eines | 6 | Doppelter Wuchs. Ohne wachsende Pflanzen kein Verbrauch |
 | Erntehelfer | 6 | Erntet morgens alles Reife, gießt, was davon weiterträgt, und bringt es zur Kiste (`fahrtziele`, `helferErnte`). Leert abends den Erntekorb. Samenpflanzen und ausgenommene Beete bleiben stehen |
 | Samenroboter (`saatrobo`) | 6, nur mit Beet | Zieht in seinen Beeten immer weiter Samen einer Sorte (`roboArbeit`) |
-| Wärmepumpe der Orangerie | 40, nur mit Pflanzen dort | Heizt die Orangerie |
+| Wärmepumpe der Orangerie | 40 | Heizt die Orangerie |
+| Beregnungsanlage (`beregnung`), braucht die Orangerie | 8 | Gießt die Orangerie, jede dritte Nacht ein Tag mehr Wuchs |
 | PV-Anlage (`solar`), höchstens 4, mit Orangerie 12 | – | Liefert Strom für 9 Münzen |
 
 - **Ablauf der Nacht:** Rest der Morgenfahrt erledigen, Strom prüfen, Erntekorb leeren, Schlauch gießt, Pflanzen wachsen, Erlös und Stromkosten werden verrechnet, Schlauch gießt für den neuen Tag, der Helfer fährt los.

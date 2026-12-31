@@ -1,10 +1,12 @@
 /* Die Orangerie als Bild: Glasbau hinter der alten Tür, der in sieben Tagen wächst. Die Regeln stehen in orangerie.js, der Grundriss in bau.js */
 import * as T from '../lib/grafik.js';
 import {V,rng,toon,Satz,kiste,kugel,rohr,dreh,haufen,ZIPFEL} from './zeichnen.js';
-import {ORANGERIE,PALMEN} from './bau.js';
+import {ORANGERIE,PALMEN,TROPENORTE} from './bau.js';
 const {X1,X2,Z1,M}=ORANGERIE,E=3.3,FIRST=5,H=.5,ZM=Z1/2,G1=X1-Z1/2,G2=X2+Z1/2;
 /* Mitte der Wärmepumpe, rechts neben der Orangerie */
 export const PUMPE=[10.75,.5,-4.3];
+/* Düsen der Beregnungsanlage [x,z], zwei über jedem Beet */
+export const DUESEN=TROPENORTE.flatMap(([x,z])=>[[x-.7,z],[x+.7,z]]);
 const F={rahmen:0xf3e8cd,stein:0xc9b38c,ziegel:0xb8613f,hell:0xe9d8b0,rot:0xc27a55,petrol:0x3f8c86,petrol2:0x5aa8a0,gold:0xe0b54a,holz:0x9a6236,brett:0xc99a62,palme:[0x4f9240,0x3f7f38,0x6aa84a]};
 const viereck=(a,b,c,d)=>[a,b,c,a,c,d].flat();
 /* Ergebnis: gruppe, waende [{voll, nx, nz, ab}] zum Ausblenden wie im Gewächshaus, glas (Material), luefter (drehen sich, wenn sie läuft), waermeOrt, zeig(stufe, warm). stufe null: noch nicht bestellt, 0 bis 7: Bautage */
@@ -67,6 +69,9 @@ export function orangerie(szene){
  {const s=new Satz(),y=.06;for(let i=0;i<5;i++)s.add(kiste(2.3,.09,.24),i%2?F.brett:F.holz,2.7,y+.06+i*.1,-1.9+(i%2)*.1);for(let i=0;i<9;i++)s.add(kiste(.42,.19,.24),F.ziegel,7.4+(i%3)*.46,y+.1+(i/3|0)*.2,-2);
   s.add(rohr(.24,.2,.32,12),0x7f9aa3,6.3,y+.17,-3.4).add(rohr(.2,.2,.02,12),F.hell,6.3,y+.33,-3.4);teil(1,s,gruppe,6)}
  {const s=new Satz();for(const x of[3.4,5.4,7.4])for(const z of[Z1-.35,Z1-1.05])s.stab([x,-.3,z],[x,3.3,z],.04,F.brett);for(const h of[1.2,2.5])s.add(kiste(4.3,.07,.8),F.brett,5.4,h,Z1-.7);s.stab([3.4,-.2,Z1-1.05],[5.4,2.5,Z1-1.05],.03,F.brett).stab([7.4,-.2,Z1-1.05],[5.4,2.5,Z1-1.05],.03,F.brett);teil(3,s,gruppe,5)}
- return{gruppe,waende,glas,luefter,waermeOrt:[M,.7,Z1+.95],zeig(stufe,warm){gruppe.visible=stufe!==null;for(const q of teile)q.g.visible=stufe!==null&&stufe>=q.ab&&stufe<=q.bis;anzeige.color.set(warm?0x9df07a:0x2a3330)}}}
+ /* Beregnungsanlage: Kupferrohre unter dem Dach mit Düsen über jedem Beet. Sichtbar macht sie spiel.js */
+ const beregnung=new T.Group();{const s=new Satz(),K=0xb9713f,y=2.75;for(const z of[-1.95,-4.35]){s.stab([X1+.15,y,z],[X2-.15,y,z],.035,K);for(const x of[X1+.15,X2-.15])s.stab([x,y,z],[x,E,z],.02,K)}s.stab([X2-.15,y,-1.95],[X2-.15,y,-4.35],.035,K).stab([X2-.15,y,-3.15],[X2-.15,.2,-3.15],.035,K);
+  for(const[x,z]of DUESEN)s.stab([x,y,z],[x,y-.12,z],.022,K).add(rohr(.03,.08,.08,10),F.petrol,x,y-.15,z);s.bau(beregnung);gruppe.add(beregnung)}
+ return{gruppe,waende,glas,luefter,beregnung,waermeOrt:[M,.7,Z1+.95],zeig(stufe,warm){gruppe.visible=stufe!==null;for(const q of teile)q.g.visible=stufe!==null&&stufe>=q.ab&&stufe<=q.bis;anzeige.color.set(warm?0x9df07a:0x2a3330)}}}
 /* Gemauerter Trog statt Holzrahmen */
 export const trog=()=>{const s=new Satz();for(const q of[-1,1])s.add(kiste(2.7,.42,.12),F.ziegel,0,.21,q*.59).add(kiste(.12,.42,1.06),F.ziegel,q*1.29,.21,0).add(kiste(2.8,.06,.2),F.stein,0,.42,q*.58).add(kiste(.2,.06,1),F.stein,q*1.29,.42,0);return s.add(kiste(2.5,.34,1.08),0x4a2e1c,0,.2,0).bau(new T.Group())};
