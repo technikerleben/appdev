@@ -14,6 +14,8 @@ export function anlagewert(st){const g=st.garten;let n=(imHaus(g.orte).length-OR
 export const nachtrag=(st,startgeld)=>({...neueBilanz(),ab:st.tag,vorher:st.tag>1?Math.max(0,st.garten.geld+anlagewert(st)-startgeld):0});
 /* Nach 365 vollen Tagen, also am Morgen von Tag 366. Ältere Gärten bekommen es beim nächsten Mal. */
 export const faellig=st=>st.tag>JAHR&&!st.garten.besitz.brunnen;
+/* Danach wird sieben Tage lang gefeiert. g.fest ist der erste Tag davon */
+export const FESTTAGE=7,festRest=st=>st.garten.fest?Math.max(0,st.garten.fest+FESTTAGE-st.tag):0;
 export function rueckblick(st){const g=st.garten,b=g.bilanz,buch=Object.keys(g.buch),arten=Object.entries(b.ernte).sort((p,q)=>q[1]-p[1]);
  return{tage:st.tag-1,ab:b.ab,vorher:b.vorher,gesamt:b.vorher+b.erloes+b.honig+b.lohn,erloes:b.erloes,honig:b.honig,lohn:b.lohn,strom:b.strom,bester:b.bester,geld:g.geld,
   geerntet:anzahl(b.ernte),liebling:arten[0]?[ARTEN[arten[0][0]].name,arten[0][1]]:null,gegossen:g.gegossen,

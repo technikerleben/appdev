@@ -17,8 +17,9 @@ import {technik} from './technik.js';
 import {samenroboter} from './robo.js';
 import {hatWare} from './haendler.js';
 import {haendlerFenster} from './auslage.js';
-import {faellig,nachtrag} from './rueckblick.js';
+import {faellig,nachtrag,festRest,FESTTAGE} from './rueckblick.js';
 import {jahresfenster} from './jahr.js';
+import {festBild,BUNT} from './fest.js';
 import {menue} from './menue.js';
 import * as Haus from './haus.js';
 import {vergleich} from './vergleich.js';
@@ -178,8 +179,8 @@ const roboNetz=ding('saatrobo',0,0,0,.42);
 function stelleRoboter(){const g=st.garten,l=Garten.roboBeete(g);roboNetz.visible=!!g.besitz.saatrobo;if(l.length){const o=BEETE[l[st.tag%l.length]],[x,z]=Bau.lokal(o,1.24,.5);roboNetz.position.set(x,.44,z);roboNetz.rotation.y=.35+(o[2]?Math.PI/2:0)}else{roboNetz.position.set(9.5,.04,8.2);roboNetz.rotation.y=-.5}}
 const schildForm=(()=>{const s=new Satz();s.stab([-1.22,.2,.6],[-1.22,.86,.6],.03,0x7d4c28).add(kiste(.44,.32,.05),0x5fae9c,-1.22,.92,.62).add(rohr(.085,.05,.05,10),0x5a3823,-1.22,.9,.66,Math.PI/2);return s.bau(new T.Group())})();
 const beetTechnik=[];
-const hatDing=k=>k==='tisch'?!!(st.garten.besitz.grill||st.garten.besitz.pizzaofen):k==='theke'?!!(st.garten.besitz.grill&&st.garten.besitz.pizzaofen):k==='bienen'?Garten.stoecke(st.garten)>0:k==='haendler'?st.garten.haendler.ware.length>0:!!st.garten.besitz[k];
-function zeigTechnik(){const g=st.garten,t=g.technik;zeigOrangerie();vorhof.zeig(hatDing,Garten.stoecke(g));zulaufNetz.visible=!!g.besitz.tonne;for(const k in festNetz)festNetz[k].visible=!!g.besitz[k];stelleKatze();pumpeNetz.visible=!!g.besitz.pumpe;helferNetz.visible=!!g.besitz.helfer;solarNetz.forEach((n,i)=>n.visible=i<t.solar);solarBaum.position.x=t.solar>4?5.5:0;stelleRoboter();
+const hatDing=k=>k==='torte'?festRest(st)>0:k==='tisch'?!!(st.garten.besitz.grill||st.garten.besitz.pizzaofen):k==='theke'?!!(st.garten.besitz.grill&&st.garten.besitz.pizzaofen):k==='bienen'?Garten.stoecke(st.garten)>0:k==='haendler'?st.garten.haendler.ware.length>0:!!st.garten.besitz[k];
+function zeigTechnik(){const g=st.garten,t=g.technik;zeigOrangerie();vorhof.zeig(hatDing,Garten.stoecke(g));fest.zeig(festRest(st)>0);zulaufNetz.visible=!!g.besitz.tonne;for(const k in festNetz)festNetz[k].visible=!!g.besitz[k];stelleKatze();pumpeNetz.visible=!!g.besitz.pumpe;helferNetz.visible=!!g.besitz.helfer;solarNetz.forEach((n,i)=>n.visible=i<t.solar);solarBaum.position.x=t.solar>4?5.5:0;stelleRoboter();
  beetNetz.forEach((n,b)=>{let q=beetTechnik[b];if(!q){q=beetTechnik[b]={s:schlauchForm.clone(),l:lampenForm.clone(),h:new T.Mesh(kiste(2.6,1.7,1.1),scheinMat)};q.h.position.y=1.3;q.r=schildForm.clone();n.add(q.s,q.l,q.h,q.r)}q.r.visible=!!Garten.roboSorte(g,b);
   q.s.visible=beetFrei(b)&&Garten.amSchlauch(g,b);q.l.visible=t.licht.includes(b);q.h.visible=nah===null&&t.licht.includes(b)&&Garten.waechst(g,b)})}
 /* Rost: Jede Wand hat ihr eigenes Rostkleid, das der Lack gegen das saubere Grün tauscht. Dach und First gehören zur Wand darunter. */
@@ -338,6 +339,7 @@ const fig=new T.Group(),teil={};scene.add(fig);
  halte('dose','al',s=>s.add(rohr(.13,.13,.22,16),0xd5dcda,0,-.7,0).add(rohr(.133,.133,.11,16),0x6fa98c,0,-.7,0).add(rohr(.11,.11,.02,16),0x6fa98c,0,-.59,0).stab([-.13,-.6,0],[0,-.45,0],.013,F.stahl).stab([.13,-.6,0],[0,-.45,0],.013,F.stahl));
  halte('messer','ar',s=>s.add(rohr(.04,.05,.26,10),F.holz,0,-.5,0).add(rohr(.055,.055,.03,10),0xe0b54a,0,-.64,0).add(kiste(.15,.22,.025),F.stahl,0,-.76,0));
  halte('dreher','ar',s=>s.add(rohr(.05,.06,.2,10),0xa3421f,0,-.48,0).stab([0,-.56,0],[0,-.86,0],.02,F.stahl).add(kiste(.06,.05,.02),F.stahl,0,-.87,0))}
+const fest=festBild(scene,teil.rumpf,katzeNetz);
 fig.position.set(PM,.04,9.6);fig.rotation.y=-2.6;
 
 /* Wegsuche auf einem 25-cm-Raster, samt Vorgarten */
@@ -449,6 +451,7 @@ function schlafen(){if(schlafend||performance.now()<wach)return;schlafend=true;p
   const rest=Garten.anzahl(st.garten.ernte),zahl=(n,eins,viele)=>n===1?eins:`${n} ${viele}`;
   /* Wichtiges zuerst, höchstens drei Meldungen. Was die Pflanzen brauchen, steht immer am Ende. Das Paket hat dazu seinen eigenen Knopf. */
   const m=[rest&&`Im Erntekorb ${rest===1?'liegt noch ein Stück':`liegen noch ${rest} Stück`}. Bring ihn zur Holzkiste.`,n.geschenk&&'Vor der Tür liegen zwei Samentütchen, ein Geschenk der Nachbarn.',n.still&&(n.still===1?'Ein Gerät stand still, weil das Geld für den Strom fehlte.':`${n.still} Geräte standen still, weil das Geld für den Strom fehlte.`),!oraNeu&&n.bau,n.kalt&&'In der Orangerie blieb es kalt, weil das Geld für den Strom der Wärmepumpe fehlte.',n.erloes&&`Deine Ernte hat ${muenzen(n.erloes)} gebracht${n.strom?`, der Strom hat ${n.strom} gekostet`:''}.`,!n.erloes&&n.strom&&`Der Strom hat ${muenzen(n.strom)} gekostet.`,n.honig&&`Die Bienen haben Honig für ${muenzen(n.honig)} gesammelt.`,alt.length&&(alt.length===1?`Aus der Kreuzung wurde: ${warenname(alt[0].k)}.`:`${alt.length} Kreuzungen brachten bekannte Sorten.`),n.samen.length&&`${n.samen.length*Garten.samenzahl(st.garten)} eigene Samen sind fertig${n.gesaet?`, ${n.gesaet} davon hat der Samenroboter gleich wieder gesät`:' und liegen im Beutel'}.`,w&&'Die Ackerwinde ist wieder ausgetrieben. Ihre Wurzel muss heraus.',t&&'Der gekappte Efeu ist trocken und lässt sich abziehen.',gn.length&&'Der Giersch ist ein Stück zurückgekrochen.',n.paket&&!n.geschenk&&'An der Doppeltür steht ein Paket.'].filter(Boolean).slice(0,oraNeu?1:3);
+  if(st.garten.fest&&st.tag===st.garten.fest+FESTTAGE)m.unshift('Die Geburtstagswoche ist vorbei, und der Schmuck ist wieder verstaut.');
   if(n.haendler)m.unshift('Draußen wartet heute der Raritätenhändler.');
   if(oraNeu)m.unshift(n.bau);
   if(n.reif||n.welk)m.push(!n.reif?zahl(n.welk,'Eine Pflanze ist welk.','Pflanzen sind welk.'):zahl(n.reif,'Eine Pflanze ist reif','Pflanzen sind reif')+(n.welk?`, ${n.welk===1?'eine ist':n.welk+' sind'} welk.`:'.'));
@@ -511,7 +514,9 @@ const buch=samenbuch($('buch'),{g:()=>st.garten,bild:ware.hol,geaendert(){anzeig
 /* Nach 365 Tagen: Rückblick, Bilanz und der Brunnen. Liegt gerade ein anderes Fenster darüber, kommt es danach oder am nächsten Morgen */
 /* Sie stellt sich dahinter, sonst verdeckt sie ihn */const brunnenGeh=()=>geh(2.9,11.9,()=>{vorhof.froh('brunnen');klang('giess');sag('Der Brunnen plätschert vor sich hin. Er steht hier, seit dein erstes Jahr im Garten voll ist.')},V(Bau.VORGARTEN.brunnen.ort[0],0,Bau.VORGARTEN.brunnen.ort[1]));
 const rueck=jahresfenster($('jahr'),{st:()=>st,bild:ware.hol,hin(){folgt=false;beetZu();brunnenGeh()}});
-function jahr(){if(!faellig(st)||schlafend||wechselt||document.querySelector('dialog[open]'))return;st.garten.besitz.brunnen=true;dicht=laufraster();ausweichen();klang('fund');shop.beutelZu();gedrueckt.clear();anzeige();sichern();rueck.auf(true)}
+function jahr(){if(!faellig(st)||schlafend||wechselt||document.querySelector('dialog[open]'))return;st.garten.besitz.brunnen=true;st.garten.fest=st.tag;dicht=laufraster();ausweichen();klang('fund');shop.beutelZu();gedrueckt.clear();anzeige();sichern();rueck.auf(true)}
+const konfetti=(x,z)=>wirbel({x,z},BUNT,3.4);
+$('jahr').addEventListener('close',()=>{if(festRest(st)===FESTTAGE&&!ruhig)konfetti(fig.position.x,fig.position.z)});
 $('buch').addEventListener('close',jahr);
 $('buchauf').onclick=()=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();buch.auf()};
 const hatTechnik=()=>{const g=st.garten;return!!(Ora.fertig(g)||g.besitz.tonne||g.besitz.anzucht||g.besitz.sortierer||g.besitz.helfer||g.besitz.saatrobo||g.technik.lampen||g.technik.solar)};
@@ -690,6 +695,7 @@ katzeZiel=ziel(.75,.95,.75,0,0,0,()=>katzeNetz.visible,()=>{katzeFroh=1;klang('r
  hin('bank',1.7,1.1,.9,[11.5,13.3],()=>sag('Die Gartenbank. Hinter dir summt es in den Blumen, vor dir glitzert das Wasser.'));
  hin('vogelbad',1.2,1.2,1.2,[9.3,13.9],()=>sag('Das Rotkehlchen badet und lässt sich nicht stören.'));
  ziel(1.5,1.4,1.5,Bau.VORGARTEN.brunnen.ort[0],.4,Bau.VORGARTEN.brunnen.ort[1],()=>hatDing('brunnen'),()=>brunnenGeh());
+ hin('torte',1.1,1.6,1.1,[9.4,15.8],()=>{const n=festRest(st);klang('fund');if(!ruhig)konfetti(9.4,16.4);sag(`Alles Gute zum Geburtstag, altes Gewächshaus! ${n===1?'Heute ist der letzte Tag der Feier.':`Gefeiert wird noch ${n} Tage.`}`)});
  hin('sortierer',1.5,1.2,1,[2.6,11],()=>sag('Die Sortiermaschine. Ordentlich sortiert bringt jedes Stück 1 Münze mehr.'));
  hin('teich',3.4,.4,2.4,[11.5,13.6],()=>{vorhof.froh('teich');klang('giess');sag('Die Goldfische kommen angeschwommen. Sie hoffen auf Futter.')});
  hin('futterhaus',1,1.8,.8,[10.8,10.6],()=>{vorhof.froh('futterhaus');klang('erde');sag('Du streust Körner nach. Die Meise hat schon darauf gewartet.')});
@@ -873,7 +879,7 @@ function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())his
   for(let i=flug.length;i--;)if(flug[i].t>2.6)flug.splice(i,1);flugNetz.userData.an=flug.length>0;flugNetz.instanceMatrix.needsUpdate=true;flugNetz.instanceColor.needsUpdate=true}
  if(nacht>.05)fliegen.forEach((f,i)=>{const b=f.userData.b,q=ruhig?0:t;f.position.set(b[0]+Math.sin(q/1700+i)*.5,b[1]+Math.sin(q/1100+i*2)*.3,b[2]+Math.cos(q/1900+i)*.5);f.material.opacity=nacht*(.45+.55*Math.sin(q/500+i*1.7)**2)});
  if(ring.userData.t>0){ring.userData.t-=dt*1.8;const q=Math.max(0,ring.userData.t);ring.material.opacity=q*.9;ring.scale.setScalar(1.7-q*.7)}ring.visible=ring.userData.t>0;
- vorhof.bewege(t,dt,nacht,ruhig);
+ vorhof.bewege(t,dt,nacht,ruhig);fest.bewege(t,offen&&!vorn,ruhig);
  if(ware.offen())ware.arbeite();
  ren.render(scene,cam)}
 pruefeGlas();licht();maleBeete();anzeige();zeigTuer(true);$('knoepfe').hidden=$('links').hidden=false;

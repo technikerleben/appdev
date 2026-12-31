@@ -32,3 +32,8 @@ test('Der Brunnen kommt nach 365 vollen Tagen, genau einmal', async () => {
   g.besitz.brunnen = true; assert.ok(!R.J.faellig(spiel(g, 366))); assert.equal(R.WAREN.brunnen, undefined, 'er ist nicht zu kaufen');
   const r = R.J.rueckblick(spiel(g, 366)); assert.equal(r.tage, 365); assert.equal(r.gesamt, 0); assert.equal(r.liebling, null);
 });
+
+test('Geburtstagswoche: sieben Tage Schmuck, dann ist Schluss', async () => {
+  const R = await laden(), g = R.neuerGarten(); assert.equal(R.J.festRest(spiel(g, 400)), 0); g.fest = 366;
+  assert.deepEqual([366, 367, 372, 373, 800].map(t => R.J.festRest(spiel(g, t))), [7, 6, 1, 0, 0]);
+});
