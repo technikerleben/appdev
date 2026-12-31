@@ -26,6 +26,7 @@ export const MISCH={
  pe:'dunkelgrün+hellgrün=grün',
  hb:'rot+gelb=aprikose,purpur+gelb=rot',
  jb:'rot+weiß=rosa,schwarz+weiß=rot',
+ ka:'rot+gelb=orange,gelb+rosa=orange',
  hd:'hellblau+rosa=blau',
  sg:'grün+rot=gelb',
  bb:'schwarz+weiß=dunkelrot',

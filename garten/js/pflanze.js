@@ -41,8 +41,12 @@ export function teile(k,x,y,z,wuchs,samen,gib){
      else if(A==='jb'){/* hängende Rispe */const R=.034*m*b,k=s.form?7:4;for(let e=0;e<k;e++)teil('kugel',X+Math.cos(e*2.4)*R*.7,y-.02-e*R*1.15,Z+Math.sin(e*2.4)*R*.7,ruhe,R*(1-e*.05),R*(1-e*.05),R*(1-e*.05),f)}
      else if(A==='hd')for(let e=0;e<3;e++){const R=.042*m*b;teil('kugel',X+Math.cos(e*2.1)*R,y-.02-e%2*R*.6,Z+Math.sin(e*2.1)*R,ruhe,R,R*(s.form?.7:1),R,f)}
      else{const R=.055*m*b;teil('kugel',X,y-.05-R,Z,ruhe,R,R*(s.form?1.5:1.05),R,f);blatt(X,y-.05-R*(s.form?2.3:1.9),Z,2.6,w,R*.7,0x8a6238,'zipfel')}}}},
-  /* Bäumchen mit runder Krone. Zitrusfrüchte hängen in der Krone, Kakao wächst direkt am Stamm. */
-  baum(){const kk=A==='kk',m=s.mass,Y=H*(kk?.78:.7),R=(kk?.2:.24)*(.45+.55*g),n=kk?20:34;teil('stiel',0,0,0,ruhe,kk?.04:.03,Y,kk?.04:.03,0x8a6238);
+  /* Bäumchen mit runder Krone. Zitrusfrüchte hängen in der Krone, Kakao wächst direkt am Stamm. Kaffee ist ein Strauch in Etagen, die Kirschen sitzen dicht an den Zweigen. */
+  baum(){if(A==='ka'||A==='kr'){const m=s.mass,W=(A==='ka'?.27:.31)*(.4+.6*g),L=(A==='ka'?.17:.23)*(.45+.55*g),st=5;teil('stiel',0,0,0,ruhe,.028,H*.95,.028,0x7d5a38);
+    for(let e=0;e<st;e++){const y=H*(.28+.155*e),l=W*(1-e*.16),je=e===st-1?3:4;for(let j=0;j<je;j++){const w=dreh0+e*.8+j*6.283/je,cx=Math.cos(w),cz=Math.sin(w);teil('stiel',0,y,0,new T.Quaternion().setFromUnitVectors(AUF,V(cx,.25,cz).normalize()),.011,l,.011,0x7d5a38);
+      for(let q=0;q<3;q++){const u=l*(.4+.3*q);for(const o of[-1,1])if(q<2||o>0)blatt(cx*u,y+u*.25,cz*u,q===2?1.3:1.15,q===2?w:w+o*1.1,L,[0x2f6a30,0x3f7f35,0x4f8f3c][(e+j+q)%3],'blatt',A==='ka'?.5:.72)}
+      if(b>0&&e<4){const R=(A==='ka'?.034:.03)*m*b;for(let q=0;q<(A==='ka'?3:4);q++){const u=l*(.32+.17*q),v=q%2?1:-1;teil('kugel',cx*u-cz*v*R,y+u*.25-R*.9,cz*u+cx*v*R,ruhe,R,R*(s.form?1.4:1.05),R,reifFarbe())}}}}return}
+   const kk=A==='kk',m=s.mass,Y=H*(kk?.78:.7),R=(kk?.2:.24)*(.45+.55*g),n=kk?20:34;teil('stiel',0,0,0,ruhe,kk?.04:.03,Y,kk?.04:.03,0x8a6238);
    for(let i=0;i<n;i++){const t=(i+.5)/n,h=1-2*t,q=Math.sqrt(1-h*h),w=dreh0+i*GOLD;blatt(Math.cos(w)*q*R*.6,Y+h*R*.75,Math.sin(w)*q*R*.6,kk?1.5+t*.8:.5+t*1.5,w,(kk?.3:.17)*(.45+.55*g),kk?(i%5?[0x3f7a35,0x55923f][i%2]:0xa9683c):[0x3a7a34,0x4f9240,0x2f6a30][i%3],'blatt',kk?.62:.95)}
    if(b<=0)return;
    if(kk){const f=s.form?[1,1.25,1]:[.78,1.75,.78],r1=.072*m*b;for(let i=0;i<5;i++){const w=dreh0+i*2.2,ab=.035+r1*f[0],h=H*(.2+.1*i);teil('kugel',Math.cos(w)*ab,h,Math.sin(w)*ab,dreh(0,w,0),r1*f[0],r1*f[1],r1*f[2],reifFarbe())}return}

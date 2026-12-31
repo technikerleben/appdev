@@ -7,7 +7,7 @@ import {lies,ARTEN} from './sorten.js';
 import * as Garten from './regeln.js';
 import * as Bau from './bau.js';
 import * as Ora from './orangerie.js';
-import {orangerie,trog,PUMPE} from './fluegel.js';
+import {orangerie,trog,PUMPE,DUESEN} from './fluegel.js';
 import {vorgartenBild} from './hof.js';
 import {warenbilder,DING} from './bilder.js';
 import {laden,muenzen,warenname,nenneAus} from './laden.js';
@@ -127,7 +127,7 @@ stueck('z',0,-1,.1,w);
  /* Pflanztisch am rechten Giebel, Regentonne, Töpfe im Eingang */
  s.add(kiste(.8,.1,2),F.holz,13.35,.95,4.5);for(const x of[13.05,13.65])for(const z of[3.6,5.4])s.add(kiste(.1,.9,.1),F.holz,x,.47,z);
  const topf=(x,y,z,k)=>s.add(rohr(.22*k,.15*k,.36*k),F.ton,x,y+.18*k,z).add(rohr(.25*k,.25*k,.09*k),F.ton,x,y+.36*k,z).add(rohr(.2*k,.2*k,.02),F.erde,x,y+.41*k,z);
- for(const q of[[13.3,1,3.85,.9],[13.45,1,4.4,.7],[13.25,1,5.05,1],[13.35,.03,2.1,.95],[13.4,.03,2.65,.7],[5.65,.03,8.7,1.2],[5.6,.03,9.35,.9],[9.4,.03,8.8,1.35]])topf(...q);
+ for(const q of[/* Das rechte Ende des Tisches bleibt frei für das Anzuchtregal */[13.3,1,3.74,.9],[13.52,1,4.14,.7],[13.2,1,4.46,1],[13.35,.03,2.1,.95],[13.4,.03,2.65,.7],[5.65,.03,8.7,1.2],[5.6,.03,9.35,.9],[9.4,.03,8.8,1.35]])topf(...q);
  s.add(rohr(.48,.42,1.1,20),0x4b6f78,13.1,.57,7);for(const y of[.3,.85])s.add(new T.TorusGeometry(.47,.035,6,24),R,13.1,y,7,Math.PI/2);
  /* Gepflasterter Vorplatz mit Buchskugeln */
  for(let k=0;k<4;k++)s.add(new T.RingGeometry(k*.95+(k?.04:0),k*.95+.91,40,1).rotateX(-Math.PI/2),k%2?0xc08a66:0xcf9f78,PM,-.27+k*.001,PZ+.5);
@@ -157,7 +157,7 @@ const ding=(id,x,y,z,m,dr=0)=>{const s=new Satz(),g=new T.Group();DING[id][1](s)
 const pumpeNetz=ding('pumpe',13.6,.04,6.42,.5,-1.57),helferNetz=ding('helfer',9.5,.04,9.45,.62,-.9),solarNetz=Array.from({length:Garten.SOLARMEHR},(_,i)=>ding('solar',16.3+(i/4|0)*2.1,-.3,.9+i%4*2,1.05,1.2));
 /* Was fest steht und keinen Weg versperrt: neue Technik und Gemütliches. Die Plätze im Vorgarten stehen in bau.js */
 const draus=(k,m)=>{const[x,z,d]=Bau.VORGARTEN[k].ort;return ding(k,x,-.3,z,m,d)};
-const festNetz={mischer:ding('mischer',13.55,.04,7.62,.42,2.4),anzucht:ding('anzucht',13.4,1,4.72,.56,-1.57),sortierer:draus('sortierer',.85),bank:draus('bank',1.05),vogelbad:draus('vogelbad',.95),laterne:new T.Group(),kette:new T.Group()};
+const festNetz={mischer:ding('mischer',13.55,.04,7.62,.42,2.4),anzucht:ding('anzucht',13.4,1,5.1,.56,-1.57),sortierer:draus('sortierer',.85),bank:draus('bank',1.05),vogelbad:draus('vogelbad',.95),laterne:new T.Group(),kette:new T.Group()};
 const LATERNEN=[[PM-1.35,PZ+.75],[PM+1.35,PZ+.75],[PM-1.45,PZ+6.3],[PM+1.45,PZ+6.3]],BIRNEN=[];
 {const s=new Satz();DING.laterne[1](s);const q=s.bau(new T.Group());for(const[x,z]of LATERNEN){const g=q.clone();g.scale.setScalar(.52);g.position.set(x,-.27,z);festNetz.laterne.add(g)}
  const k=new Satz(),y=x=>3.05-.38*Math.sin(x/LX*4*Math.PI)**2;for(let x=0;x<LX;x+=.5){k.stab([x,y(x),LZ/2],[x+.5,y(x+.5),LZ/2],.014,0x3a2817);if(x)BIRNEN.push([x,y(x)-.14,LZ/2])}for(const[x,h,z]of BIRNEN)k.add(rohr(.035,.045,.07,8),0x3a2817,x,h+.1,z);k.bau(festNetz.kette);
@@ -196,9 +196,9 @@ const altFluegel=new T.Group();
  for(const[x,z,k]of[[4.5,-1.1,1],[6.3,-1.3,1.15],[5.35,-2.1,1.3],[4.4,-2.2,.9],[6.4,-2.3,.8]])for(let a=0;a<9;a++){const w=a*.7+q()*.4;/* Ein Wedel: ein Bogen aus Fiederblättern */for(let i=1;i<9;i++){const u=i/9,d=(u*.35+u*u*.5)*k,y=-.18+Math.sin(u*2.1)*1.45*k;for(const e of[-1,1])l.push({p:V(x+Math.sin(w)*d,y,z+Math.cos(w)*d),q:dreh(1.05,w+e*1.15,0),s:.3*k*(1.1-u),c:BLATT[q()*3|0]})}}
  altFluegel.add(haufen(ZIPFEL,toon(0xffffff,{side:T.DoubleSide}),l));scene.add(altFluegel)}
 /* Orangerie: Sie wächst in sieben Tagen an der Stelle, an der vorher die Reste des alten Flügels lagen. altesDort räumt der Bau weg. */
-const ora=orangerie(scene),altesDort=[altFluegel];let feuer=null;
+const ora=orangerie(scene),altesDort=[altFluegel];let feuer=null,regnet=false;
 const bautag=()=>st.garten.orangerie?Ora.BAUTAGE-st.garten.orangerie.rest:null;
-function zeigOrangerie(){const t=bautag(),warm=Garten.stromplan(st.garten,st.garten.geld+Garten.kistenwert(st.garten)).warm;ora.zeig(t,warm);feuer.visible=warm;for(const o of altesDort)o.visible=!t;baumRand.position.x=t?3:0;
+function zeigOrangerie(){const t=bautag(),{warm,regen}=Garten.stromplan(st.garten,st.garten.geld+Garten.kistenwert(st.garten));regnet=regen;ora.zeig(t,warm);feuer.visible=warm;for(const o of altesDort)o.visible=!t;baumRand.position.x=t?3:0;
  /* Der Schatten muss den Vorgarten und den neuen Flügel mit erfassen */const c=sonne.shadow.camera,[o,z]=t?[15.5,4.8]:[13,5.6];if(c.right!==o){Object.assign(c,{left:-o,right:o,top:o-1,bottom:1-o});sonne.target.position.z=z;c.updateProjectionMatrix()}}
 /* Villa und Bäume verschwinden, wenn sie zwischen Kamera und Gewächshaus stehen */
 function kulisse(o,ab){(kulisse.l??=[]).push({o,ab,r:Math.atan2(o.position.x-LX/2,o.position.z-LZ/2)})}
@@ -448,7 +448,7 @@ function schlafen(){if(schlafend||performance.now()<wach)return;schlafend=true;p
 /* Ein Beet, das mit der Kanne angetippt wurde, wird gegossen, auch wenn inzwischen etwas anderes in der Hand liegt */
 function mitWerkzeug(w,f){const alt=[werkzeug,inHand];if(werkzeug===w)return f();werkzeug=w;inHand=null;f();[werkzeug,inHand]=alt;maleBeete()}
 function beetGiessen(b,i=0){const g=st.garten,l=g.beete[b];
- if(!Garten.ohneWasser(g,b).length)return sag(l.some(q=>q&&Garten.durstig(q))?`Hier gießt über Nacht der ${Garten.amSchlauch(g,b)?'Tropfschlauch':'Samenroboter'}.`:l.some(q=>q&&!Garten.reif(q))?'Dieses Beet ist für heute feucht genug.':l.some(q=>q)?'Hier ist alles reif und braucht kein Wasser. Nimm den Erntekorb.':'In diesem Beet wächst noch nichts.');
+ if(!Garten.ohneWasser(g,b).length)return sag(l.some(q=>q&&Garten.durstig(q))?`Hier gießt über Nacht ${Garten.giesser(g,b)}.`:l.some(q=>q&&!Garten.reif(q))?'Dieses Beet ist für heute feucht genug.':l.some(q=>q)?'Hier ist alles reif und braucht kein Wasser. Nimm den Erntekorb.':'In diesem Beet wächst noch nichts.');
  const n=Garten.giessen(g,b,i),zwei=Garten.mitgiessen(g,b),rest=l.some(q=>q&&Garten.durstig(q));klang('giess');tropfen(b);if(zwei>=0)tropfen(zwei);maleBeete();sag(rest?`${n} Pflanzen gegossen, die Kanne ist leer. Tippe noch einmal für den Rest.`:zwei>=0?`Gegossen, und das Wasser aus der Tonne hat auch für ${beetName(zwei)} gereicht.`:'Gegossen. Über Nacht wachsen sie weiter.')}
 /* Bollerwagen oder Erntehelfer nehmen einem den Weg zur Kiste ab */
 const vonSelbst=()=>({wagen:'Heute Abend rollt alles im Bollerwagen zur Kiste.',helfer:'Der Erntehelfer bringt heute Abend alles zur Kiste.'})[Garten.traeger(st.garten)]??'';
@@ -465,7 +465,7 @@ function beetTipp(b,i){const g=st.garten,p=g.beete[b][i],durst=Garten.ohneWasser
  if(p&&Garten.reif(p)&&!(werkzeug==='kanne'&&durst)){Garten.ernten(g,b,i);st.kompost+=Garten.kompostieren(g);klang('ernte');maleBeete();return sag(`${lies(p.k).art.name} geerntet, ${Garten.anzahl(g.ernte)} im Korb. ${vonSelbst()?'':'Bring ihn noch zur Holzkiste an der Doppeltür. '}„Ernten“ nimmt das ganze Beet.`)}
  if(durst)return beetGiessen(b,i);
  if(p&&Ora.imWarmen(g,b)&&kaltText())return sag(`${warenname(p.k)}: ${kaltText()}`);
- if(p){const n=Garten.naechte(g,b,p);return sag(`${warenname(p.k)}: ${p.nass?'heute schon gegossen':`der ${Garten.amSchlauch(g,b)?'Tropfschlauch':'Samenroboter'} gießt über Nacht`}, reif in ${n===1?'einem Tag':n+' Tagen'}.`)}
+ if(p){const n=Garten.naechte(g,b,p);return sag(`${warenname(p.k)}: ${p.nass?'heute schon gegossen':`${Garten.giesser(g,b)} gießt über Nacht`}, reif in ${n===1?'einem Tag':n+' Tagen'}.`)}
  if(!Garten.anzahl(g.samen))return sag('Freie, lockere Erde. Samen bekommst du im Einkauf.');
  sag('Freie, lockere Erde. Wähle zuerst einen Samen.')}
 /* Kreuzen: erst Pollen von einer reifen Pflanze nehmen, dann eine zweite Sorte derselben Art betupfen, gern in einem anderen Beet */
@@ -615,7 +615,7 @@ addEventListener('keydown',e=>{if(!bauAn)return;if(e.key==='Escape')$('bauzu').c
 /* Die Orangerie bestellen: erst zeigen, was sie kostet und bringt, dann ein Knopf mit dem Preis */
 const oraDialog=$('orangerie');
 $('bauora').onclick=()=>{bauWeg();const grund=Ora.hindernis(st.garten,st.haus.tuer);
- oraDialog.innerHTML=`<div class="kopf"><h2>Orangerie</h2><button id="orazu" aria-label="Orangerie schließen">×</button></div><p>Ein zweiter Glasraum hinter der alten Tür, warm genug für Zitronen, Orangen, Kakao und Orchideen.</p><ul><li><b>Bauzeit:</b> ${Ora.BAUTAGE} Tage. Du siehst jeden Tag, was dazukommt.</li><li><b>Platz:</b> ${Bau.TROPENORTE.length} gemauerte Beete für je ${Garten.PLAETZE} Tropenpflanzen.</li><li><b>Pflanzen:</b> teure Samen und lange Wachstumszeiten, dafür eine wertvolle Ernte.</li><li><b>Betrieb:</b> Eine Wärmepumpe heizt mit Strom für ${muenzen(Ora.WAERME)} am Tag, solange dort etwas steht. Weitere PV-Anlagen können ihn liefern.</li></ul>${grund?`<p role="status"><b>${grund}</b></p>`:''}<button id="orabau" ${grund?'disabled':''}>Bauen lassen · ${muenzen(Ora.PREIS)}</button>`;oraDialog.showModal()};
+ oraDialog.innerHTML=`<div class="kopf"><h2>Orangerie</h2><button id="orazu" aria-label="Orangerie schließen">×</button></div><p>Ein zweiter Glasraum hinter der alten Tür, warm genug für Zitronen, Orangen, Kaffee, Kakao und Orchideen.</p><ul><li><b>Bauzeit:</b> ${Ora.BAUTAGE} Tage. Du siehst jeden Tag, was dazukommt.</li><li><b>Platz:</b> ${Bau.TROPENORTE.length} gemauerte Beete für je ${Garten.PLAETZE} Tropenpflanzen.</li><li><b>Pflanzen:</b> teure Samen und lange Wachstumszeiten, dafür eine wertvolle Ernte.</li><li><b>Betrieb:</b> Eine Wärmepumpe heizt mit Strom für ${muenzen(Ora.WAERME)} am Tag. Weitere PV-Anlagen können ihn liefern.</li></ul>${grund?`<p role="status"><b>${grund}</b></p>`:''}<button id="orabau" ${grund?'disabled':''}>Bauen lassen · ${muenzen(Ora.PREIS)}</button>`;oraDialog.showModal()};
 oraDialog.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===oraDialog||b?.id==='orazu')return oraDialog.close();if(b?.id!=='orabau'||!Ora.beauftragen(st.garten,st.haus.tuer))return;oraDialog.close();bauZu();klang('muenze');klang('graben');anzeige();sichern();sag(baustand())});
 /* Zeiger im Baumodus: Antippen wählt, Ziehen bewegt, ein Tipp auf freien Boden setzt das gewählte Beet dorthin */
 function bodenPunkt(e){const b=ren.domElement.getBoundingClientRect();maus.set((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2);strahl.setFromCamera(maus,cam);return strahl.ray.at((.3-strahl.ray.origin.y)/strahl.ray.direction.y,V(0,0,0))}
@@ -685,8 +685,8 @@ katzeZiel=ziel(.75,.95,.75,0,0,0,()=>katzeNetz.visible,()=>{katzeFroh=1;klang('r
 ziel(1,1.3,2.1,13.35,.65,4.5,()=>1,()=>geh(12.6,4.5,()=>sag(st.garten.besitz.anzucht?'Das Anzuchtregal. Hier bekommen frische Samen einen Tag Vorsprung.':'Der Pflanztisch. Die Töpfe sind leer, aber heil.'),V(13.35,0,4.5)));
 /* Die Orangerie von außen: hineingehen oder nach dem Bau fragen. Drinnen zählt der Boden. */
 {const{X1,X2,Z1}=Bau.ORANGERIE,mx=(X1+X2)/2,mz=Z1/2;ziel(X2-X1,3.2,-Z1-.3,mx,1.6,mz-.15,()=>!!st.garten.orangerie&&!drueben(),()=>{if(!Ora.fertig(st.garten))return sag(baustand());const b=beetUnter(b=>Ora.imWarmen(st.garten,b),.15);b>=0?beetGeh(b):hinein()});
- ziel(2.2,1.6,.9,5.4,.8,Z1+.5,()=>Ora.fertig(st.garten)&&drueben(),()=>geh(5.4,-5,()=>sag(kaltText()||(Ora.heizt(st.garten)?'Die Heizung ist angenehm warm. Die Wärme kommt von der Wärmepumpe draußen.':'Die Heizung ist noch kalt. Sie wird warm, sobald hier etwas wächst.')),V(5.4,0,Z1)));
- ziel(1.1,1.4,1.8,...PUMPE,()=>Ora.fertig(st.garten),()=>sag(kaltText()||(Ora.heizt(st.garten)?`Die Wärmepumpe surrt leise. Sie braucht Strom für ${muenzen(Ora.WAERME)} am Tag.`:'Die Wärmepumpe wartet noch. Sie läuft, sobald in der Orangerie etwas wächst.')));
+ ziel(2.2,1.6,.9,5.4,.8,Z1+.5,()=>Ora.fertig(st.garten)&&drueben(),()=>geh(5.4,-5,()=>sag(kaltText()||'Die Heizung ist angenehm warm. Die Wärme kommt von der Wärmepumpe draußen.'),V(5.4,0,Z1)));
+ ziel(1.1,1.4,1.8,...PUMPE,()=>Ora.fertig(st.garten),()=>sag(kaltText()||`Die Wärmepumpe surrt leise. Sie braucht Strom für ${muenzen(Ora.WAERME)} am Tag.`));
  ziel(X2-X1,.1,-Z1,mx,0,mz,()=>Ora.fertig(st.garten)&&drueben(),null)}
 ziel(LX,.1,LZ,LX/2,0,LZ/2,()=>1,null);ziel(PB,.1,PZ-LZ,PM,0,(PZ+LZ)/2,()=>1,null);
 /* Der Boden im Vorgarten: vor der Tür und links und rechts neben dem Quergiebel */
@@ -815,10 +815,12 @@ function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())his
  const d=Math.max(32,38/Math.max(cam.aspect,.5))/zoom,a0=Math.PI/4+winkel,e0=neig,k=weich((zoom-1)/.5);folge=fahrt&&folgt?Math.min(1,folge+dt/1.6):Math.max(0,folge-dt/1.6);const wer=fig.position.clone().lerp(helferNetz.position,weich(folge)),mitte=blick.clone().lerp(V(LX/2+(wer.x-LX/2)*1.25,1.1,wer.z*.8+.6+Math.max(0,wer.z-10.5)*.3),k);
  {const da=(fahrt&&folge>.5?helferNetz:fig).position.z<-.1;hinten=Math.max(0,Math.min(1,hinten+(da?1:-1)*dt/(ruhig?.01:.7)));mitte.lerp(V(5.4+(wer.x-5.4)*.55,1.3,-3+(wer.z+3)*.45),weich(hinten))}
  if(!bauAn)for(const k of gedrueckt)if(k in HOCH)neige((nah===null?neig:nahn)+HOCH[k]*dt);else nah===null?winkel+=TASTE[k]*dt*1.8:nahw+=TASTE[k]*dt*1.8;if(!finger.size&&!ruhig&&Math.abs(schwung)>.0004){winkel+=schwung;schwung*=Math.exp(-dt*5)}else if(finger.size)schwung*=Math.exp(-dt*9);
- nahk=nah===null?Math.max(0,nahk-dt/(ruhig?.01:.55)):Math.min(1,nahk+dt/(ruhig?.01:.55));const kk=weich(nahk);bauk=bauAn?Math.min(1,bauk+dt/(ruhig?.01:.55)):Math.max(0,bauk-dt/(ruhig?.01:.55));const kb=weich(bauk),offen=Math.max(kk,kb)<.25,/* Ein gedrehtes Beet zeigt die Beetansicht von seiner Längsseite */dreh=nahk>0&&nahOrt[2]?Math.PI/2:0,a=a0+(Math.round((a0-dreh)/6.2832)*6.2832+(nahw+dreh)*(1-kb)-a0)*Math.max(kk,kb);
+ nahk=nah===null?Math.max(0,nahk-dt/(ruhig?.01:.55)):Math.min(1,nahk+dt/(ruhig?.01:.55));const kk=weich(nahk);bauk=bauAn?Math.min(1,bauk+dt/(ruhig?.01:.55)):Math.max(0,bauk-dt/(ruhig?.01:.55));const kb=weich(bauk),offen=Math.max(kk,kb)<.25,/* Ein gedrehtes Beet zeigt die Beetansicht von seiner Längsseite */laengs=nahk>0&&nahOrt[2]?Math.PI/2:0,a=a0+(Math.round((a0-laengs)/6.2832)*6.2832+(nahw+laengs)*(1-kb)-a0)*Math.max(kk,kb);
  const kx=Math.sin(a),kzz=Math.cos(a),drin2=hinten>.5,/* Steht die Figur vor dem Haus und die Kamera dahinter, ist es ganz im Weg */vorn=drin2&&kzz>0||fig.position.z>PZ+.3&&kzz<-.2;for(const n in STUECKE){const q=STUECKE[n],p=q.nx*kx+q.nz*kzz,zu=q.zu===null?p>q.ab:q.zu?p>q.ab-.05:p>q.ab+.05;if(zu!==q.zu){q.zu=zu}/* Von weit oben läge das Dach im Weg */q.voll.visible=!zu&&offen&&!(q.ab<0&&neig>.8)&&!vorn}
  /* Von dem Flügel, in dem man gerade nicht ist, bleibt nur der Sockel, wenn er im Weg steht */
- const verdeckt=!drin2&&kzz<0;for(const q of ora.waende){const p=q.nx*kx+q.nz*kzz;q.zu=q.zu?p>q.ab-.05:p>q.ab+.05;q.voll.visible=!q.zu&&offen&&!verdeckt&&!(q.ab<0&&neig>.8)}if(bautag()>=4)ora.waende.first.visible=offen&&!verdeckt;ora.waende.seite.visible=bautag()>=7&&offen;
+ const verdeckt=!drin2&&kzz<0;for(const q of ora.waende){const p=q.nx*kx+q.nz*kzz;q.zu=q.zu?p>q.ab-.05:p>q.ab+.05;q.voll.visible=!q.zu&&offen&&!verdeckt&&!(q.ab<0&&neig>.8)}if(bautag()>=4)ora.waende.first.visible=offen&&!verdeckt;ora.waende.seite.visible=bautag()>=7&&offen;ora.beregnung.visible=!!st.garten.besitz.beregnung&&bautag()>=7&&offen&&!verdeckt;
+  /* Alle paar Sekunden ein kurzer Schauer aus den Düsen, solange man in der Orangerie ist */
+  if(regnet&&drin2&&offen&&!ruhig&&t%8000<2600&&flug.length<44){const[x,z]=DUESEN[Math.random()*DUESEN.length|0];flug.push({p:V(x+(Math.random()-.5)*.9,2.5,z+(Math.random()-.5)*.8),v:V(0,-1.6,0),a:Math.PI,s:.07,t:1.35,c:0x9fdcf2})}
  for(const[f,a,b]of FIRSTE)f.visible=offen&&(STUECKE[a].voll.visible||STUECKE[b].voll.visible);
  fig.visible=kk<.5;
  for(const q of kulisse.l)q.o.visible=Math.cos(a-q.r)<q.ab;gegen.position.set(7+kx*13,9,4+kzz*13);
