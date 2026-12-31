@@ -2,14 +2,16 @@
    Alles arbeitet auf einem einfachen Datenobjekt g, das im Spielstand gesichert wird. */
 import {ARTEN,HANDEL,selten} from './sorten.js';
 import {ORTE} from './bau.js';
-import {buchen,reifen} from './zucht.js';
+import {buchen,reifen,LOHN} from './zucht.js';
 import {neuerHaendler,haendlerMorgen,SCHWELLE} from './haendler.js';
 import {WAERME,passt,tropisch,fertig,heizt,imWarmen,bauNacht} from './orangerie.js';
 export const PLAETZE=10,BEETZAHL=6;
 export const art=k=>ARTEN[k.slice(0,2)];
 /* lampen, solar, bienen: Anzahl im Besitz. licht: Beete mit Lampe. schlauch: Beete am Tropfschlauch (in alten Spielständen eine einzelne Nummer). aus: abgeschaltete Geräte. ohne: Beete, die der Erntehelfer auslässt. saat: Beete des Samenroboters {Nummer: Sorte}. fahrt: Der Erntehelfer ist heute Morgen noch unterwegs, siehe fahrtziele */
 export const neueTechnik=()=>({lampen:0,solar:0,bienen:0,licht:[],schlauch:[],aus:{pumpe:false,helfer:false},ohne:[],saat:{}});
-export const neuerGarten=()=>({geld:40,samen:{ra010:4,ba010:2,to010:1,sl010:1,ri111:1,da411:1},ernte:{},kiste:{},bestellt:{},paket:{},besitz:{},material:{},heil:false,gegossen:0,geduengt:[],gruen:0,buch:{},angebot:'er100',kreuz:[],leer:0,technik:neueTechnik(),haendler:neuerHaendler(),orangerie:null,orte:ORTE.map(o=>[...o]),beete:Array.from({length:BEETZAHL},()=>Array(PLAETZE).fill(null))});
+/* Zählwerk für den Rückblick, siehe rueckblick.js */
+export const STARTGELD=40,neueBilanz=()=>({ab:1,vorher:0,erloes:0,honig:0,lohn:0,strom:0,ernte:{},bester:0});
+export const neuerGarten=()=>({geld:STARTGELD,bilanz:neueBilanz(),samen:{ra010:4,ba010:2,to010:1,sl010:1,ri111:1,da411:1},ernte:{},kiste:{},bestellt:{},paket:{},besitz:{},material:{},heil:false,gegossen:0,geduengt:[],gruen:0,buch:{},angebot:'er100',kreuz:[],leer:0,technik:neueTechnik(),haendler:neuerHaendler(),orangerie:null,orte:ORTE.map(o=>[...o]),beete:Array.from({length:BEETZAHL},()=>Array(PLAETZE).fill(null))});
 const plus=(o,k,n=1)=>{o[k]=(o[k]||0)+n;if(o[k]<=0)delete o[k]};
 export const anzahl=o=>Object.values(o).reduce((a,b)=>a+b,0);
 
@@ -29,7 +31,7 @@ export const WAREN={
  wagen:{rubrik:1,name:'Bollerwagen',preis:180,text:'Bringt den Erntekorb abends von selbst zur Holzkiste.',einmal:true},
  sieb:{rubrik:1,name:'Samensieb',preis:220,text:'Beim Samenziehen bekommst du drei Samen statt zwei.',einmal:true},
  feinpinsel:{rubrik:1,name:'Feine Pinsel',preis:400,text:'Fünf Kreuzungen am Tag statt drei.',einmal:true},
- bienen:{rubrik:1,name:'Bienenstock',preis:240,text:'Bringt jeden Morgen Honig für 2 Münzen, dazu 1 Münze für jede Blume, die im Beet blüht. Höchstens 8 je Stock.',zaehlt:'bienen',hoechstens:3},
+ bienen:{rubrik:1,name:'Bienenstock',preis:240,text:'Bringt jeden Morgen Honig für 20 Münzen, dazu 10 Münzen für jede Blume, die im Beet blüht. Höchstens 80 je Stock.',zaehlt:'bienen',hoechstens:3},
  laterne:{rubrik:2,name:'Laternen',preis:40,text:'Vier Stück vor dem Eingang. Sie leuchten nachts.',einmal:true},
  bank:{rubrik:2,name:'Gartenbank',preis:80,text:'Ein Platz in der Sonne auf der Terrasse.',einmal:true},
  vogelbad:{rubrik:2,name:'Vogelbad',preis:95,text:'Steht vor der Tür. Ein Rotkehlchen ist schon da.',einmal:true},
@@ -70,10 +72,10 @@ export function sperre(g,k,n=1){const w=WAREN[k];if(!w&&tropisch(k)&&!fertig(g))
 
 /* ---------- Bienen ---------- */
 /* Jeder Stock bringt nachts etwas Honig, mehr für jede reife Blume, die noch im Gewächshaus steht. Alte Spielstände kennen g.technik.bienen nicht */
-export const HONIG={grund:2,hoechstens:8};
+export const HONIG={grund:20,blume:10,hoechstens:80};
 export const stoecke=g=>g.technik.bienen||0;
 export const blueten=g=>g.beete.reduce((n,l,b)=>n+(imWarmen(g,b)?0:l.filter(p=>p&&reif(p)&&art(p.k).gruppe==='Blumen').length),0);
-export const honig=g=>stoecke(g)&&Math.min(stoecke(g)*HONIG.hoechstens,stoecke(g)*HONIG.grund+blueten(g));
+export const honig=g=>stoecke(g)&&Math.min(stoecke(g)*HONIG.hoechstens,stoecke(g)*HONIG.grund+blueten(g)*HONIG.blume);
 
 /* ---------- Wasser und Strom ---------- */
 export const SONNE=9;
@@ -136,7 +138,7 @@ export function giessen(g,b,i=0){const n=g.besitz.kanne?PLAETZE:6,ab=j=>Math.abs
  for(const j of l){const p=g.beete[b][j];p.nass=true;p.welk=false}g.gegossen+=l.length;return l.length}
 /* Erntet genau diese Pflanze, damit andere zum Kreuzen stehen bleiben. Ergebnis: 1 oder 0 */
 export function ernten(g,b,i){const p=g.beete[b][i];if(!p||!erntereif(p))return 0;const a=art(p.k);
- plus(g.ernte,p.k);if(p.ernten<a.weitere){p.ernten++;p.tage=a.tage-a.abstand;p.nass=false}else{g.beete[b][i]=null;g.gruen++}return 1}
+ plus(g.ernte,p.k);plus(g.bilanz.ernte,p.k.slice(0,2));if(p.ernten<a.weitere){p.ernten++;p.tage=a.tage-a.abstand;p.nass=false}else{g.beete[b][i]=null;g.gruen++}return 1}
 /* Mit dem Erntekorb: alles Reife im Beet, egal welche Art */
 export function ernteBeet(g,b){let n=0;for(let i=0;i<PLAETZE;i++)n+=ernten(g,b,i);return n}
 /* ---------- Morgenfahrt des Erntehelfers ---------- */
@@ -188,7 +190,7 @@ export function nacht(g,zufall=Math.random,kompost=0){fahrtEnde(g);let plan=stro
  g.beete.forEach((b,i)=>{/* Ohne Wärmepumpe ruht in der Orangerie alles, nichts wächst und nichts welkt */if(imWarmen(g,i)&&!plan.warm)return;const schub=1+g.geduengt.includes(i)+plan.licht.includes(i)+(plan.regen&&imWarmen(g,i)&&!g.technik.regen);let gewirkt=false;for(const p of b){if(!p)continue;if(reif(p)){/* Ausgereift: Die Pflanze gibt ihre Samen und macht Platz */if(p.reift&&!--p.reift){plus(g.samen,p.k,samenzahl(g));r.samen.push(p.k);b[b.indexOf(p)]=null;g.gruen++}continue}if(p.nass){p.tage=Math.min(art(p.k).tage,p.tage+schub+(plan.anzucht&&!p.tage));gewirkt=true;if(reif(p)&&!(plan.saat&&roboSorte(g,i))&&!(plan.helfer&&fuerHelfer(g,i)))r.reif++}else{p.welk=true;r.welk++}p.nass=false}
   /* Ohne Wasser bleibt der Dünger für die nächste Nacht liegen */
   if(gewirkt)g.geduengt=g.geduengt.filter(j=>j!==i)});
- g.geld+=r.erloes+r.honig-r.strom;r.bau=bauNacht(g);g.kiste={};/* Morgens sät er gleich wieder, dann steht das Beet am Tag voll da */r.gesaet=plan.saat?roboArbeit(g):0;tropfen(g,plan);for(const k in g.bestellt)plus(g.paket,k,g.bestellt[k]);g.bestellt={};g.angebot=selten(zufall);
+ g.geld+=r.erloes+r.honig-r.strom;{const z=g.bilanz;z.erloes+=r.erloes;z.honig+=r.honig;z.strom+=r.strom;z.lohn+=r.kreuz.filter(q=>q.neu).length*LOHN;z.bester=Math.max(z.bester,r.erloes+r.honig)}r.bau=bauNacht(g);g.kiste={};/* Morgens sät er gleich wieder, dann steht das Beet am Tag voll da */r.gesaet=plan.saat?roboArbeit(g):0;tropfen(g,plan);for(const k in g.bestellt)plus(g.paket,k,g.bestellt[k]);g.bestellt={};g.angebot=selten(zufall);
  /* Morgens fährt der Erntehelfer los. r.fahrt: so viele Pflanzen sind reif für ihn */
  g.technik.fahrt=plan.helfer;for(const b of fahrtziele(g))r.fahrt+=g.beete[b].filter(p=>p&&erntereif(p)).length;g.technik.fahrt=r.fahrt>0;
  r.haendler=haendlerMorgen(g,warReich(g),zufall);

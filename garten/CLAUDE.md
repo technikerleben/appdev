@@ -47,6 +47,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Vorgarten (30.12., Wunsch von Christoph):** Die Figur läuft durch die Doppeltür nach draußen. Neu unter „Gemütliches“: Nistkasten, Vogelfutterhäuschen, Fahnenmast, Grillplatz, Fischteich, Pizzaofen. Neu beim Werkzeug: Bienenstöcke. Der Raritätenhändler steht etwas weiter vorn, damit man an ihm vorbeikommt. Siehe „Vorgarten“. Geprüft in Chromium hochkant (390 × 760), quer (740 × 340) und am PC, noch nicht auf einem echten Gerät.
 - **App-Prüfer über die Neuerungen (30.12., Wunsch von Christoph):** Drehen, Orangerie, Händler, Vorgarten und Roboter mit einem nachgebauten Garten ab Tag 74, ein Testkind bis Tag 82 und 18.000 durchgerechnete Spieltage. Keine Blockade, kein Verlust. Behoben: „Beet füllen“ schob sich unter den Finger, ein zweiter Tipp auf „Schlafen“ übersprang den neuen Tag, im Baumodus sprangen die Knöpfe, hochkant verdeckten die Knöpfe links die alte Tür, die fertige Orangerie ging im Morgentext unter, der Gießhinweis kam trotz Tropfschlauch, ein eben geladener alter Speicherstand galt als ungesichert. Geprüft in Chromium mit nachgestellten Fingertipps auf 390 × 760, 360 × 640 und 740 × 340 und am PC. Noch nicht auf einem echten Gerät geprüft.
 - **Orangerie nachgebessert (31.12., Rückmeldung von Christoph):** Der Strom der Wärmepumpe zählt immer zum Gesamtstrom, neu sind Beregnungsanlage und zwei Kaffeearten, das Anzuchtregal steht nicht mehr in den Blumentöpfen. Behoben: Seit den drehbaren Beeten blieb das Bild stehen, sobald Tropfen oder Blätter flogen, weil eine Zahl in `bild` so hieß wie die Funktion `dreh`. Ein Test sucht jetzt nach solchen Namen. Geprüft in Chromium hochkant (390 × 760) und am PC (1000 × 640), noch nicht auf einem echten Gerät.
+- **Sammlung (31.12., Wünsche von Christoph, von ihm zur Veröffentlichung freigegeben):** Die alte Tür ist zu und öffnet sich nur beim Durchgehen, Honig bringt zehnmal so viel, nach 365 Tagen gibt es Rückblick, Bilanz, einen Brunnen und eine Woche Geburtstagsschmuck (geprüft auf 390 × 760, 844 × 390 und 1100 × 640, mit altem und neuem Spielstand). Geprüft in Chromium quer (640 × 420): hinein, hinaus, Erntehelfer, vor dem Bau, während des Baus und die Honigabrechnung am Morgen. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -178,7 +179,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 - **Sieben Wände** (`WAENDE`), jede mit dem Dach darüber. Rück- und linke Seitenwand sind je Efeuplatz in Felder geteilt, die übrigen Wände sind ein Feld. Kennungen nie ändern.
 - **Putzen** kostet nichts und geht, sobald der Efeu vor dem Feld weg ist. Schmutziges Glas lässt nur die halbe Lichtbahn durch.
 - **Streichen:** eine Dose Rostschutzlack je Wand, erst wenn der Efeu dort ganz weg ist. Mit Lack im Vorrat schimmern die Wände golden.
-- **Alte Tür:** Der Tipp ersetzt erst die Scheibe, putzt dann, setzt dann die Scharniere ein. Fehlt etwas, nennt der Text es. Danach geht sie auf und zu, einmalig gibt es drei seltene Samen. Dahinter liegen Reste des alten Flügels, dort entsteht die Orangerie.
+- **Alte Tür:** Der Tipp ersetzt erst die Scheibe, putzt dann, setzt dann die Scharniere ein. Fehlt etwas, nennt der Text es. Einmalig gibt es drei seltene Samen. Danach ist sie zu (Wunsch von Christoph, 31.12.2026): Ein Tipp öffnet sie, und sie fällt zu, sobald niemand mehr davorsteht (`tuerAuf`, `inTuer`, nicht gespeichert). Führt ein Weg in die fertige Orangerie oder heraus, bleiben Figur und Erntehelfer kurz davor stehen, bis sie offen ist (`vorTuer`). Dahinter liegen Reste des alten Flügels, dort entsteht die Orangerie.
 - **Alte Spielstände** beginnen mit Rost und Schmutz, auch wenn schon alles frei ist.
 - **Vorher und nachher** (`js/vergleich.js`, `fotos` und `buehne` in `spiel.js`): zwei Standbilder aus demselben Blickwinkel, dazwischen ein Schieber. Das alte Bild ist immer ein frisches Spiel (`frisch()`), braucht also keinen gespeicherten Anfang. **Was sich im Haus sichtbar ändert, muss `buehne` auch kennen.**
 
@@ -329,8 +330,18 @@ Der Boden vor der Doppeltür bis `HAUS.ZV`, dazu die Wiese links und rechts vom 
 - **Plätze und Hindernisse** stehen in `VORGARTEN` in `js/bau.js`. Ein Ding versperrt den Weg nur, wenn es da ist (`hatDing`). Nach jeder Änderung daran `dicht=laufraster()` rechnen, sonst läuft die Figur hindurch. Der Baumodus rechnet ohne Vorgarten.
 - **Neues Ding für draußen:** Eintrag in `WAREN`, Form in `DING`, Platz in `VORGARTEN`, Name in der Liste in `js/hof.js`, Tippziel bei `hin(…)` in `spiel.js`. Ein Test prüft, dass alles erreichbar bleibt.
 - **Beim Antippen** geht die Figur hin, dann passiert etwas: Fische kommen, Meisen zeigen sich, Grill und Pizzaofen gehen an und aus. Feuer wird nicht gespeichert, über Nacht geht es aus.
-- **Bienenstöcke** (`g.technik.bienen`, höchstens drei, je 240 Münzen): Jeder bringt nachts 2 Münzen, dazu 1 je reifer Blume, die abends noch im Gewächshaus steht, höchstens 8 je Stock (`honig`). Die Zahlen sind eine erste Setzung. In alten Spielständen fehlt das Feld, deshalb nur über `stoecke(g)` lesen.
+- **Bienenstöcke** (`g.technik.bienen`, höchstens drei, je 240 Münzen): Jeder bringt nachts 20 Münzen, dazu 10 je reifer Blume, die abends noch im Gewächshaus steht, höchstens 80 je Stock (`HONIG`, `honig`). Zehnmal so viel wie anfangs (Wunsch von Christoph, 31.12.2026). In alten Spielständen fehlt das Feld, deshalb nur über `stoecke(g)` lesen.
 - Schaut die Kamera von hinten auf die Figur im Vorgarten, verschwinden die Wände des Gewächshauses.
+
+## Rückblick nach 365 Tagen
+
+Wunsch von Christoph (31.12.2026): „ein Rückblick, was alles geschafft wurde sowie eine Bilanz wie viele Münzen erwirtschaftet wurden und ein Geschenk in form eines kleinen Brunnens für die Terrasse“. Regeln in `js/rueckblick.js`, Fenster in `js/jahr.js`.
+
+- **Wann:** am Morgen von Tag 366 (`faellig`), bei älteren Gärten beim nächsten Laden. Liegt ein anderes Fenster darüber, danach. Später steht „Rückblick“ im Menü, mit laufenden Zahlen.
+- **Brunnen:** `g.besitz.brunnen`, kein Eintrag in `WAREN`, also nicht zu kaufen. Er merkt zugleich, dass das Geschenk schon da ist.
+- **Geburtstagswoche** (Wunsch von Christoph, 31.12.2026: „Partydekoration für eine Woche für den Geburtstag“): `g.fest` merkt den ersten Tag, `festRest` zählt sieben Spieltage herunter. Wimpelketten, Luftballons, Schild, Torte und Partyhüte für Figur und Katze baut `js/fest.js`. Ein Tipp auf die Torte wirft Konfetti. Am Morgen danach ist alles weg, der Brunnen bleibt. Einmalig, nicht jedes Jahr.
+- **Zählwerk** `g.bilanz`: zählt Erlös, Honig, Lohn, Strom und Ernte je Art. Kommt eine neue Einnahme dazu, dort mitzählen. Ein Test vergleicht die Summe mit dem Geld.
+- **Alte Gärten** (`nachtrag`, beim ersten Laden): Die Münzen vorher werden aus Geld und vorhandenen Anschaffungen zurückgerechnet und als „mindestens“ und „geschätzt“ gezeigt. Samen, Dünger, Tütchen, Käufe beim Händler und Strom fehlen darin, die Ernte zählt erst ab diesem Tag. Sorten, Gießen, Scheiben, Wände und Beete stimmen von Anfang an.
 
 **Nicht in Version 1:** weitere Flügel außer der Orangerie, weiteres Außengelände, Jahreszeiten, Schädlinge, Kundenwünsche.
 
@@ -348,6 +359,9 @@ Der Boden vor der Doppeltür bis `HAUS.ZV`, dazu die Wiese links und rechts vom 
 | `js/zucht.js` | Regeln fürs Kreuzen und Samenbuch, ohne Grafik, mit Tests |
 | `js/haendler.js` | Regeln des Raritätenhändlers, ohne Grafik, mit Tests |
 | `js/auslage.js` | Fenster des Raritätenhändlers |
+| `js/rueckblick.js` | Rückblick und Bilanz nach 365 Tagen, Nachtrag für alte Gärten, ohne Grafik, mit Tests |
+| `js/fest.js` | Schmuck der Geburtstagswoche |
+| `js/jahr.js` | Fenster zum Rückblick |
 | `js/buch.js` | Samenbuch und Anzeige neuer Sorten |
 | `js/technik.js` | Fenster zum Schalten der Geräte und Verteilen auf die Beete |
 | `js/robo.js` | Fenster des Samenroboters: Beet und Sorte wählen |
