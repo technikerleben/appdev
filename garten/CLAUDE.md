@@ -49,6 +49,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Orangerie nachgebessert (31.12., Rückmeldung von Christoph):** Der Strom der Wärmepumpe zählt immer zum Gesamtstrom, neu sind Beregnungsanlage und zwei Kaffeearten, das Anzuchtregal steht nicht mehr in den Blumentöpfen. Behoben: Seit den drehbaren Beeten blieb das Bild stehen, sobald Tropfen oder Blätter flogen, weil eine Zahl in `bild` so hieß wie die Funktion `dreh`. Ein Test sucht jetzt nach solchen Namen. Geprüft in Chromium hochkant (390 × 760) und am PC (1000 × 640), noch nicht auf einem echten Gerät.
 - **Sammlung (31.12., Wünsche von Christoph, von ihm zur Veröffentlichung freigegeben):** Die alte Tür ist zu und öffnet sich nur beim Durchgehen, Honig bringt zehnmal so viel, nach 365 Tagen gibt es Rückblick, Bilanz, einen Brunnen und eine Woche Geburtstagsschmuck (geprüft auf 390 × 760, 844 × 390 und 1100 × 640, mit altem und neuem Spielstand). Geprüft in Chromium quer (640 × 420): hinein, hinaus, Erntehelfer, vor dem Bau, während des Baus und die Honigabrechnung am Morgen. Noch nicht auf einem echten Gerät geprüft.
 - **Zweite Sammlung (01.01.2027, von Christoph zur Veröffentlichung freigegeben):** Katze läuft tagsüber herum und hat 100 Sprüche, dazu 21 Gäste mit Gästebuch. **Handy hochkant** (Wunsch von Christoph: „nicht zu viel Schaltflächen dauerhaft“): Stehen bleiben Samenbeutel, Werkzeuge, Mond und Schlafen. Einkauf, Bauen, Samenbuch, Technik, Samenroboter und Menü klappen über „Mehr“ auf (`#mehr`, `schmal` in `spiel.js`, bis 560 px Breite). Neue Knöpfe gehören dort in die Klappe. Quer und am iPad ist alles wie vorher. Geprüft in Chromium mit Fingertipps auf 390 × 760, 360 × 640 und 320 × 568, gedreht und auf 1180 × 820.
+- **Streuobstwiese (01.01.2027, Wunsch von Christoph, noch nicht veröffentlicht):** Großprojekt fürs späte Spiel links vom Haus, siehe „Streuobstwiese“. Geprüft in Chromium mit 390 × 760, 360 × 640, 740 × 340 und 1000 × 640, mit altem Spielstand ohne `wiese`, allen Bauetappen und Vollausbau. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Größe
@@ -239,7 +240,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Tropenpflanzen bringen vor dem Heizen 3 bis 3,8. Ein Test prüft beides. Farbe, Größe und Form ändern den Preis noch nicht.
 
-**Kosten:** Scheibe mit Kitt 8, Rostschutzlack 40 (sieben Dosen fürs ganze Haus), Türscharniere 60, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Sorte des Tages 15, Dünger 5 und 3 Kompost, Pflanzholz 60, Komposter 120, Bollerwagen 180, Samensieb 220, feine Pinsel 400, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, Samenroboter 1600, PV-Anlage 700 (vier zusammen 2800), Düngemischer 1000, Anzuchtregal 900, Sortiermaschine 1200, Beregnungsanlage 2200, Orangerie 10.000 und 40 am Tag, Bienenstock 240, Gemütliches 40–480. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
+**Kosten:** Scheibe mit Kitt 8, Rostschutzlack 40 (sieben Dosen fürs ganze Haus), Türscharniere 60, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Sorte des Tages 15, Dünger 5 und 3 Kompost, Pflanzholz 60, Komposter 120, Bollerwagen 180, Samensieb 220, feine Pinsel 400, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, Samenroboter 1600, PV-Anlage 700 (vier zusammen 2800), Düngemischer 1000, Anzuchtregal 900, Sortiermaschine 1200, Beregnungsanlage 2200, Orangerie 10.000 und 40 am Tag, Streuobstwiese 18.000 in vier Etappen, Obstbäume 650–1400, Dinge für die Wiese 180–3200, Bienenstock 240, Gemütliches 40–480. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
 
 **Startsaatgut, bis es Leitideen gibt:** 4 Radieschen, 2 Basilikum, je 1 Tomate, Schnittlauch, Ringelblume und Dahlie.
 
@@ -340,6 +341,23 @@ Der Boden vor der Doppeltür bis `HAUS.ZV`, dazu die Wiese links und rechts vom 
 - **Bienenstöcke** (`g.technik.bienen`, höchstens drei, je 240 Münzen): Jeder bringt nachts 20 Münzen, dazu 10 je reifer Blume, die abends noch im Gewächshaus steht, höchstens 80 je Stock (`HONIG`, `honig`). Zehnmal so viel wie anfangs (Wunsch von Christoph, 31.12.2026). In alten Spielständen fehlt das Feld, deshalb nur über `stoecke(g)` lesen.
 - Schaut die Kamera von hinten auf die Figur im Vorgarten, verschwinden die Wände des Gewächshauses.
 
+## Streuobstwiese
+
+Christoph, 01.01.2027: „Eine Streuobstwiesen könnte ein Großprojekt sein. Bäume aus Baumschulen sind teuer. Passende Sitzmöglichkeiten und Dekorationen könnten das ergänzen.“ Die Aufteilung in Etappen, alle Preise und die Mostpresse sind Setzungen und dürfen sich ändern.
+
+Regeln, Plätze und Laufwege in `js/wiese.js`, Formen in `js/wiesenbild.js`, Fenster in `js/wiesenfenster.js`.
+
+- **Beauftragen:** ab `st.fertig` (Gewächshaus ganz freigelegt), mit einem Tipp auf das Gestrüpp links vom Haus oder im Baumodus über „Obstwiese“. Einen eigenen Dauerknopf gibt es mit Absicht nicht.
+- **Etappen** (`ETAPPEN`), immer eine zur Zeit: Wiese freilegen 3000 und 3 Nächte, Wege und Blumen 4000 und 4, Trockenmauer 5000 und 4, Laube mit Mostpresse 6000 und 5. Jede Nacht ändert sich das Bild, und der Morgentext sagt, was neu ist. Nach einer fertigen Etappe zeigt die Kamera die ganze Wiese, bis man ins Bild tippt (`schau`).
+- **Bäume** (`SORTEN`): 8 Sorten für 650 bis 1400, je Etappe der ersten drei vier Plätze, zusammen 12. Wuchs 14 Nächte ohne Gießen, danach alle 5 bis 9 Nächte eine Ernte für 34 bis 105 Münzen. Ein Baum hat sich nach 90 bis 150 Tagen bezahlt, der Test hält das fest. Obst verdirbt nicht. Der alte Apfelbaum trägt ab der ersten Etappe.
+- **Ernten:** Baum antippen oder „Alle reifen Bäume ernten“ im Fenster. Der Erlös liegt in `korb`, wird über Nacht bezahlt und zählt in `bilanz.obst`. Der Erntehelfer fährt nicht auf die Wiese.
+- **Sitzplätze und Schmuck** (`DINGE`): 12 Stück für 180 bis 3200, zusammen 9400, jedes mit festem Platz.
+- **Summe:** 18.000 für die Etappen, rund 10.000 für zwölf Bäume, 9400 für die Dinge.
+- **Spielstand:** `g.wiese`, `null` bis zum ersten Auftrag. Die Nummern der Plätze und die Kennungen nie ändern.
+- **Laufwege:** Das Raster reicht 16 Platten nach links (`OW` in `bau.js`). `gelaende()` sagt, was begehbar ist. Der Test prüft in jeder Ausbaustufe, dass alles erreichbar bleibt und nichts ineinander steht.
+- **Grafik:** Die Bäume sind eigene Formen mit 5.000 bis 6.500 Dreiecken, tree.js bräuchte je Apfelbaum rund 35.000. Gebaut wird ein Teil erst, wenn es gebraucht wird.
+- **Ansicht:** Steht die Figur auf der Wiese, wandern Kamera (`seite`) und Schattenfeld (`schattenfeld`) mit. Schaut man von links auf das Haus, verschwindet Hohes auf der Wiese.
+
 ## Gäste
 
 Auswahl von Christoph (01.01.2027) nach der Ideen-Sprechstunde, dazu: „Aber mehr als 3 falterarten. Auch welche die bei normalen Pflanzen kommen, seltene bei seltenen kreuzungen“. Regeln in `js/gaeste.js`, Gestalt und Bewegung in `js/gaestebild.js`, Fenster in `js/gaestebuch.js`.
@@ -395,6 +413,9 @@ Wunsch von Christoph (31.12.2026): „ein Rückblick, was alles geschafft wurde 
 | `js/hof.js` | Der Vorgarten als Bild: Teich, Feuer, Fahne, Vögel, Bienen |
 | `js/orangerie.js` | Regeln der Orangerie, ohne Grafik, mit Tests |
 | `js/fluegel.js` | Glasbau der Orangerie in sieben Baustufen |
+| `js/wiese.js` | Regeln der Streuobstwiese: Etappen, Bäume, Dinge, Laufwege, mit Tests |
+| `js/wiesenbild.js` | Alles, was auf der Streuobstwiese steht und sich bewegt |
+| `js/wiesenfenster.js` | Fenster der Streuobstwiese |
 | `js/laden.js` | Einkauf und Samenbeutel |
 | `js/anleitung.js` | Texte der Spielregeln im Menü, mit Tests |
 | `js/menue.js` | Menü mit Spielregeln, Geräuschen, Vollbild, Neustart und Speicherständen |
