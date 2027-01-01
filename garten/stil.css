@@ -241,7 +241,7 @@ body.bau :is(#links,#tools,#knoepfe){display:none}
 @media(max-width:380px){#haendler{padding:6px 12px 12px}#haendler article{grid-template-columns:60px minmax(0,1fr) 98px;gap:6px}#haendler article img{width:60px;height:60px}#haendler .gruss img{width:84px;height:84px}}
 @media(max-height:430px){#haendler{padding:2px 14px 8px}#haendler .gruss{margin-bottom:4px}#haendler .gruss img{width:44px;height:44px}#haendler .gruss p{font-size:16px}#haendler article{padding:4px 8px 6px;gap:2px}#haendler article img{width:76px;height:76px}#haendler .stuecke{margin-bottom:6px}#haendler .kopf button{min-height:42px}}
 /* Am Handy hochkant bleibt nur stehen, was man ständig braucht. Der Rest klappt über „Mehr“ auf. Die Knöpfe hängt spiel.js um (schmal) */
-#mehr{display:contents}#mehrauf{display:none}
+#mehr{display:contents}#mehrauf{display:none}#waende small{display:block;font-size:13.5px;line-height:1.1}#knoepfe #waende span{display:none}
 @media(max-width:560px) and (min-height:431px){#mehrauf{display:flex;margin-right:auto}#mehrauf[aria-expanded=true]{background:var(--on);color:var(--ont)}
 #beutelauf{order:2;pointer-events:auto;min-width:52px;height:46px;min-height:46px;padding:0 8px;gap:5px}#beutelauf img{width:30px;height:30px;object-fit:contain}#beutelauf b{font-size:15px}
 #mehr{display:none;position:fixed;z-index:3;left:8px;bottom:66px;width:min(330px,calc(100vw - 16px));grid-template-columns:1fr 1fr;gap:7px;padding:9px;background:var(--bg);border:2px solid var(--ink);border-radius:18px 14px 20px 14px}#mehr.an{display:grid}#mehr button{width:100%;min-height:52px;justify-content:flex-start;text-align:left;line-height:1.15;padding:0 12px}
