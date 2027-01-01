@@ -49,8 +49,10 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Orangerie nachgebessert (31.12., Rückmeldung von Christoph):** Der Strom der Wärmepumpe zählt immer zum Gesamtstrom, neu sind Beregnungsanlage und zwei Kaffeearten, das Anzuchtregal steht nicht mehr in den Blumentöpfen. Behoben: Seit den drehbaren Beeten blieb das Bild stehen, sobald Tropfen oder Blätter flogen, weil eine Zahl in `bild` so hieß wie die Funktion `dreh`. Ein Test sucht jetzt nach solchen Namen. Geprüft in Chromium hochkant (390 × 760) und am PC (1000 × 640), noch nicht auf einem echten Gerät.
 - **Sammlung (31.12., Wünsche von Christoph, von ihm zur Veröffentlichung freigegeben):** Die alte Tür ist zu und öffnet sich nur beim Durchgehen, Honig bringt zehnmal so viel, nach 365 Tagen gibt es Rückblick, Bilanz, einen Brunnen und eine Woche Geburtstagsschmuck (geprüft auf 390 × 760, 844 × 390 und 1100 × 640, mit altem und neuem Spielstand). Geprüft in Chromium quer (640 × 420): hinein, hinaus, Erntehelfer, vor dem Bau, während des Baus und die Honigabrechnung am Morgen. Noch nicht auf einem echten Gerät geprüft.
 - **Zweite Sammlung (01.01.2027, von Christoph zur Veröffentlichung freigegeben):** Katze läuft tagsüber herum und hat 100 Sprüche, dazu 21 Gäste mit Gästebuch. **Handy hochkant** (Wunsch von Christoph: „nicht zu viel Schaltflächen dauerhaft“): Stehen bleiben Samenbeutel, Werkzeuge, Mond und Schlafen. Einkauf, Bauen, Samenbuch, Technik, Samenroboter und Menü klappen über „Mehr“ auf (`#mehr`, `schmal` in `spiel.js`, bis 560 px Breite). Neue Knöpfe gehören dort in die Klappe. Quer und am iPad ist alles wie vorher. Geprüft in Chromium mit Fingertipps auf 390 × 760, 360 × 640 und 320 × 568, gedreht und auf 1180 × 820.
-- **Streuobstwiese (01.01.2027, Wunsch von Christoph, noch nicht veröffentlicht):** Großprojekt fürs späte Spiel links vom Haus, siehe „Streuobstwiese“. Geprüft in Chromium mit 390 × 760, 360 × 640, 740 × 340 und 1000 × 640, mit altem Spielstand ohne `wiese`, allen Bauetappen und Vollausbau. Noch nicht auf einem echten Gerät geprüft.
-- **Wandansichten (01.01.2027, Wunsch von Christoph, noch nicht veröffentlicht):** Der Hausknopf neben dem Mond wechselt zwischen automatisch, allen Wänden samt Dach und gar keinen Wänden, siehe „Entscheidungen“, Zeile Ansicht. Am Handy hochkant steht er unter „Mehr“. Geprüft in Chromium mit nachgebautem Garten an Tag 74 auf 1000 × 640, 390 × 760 und 740 × 340. Noch nicht auf einem echten Gerät geprüft.
+- **Dritte Sammlung (01.01.2027, von Christoph zur Veröffentlichung freigegeben):** Streuobstwiese, Wandansichten und Dorf kommen zusammen heraus (PR 69). Gemeinsam geprüft in Chromium mit 390 × 760, 740 × 340 und 1000 × 640, auch mit einem Spielstand ohne die neuen Felder. Spätere Änderungen werden wieder gesammelt, bis er sie freigibt.
+- **Streuobstwiese (01.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Großprojekt fürs späte Spiel links vom Haus, siehe „Streuobstwiese“. Geprüft in Chromium mit 390 × 760, 360 × 640, 740 × 340 und 1000 × 640, mit altem Spielstand ohne `wiese`, allen Bauetappen und Vollausbau. Noch nicht auf einem echten Gerät geprüft.
+- **Wandansichten (01.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Der Hausknopf neben dem Mond wechselt zwischen automatisch, allen Wänden samt Dach und gar keinen Wänden, siehe „Entscheidungen“, Zeile Ansicht. Am Handy hochkant steht er unter „Mehr“. Geprüft in Chromium mit nachgebautem Garten an Tag 74 auf 1000 × 640, 390 × 760 und 740 × 340. Noch nicht auf einem echten Gerät geprüft.
+- **Dorf (01.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Hinter dem Zaun liegt ein Dorf, dem man Münzen spendet, siehe „Dorf“. Geprüft in Chromium mit Software-Grafik auf 390 × 760, 360 × 640, 740 × 340 und 900 × 560: Brett und Dorf antippen, spenden, über Nacht bauen, neu laden, Zurück-Taste, Nacht, Stand ohne das neue Feld. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Größe
@@ -383,6 +385,18 @@ Wunsch von Christoph (31.12.2026): „ein Rückblick, was alles geschafft wurde 
 - **Zählwerk** `g.bilanz`: zählt Erlös, Honig, Lohn, Strom und Ernte je Art. Kommt eine neue Einnahme dazu, dort mitzählen. Ein Test vergleicht die Summe mit dem Geld.
 - **Alte Gärten** (`nachtrag`, beim ersten Laden): Die Münzen vorher werden aus Geld und vorhandenen Anschaffungen zurückgerechnet und als „mindestens“ und „geschätzt“ gezeigt. Samen, Dünger, Tütchen, Käufe beim Händler und Strom fehlen darin, die Ernte zählt erst ab diesem Tag. Sorten, Gießen, Scheiben, Wände und Beete stimmen von Anfang an.
 
+## Dorf
+
+Christoph, 01.01.2027: „Aber auch die Spenden ans dorf ist gut.“ Es gibt späten Münzen einen Zweck, wenn im Einkauf nichts mehr fehlt. Regeln in `js/dorf.js`, Gestalt in `js/dorfbild.js`, Fenster in `js/dorffenster.js`. Den Ablauf und die Verteilung auf die Stufen hat Claude entworfen.
+
+- **Fünf Vorhaben mit je drei Stufen** (`PROJEKTE`), zusammen 50.000 Münzen (Vorgabe von Christoph, 01.01.2027: „eher im Bereich 50000 Gesamtkosten“): Bienenwiese 4.500, Bunte Häuser 9.000, Schulgarten 7.500, Dorfplatz 12.000, Alte Mühle 17.000. Reihenfolge frei, Teilbeträge bleiben liegen. Mehr als der Rest der laufenden Stufe lässt sich auf einmal nicht spenden.
+- **Ab wann:** Am Morgen, nachdem der Garten zum ersten Mal über 1.000 Münzen hatte, steht ein Anschlagbrett am Weg (`BRETT`). Vorher ist das Dorf schon zu sehen, aber grau.
+- **Gebaut wird über Nacht** (`dorfNacht`), je Vorhaben höchstens eine Stufe. Der Morgentext nennt es.
+- **Dank:** Ein fertiges Vorhaben bringt einmalig 2 seltene Samen, alle fünf bringen Wimpel über dem Platz. Keine Münzen zurück, kein Verfall, keine Frist.
+- **Hinein** über das Brett, das Dorf selbst oder im Menü „Dorf und Spenden“. Kein eigener Dauerknopf, wegen der Vorgabe zum Handy hochkant.
+- **Ansicht:** `dorf` ist das gezeigte Vorhaben oder `null`, `dorfk` der Weg der Kamera (0–1), Blickpunkte in `SICHT`. Was zwischen Kamera und Dorf steht (Dach, Palmen), schneidet die vordere Grenze der Kamera weg (`dorfKamera`). Das Dorf liegt hinter z −11 und ist reine Kulisse, das Laufraster in `bau.js` kennt es nicht.
+- **Spielstand** `g.dorf`: `offen`, `geld`, `gebaut`, `neu`, `fest`. Kennungen nie ändern.
+
 **Nicht in Version 1:** weitere Flügel außer der Orangerie, weiteres Außengelände, Jahreszeiten, Schädlinge, Kundenwünsche.
 
 ## Dateien
@@ -407,6 +421,9 @@ Wunsch von Christoph (31.12.2026): „ein Rückblick, was alles geschafft wurde 
 | `js/gaestebuch.js` | Fenster des Gästebuchs |
 | `js/fest.js` | Schmuck der Geburtstagswoche |
 | `js/jahr.js` | Fenster zum Rückblick |
+| `js/dorf.js` | Vorhaben im Dorf und ihre Regeln, ohne Grafik, mit Tests |
+| `js/dorfbild.js` | Gestalt von Dorf, Anschlagbrett und allen Ausbaustufen |
+| `js/dorffenster.js` | Fenster zum Spenden |
 | `js/buch.js` | Samenbuch und Anzeige neuer Sorten |
 | `js/technik.js` | Fenster zum Schalten der Geräte und Verteilen auf die Beete |
 | `js/robo.js` | Fenster des Samenroboters: Beet und Sorte wählen |
