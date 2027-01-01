@@ -728,7 +728,7 @@ ziel(LX,.1,LZ,LX/2,0,LZ/2,()=>1,null);ziel(PB,.1,PZ-LZ,PM,0,(PZ+LZ)/2,()=>1,null
 /* Der Boden im Vorgarten: vor der Tür und links und rechts neben dem Quergiebel */
 ziel(LX+1,.1,Bau.HAUS.ZV-PZ,LX/2,-.32,(Bau.HAUS.ZV+PZ)/2,()=>1,null);for(const x of[PX/2-.2,LX-1.8])ziel(PX-.6,.1,PZ-LZ-.9,x,-.32,(PZ+LZ+.9)/2,()=>1,null);
 const strahl=new T.Raycaster(),maus=new T.Vector2();
-function tippen(x,y){if(schlafend)return;if(shop.beutelOffen())return shop.beutelZu();const b=ren.domElement.getBoundingClientRect();maus.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);strahl.setFromCamera(maus,cam);if(nah!==null)return nahTipp();
+let klappte=false;function tippen(x,y){if(schlafend||klappte)return;if(shop.beutelOffen())return shop.beutelZu();const b=ren.domElement.getBoundingClientRect();maus.set((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2);strahl.setFromCamera(maus,cam);if(nah!==null)return nahTipp();
  /* Ein Gast zählt zuerst, solange nichts in der Hand ist */
  if(!werkzeug&&!inHand&&!bauAn){const q=besuch.unter(strahl);if(q)return gastTipp(q)}
  /* Mit Werkzeug oder Samen in der Hand zählt zuerst, wofür sie gedacht sind */
@@ -787,6 +787,12 @@ function fotos(drehung,cAlt,cNeu){const w=innerWidth,h=innerHeight;damals??=PLAT
 const vergl=vergleich($('vergleich'),{male:fotos,tag:()=>st.tag,zu(){for(const o of damals??[]){o.pf.removeFromParent();o.pf.dispose();if(o.stamm){o.stamm.removeFromParent();o.stamm.traverse(q=>q.geometry?.dispose())}}damals=null}});
 const menu=menue($('menue'),{st:()=>st,geladen:()=>roh&&{roh,gefuellt},vergleich:()=>vergl.auf(),rueckblick:()=>rueck.auf(false),gaeste:gaesteAuf,schalte(k){st[k]=!st[k];anzeige();sichern()},wechsle});
 $('menueauf').onclick=()=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();menu.auf()};
+/* Handy hochkant: Der Samenbeutel rückt zu den Werkzeugen, das Menü in die Klappe „Mehr“. Sonst stehen beide an ihrem gewohnten Platz */
+const schmal=matchMedia('(max-width:560px) and (min-height:431px)'),mehrOffen=()=>$('mehr').classList.contains('an'),mehr=an=>{$('mehr').classList.toggle('an',an);$('mehrauf').setAttribute('aria-expanded',an)};
+const umhaengen=()=>{mehr(false);schmal.matches?($('tools').before($('beutelauf')),$('mehr').append($('menueauf'))):($('links').prepend($('beutelauf')),$('knoepfe').append($('menueauf')))};umhaengen();schmal.addEventListener('change',umhaengen);
+$('mehrauf').onclick=()=>{if(schlafend)return;const an=!mehrOffen();shop.beutelZu();mehr(an)};
+/* Jeder Tipp daneben und jede Wahl klappt sie wieder zu. Ein Tipp in den Garten schließt nur, sonst liefe die Figur los */
+addEventListener('pointerdown',e=>{klappte=false;if(mehrOffen()&&!e.target.closest('#mehr,#mehrauf')){mehr(false);klappte=e.target===ren.domElement}},true);$('mehr').addEventListener('click',()=>mehr(false));addEventListener('keydown',e=>{if(e.key==='Escape'&&mehrOffen())mehr(false)});
 
 /* ---------- Morgenfahrt des Erntehelfers ---------- */
 /* fahrt ist null oder {tut, pfad, t, b, last}. tut: warten, hin (zum Beet b), ernte, kiste, leeren, heim. last: so viel Ernte liegt noch auf ihm */
@@ -844,10 +850,10 @@ let takt=0,nahFeld=[1,1],hinten=0; /* hinten: Weg der Kamera in die Orangerie (0
 const blick=V(6.9,1.9,4.9),M=new T.Matrix4();let vorher=performance.now(),lauf=0;
 /* Zurück-Taste am Handy: Sie schließt zuerst, was offen ist. Dafür liegt ein eigener Eintrag im Verlauf, solange etwas offen ist.
    Ist nichts offen, führt sie wie gewohnt aus dem Spiel. */
-const dialog=()=>document.querySelector('dialog[open]:not(#meldung)'),istOffen=()=>!!dialog()||shop.istAuf()||shop.beutelOffen()||bauAn||nah!==null;
+const dialog=()=>document.querySelector('dialog[open]:not(#meldung)'),istOffen=()=>!!dialog()||shop.istAuf()||shop.beutelOffen()||mehrOffen()||bauAn||nah!==null;
 /* Fenster, in denen die Pfeiltasten rollen */
 const istOffenOben=()=>!!document.querySelector('dialog[open]')||shop.istAuf()||shop.beutelOffen();
-function schliesse(){const d=dialog();if(d){if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close()}else if(shop.istAuf())shop.zu();else if(shop.beutelOffen())shop.beutelZu();else if(bauAn)$('bauzu').click();else beetZu()}
+function schliesse(){const d=dialog();if(d){if(d.dispatchEvent(new Event('cancel',{cancelable:true})))d.close()}else if(shop.istAuf())shop.zu();else if(shop.beutelOffen())shop.beutelZu();else if(mehrOffen())mehr(false);else if(bauAn)$('bauzu').click();else beetZu()}
 addEventListener('popstate',e=>{if(e.state?.offen)return;istOffen()?schliesse():history.back()});
 function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())history.pushState({offen:true},'');schonen(t-vorher);if(stufe&&++takt%4===0)ren.shadowMap.needsUpdate=true;/* Das erste Bild kann einen Zeitstempel vor dem Start tragen, ohne Grenze springt die Kamera kurz in den Baumodus */const dt=Math.max(0,Math.min(.05,(t-vorher)/1000));if(feuer.visible&&!ruhig)for(const w of ora.luefter)w.rotation.z-=dt*4;vorher=t;
  const w=innerWidth,h=innerHeight,g=ren.getSize(new T.Vector2());if(g.x!==w||g.y!==h){ren.setSize(w,h);cam.aspect=w/h;vergl.neu()}if(vergl.offen())return;
