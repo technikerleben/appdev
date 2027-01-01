@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <base href="/schwerkraft/">
+  <title>Schwerkraft-Testraum</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#16181d">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235b8db8'/%3E%3Cpath d='M16 6v17m-7-7 7 7 7-7' fill='none' stroke='%23fff' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="stil.css">
+  <script type="module" src="js/spiel.js"></script>
+</head>
+<body>
+  <canvas id="bild" aria-label="Testraum"></canvas>
+  <div id="punkt" aria-hidden="true"></div>
+  <p id="laden" role="status">Raum wird aufgebaut …</p>
+  <div id="anzeige" hidden>
+    <button id="unten" aria-haspopup="true" aria-expanded="false" aria-controls="netz"><span class="wuerfel"></span><span id="untentext"></span></button>
+    <div id="netz" role="group" aria-label="Wand auswählen, die unten sein soll" hidden></div>
+    <button id="menueauf" aria-haspopup="dialog" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <p id="uhr" hidden></p>
+    <p id="hinweis" role="status" aria-live="polite"></p>
+    <div id="knueppel" aria-hidden="true"><i></i></div>
+    <div id="rechts">
+      <button id="werfen" hidden><svg viewBox="0 0 24 24"><path d="M4 18c3-8 8-11 15-10m-5-4 5 4-4 5"/></svg><span>Werfen</span></button>
+      <button id="dorthin"><span class="wuerfel"></span><span>wird unten</span></button>
+      <button id="anaus" aria-pressed="true"><svg viewBox="0 0 24 24"><path class="pfeil" d="M12 3v14m-6-6 6 6 6-6M5 21h14"/><path class="wolke" d="M3 9q4.500-5 9 0t9 0M3 16q4.500-5 9 0t9 0"/></svg><span></span></button>
+    </div>
+  </div>
+  <dialog id="menue" aria-labelledby="menuetitel">
+    <header><h1 id="menuetitel">Testraum</h1><button id="menuezu" aria-label="Menü schließen"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+    <div class="inhalt">
+      <fieldset id="staerke"><legend>Stärke der Schwerkraft</legend>
+        <label><input type="radio" name="staerke" value="mond"><span>Mond</span></label>
+        <label><input type="radio" name="staerke" value="erde" checked><span>Erde</span></label>
+        <label><input type="radio" name="staerke" value="jupiter"><span>Jupiter</span></label>
+      </fieldset>
+      <label class="schalter"><input type="checkbox" id="stiefel" role="switch"><span><b>Magnetstiefel</b>Die Figur bleibt auf ihrer Wand, nur die Gegenstände fallen.</span></label>
+      <label class="schalter"><input type="checkbox" id="ton" role="switch" checked><span><b>Ton</b></span></label>
+      <h2>Stationen</h2>
+      <ol id="stationen"></ol>
+      <p class="extra">Der blaue Knopf auf der blauen Wand wirft Bälle zum Ausprobieren aus.</p>
+      <h2>Steuerung</h2>
+      <dl>
+        <dt>Umsehen</dt><dd>Über das Bild wischen oder mit der Maus ziehen</dd>
+        <dt>Gehen, schweben</dt><dd>Steuerkreis unten links oder W A S D</dd>
+        <dt>Benutzen, nehmen, ablegen</dt><dd>Antippen oder anklicken</dd>
+        <dt>Werfen</dt><dd>Knopf „Werfen“ oder R</dd>
+        <dt>Schwerkraft an und aus</dt><dd>Knopf unten rechts oder Leertaste</dd>
+        <dt>Angesehene Wand wird unten</dt><dd>Knopf mit den Würfelaugen oder F</dd>
+        <dt>Wand direkt wählen</dt><dd>Anzeige oben links oder Tasten 1 bis 6</dd>
+      </dl>
+      <button id="zurueck">Raum zurücksetzen</button>
+    </div>
+  </dialog>
+</body>
+</html>

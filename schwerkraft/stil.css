@@ -1,0 +1,63 @@
+:root { --grund: #16181dd9; --hell: #f4f1ea; --leise: #f4f1ea2e; --gut: #7ccf8e; font: 16px/1.4 system-ui, sans-serif; color: var(--hell); }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #16181d; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+#bild { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#punkt { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #0007; pointer-events: none; }
+#laden { position: fixed; inset: 0; display: grid; place-items: center; padding: 2rem; text-align: center; background: #16181d; }
+button { font: inherit; color: inherit; border: 0; cursor: default; min-height: 48px; background: var(--grund); border-radius: 14px; touch-action: manipulation; }
+button:active { background: #33373f; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: block; }
+#anzeige { position: fixed; inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); pointer-events: none; }
+#anzeige button { pointer-events: auto; }
+
+.wuerfel { --f: #888; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: 32px; height: 32px; padding: 4px; border-radius: 7px; background: var(--f); box-shadow: inset 0 0 0 1.5px #0003; flex: none; }
+.wuerfel i { width: 6px; height: 6px; border-radius: 50%; place-self: center; }
+.wuerfel i.auge { background: #fff; box-shadow: 0 0 0 1px #0005; }
+#unten { position: absolute; left: 12px; top: 12px; display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 8px; }
+#netz { position: absolute; left: 12px; top: 70px; display: grid; grid-template-columns: repeat(4, 52px); gap: 6px; padding: 10px; border-radius: 16px; background: var(--grund); pointer-events: auto; }
+#netz button { width: 52px; height: 52px; min-height: 0; padding: 0; display: grid; place-items: center; background: none; border-radius: 10px; }
+#netz .wuerfel { width: 46px; height: 46px; padding: 7px; }
+#netz .wuerfel i { width: 8px; height: 8px; }
+#netz button[aria-pressed=true] { background: var(--hell); }
+#menueauf { position: absolute; right: 12px; top: 12px; width: 48px; display: grid; place-items: center; }
+#uhr { position: absolute; left: 50%; top: 12px; translate: -50%; font: 700 30px/48px system-ui; font-variant-numeric: tabular-nums; padding: 0 16px; border-radius: 14px; background: #b5382c; }
+#hinweis { position: absolute; left: 50%; top: 76px; translate: -50%; width: max-content; max-width: min(88vw, 30rem); padding: 9px 16px; border-radius: 14px; background: var(--grund); text-align: center; opacity: 0; transition: opacity .25s; }
+#hinweis.da { opacity: 1; }
+#knueppel { position: absolute; left: 22px; bottom: 22px; width: 132px; height: 132px; border-radius: 50%; background: #16181d66; border: 2px solid var(--leise); pointer-events: auto; touch-action: none; }
+#knueppel i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: #f4f1eab0; }
+#rechts { position: absolute; right: 16px; bottom: 22px; display: grid; gap: 10px; justify-items: end; }
+#rechts button { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 18px 8px 12px; min-width: 150px; text-align: left; }
+#anaus .wolke, #anaus[aria-pressed=false] .pfeil { display: none; }
+#anaus[aria-pressed=false] .wolke { display: block; }
+#anaus[aria-pressed=false] { background: #2c6f9bdd; }
+@media (hover: hover) and (pointer: fine) { #knueppel { display: none; } }
+
+dialog { margin: auto; width: min(34rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 20px; background: #20232a; color: var(--hell); overflow: hidden; }
+dialog[open] { display: flex; flex-direction: column; }
+dialog::backdrop { background: #0009; }
+dialog header { display: flex; justify-content: space-between; align-items: center; padding: 12px 12px 8px 20px; }
+dialog h1 { font-size: 1.35rem; } dialog h2 { font-size: 1.05rem; margin: 24px 0 8px; }
+#menuezu { width: 48px; display: grid; place-items: center; background: none; }
+.inhalt { overflow-y: auto; padding: 4px 20px 24px; touch-action: pan-y; overscroll-behavior: contain; }
+fieldset { border: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+legend { padding: 0 0 8px; font-weight: 600; }
+fieldset input { position: absolute; opacity: 0; }
+fieldset span { display: grid; place-items: center; min-height: 46px; border-radius: 10px; background: #2f333c; }
+fieldset input:checked + span { background: var(--hell); color: #20232a; font-weight: 600; }
+fieldset input:focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+.schalter { display: flex; gap: 14px; align-items: center; min-height: 52px; margin-top: 14px; }
+.schalter b { display: block; }
+.schalter input { appearance: none; flex: none; width: 52px; height: 30px; border-radius: 15px; background: #4a4f5a; position: relative; transition: background .15s; }
+.schalter input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: translate .15s; }
+.schalter input:checked { background: #4c9a60; } .schalter input:checked::after { translate: 22px; }
+#stationen { list-style: none; padding: 0; display: grid; gap: 14px; }
+#stationen li { display: grid; grid-template-columns: 26px 1fr; gap: 2px 12px; }
+#stationen li::before { content: ''; width: 16px; height: 16px; margin: 4px; border-radius: 50%; border: 2px solid #8a8f9b; grid-row: span 2; }
+#stationen li.fertig::before { background: var(--gut); border-color: var(--gut); }
+#stationen p, .extra, dd { color: #cbc8c1; } .extra { margin-top: 14px; }
+dl { display: grid; gap: 2px; } dt { font-weight: 600; margin-top: 8px; } dd { margin: 0; }
+#zurueck { width: 100%; margin-top: 26px; background: #b5382c; font-weight: 600; }
+@media (max-height: 430px) { #rechts button { min-height: 50px; } #knueppel { width: 116px; height: 116px; bottom: 14px; } #rechts { bottom: 14px; gap: 8px; } #hinweis { top: 12px; } #uhr { top: 68px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

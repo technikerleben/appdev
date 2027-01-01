@@ -1,0 +1,266 @@
+{
+ "label": "Graph",
+ "name": "39",
+ "node_position": {
+  "x": 0,
+  "y": 0
+ },
+ "parameters": {},
+ "type": "graph",
+ "nodes": [
+  {
+   "name": "Material",
+   "node_position": {
+    "x": 510,
+    "y": -55
+   },
+   "parameters": {
+    "albedo_color": {
+     "a": 1,
+     "b": 1,
+     "g": 1,
+     "r": 1,
+     "type": "Color"
+    },
+    "ao_light_affect": 1,
+    "depth_scale": 1,
+    "emission_energy": 0,
+    "metallic": 0,
+    "normal_scale": 1,
+    "roughness": 1,
+    "size": 11,
+    "subsurf_scatter_strength": 0
+   },
+   "type": "material"
+  },
+  {
+   "name": "bricks",
+   "type": "bricks",
+   "parameters": {
+    "bevel": 0.035,
+    "columns": 2,
+    "corner": 0.03,
+    "mortar": 0.02,
+    "pattern": 0,
+    "repeat": 1,
+    "round": 0.03,
+    "row_offset": 0,
+    "rows": 2
+   },
+   "node_position": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "name": "perlin",
+   "type": "perlin",
+   "parameters": {
+    "iterations": 8,
+    "persistence": 0.72,
+    "scale_x": 4,
+    "scale_y": 4
+   },
+   "node_position": {
+    "x": 0,
+    "y": 0
+   }
+  },
+  {
+   "name": "wolken",
+   "type": "colorize",
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "r": 0.8,
+       "g": 0.8,
+       "b": 0.8,
+       "pos": 0.2
+      },
+      {
+       "a": 1,
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "pos": 0.8
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "node_position": {
+    "x": 220,
+    "y": 0
+   }
+  },
+  {
+   "name": "fugen",
+   "type": "colorize",
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "r": 0.28,
+       "g": 0.28,
+       "b": 0.3,
+       "pos": 0
+      },
+      {
+       "a": 1,
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "pos": 0.5
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "node_position": {
+    "x": 220,
+    "y": 0
+   }
+  },
+  {
+   "name": "farbe",
+   "type": "blend",
+   "parameters": {
+    "amount": 1,
+    "blend_type": 2
+   },
+   "node_position": {
+    "x": 440,
+    "y": 0
+   }
+  },
+  {
+   "name": "hoehe",
+   "type": "blend",
+   "parameters": {
+    "amount": 0.1,
+    "blend_type": 2
+   },
+   "node_position": {
+    "x": 440,
+    "y": 0
+   }
+  },
+  {
+   "name": "rau",
+   "type": "colorize",
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "r": 0.95,
+       "g": 0.95,
+       "b": 0.95,
+       "pos": 0.2
+      },
+      {
+       "a": 1,
+       "r": 0.62,
+       "g": 0.62,
+       "b": 0.62,
+       "pos": 0.8
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "node_position": {
+    "x": 440,
+    "y": 0
+   }
+  },
+  {
+   "name": "normal",
+   "type": "normal_map",
+   "parameters": {
+    "param0": 10,
+    "param1": 0.7,
+    "param2": 0,
+    "param4": 1
+   },
+   "node_position": {
+    "x": 660,
+    "y": 0
+   }
+  }
+ ],
+ "connections": [
+  {
+   "from": "perlin",
+   "from_port": 0,
+   "to": "wolken",
+   "to_port": 0
+  },
+  {
+   "from": "bricks",
+   "from_port": 0,
+   "to": "fugen",
+   "to_port": 0
+  },
+  {
+   "from": "wolken",
+   "from_port": 0,
+   "to": "farbe",
+   "to_port": 0
+  },
+  {
+   "from": "fugen",
+   "from_port": 0,
+   "to": "farbe",
+   "to_port": 1
+  },
+  {
+   "from": "farbe",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 0
+  },
+  {
+   "from": "perlin",
+   "from_port": 0,
+   "to": "hoehe",
+   "to_port": 0
+  },
+  {
+   "from": "bricks",
+   "from_port": 0,
+   "to": "hoehe",
+   "to_port": 1
+  },
+  {
+   "from": "hoehe",
+   "from_port": 0,
+   "to": "normal",
+   "to_port": 0
+  },
+  {
+   "from": "normal",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 4
+  },
+  {
+   "from": "perlin",
+   "from_port": 0,
+   "to": "rau",
+   "to_port": 0
+  },
+  {
+   "from": "rau",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 2
+  }
+ ]
+}
