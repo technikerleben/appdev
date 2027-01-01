@@ -63,6 +63,7 @@ export function reifen(g,zufall=Math.random){const l=g.kreuz;g.kreuz=[];return l
  let k=kind(a,b,zufall);/* Raritäten entstehen nur, wenn schon ein Elternteil eine ist */const offen=[...alleSorten(a.slice(0,2)),...(istRar(a)||istRar(b)?raritaeten(a.slice(0,2)):[])].filter(s=>!g.buch[s]);
  if(g.buch[k]&&offen.length){if(g.leer>=GEDULD){const w=s=>fern(s,a)+fern(s,b),d=Math.min(...offen.map(w)),n=offen.filter(s=>w(s)===d);k=n[zufall()*n.length|0]}else g.leer++}
  const neu=!g.buch[k];if(neu){g.leer=0;g.buch[k]={e:[a,b]};g.geld+=LOHN}
+ /* Aus dem Tütchen bekannt, jetzt selbst gekreuzt: Auch das steht im Buch, seltene Falter achten darauf */else if(!g.buch[k].e&&benennbar(k))g.buch[k].e=[a,b];
  g.samen[k]=(g.samen[k]||0)+1;return{k,neu}})}
 /* Alles, was man besitzt, steht im Buch. Das holt auch alte Spielstände nach. */
 export function buchen(g){for(const k of[...Object.keys(g.samen),...Object.keys(g.ernte),...Object.keys(g.kiste),...g.beete.flat().filter(p=>p).map(p=>p.k)])g.buch[k]??={}}

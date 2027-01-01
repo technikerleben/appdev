@@ -164,6 +164,14 @@ body.bau :is(#links,#tools,#knoepfe){display:none}
 @media(max-height:430px){#robo{padding:2px 14px 8px}#robo[open]{gap:2px}#robo .kopf button{min-height:42px}#robo .was{gap:4px}}
 
 /* Rückblick nach 365 Tagen */
+/* Gästebuch */
+#gaeste{color:inherit;width:min(820px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:0 14px 14px;overflow:auto;overscroll-behavior:contain}#gaeste .kopf{position:sticky;top:0;z-index:1;padding:6px 0 4px;background:var(--panel)}#gaeste::backdrop{background:rgb(40 28 14/.5)}
+#gaeste h2{margin:0;font-size:22px;line-height:1.15}#gaeste h3{margin:10px 0 5px;font-size:17px}#gaeste small{font-size:15px;font-weight:400;white-space:nowrap}#gaeste p{margin:0 0 3px;font-size:15px;line-height:1.25}#gaeste .klein{font-size:13.5px}
+#gaeste .gaeste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr));gap:7px}#gaeste article{display:flex;gap:8px;align-items:center;border:2px solid var(--ink);border-radius:12px;padding:4px 8px 4px 4px;min-height:88px}#gaeste article img{width:80px;height:80px;flex:none}#gaeste article>div{flex:1;min-width:0}
+#gaeste .fremd{border-style:dashed}#gaeste .fremd img{filter:brightness(0);opacity:.35}body.nacht #gaeste .fremd img{filter:brightness(0) invert(1);opacity:.4}
+#gaeste .neuergast{display:flex;gap:14px;align-items:center}#gaeste .neuergast img{width:min(190px,38vw);height:auto;aspect-ratio:1;flex:none}#gaeste .neuergast b{font-size:20px}#gaeste .neuergast p{font-size:16px;margin:5px 0}
+#gaeste #gastok{width:100%;min-height:46px;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:var(--on);color:var(--ont);font-weight:700}
+#zugaesten,#zusamen{flex:none;font-size:15px;min-height:44px;padding:0 10px;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none}
 #jahr{color:inherit;width:min(720px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:6px 16px 14px;overflow:auto;overscroll-behavior:contain}#jahr::backdrop{background:rgb(40 28 14/.5)}
 #jahr h2{margin:0;font-size:22px;line-height:1.15}#jahr h3{margin:8px 0 4px;font-size:17px}#jahr p{margin:0 0 6px;font-size:16px;line-height:1.3}#jahr .klein{font-size:14px;margin:6px 0 0}
 #jahr .geschenk{display:flex;align-items:center;gap:14px}#jahr .geschenk img{width:104px;height:104px;flex:none}#jahr #zumbrunnen{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:var(--on);color:var(--ont);font-weight:700;min-height:44px}

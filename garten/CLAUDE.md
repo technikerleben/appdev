@@ -340,6 +340,19 @@ Der Boden vor der Doppeltür bis `HAUS.ZV`, dazu die Wiese links und rechts vom 
 - **Bienenstöcke** (`g.technik.bienen`, höchstens drei, je 240 Münzen): Jeder bringt nachts 20 Münzen, dazu 10 je reifer Blume, die abends noch im Gewächshaus steht, höchstens 80 je Stock (`HONIG`, `honig`). Zehnmal so viel wie anfangs (Wunsch von Christoph, 31.12.2026). In alten Spielständen fehlt das Feld, deshalb nur über `stoecke(g)` lesen.
 - Schaut die Kamera von hinten auf die Figur im Vorgarten, verschwinden die Wände des Gewächshauses.
 
+## Gäste
+
+Auswahl von Christoph (01.01.2027) nach der Ideen-Sprechstunde, dazu: „Aber mehr als 3 falterarten. Auch welche die bei normalen Pflanzen kommen, seltene bei seltenen kreuzungen“. Regeln in `js/gaeste.js`, Gestalt und Bewegung in `js/gaestebild.js`, Fenster in `js/gaestebuch.js`.
+
+- **21 Gäste:** 8 Falter an Sorten aus dem Einkauf, 6 seltene Falter, 7 andere Tiere (Hummel, Marienkäfer, Stieglitz, Libelle, Eichhörnchen, Igel, Fledermaus).
+- **Locken:** Es zählt, was am Abend schon reif war und am Morgen noch steht. Stehen lassen statt ernten ist die Entscheidung, um die es geht. Tropenpflanzen in der Orangerie locken niemanden.
+- **Seltene Falter** sitzen nur an selbst gekreuzten Sorten (`buch[k].e`): aprikosenfarbene Himbeere, weinrote Kosmee, weiße Brombeere, violetter Mohn, rosa Aubergine, dazu jede mit einer Rarität gekreuzte Sorte. Diese Farben gibt es nie im Einkauf, ein Test prüft das. Spätestens nach drei Nächten ist der Falter da.
+- **Tempo:** Die häufigen kommen einzeln, mit 3 bis 5 Tagen Abstand. Steht alles im Garten, sind es nach 20 Tagen 4 bis 7. Wer nicht angetippt wurde, kommt wieder. Höchstens 4 Tag- und 2 Nachtgäste zugleich.
+- **Einziehen:** Nach 3 Besuchen kommt ein Gast auch ohne seine Pflanze.
+- **Bewusst nicht:** kein Schaden, kein Füttern, keine Münzen, nichts zu verpassen.
+- **Antippen** geht ohne Werkzeug und ohne Samen in der Hand. Um Unbekannte läuft ein goldener Ring, auch vor Balken sichtbar, weil ein Lichtschein am hellen Tag nicht auffiel. In der Beetansicht sitzt der Gast tiefer, sonst wäre er quer oben aus dem Bild.
+- **Größe:** keine Bilder, keine neuen Klänge. Die drei Dateien haben zusammen 25 KB, gepackt 11 KB. Figuren entstehen erst, wenn der Gast zum ersten Mal da ist.
+
 ## Rückblick nach 365 Tagen
 
 Wunsch von Christoph (31.12.2026): „ein Rückblick, was alles geschafft wurde sowie eine Bilanz wie viele Münzen erwirtschaftet wurden und ein Geschenk in form eines kleinen Brunnens für die Terrasse“. Regeln in `js/rueckblick.js`, Fenster in `js/jahr.js`.
@@ -369,6 +382,9 @@ Wunsch von Christoph (31.12.2026): „ein Rückblick, was alles geschafft wurde 
 | `js/rueckblick.js` | Rückblick und Bilanz nach 365 Tagen, Nachtrag für alte Gärten, ohne Grafik, mit Tests |
 | `js/katze.js` | Die 100 Sprüche der Katze, ohne Grafik, mit Tests |
 | `js/streuner.js` | Die Katze unterwegs: Gestalt im Gehen, Wege, Pausen |
+| `js/gaeste.js` | Die 21 Gäste und ihre Regeln, ohne Grafik, mit Tests |
+| `js/gaestebild.js` | Gestalt und Bewegung der Gäste, Bilder fürs Gästebuch |
+| `js/gaestebuch.js` | Fenster des Gästebuchs |
 | `js/fest.js` | Schmuck der Geburtstagswoche |
 | `js/jahr.js` | Fenster zum Rückblick |
 | `js/buch.js` | Samenbuch und Anzeige neuer Sorten |
