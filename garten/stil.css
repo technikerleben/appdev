@@ -247,3 +247,19 @@ body.bau :is(#links,#tools,#knoepfe){display:none}
 #mehr{display:none;position:fixed;z-index:3;left:8px;bottom:66px;width:min(330px,calc(100vw - 16px));grid-template-columns:1fr 1fr;gap:7px;padding:9px;background:var(--bg);border:2px solid var(--ink);border-radius:18px 14px 20px 14px}#mehr.an{display:grid}#mehr button{width:100%;min-height:52px;justify-content:flex-start;text-align:left;line-height:1.15;padding:0 12px}
 body:is(.nah,.bau) :is(#beutelauf,#mehr){display:none}#paketda:not([hidden])+#haendlerda span{display:none}#paketda:not([hidden])+#haendlerda{padding:0 9px}}
 @media(max-width:380px) and (min-height:431px){#oben{gap:4px}:is(#paketda,#haendlerda) span{display:none}#paketda,#haendlerda{padding:0 9px!important}#beutelauf{padding:0 4px;gap:3px}}
+
+/* Dorfansicht: Bedienleiste rechts oder unten, daneben wischt und tippt man ins Dorf */
+#dorfblick{position:absolute;inset:0;z-index:1;touch-action:none}
+#dorf{--breit:clamp(250px,32vw,330px);position:absolute;inset:0 0 0 auto;width:var(--breit);z-index:2;background:var(--panel);border-left:2px solid var(--ink);padding:6px 12px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+:is(#dorf,#dorfblick)[hidden]{display:none}
+#dorf .kopf{gap:0}#dorf .kopf>b{text-align:center;font-size:19px;line-height:1.1;white-space:nowrap}#dorf .kopf button{min-width:44px}
+#dorf .inhalt{flex:1;min-height:0;overflow:auto}#dorf p{margin:6px 0 0;line-height:1.3}#dorf .gleich{font-weight:700}#dorf .ganz{font-weight:700;margin:0;min-height:48px;display:flex;align-items:center}#dorf .klein{font-size:14.5px;margin:0;line-height:1.25}
+#dorf .stufen{list-style:none;margin:0;padding:0;display:grid;gap:2px}#dorf .stufen li{display:flex;align-items:center;gap:8px;line-height:1.2;min-height:26px}
+#dorf .stufen li::before{content:'';flex:none;width:18px;height:18px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1}
+#dorf .stufen .fertig::before{content:'✓';background:#3f6b56;border-color:#3f6b56;color:#fff}#dorf .stufen .bezahlt::before{background:linear-gradient(90deg,var(--on) 50%,transparent 50%)}#dorf .stufen .dran{font-weight:700}
+#dorf .topf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;line-height:1.15}#dorf .topf b{white-space:nowrap}
+#dorf progress{grid-column:1/-1;width:100%;height:14px;appearance:none;-webkit-appearance:none;border:2px solid var(--ink);border-radius:9px;background:none;overflow:hidden}#dorf progress::-webkit-progress-bar{background:none}#dorf progress::-webkit-progress-value{background:#e0a02e}#dorf progress::-moz-progress-bar{background:#e0a02e}
+#dorf .geben{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#dorf .geben button{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;padding:0 4px}#dorf .geben button:last-child{grid-column:1/-1;font-weight:700}#dorf .geben button:disabled{opacity:.45;cursor:default}#dorf .geben button:not(:disabled):active{background:var(--on);color:var(--ont)}
+body.dorf :is(#links,#tools,#beutelauf,#unten,#paketda,#haendlerda){display:none!important}
+@media(orientation:portrait){#dorf{inset:auto 0 0;width:auto;height:350px;max-height:58%;border-left:0;border-top:2px solid var(--ink)}#dorf .geben{grid-template-columns:repeat(3,1fr) 1.6fr}#dorf .geben button:last-child{grid-column:auto}}
+@media(max-height:430px) and (orientation:landscape){#dorf{gap:4px;padding-block:0 max(5px,env(safe-area-inset-bottom))}#dorf .stufen li{min-height:20px;font-size:14.5px}#dorf .stufen li::before{width:15px;height:15px;font-size:11px}#dorf p{margin-top:3px;font-size:14.5px}#dorf .klein{display:none}#dorf .kopf>b{font-size:17px}#dorf .kopf button{min-width:40px;min-height:42px}#dorf .geben{gap:5px;grid-template-columns:repeat(3,1fr)}#dorf .geben button{min-height:44px}#dorf progress{height:11px}}
