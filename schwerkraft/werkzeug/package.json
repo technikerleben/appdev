@@ -1,0 +1,7 @@
+{
+  "name": "schwerkraft-werkzeug",
+  "private": true,
+  "type": "module",
+  "scripts": { "bau": "node bau.mjs" },
+  "devDependencies": { "esbuild": "0.28.0", "jolt-physics": "1.1.2", "three": "0.188.0" }
+}
