@@ -48,7 +48,12 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **App-Prüfer über die Neuerungen (30.12., Wunsch von Christoph):** Drehen, Orangerie, Händler, Vorgarten und Roboter mit einem nachgebauten Garten ab Tag 74, ein Testkind bis Tag 82 und 18.000 durchgerechnete Spieltage. Keine Blockade, kein Verlust. Behoben: „Beet füllen“ schob sich unter den Finger, ein zweiter Tipp auf „Schlafen“ übersprang den neuen Tag, im Baumodus sprangen die Knöpfe, hochkant verdeckten die Knöpfe links die alte Tür, die fertige Orangerie ging im Morgentext unter, der Gießhinweis kam trotz Tropfschlauch, ein eben geladener alter Speicherstand galt als ungesichert. Geprüft in Chromium mit nachgestellten Fingertipps auf 390 × 760, 360 × 640 und 740 × 340 und am PC. Noch nicht auf einem echten Gerät geprüft.
 - **Orangerie nachgebessert (31.12., Rückmeldung von Christoph):** Der Strom der Wärmepumpe zählt immer zum Gesamtstrom, neu sind Beregnungsanlage und zwei Kaffeearten, das Anzuchtregal steht nicht mehr in den Blumentöpfen. Behoben: Seit den drehbaren Beeten blieb das Bild stehen, sobald Tropfen oder Blätter flogen, weil eine Zahl in `bild` so hieß wie die Funktion `dreh`. Ein Test sucht jetzt nach solchen Namen. Geprüft in Chromium hochkant (390 × 760) und am PC (1000 × 640), noch nicht auf einem echten Gerät.
 - **Sammlung (31.12., Wünsche von Christoph, von ihm zur Veröffentlichung freigegeben):** Die alte Tür ist zu und öffnet sich nur beim Durchgehen, Honig bringt zehnmal so viel, nach 365 Tagen gibt es Rückblick, Bilanz, einen Brunnen und eine Woche Geburtstagsschmuck (geprüft auf 390 × 760, 844 × 390 und 1100 × 640, mit altem und neuem Spielstand). Geprüft in Chromium quer (640 × 420): hinein, hinaus, Erntehelfer, vor dem Bau, während des Baus und die Honigabrechnung am Morgen. Noch nicht auf einem echten Gerät geprüft.
+- **Zweite Sammlung (01.01.2027, von Christoph zur Veröffentlichung freigegeben):** Katze läuft tagsüber herum und hat 100 Sprüche, dazu 21 Gäste mit Gästebuch. **Handy hochkant** (Wunsch von Christoph: „nicht zu viel Schaltflächen dauerhaft“): Stehen bleiben Samenbeutel, Werkzeuge, Mond und Schlafen. Einkauf, Bauen, Samenbuch, Technik, Samenroboter und Menü klappen über „Mehr“ auf (`#mehr`, `schmal` in `spiel.js`, bis 560 px Breite). Neue Knöpfe gehören dort in die Klappe. Quer und am iPad ist alles wie vorher. Geprüft in Chromium mit Fingertipps auf 390 × 760, 360 × 640 und 320 × 568, gedreht und auf 1180 × 820.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
+
+## Größe
+
+Christoph, 01.01.2027: „Es soll in seiner Speichergröße nicht explodieren.“ Gemessen am selben Tag: Der Start überträgt rund 0,5 MB (gepackt gerechnet), davon 280 KB Grafikbibliothek und 48 KB `spiel.js`. Klänge zusammen 0,5 MB. Das Introvideo (5,3 oder 6,3 MB) lädt nur, wer es startet. Spielstand am Tag 80 rund 3 KB, mit 1.000 Sorten und 18 vollen Beeten rund 110 KB. Neues deshalb möglichst aus Formen im Code bauen. Bilder, Klänge und Videos sind das, was schwer wird.
 
 ## Das Spiel
 
@@ -257,7 +262,9 @@ Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look
 - **Warenkorb:** Er bleibt beim Schließen liegen, `aufraeumen` nimmt nur heraus, was es nicht mehr gibt oder schon da ist. Hochkant ist er zugeklappt immer gleich hoch, sonst schöbe er sich über die Ware unter dem Finger. Die Zahl am Plus zeigt, wie viel schon darin liegt. Vom Lack gibt es nur so viele Dosen, wie noch Wände rosten (`bedarf`).
 - **Sorte des Tages** (`g.angebot`): jede Nacht eine andere seltene Sorte, vorher zu sehen. 20 Münzen fürs Samenbuch gibt es dafür nicht.
 - **Werkzeug mit Dauerwirkung** schließt die Lücke zwischen 45 und 600 Münzen: Pflanzholz (`allePflanzen`, Knopf „Beet füllen“), Komposter (`kompostieren`), Bollerwagen (leert abends den Erntekorb), Samensieb (`samenzahl`), feine Pinsel (`jeTag`).
-- **Gemütliches** ist nur fürs Auge und hat feste Plätze (`festNetz` und `VORGARTEN`), die keinen Laufweg abschneiden. Die Katze wechselt täglich den Platz (`KATZE`).
+- **Gemütliches** ist nur fürs Auge und hat feste Plätze (`festNetz` und `VORGARTEN`), die keinen Laufweg abschneiden.
+- **Katze** (Wunsch von Christoph, 01.01.2027: „die Katze soll am Tag auch mal rumlaufen. Und wenn man sie anklickt, sagt sie eine kurzen Witz oder eine Weisheit des Tages“): Morgens liegt sie an einem ihrer Plätze (`KATZE`), jeden Tag woanders. Tagsüber läuft sie in Etappen zum nächsten (`js/streuner.js`), auf demselben Laufraster wie die Figur, aber nie in die Orangerie. Sie wartet im Baumodus und hinter Fenstern, nachts und bei reduzierter Bewegung bleibt sie liegen. Ihr Ort wird nicht gespeichert.
+- **Sprüche der Katze:** 100 Stück in `js/katze.js`, nur als Text. `g.spruch` zählt mit, damit keiner doppelt kommt, bevor alle dran waren. Neue dürfen höchstens 120 Zeichen haben und nichts voraussetzen, was man erst kaufen muss. Der letzte der Liste kommt immer zum Schluss. Der Ton ist floskelfrei (Wunsch von Christoph, 01.01.2027): eine konkrete Szene statt Kalenderspruch, und das Muster „nicht X, sondern Y“ nur selten.
 - **Gefäße gestrichen** (30.12.2026): Tontopf, Holzkübel und Hängeampel hatten keinen Nutzen und waren nie lieferbar.
 - Neue Ware: ein Eintrag in `WAREN`, ein Bild in `DING` und, falls sie wirkt, die Regel dazu. Die Kapitel im Menü listen Werkzeug und Gemütliches von selbst auf, Technik nicht. Das Paket steht morgens an der Doppeltür.
 - `bilder.js` malt die Warenbilder beim Öffnen mit der Grafik des Spiels. Gelingt das auf einem Gerät nicht, erscheint ein Farbtupfer als Ersatz.
@@ -333,6 +340,20 @@ Der Boden vor der Doppeltür bis `HAUS.ZV`, dazu die Wiese links und rechts vom 
 - **Bienenstöcke** (`g.technik.bienen`, höchstens drei, je 240 Münzen): Jeder bringt nachts 20 Münzen, dazu 10 je reifer Blume, die abends noch im Gewächshaus steht, höchstens 80 je Stock (`HONIG`, `honig`). Zehnmal so viel wie anfangs (Wunsch von Christoph, 31.12.2026). In alten Spielständen fehlt das Feld, deshalb nur über `stoecke(g)` lesen.
 - Schaut die Kamera von hinten auf die Figur im Vorgarten, verschwinden die Wände des Gewächshauses.
 
+## Gäste
+
+Auswahl von Christoph (01.01.2027) nach der Ideen-Sprechstunde, dazu: „Aber mehr als 3 falterarten. Auch welche die bei normalen Pflanzen kommen, seltene bei seltenen kreuzungen“. Regeln in `js/gaeste.js`, Gestalt und Bewegung in `js/gaestebild.js`, Fenster in `js/gaestebuch.js`.
+
+- **21 Gäste:** 8 Falter an Sorten aus dem Einkauf, 6 seltene Falter, 7 andere Tiere (Hummel, Marienkäfer, Stieglitz, Libelle, Eichhörnchen, Igel, Fledermaus).
+- **Schwelle** (Christoph, 01.01.2027, „Ja“ zum Vorschlag): Gäste kommen erst, wenn das Gewächshaus ganz freigelegt ist (`st.fertig`), etwa ab Tag 8 und damit vor dem Raritätenhändler.
+- **Locken:** Es zählt, was am Abend schon reif war und am Morgen noch steht. Stehen lassen statt ernten ist die Entscheidung, um die es geht. Tropenpflanzen in der Orangerie locken niemanden.
+- **Seltene Falter** sitzen nur an selbst gekreuzten Sorten (`buch[k].e`): aprikosenfarbene Himbeere, weinrote Kosmee, weiße Brombeere, violetter Mohn, rosa Aubergine, dazu jede mit einer Rarität gekreuzte Sorte. Diese Farben gibt es nie im Einkauf, ein Test prüft das. Spätestens nach drei Nächten ist der Falter da.
+- **Tempo:** Die häufigen kommen einzeln, mit 3 bis 5 Tagen Abstand. Steht alles im Garten, sind es nach 20 Tagen 4 bis 7. Wer nicht angetippt wurde, kommt wieder. Höchstens 4 Tag- und 2 Nachtgäste zugleich.
+- **Einziehen:** Nach 3 Besuchen kommt ein Gast auch ohne seine Pflanze.
+- **Bewusst nicht:** kein Schaden, kein Füttern, keine Münzen, nichts zu verpassen.
+- **Antippen** geht ohne Werkzeug und ohne Samen in der Hand. Um Unbekannte läuft ein goldener Ring, auch vor Balken sichtbar, weil ein Lichtschein am hellen Tag nicht auffiel. In der Beetansicht sitzt der Gast tiefer, sonst wäre er quer oben aus dem Bild.
+- **Größe:** keine Bilder, keine neuen Klänge. Die drei Dateien haben zusammen 25 KB, gepackt 11 KB. Figuren entstehen erst, wenn der Gast zum ersten Mal da ist.
+
 ## Rückblick nach 365 Tagen
 
 Wunsch von Christoph (31.12.2026): „ein Rückblick, was alles geschafft wurde sowie eine Bilanz wie viele Münzen erwirtschaftet wurden und ein Geschenk in form eines kleinen Brunnens für die Terrasse“. Regeln in `js/rueckblick.js`, Fenster in `js/jahr.js`.
@@ -360,6 +381,11 @@ Wunsch von Christoph (31.12.2026): „ein Rückblick, was alles geschafft wurde 
 | `js/haendler.js` | Regeln des Raritätenhändlers, ohne Grafik, mit Tests |
 | `js/auslage.js` | Fenster des Raritätenhändlers |
 | `js/rueckblick.js` | Rückblick und Bilanz nach 365 Tagen, Nachtrag für alte Gärten, ohne Grafik, mit Tests |
+| `js/katze.js` | Die 100 Sprüche der Katze, ohne Grafik, mit Tests |
+| `js/streuner.js` | Die Katze unterwegs: Gestalt im Gehen, Wege, Pausen |
+| `js/gaeste.js` | Die 21 Gäste und ihre Regeln, ohne Grafik, mit Tests |
+| `js/gaestebild.js` | Gestalt und Bewegung der Gäste, Bilder fürs Gästebuch |
+| `js/gaestebuch.js` | Fenster des Gästebuchs |
 | `js/fest.js` | Schmuck der Geburtstagswoche |
 | `js/jahr.js` | Fenster zum Rückblick |
 | `js/buch.js` | Samenbuch und Anzeige neuer Sorten |

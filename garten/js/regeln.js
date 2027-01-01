@@ -4,6 +4,7 @@ import {ARTEN,HANDEL,selten} from './sorten.js';
 import {ORTE} from './bau.js';
 import {buchen,reifen,LOHN} from './zucht.js';
 import {neuerHaendler,haendlerMorgen,SCHWELLE} from './haendler.js';
+import {neueGaeste,gaesteMorgen} from './gaeste.js';
 import {WAERME,passt,tropisch,fertig,heizt,imWarmen,bauNacht} from './orangerie.js';
 export const PLAETZE=10,BEETZAHL=6;
 export const art=k=>ARTEN[k.slice(0,2)];
@@ -11,7 +12,7 @@ export const art=k=>ARTEN[k.slice(0,2)];
 export const neueTechnik=()=>({lampen:0,solar:0,bienen:0,licht:[],schlauch:[],aus:{pumpe:false,helfer:false},ohne:[],saat:{}});
 /* Zählwerk für den Rückblick, siehe rueckblick.js */
 export const STARTGELD=40,neueBilanz=()=>({ab:1,vorher:0,erloes:0,honig:0,lohn:0,strom:0,ernte:{},bester:0});
-export const neuerGarten=()=>({geld:STARTGELD,bilanz:neueBilanz(),samen:{ra010:4,ba010:2,to010:1,sl010:1,ri111:1,da411:1},ernte:{},kiste:{},bestellt:{},paket:{},besitz:{},material:{},heil:false,gegossen:0,geduengt:[],gruen:0,buch:{},angebot:'er100',kreuz:[],leer:0,technik:neueTechnik(),haendler:neuerHaendler(),orangerie:null,orte:ORTE.map(o=>[...o]),beete:Array.from({length:BEETZAHL},()=>Array(PLAETZE).fill(null))});
+export const neuerGarten=()=>({geld:STARTGELD,bilanz:neueBilanz(),samen:{ra010:4,ba010:2,to010:1,sl010:1,ri111:1,da411:1},ernte:{},kiste:{},bestellt:{},paket:{},besitz:{},material:{},heil:false,gegossen:0,geduengt:[],gruen:0,buch:{},angebot:'er100',kreuz:[],leer:0,technik:neueTechnik(),haendler:neuerHaendler(),gaeste:neueGaeste(),orangerie:null,orte:ORTE.map(o=>[...o]),beete:Array.from({length:BEETZAHL},()=>Array(PLAETZE).fill(null))});
 const plus=(o,k,n=1)=>{o[k]=(o[k]||0)+n;if(o[k]<=0)delete o[k]};
 export const anzahl=o=>Object.values(o).reduce((a,b)=>a+b,0);
 
@@ -40,7 +41,7 @@ export const WAREN={
  futterhaus:{rubrik:2,name:'Vogel\u00adfutter\u00adhäuschen',preis:55,text:'Steht am Rand der Terrasse. Bald holt sich eine Meise ihre Körner.',einmal:true},
  fahne:{rubrik:2,name:'Fahnenmast',preis:150,text:'Mit einer grünen Fahne, darauf ein Bild deines Gewächshauses.',einmal:true},
  grill:{rubrik:2,name:'Grillplatz',preis:260,text:'Aus Ziegeln gemauert. Mit gedecktem Tisch auf der Terrasse.',einmal:true},
- katze:{rubrik:2,name:'Katze',preis:350,text:'Liegt jeden Tag woanders. Antippen lohnt sich.',einmal:true},
+ katze:{rubrik:2,name:'Katze',preis:350,text:'Streift tagsüber herum und hat zu allem etwas zu sagen. Antippen lohnt sich.',einmal:true},
  teich:{rubrik:2,name:'Fischteich',preis:420,text:'Ein kleiner Teich mit Seerosen und drei Goldfischen.',einmal:true},
  pizzaofen:{rubrik:2,name:'Pizzaofen',preis:480,text:'Ein Steinofen mit Kuppel. Mit gedecktem Tisch auf der Terrasse.',einmal:true},
  tonne:{rubrik:3,name:'Zulauf für die Regentonne',preis:800,text:'Füllt die alte Tonne. Beim Gießen reicht das Wasser gleich noch für ein zweites Beet.',einmal:true},
@@ -181,7 +182,8 @@ export function auspacken(g,zufall){const p={...g.paket};for(let i=p.tuete||0;i-
 function mischen(g,kompost){const w=WAREN.mischer.kompostJeNacht;if(!g.besitz.mischer||g.technik.aus.mischer||kompost<w)return 0;let best=-1,d=0;g.beete.forEach((l,b)=>{const n=g.geduengt.includes(b)?0:l.filter(p=>p&&p.nass&&!reif(p)).length;if(n>d)d=n,best=b});if(best<0)return 0;g.geduengt.push(best);return w}
 /* kompost: Vorrat des Spielers. r.kompost sagt, was der Düngemischer davon verbraucht hat. Abziehen muss es der Aufrufer.
    Über Nacht: Gegossenes wächst, Trockenes welkt, die Kiste wird bezahlt, das Paket kommt */
-export function nacht(g,zufall=Math.random,kompost=0){fahrtEnde(g);let plan=stromplan(g,g.geld+kistenwert(g));
+/* frei: Das Gewächshaus ist ganz freigelegt. Vorher kommen keine Gäste */
+export function nacht(g,zufall=Math.random,kompost=0,frei=true){fahrtEnde(g);/* Gäste lockt, was schon am Abend reif war und stehen blieb */const abends=new Set(g.beete.flat().filter(p=>p&&reif(p)));let plan=stromplan(g,g.geld+kistenwert(g));
  /* Zuerst der Samenroboter. Was er sät, zählt danach schon für Lampen und Anzuchtregal */
  if(plan.saat){roboArbeit(g);plan=stromplan(g,g.geld+kistenwert(g))}
  /* Abends leeren Erntehelfer oder Bollerwagen den Erntekorb. Danach läuft das Wasser */
@@ -194,6 +196,7 @@ export function nacht(g,zufall=Math.random,kompost=0){fahrtEnde(g);let plan=stro
  /* Morgens fährt der Erntehelfer los. r.fahrt: so viele Pflanzen sind reif für ihn */
  g.technik.fahrt=plan.helfer;for(const b of fahrtziele(g))r.fahrt+=g.beete[b].filter(p=>p&&erntereif(p)).length;g.technik.fahrt=r.fahrt>0;
  r.haendler=haendlerMorgen(g,warReich(g),zufall);
+ r.gaeste=!frei?{neu:[],eingezogen:[]}:gaesteMorgen(g,g.beete.flatMap((l,b)=>imWarmen(g,b)?[]:l.flatMap((p,i)=>p&&abends.has(p)?[[b,i,p.k]]:[])),zufall);
  /* Niemand bleibt stecken: ohne Geld, Samen, Pflanzen und Ernte liegen zwei Tütchen vor der Tür */
  if(g.geld<3&&!anzahl(g.samen)&&!anzahl(g.ernte)&&!anzahl(g.paket)&&g.beete.every(b=>b.every(p=>!p))){plus(g.paket,'ra010',2);r.geschenk=r.paket=true}
  return r}

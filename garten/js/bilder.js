@@ -60,7 +60,7 @@ export function warenbilder(ren){
  /* Ersatz, falls das Gerät das Abmalen nicht zulässt: Farbtupfer der Sorte */
  const ersatz=k=>{const c=!DING[k]&&ARTEN[k.slice(0,2)]?lies(k).farbe:0x8a7a55;return`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path d="M20 36V18" stroke="#4f8a35" stroke-width="3"/><circle cx="20" cy="14" r="10" fill="#${c.toString(16).padStart(6,'0')}" stroke="#2e2013" stroke-width="1.500"/></svg>`)}`};
  function male(k){const sz=new T.Scene();sz.add(new T.HemisphereLight(0xfff0cf,0x9a7a4a,2.3));const so=new T.DirectionalLight(0xffe0a8,2.6);so.position.set(-4,8,6);sz.add(so);const s=new Satz();let h;
-  if(DING[k]){h=DING[k][0];DING[k][1](s)}else{h=ARTEN[k.slice(0,2)].hoch+.62;DING.topf[1](s);new Beet(sz).setze([{k,x:0,y:.48,z:0,wuchs:1,samen:5}])}
+  if(DING[k]){h=DING[k][0];DING[k][1](s);/* Gäste bringen fertige Figuren mit */if(DING[k][2])sz.add(DING[k][2]())}else{h=ARTEN[k.slice(0,2)].hoch+.62;DING.topf[1](s);new Beet(sz).setze([{k,x:0,y:.48,z:0,wuchs:1,samen:5}])}
   s.bau(sz);const w=innerWidth,H2=innerHeight;cam.aspect=w/H2;/* Hochkant ist das Bild schmal: weiter weg, damit breite Dinge hineinpassen */cam.zoom=Math.min(1,cam.aspect);cam.updateProjectionMatrix();const m=Math.max(h,1.15)*.62/Math.tan(Math.PI/20),v=new T.Vector3(.4,.36,1).normalize();cam.position.set(v.x*m,h/2+v.y*m,v.z*m);cam.lookAt(0,h/2,0);
   ren.setClearColor(0x000000,0);ren.render(sz,cam);
   const q=ren.domElement,c=document.createElement('canvas');c.width=c.height=MASS;const g=c.getContext('2d',{willReadFrequently:true}),a=Math.min(q.width,q.height);g.drawImage(q,(q.width-a)/2,(q.height-a)/2,a,a,0,0,MASS,MASS);
