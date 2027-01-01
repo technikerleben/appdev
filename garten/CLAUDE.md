@@ -51,6 +51,10 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Zweite Sammlung (ab 01.01.2027, noch nicht veröffentlicht, Christoph sagt wann):** Katze läuft tagsüber herum und hat 100 Sprüche.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
+## Größe
+
+Christoph, 01.01.2027: „Es soll in seiner Speichergröße nicht explodieren.“ Gemessen am selben Tag: Der Start überträgt rund 0,5 MB (gepackt gerechnet), davon 280 KB Grafikbibliothek und 48 KB `spiel.js`. Klänge zusammen 0,5 MB. Das Introvideo (5,3 oder 6,3 MB) lädt nur, wer es startet. Spielstand am Tag 80 rund 3 KB, mit 1.000 Sorten und 18 vollen Beeten rund 110 KB. Neues deshalb möglichst aus Formen im Code bauen. Bilder, Klänge und Videos sind das, was schwer wird.
+
 ## Das Spiel
 
 Du hast eine alte Villa gekauft und erweckst ihr überwuchertes Gewächshaus zu neuem Leben. Aufbauspiel ohne Spielziel, für Erwachsene, familientauglich, nur privat genutzt.
@@ -260,7 +264,7 @@ Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look
 - **Werkzeug mit Dauerwirkung** schließt die Lücke zwischen 45 und 600 Münzen: Pflanzholz (`allePflanzen`, Knopf „Beet füllen“), Komposter (`kompostieren`), Bollerwagen (leert abends den Erntekorb), Samensieb (`samenzahl`), feine Pinsel (`jeTag`).
 - **Gemütliches** ist nur fürs Auge und hat feste Plätze (`festNetz` und `VORGARTEN`), die keinen Laufweg abschneiden.
 - **Katze** (Wunsch von Christoph, 01.01.2027: „die Katze soll am Tag auch mal rumlaufen. Und wenn man sie anklickt, sagt sie eine kurzen Witz oder eine Weisheit des Tages“): Morgens liegt sie an einem ihrer Plätze (`KATZE`), jeden Tag woanders. Tagsüber läuft sie in Etappen zum nächsten (`js/streuner.js`), auf demselben Laufraster wie die Figur, aber nie in die Orangerie. Sie wartet im Baumodus und hinter Fenstern, nachts und bei reduzierter Bewegung bleibt sie liegen. Ihr Ort wird nicht gespeichert.
-- **Sprüche der Katze:** 100 Stück in `js/katze.js`, nur als Text. `g.spruch` zählt mit, damit keiner doppelt kommt, bevor alle dran waren. Neue dürfen höchstens 120 Zeichen haben und nichts voraussetzen, was man erst kaufen muss. Der letzte der Liste kommt immer zum Schluss.
+- **Sprüche der Katze:** 100 Stück in `js/katze.js`, nur als Text. `g.spruch` zählt mit, damit keiner doppelt kommt, bevor alle dran waren. Neue dürfen höchstens 120 Zeichen haben und nichts voraussetzen, was man erst kaufen muss. Der letzte der Liste kommt immer zum Schluss. Der Ton ist floskelfrei (Wunsch von Christoph, 01.01.2027): eine konkrete Szene statt Kalenderspruch, und das Muster „nicht X, sondern Y“ nur selten.
 - **Gefäße gestrichen** (30.12.2026): Tontopf, Holzkübel und Hängeampel hatten keinen Nutzen und waren nie lieferbar.
 - Neue Ware: ein Eintrag in `WAREN`, ein Bild in `DING` und, falls sie wirkt, die Regel dazu. Die Kapitel im Menü listen Werkzeug und Gemütliches von selbst auf, Technik nicht. Das Paket steht morgens an der Doppeltür.
 - `bilder.js` malt die Warenbilder beim Öffnen mit der Grafik des Spiels. Gelingt das auf einem Gerät nicht, erscheint ein Farbtupfer als Ersatz.
