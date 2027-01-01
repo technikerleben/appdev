@@ -240,7 +240,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 
 Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine Leitidee die bessere ist. Tropenpflanzen bringen vor dem Heizen 3 bis 3,8. Ein Test prüft beides. Farbe, Größe und Form ändern den Preis noch nicht.
 
-**Kosten:** Scheibe mit Kitt 8, Rostschutzlack 40 (sieben Dosen fürs ganze Haus), Türscharniere 60, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Sorte des Tages 15, Dünger 5 und 3 Kompost, Pflanzholz 60, Komposter 120, Bollerwagen 180, Samensieb 220, feine Pinsel 400, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, Samenroboter 1600, PV-Anlage 700 (vier zusammen 2800), Düngemischer 1000, Anzuchtregal 900, Sortiermaschine 1200, Beregnungsanlage 2200, Orangerie 10.000 und 40 am Tag, Streuobstwiese 18.000 in vier Etappen, Obstbäume 650–1400, Dinge für die Wiese 180–3200, Bienenstock 240, Gemütliches 40–480. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
+**Kosten:** Scheibe mit Kitt 8, Rostschutzlack 40 (sieben Dosen fürs ganze Haus), Türscharniere 60, neues Beet 50, gute Gartenschere 45, Überraschungstütchen 8, Sorte des Tages 15, Dünger 5 und 3 Kompost, Pflanzholz 60, Komposter 120, Bollerwagen 180, Samensieb 220, feine Pinsel 400, Zulauf für die Regentonne 800, Tropfschlauch 1400, Pumpe 1200, Pflanzenlicht 600, Erntehelfer 1800, Samenroboter 1600, PV-Anlage 700 (vier zusammen 2800), Düngemischer 1000, Anzuchtregal 900, Sortiermaschine 1200, Beregnungsanlage 2200, Orangerie 10.000 und 40 am Tag, Streuobstwiese 25.000 in vier Etappen, Obstbäume 800–1650, Dinge für die Wiese 240–4100, Bienenstock 240, Gemütliches 40–480. Maßstab für die Technik: Christoph hatte nach 69 Tagen rund 1500 Münzen verdient, vierstellige Preise sind ausdrücklich gewünscht (29.12.2026). Wer weder Geld noch Samen hat, findet morgens zwei Samentütchen vor der Tür.
 
 **Startsaatgut, bis es Leitideen gibt:** 4 Radieschen, 2 Basilikum, je 1 Tomate, Schnittlauch, Ringelblume und Dahlie.
 
@@ -343,16 +343,16 @@ Der Boden vor der Doppeltür bis `HAUS.ZV`, dazu die Wiese links und rechts vom 
 
 ## Streuobstwiese
 
-Christoph, 01.01.2027: „Eine Streuobstwiesen könnte ein Großprojekt sein. Bäume aus Baumschulen sind teuer. Passende Sitzmöglichkeiten und Dekorationen könnten das ergänzen.“ Die Aufteilung in Etappen, alle Preise und die Mostpresse sind Setzungen und dürfen sich ändern.
+Christoph, 01.01.2027: „Eine Streuobstwiesen könnte ein Großprojekt sein. Bäume aus Baumschulen sind teuer. Passende Sitzmöglichkeiten und Dekorationen könnten das ergänzen.“ Am selben Tag: Gesamtkosten „eher im Bereich 50000“, weil mit der Orangerie „Tageseinnahmen von über 1000 regelmäßig machbar“ sind. Die Aufteilung in Etappen, die Einzelpreise und die Mostpresse sind Setzungen und dürfen sich ändern.
 
 Regeln, Plätze und Laufwege in `js/wiese.js`, Formen in `js/wiesenbild.js`, Fenster in `js/wiesenfenster.js`.
 
 - **Beauftragen:** ab `st.fertig` (Gewächshaus ganz freigelegt), mit einem Tipp auf das Gestrüpp links vom Haus oder im Baumodus über „Obstwiese“. Einen eigenen Dauerknopf gibt es mit Absicht nicht.
-- **Etappen** (`ETAPPEN`), immer eine zur Zeit: Wiese freilegen 3000 und 3 Nächte, Wege und Blumen 4000 und 4, Trockenmauer 5000 und 4, Laube mit Mostpresse 6000 und 5. Jede Nacht ändert sich das Bild, und der Morgentext sagt, was neu ist. Nach einer fertigen Etappe zeigt die Kamera die ganze Wiese, bis man ins Bild tippt (`schau`).
-- **Bäume** (`SORTEN`): 8 Sorten für 650 bis 1400, je Etappe der ersten drei vier Plätze, zusammen 12. Wuchs 14 Nächte ohne Gießen, danach alle 5 bis 9 Nächte eine Ernte für 34 bis 105 Münzen. Ein Baum hat sich nach 90 bis 150 Tagen bezahlt, der Test hält das fest. Obst verdirbt nicht. Der alte Apfelbaum trägt ab der ersten Etappe.
+- **Etappen** (`ETAPPEN`), immer eine zur Zeit: Wiese freilegen 4000 und 3 Nächte, Wege und Blumen 5000 und 4, Trockenmauer 7000 und 4, Laube mit Mostpresse 9000 und 5. Jede Nacht ändert sich das Bild, und der Morgentext sagt, was neu ist. Nach einer fertigen Etappe zeigt die Kamera die ganze Wiese, bis man ins Bild tippt (`schau`).
+- **Bäume** (`SORTEN`): 8 Sorten für 800 bis 1650, je Etappe der ersten drei vier Plätze, zusammen 12. Wuchs 14 Nächte ohne Gießen, danach alle 5 bis 9 Nächte eine Ernte für 40 bis 125 Münzen. Ein Baum hat sich nach 90 bis 150 Tagen bezahlt, der Test hält das fest. Obst verdirbt nicht. Der alte Apfelbaum trägt ab der ersten Etappe.
 - **Ernten:** Baum antippen oder „Alle reifen Bäume ernten“ im Fenster. Der Erlös liegt in `korb`, wird über Nacht bezahlt und zählt in `bilanz.obst`. Der Erntehelfer fährt nicht auf die Wiese.
-- **Sitzplätze und Schmuck** (`DINGE`): 12 Stück für 180 bis 3200, zusammen 9400, jedes mit festem Platz.
-- **Summe:** 18.000 für die Etappen, rund 10.000 für zwölf Bäume, 9400 für die Dinge.
+- **Sitzplätze und Schmuck** (`DINGE`): 12 Stück für 240 bis 4100, zusammen 12.390, jedes mit festem Platz.
+- **Summe:** rund 50.000: 25.000 für die Etappen, rund 12.600 für zwölf Bäume, 12.390 für die Dinge. Der Test hält die Summe fest.
 - **Spielstand:** `g.wiese`, `null` bis zum ersten Auftrag. Die Nummern der Plätze und die Kennungen nie ändern.
 - **Laufwege:** Das Raster reicht 16 Platten nach links (`OW` in `bau.js`). `gelaende()` sagt, was begehbar ist. Der Test prüft in jeder Ausbaustufe, dass alles erreichbar bleibt und nichts ineinander steht.
 - **Grafik:** Die Bäume sind eigene Formen mit 5.000 bis 6.500 Dreiecken, tree.js bräuchte je Apfelbaum rund 35.000. Gebaut wird ein Teil erst, wenn es gebraucht wird.

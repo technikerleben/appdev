@@ -8,10 +8,10 @@
 /* ---------- Etappen ---------- */
 /* nacht: Was nach jeder Nacht dazugekommen ist, so viele Einträge wie Bautage */
 export const ETAPPEN=[
- {name:'Wiese freilegen',preis:3000,text:'Die Brombeeren kommen weg, ein Zaun mit Gartentor kommt hin. Danach ist Platz für vier Bäume.',nacht:['Auf der Wiese sind die ersten Brombeeren gerodet.','Die Wiese ist gemäht, und die Zaunpfähle stehen.','Die Wiese ist frei! Am alten Apfelbaum hängen reife Äpfel. Hinein geht es durch das Gartentor links von der Terrasse.']},
- {name:'Wege und Blumen',preis:4000,text:'Ein Weg aus Trittsteinen und eine Wiese voller Blumen. Dazu vier weitere Baumplätze.',nacht:['Auf der Wiese ist der neue Weg abgesteckt.','Auf der Wiese liegen die ersten Trittsteine.','Der Weg über die Wiese ist fertig.','Auf der Wiese blüht es jetzt zwischen den Bäumen. Vier neue Baumplätze sind vorbereitet.']},
- {name:'Trockenmauer',preis:5000,text:'Eine Mauer aus Feldsteinen mit Kräutern in den Fugen. Dazu die letzten vier Baumplätze.',nacht:['Neben der Wiese liegen die Feldsteine bereit.','Die halbe Trockenmauer steht.','Die Trockenmauer steht in ganzer Länge.','In den Mauerfugen wachsen Thymian und Glockenblumen. Die letzten vier Baumplätze sind bereit.']},
- {name:'Laube mit Mostpresse',preis:6000,text:'Ein offenes Gartenhaus mit Rosen und Bänken. Mit der Presse darin bringt dein Obst die Hälfte mehr.',nacht:['Auf der Wiese liegt das Fundament der Laube.','Die Pfosten der Laube stehen.','Die Laube hat einen Dachstuhl.','Das Dach der Laube ist gedeckt.','Die Laube ist fertig, und die Mostpresse steht bereit. Dein Obst bringt ab jetzt die Hälfte mehr.']}];
+ {name:'Wiese freilegen',preis:4000,text:'Die Brombeeren kommen weg, ein Zaun mit Gartentor kommt hin. Danach ist Platz für vier Bäume.',nacht:['Auf der Wiese sind die ersten Brombeeren gerodet.','Die Wiese ist gemäht, und die Zaunpfähle stehen.','Die Wiese ist frei! Am alten Apfelbaum hängen reife Äpfel. Hinein geht es durch das Gartentor links von der Terrasse.']},
+ {name:'Wege und Blumen',preis:5000,text:'Ein Weg aus Trittsteinen und eine Wiese voller Blumen. Dazu vier weitere Baumplätze.',nacht:['Auf der Wiese ist der neue Weg abgesteckt.','Auf der Wiese liegen die ersten Trittsteine.','Der Weg über die Wiese ist fertig.','Auf der Wiese blüht es jetzt zwischen den Bäumen. Vier neue Baumplätze sind vorbereitet.']},
+ {name:'Trockenmauer',preis:7000,text:'Eine Mauer aus Feldsteinen mit Kräutern in den Fugen. Dazu die letzten vier Baumplätze.',nacht:['Neben der Wiese liegen die Feldsteine bereit.','Die halbe Trockenmauer steht.','Die Trockenmauer steht in ganzer Länge.','In den Mauerfugen wachsen Thymian und Glockenblumen. Die letzten vier Baumplätze sind bereit.']},
+ {name:'Laube mit Mostpresse',preis:9000,text:'Ein offenes Gartenhaus mit Rosen und Bänken. Mit der Presse darin bringt dein Obst die Hälfte mehr.',nacht:['Auf der Wiese liegt das Fundament der Laube.','Die Pfosten der Laube stehen.','Die Laube hat einen Dachstuhl.','Das Dach der Laube ist gedeckt.','Die Laube ist fertig, und die Mostpresse steht bereit. Dein Obst bringt ab jetzt die Hälfte mehr.']}];
 export const bauzeit=i=>ETAPPEN[i].nacht.length;
 export const neueWiese=()=>({fertig:0,rest:0,baeume:{},dinge:{},korb:0});
 const wert=g=>g.wiese??null;
@@ -27,14 +27,14 @@ export function beauftragen(g,frei){if(hindernis(g,frei))return false;const w=g.
 /* ---------- Bäume ---------- */
 /* preis in der Baumschule, takt: Nächte von einer Ernte zur nächsten, ertrag: Münzen je Ernte */
 export const SORTEN={
- boskoop:{art:'Apfel',name:'Boskoop',preis:650,takt:6,ertrag:34},
- parmaene:{art:'Apfel',name:'Goldparmäne',preis:700,takt:6,ertrag:37},
- zwetschge:{art:'Zwetschge',name:'Hauszwetschge',preis:750,takt:6,ertrag:39},
- birne:{art:'Birne',name:'Gute Luise',preis:800,takt:7,ertrag:48},
- mirabelle:{art:'Mirabelle',name:'Mirabelle von Nancy',preis:850,takt:6,ertrag:44},
- kirsche:{art:'Süßkirsche',name:'Große Schwarze Knorpelkirsche',preis:900,takt:5,ertrag:38},
- quitte:{art:'Quitte',name:'Konstantinopeler Apfelquitte',preis:950,takt:8,ertrag:65},
- walnuss:{art:'Walnuss',name:'Geisenheimer Walnuss',preis:1400,takt:9,ertrag:105}};
+ boskoop:{art:'Apfel',name:'Boskoop',preis:800,takt:6,ertrag:40},
+ parmaene:{art:'Apfel',name:'Goldparmäne',preis:850,takt:6,ertrag:43},
+ zwetschge:{art:'Zwetschge',name:'Hauszwetschge',preis:900,takt:6,ertrag:45},
+ birne:{art:'Birne',name:'Gute Luise',preis:950,takt:7,ertrag:56},
+ mirabelle:{art:'Mirabelle',name:'Mirabelle von Nancy',preis:1000,takt:6,ertrag:52},
+ kirsche:{art:'Süßkirsche',name:'Große Schwarze Knorpelkirsche',preis:1100,takt:5,ertrag:46},
+ quitte:{art:'Quitte',name:'Konstantinopeler Apfelquitte',preis:1150,takt:8,ertrag:78},
+ walnuss:{art:'Walnuss',name:'Geisenheimer Walnuss',preis:1650,takt:9,ertrag:125}};
 /* Nächte vom Pflanzen bis zum ausgewachsenen Baum */
 export const WUCHSZEIT=14;
 /* Der alte Apfelbaum stand schon immer da. Er trägt von Anfang an. */
@@ -67,18 +67,18 @@ export function pfluecken(g,i){const b=baum(g,i);if(!b||!reif(b))return 0;const 
 /* ort: [x, z, Drehung]. zu: Boden, den das Ding versperrt [x1,x2,z1,z2], schon mit Abstand für die Füße. vor: Hier steht die Figur beim Antippen.
    Zur Kamera (vorn rechts) hin bleibt die Mitte offen, hohe Dinge stehen am Rand. */
 export const DINGE={
- picknick:{sitz:true,name:'Picknickdecke',preis:180,text:'Mit Korb und Kuchen auf der Wiese hinter dem Zaun.',ort:[-2.6,16.3,.3],zu:[[-3.7,-1.5,15.5,17.1]],vor:[-2.6,15.1]},
- haengematte:{sitz:true,name:'Hängematte',preis:450,text:'Zwischen zwei Pfosten, mit Blick in die Bäume.',ort:[-5.2,16.5,.15],zu:[[-6.7,-3.8,15.9,17.1]],vor:[-5.1,15.6]},
- schaukel:{sitz:true,name:'Schaukel',preis:520,text:'Ein Brett an zwei Seilen. Antippen gibt Schwung.',ort:[-7.7,12.6,.6],zu:[[-8.9,-6.6,11.7,13.6]],vor:[-6.3,13.4]},
- baumbank:{sitz:true,name:'Rundbank',preis:600,text:'Eine Bank rings um den alten Apfelbaum.',ort:[...ALTORT,0],zu:[[-6.2,-3.8,7.6,10]],vor:[-4.9,10.3]},
- tafel:{sitz:true,name:'Lange Tafel',preis:950,text:'Ein gedeckter Tisch mit zwei Bänken für das Erntefest.',ort:[-3.9,13.5,.12],zu:[[-5.6,-2.2,12.4,14.6]],vor:[-3.9,14.9]},
- scheuche:{name:'Vogelscheuche',preis:220,text:'Bewacht die Kirschen. Die Meisen sitzen gern auf ihrem Arm.',ort:[-9.2,13.4,.7],zu:[[-9.7,-8.9,13,13.8]],vor:[-9,14.2]},
- karre:{name:'Blumenkarre',preis:240,text:'Eine alte Schubkarre, bepflanzt mit Margeriten und Mohn.',ort:[-1.9,14.3,-.5],zu:[[-2.15,-1,13.6,15]],vor:[-1.9,13.2]},
- insekten:{name:'Insektenhotel',preis:260,text:'Schilf, Holz und Ziegel für Wildbienen und Florfliegen.',ort:[-1.7,12.2,-.9],zu:[[-2.1,-1,11.7,12.7]],vor:[-2.1,11.4]},
- leiter:{name:'Leiter und Obstkisten',preis:280,text:'Lehnt bereit, mit drei Kisten voller Äpfel.',ort:[-2.6,8.9,.35],zu:[[-3.4,-1.8,8.3,9.6]],vor:[-2.6,10]},
- lampions:{name:'Lampions',preis:700,text:'Bunte Papierlaternen über dem Festplatz. Sie leuchten nachts.',ort:[-3.9,13.5,0],zu:[[-6.5,-6,11.3,11.8],[-1.75,-1,10.95,11.5],[-6.5,-6,14.9,15.4],[-1.75,-1,15,15.5]],vor:null},
- schafe:{name:'Zwei Schafe',preis:1800,text:'Frieda und Ottilie halten das Gras kurz und laufen frei herum.',ort:[-9.4,10.6,0],zu:[],vor:null},
- schaeferwagen:{name:'Schäferwagen',preis:3200,text:'Ein Holzwagen mit Treppchen, Ofenrohr und Vorhängen. Nachts brennt Licht.',ort:[-10.8,17,0],zu:[[-12.4,-9.2,16,18.1]],vor:[-10.4,15.9]}};
+ picknick:{sitz:true,name:'Picknickdecke',preis:240,text:'Mit Korb und Kuchen auf der Wiese hinter dem Zaun.',ort:[-2.6,16.3,.3],zu:[[-3.7,-1.5,15.5,17.1]],vor:[-2.6,15.1]},
+ haengematte:{sitz:true,name:'Hängematte',preis:600,text:'Zwischen zwei Pfosten, mit Blick in die Bäume.',ort:[-5.2,16.5,.15],zu:[[-6.7,-3.8,15.9,17.1]],vor:[-5.1,15.6]},
+ schaukel:{sitz:true,name:'Schaukel',preis:700,text:'Ein Brett an zwei Seilen. Antippen gibt Schwung.',ort:[-7.7,12.6,.6],zu:[[-8.9,-6.6,11.7,13.6]],vor:[-6.3,13.4]},
+ baumbank:{sitz:true,name:'Rundbank',preis:800,text:'Eine Bank rings um den alten Apfelbaum.',ort:[...ALTORT,0],zu:[[-6.2,-3.8,7.6,10]],vor:[-4.9,10.3]},
+ tafel:{sitz:true,name:'Lange Tafel',preis:1250,text:'Ein gedeckter Tisch mit zwei Bänken für das Erntefest.',ort:[-3.9,13.5,.12],zu:[[-5.6,-2.2,12.4,14.6]],vor:[-3.9,14.9]},
+ scheuche:{name:'Vogelscheuche',preis:300,text:'Bewacht die Kirschen. Die Meisen sitzen gern auf ihrem Arm.',ort:[-9.2,13.4,.7],zu:[[-9.7,-8.9,13,13.8]],vor:[-9,14.2]},
+ karre:{name:'Blumenkarre',preis:320,text:'Eine alte Schubkarre, bepflanzt mit Margeriten und Mohn.',ort:[-1.9,14.3,-.5],zu:[[-2.15,-1,13.6,15]],vor:[-1.9,13.2]},
+ insekten:{name:'Insektenhotel',preis:350,text:'Schilf, Holz und Ziegel für Wildbienen und Florfliegen.',ort:[-1.7,12.2,-.9],zu:[[-2.1,-1,11.7,12.7]],vor:[-2.1,11.4]},
+ leiter:{name:'Leiter und Obstkisten',preis:380,text:'Lehnt bereit, mit drei Kisten voller Äpfel.',ort:[-2.6,8.9,.35],zu:[[-3.4,-1.8,8.3,9.6]],vor:[-2.6,10]},
+ lampions:{name:'Lampions',preis:950,text:'Bunte Papierlaternen über dem Festplatz. Sie leuchten nachts.',ort:[-3.9,13.5,0],zu:[[-6.5,-6,11.3,11.8],[-1.75,-1,10.95,11.5],[-6.5,-6,14.9,15.4],[-1.75,-1,15,15.5]],vor:null},
+ schafe:{name:'Zwei Schafe',preis:2400,text:'Frieda und Ottilie halten das Gras kurz und laufen frei herum.',ort:[-9.4,10.6,0],zu:[],vor:null},
+ schaeferwagen:{name:'Schäferwagen',preis:4100,text:'Ein Holzwagen mit Treppchen, Ofenrohr und Vorhängen. Nachts brennt Licht.',ort:[-10.8,17,0],zu:[[-12.4,-9.2,16,18.1]],vor:[-10.4,15.9]}};
 export const hat=(g,k)=>wert(g)?.dinge[k]===1,bestellt=(g,k)=>wert(g)?.dinge[k]===0;
 export function dingKaufen(g,k){if(!offen(g)||!DINGE[k]||k in g.wiese.dinge||g.geld<DINGE[k].preis)return false;g.geld-=DINGE[k].preis;g.wiese.dinge[k]=0;return true}
 

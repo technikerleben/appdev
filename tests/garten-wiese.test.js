@@ -6,8 +6,8 @@ const laden = async () => ({ ...(await import('../garten/js/regeln.js')), ...(aw
 const bis = (R, g, n) => { g.geld = 1e6; while ((g.wiese?.fertig ?? 0) < n) { assert.ok(R.W.beauftragen(g, true)); while (g.wiese.rest) R.nacht(g); } };
 
 test('Etappen kosten Münzen, dauern Tage und kommen der Reihe nach', async () => {
-  const R = await laden(), { W } = R, g = R.neuerGarten(); g.geld = 2999;
-  assert.equal(W.fortschritt(g), null); assert.equal(W.beauftragen(g, true), false); g.geld = 3000; assert.equal(W.beauftragen(g, false), false, 'erst freilegen');
+  const R = await laden(), { W } = R, g = R.neuerGarten(); g.geld = 3999;
+  assert.equal(W.fortschritt(g), null); assert.equal(W.beauftragen(g, true), false); g.geld = 4000; assert.equal(W.beauftragen(g, false), false, 'erst freilegen');
   assert.ok(W.beauftragen(g, true)); assert.equal(g.geld, 0); assert.equal(W.fortschritt(g), 0); assert.equal(W.offen(g), false);
   g.geld = 9999; assert.equal(W.beauftragen(g, true), false, 'eine nach der anderen');
   const texte = [R.nacht(g).wiese, R.nacht(g).wiese]; assert.ok(!W.offen(g)); texte.push(R.nacht(g).wiese);
@@ -18,11 +18,11 @@ test('Etappen kosten Münzen, dauern Tage und kommen der Reihe nach', async () =
 
 test('Bäume: teuer, am nächsten Tag gepflanzt, nach zwei Wochen ausgewachsen, dann tragen sie immer wieder', async () => {
   const R = await laden(), { W } = R, g = R.neuerGarten(); g.geld = 1e5; assert.equal(W.baumKaufen(g, 'birne'), -1, 'ohne Wiese kein Baum');
-  bis(R, g, 1); g.geld = 799; assert.equal(W.baumKaufen(g, 'birne'), -1); g.geld = 2000;
-  assert.equal(W.baumKaufen(g, 'birne', 2), 2); assert.equal(W.baumKaufen(g, 'birne', 2), -1, 'besetzt'); assert.equal(W.baumKaufen(g, 'birne', 7), -1, 'Platz kommt erst später'); assert.equal(W.baumKaufen(g, 'boskoop'), 0); assert.equal(g.geld, 550);
+  bis(R, g, 1); g.geld = 949; assert.equal(W.baumKaufen(g, 'birne'), -1); g.geld = 2000;
+  assert.equal(W.baumKaufen(g, 'birne', 2), 2); assert.equal(W.baumKaufen(g, 'birne', 2), -1, 'besetzt'); assert.equal(W.baumKaufen(g, 'birne', 7), -1, 'Platz kommt erst später'); assert.equal(W.baumKaufen(g, 'boskoop'), 0); assert.equal(g.geld, 250);
   assert.equal(W.phase(W.baum(g, 2)), 'bestellt'); assert.deepEqual(R.nacht(g).wiese.gepflanzt, ['boskoop', 'birne']);
   const b = W.baum(g, 2); assert.equal(W.phase(b), 'jung'); let n = 0; while (!W.reif(b)) { assert.equal(W.nochNaechte(b), W.WUCHSZEIT + 7 - n); assert.equal(W.pfluecken(g, 2), 0); R.nacht(g); n++; } assert.equal(n, W.WUCHSZEIT + 7);
-  const geld = g.geld; assert.equal(W.pfluecken(g, 2), 48); assert.equal(W.pfluecken(g, 2), 0); assert.equal(g.geld, geld, 'bezahlt wird über Nacht'); assert.equal(R.nacht(g).wiese.obst, 48); assert.equal(g.geld, geld + 48);
+  const geld = g.geld; assert.equal(W.pfluecken(g, 2), 56); assert.equal(W.pfluecken(g, 2), 0); assert.equal(g.geld, geld, 'bezahlt wird über Nacht'); assert.equal(R.nacht(g).wiese.obst, 56); assert.equal(g.geld, geld + 56);
   assert.equal(W.phase(b), 'bluete'); for (let i = 0; i < 6; i++) R.nacht(g); assert.ok(W.reif(b)); R.nacht(g); assert.ok(W.reif(b), 'reifes Obst bleibt hängen');
 });
 
@@ -35,8 +35,13 @@ test('Bäume sind kein Geschäft für den Anfang: bezahlt frühestens nach 90 Ta
   const { W } = await laden(); for (const s of Object.values(W.SORTEN)) { const tage = W.WUCHSZEIT + s.preis / s.ertrag * s.takt; assert.ok(tage > 90 && tage < 150, `${s.name} ${tage}`); }
 });
 
+test('Alles zusammen kostet rund 50.000 Münzen', async () => {
+  const { W } = await laden(), summe = o => Object.values(o).reduce((a, d) => a + d.preis, 0), n = summe(W.ETAPPEN) + summe(W.SORTEN) / 8 * W.PLAETZE.length + summe(W.DINGE);
+  assert.ok(n > 49000 && n < 51000, n);
+});
+
 test('Sitzplätze und Schmuck: einmal kaufen, am nächsten Morgen da', async () => {
-  const R = await laden(), { W } = R, g = R.neuerGarten(); g.geld = 1e5; assert.equal(W.dingKaufen(g, 'tafel'), false); bis(R, g, 1); g.geld = 1000;
+  const R = await laden(), { W } = R, g = R.neuerGarten(); g.geld = 1e5; assert.equal(W.dingKaufen(g, 'tafel'), false); bis(R, g, 1); g.geld = 1300;
   assert.equal(W.dingKaufen(g, 'schaeferwagen'), false); assert.ok(W.dingKaufen(g, 'tafel')); assert.equal(W.dingKaufen(g, 'tafel'), false); assert.equal(g.geld, 50);
   assert.ok(W.bestellt(g, 'tafel') && !W.hat(g, 'tafel')); assert.deepEqual(R.nacht(g).wiese.geliefert, ['tafel']); assert.ok(W.hat(g, 'tafel')); assert.deepEqual(R.nacht(g).wiese.geliefert, []);
 });
