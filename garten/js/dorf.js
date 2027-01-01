@@ -7,15 +7,15 @@ import {buchen} from './zucht.js';
 /* Eine Stufe ist [Münzen, Name, was danach zu sehen ist] */
 export const PROJEKTE=[
  {id:'wiese',name:'Bienenwiese',text:'Hinter deinem Zaun liegt ein Streifen trockenes Gras.',stufen:[
-  [600,'Erste Aussaat','Mohn und Kornblumen blühen hinter dem Zaun.'],[900,'Insektenhotel','Die Wiese ist dichter, und das Insektenhotel ist bezogen.'],[1500,'Ganze Wiese','Der ganze Streifen blüht, Bienen und Falter sind unterwegs.']]},
+  [800,'Erste Aussaat','Mohn und Kornblumen blühen hinter dem Zaun.'],[1400,'Insektenhotel','Die Wiese ist dichter, und das Insektenhotel ist bezogen.'],[2300,'Ganze Wiese','Der ganze Streifen blüht, Bienen und Falter sind unterwegs.']]},
  {id:'haeuser',name:'Bunte Häuser',text:'An den Häusern blättert seit Jahren der Putz.',stufen:[
-  [1200,'Zwei Häuser','Zwei Häuser haben frische Farbe und neue Dächer.'],[1800,'Zwei weitere','Vier Häuser sind jetzt bunt.'],[3000,'Die ganze Straße','Jedes Haus ist gestrichen, vor den Fenstern blühen Kästen.']]},
+  [1800,'Zwei Häuser','Zwei Häuser haben frische Farbe und neue Dächer.'],[2700,'Zwei weitere','Vier Häuser sind jetzt bunt.'],[4500,'Die ganze Straße','Jedes Haus ist gestrichen, vor den Fenstern blühen Kästen.']]},
  {id:'garten',name:'Schulgarten',text:'Neben der Schule liegt ein Stück Erde, auf dem nur Unkraut wächst.',stufen:[
-  [1000,'Beete und Zaun','Die Kinder ziehen Salat, Möhren und Tomaten.'],[1500,'Geräteschuppen','Schuppen, Regentonne und eine Vogelscheuche sind da.'],[2500,'Kleines Gewächshaus','Die Schule hat ein Gewächshaus wie deines, nur kleiner.']]},
+  [1500,'Beete und Zaun','Die Kinder ziehen Salat, Möhren und Tomaten.'],[2300,'Geräteschuppen','Schuppen, Regentonne und eine Vogelscheuche sind da.'],[3700,'Kleines Gewächshaus','Die Schule hat ein Gewächshaus wie deines, nur kleiner.']]},
  {id:'platz',name:'Dorfplatz',text:'Der Dorfplatz besteht aus Matsch und Pfützen.',stufen:[
-  [1500,'Pflaster und Linde','Der Platz ist gepflastert, in der Mitte steht eine Linde.'],[2500,'Bänke und Laternen','Auf den Bänken sitzt man bis in den Abend.'],[4000,'Wochenmarkt','Drei Marktstände verkaufen auch dein Gemüse.']]},
+  [2300,'Pflaster und Linde','Der Platz ist gepflastert, in der Mitte steht eine Linde.'],[3700,'Bänke und Laternen','Auf den Bänken sitzt man bis in den Abend.'],[6000,'Wochenmarkt','Drei Marktstände verkaufen auch dein Gemüse.']]},
  {id:'muehle',name:'Alte Mühle',text:'Die Mühle hat ihre Flügel vor langer Zeit verloren.',stufen:[
-  [2500,'Turm und Haube','Der Turm ist weiß verputzt und hat wieder ein dichtes Dach.'],[3500,'Neue Flügel','Die Mühle hat ihre vier Flügel zurück.'],[5000,'Mahlwerk und Kornfeld','Die Flügel drehen sich, und daneben steht Korn.']]}];
+  [4000,'Turm und Haube','Der Turm ist weiß verputzt und hat wieder ein dichtes Dach.'],[5500,'Neue Flügel','Die Mühle hat ihre vier Flügel zurück.'],[7500,'Mahlwerk und Kornfeld','Die Flügel drehen sich, und daneben steht Korn.']]}];
 export const PROJEKT=Object.fromEntries(PROJEKTE.map(p=>[p.id,p]));
 export const STUFEN=PROJEKTE.reduce((n,p)=>n+p.stufen.length,0),GESAMT=PROJEKTE.reduce((n,p)=>n+p.stufen.reduce((m,s)=>m+s[0],0),0);
 /* Beträge auf den Knöpfen. Dazu kommt immer einer für alles, was an der Stufe noch fehlt */

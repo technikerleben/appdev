@@ -367,9 +367,9 @@ Wunsch von Christoph (31.12.2026): „ein Rückblick, was alles geschafft wurde 
 
 ## Dorf
 
-Christoph, 01.01.2027: „Aber auch die Spenden ans dorf ist gut.“ Es gibt späten Münzen einen Zweck, wenn im Einkauf nichts mehr fehlt. Regeln in `js/dorf.js`, Gestalt in `js/dorfbild.js`, Fenster in `js/dorffenster.js`. Den Ablauf hat Claude entworfen, die Preise sind erste Setzungen.
+Christoph, 01.01.2027: „Aber auch die Spenden ans dorf ist gut.“ Es gibt späten Münzen einen Zweck, wenn im Einkauf nichts mehr fehlt. Regeln in `js/dorf.js`, Gestalt in `js/dorfbild.js`, Fenster in `js/dorffenster.js`. Den Ablauf und die Verteilung auf die Stufen hat Claude entworfen.
 
-- **Fünf Vorhaben mit je drei Stufen** (`PROJEKTE`), zusammen 33.000 Münzen: Bienenwiese 3.000, Bunte Häuser 6.000, Schulgarten 5.000, Dorfplatz 8.000, Alte Mühle 11.000. Reihenfolge frei, Teilbeträge bleiben liegen. Mehr als der Rest der laufenden Stufe lässt sich auf einmal nicht spenden.
+- **Fünf Vorhaben mit je drei Stufen** (`PROJEKTE`), zusammen 50.000 Münzen (Vorgabe von Christoph, 01.01.2027: „eher im Bereich 50000 Gesamtkosten“): Bienenwiese 4.500, Bunte Häuser 9.000, Schulgarten 7.500, Dorfplatz 12.000, Alte Mühle 17.000. Reihenfolge frei, Teilbeträge bleiben liegen. Mehr als der Rest der laufenden Stufe lässt sich auf einmal nicht spenden.
 - **Ab wann:** Am Morgen, nachdem der Garten zum ersten Mal über 1.000 Münzen hatte, steht ein Anschlagbrett am Weg (`BRETT`). Vorher ist das Dorf schon zu sehen, aber grau.
 - **Gebaut wird über Nacht** (`dorfNacht`), je Vorhaben höchstens eine Stufe. Der Morgentext nennt es.
 - **Dank:** Ein fertiges Vorhaben bringt einmalig 2 seltene Samen, alle fünf bringen Wimpel über dem Platz. Keine Münzen zurück, kein Verfall, keine Frist.
