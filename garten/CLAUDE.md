@@ -48,6 +48,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **App-Prüfer über die Neuerungen (30.12., Wunsch von Christoph):** Drehen, Orangerie, Händler, Vorgarten und Roboter mit einem nachgebauten Garten ab Tag 74, ein Testkind bis Tag 82 und 18.000 durchgerechnete Spieltage. Keine Blockade, kein Verlust. Behoben: „Beet füllen“ schob sich unter den Finger, ein zweiter Tipp auf „Schlafen“ übersprang den neuen Tag, im Baumodus sprangen die Knöpfe, hochkant verdeckten die Knöpfe links die alte Tür, die fertige Orangerie ging im Morgentext unter, der Gießhinweis kam trotz Tropfschlauch, ein eben geladener alter Speicherstand galt als ungesichert. Geprüft in Chromium mit nachgestellten Fingertipps auf 390 × 760, 360 × 640 und 740 × 340 und am PC. Noch nicht auf einem echten Gerät geprüft.
 - **Orangerie nachgebessert (31.12., Rückmeldung von Christoph):** Der Strom der Wärmepumpe zählt immer zum Gesamtstrom, neu sind Beregnungsanlage und zwei Kaffeearten, das Anzuchtregal steht nicht mehr in den Blumentöpfen. Behoben: Seit den drehbaren Beeten blieb das Bild stehen, sobald Tropfen oder Blätter flogen, weil eine Zahl in `bild` so hieß wie die Funktion `dreh`. Ein Test sucht jetzt nach solchen Namen. Geprüft in Chromium hochkant (390 × 760) und am PC (1000 × 640), noch nicht auf einem echten Gerät.
 - **Sammlung (31.12., Wünsche von Christoph, von ihm zur Veröffentlichung freigegeben):** Die alte Tür ist zu und öffnet sich nur beim Durchgehen, Honig bringt zehnmal so viel, nach 365 Tagen gibt es Rückblick, Bilanz, einen Brunnen und eine Woche Geburtstagsschmuck (geprüft auf 390 × 760, 844 × 390 und 1100 × 640, mit altem und neuem Spielstand). Geprüft in Chromium quer (640 × 420): hinein, hinaus, Erntehelfer, vor dem Bau, während des Baus und die Honigabrechnung am Morgen. Noch nicht auf einem echten Gerät geprüft.
+- **Zweite Sammlung (ab 01.01.2027, noch nicht veröffentlicht, Christoph sagt wann):** Katze läuft tagsüber herum und hat 100 Sprüche.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Das Spiel
@@ -257,7 +258,9 @@ Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look
 - **Warenkorb:** Er bleibt beim Schließen liegen, `aufraeumen` nimmt nur heraus, was es nicht mehr gibt oder schon da ist. Hochkant ist er zugeklappt immer gleich hoch, sonst schöbe er sich über die Ware unter dem Finger. Die Zahl am Plus zeigt, wie viel schon darin liegt. Vom Lack gibt es nur so viele Dosen, wie noch Wände rosten (`bedarf`).
 - **Sorte des Tages** (`g.angebot`): jede Nacht eine andere seltene Sorte, vorher zu sehen. 20 Münzen fürs Samenbuch gibt es dafür nicht.
 - **Werkzeug mit Dauerwirkung** schließt die Lücke zwischen 45 und 600 Münzen: Pflanzholz (`allePflanzen`, Knopf „Beet füllen“), Komposter (`kompostieren`), Bollerwagen (leert abends den Erntekorb), Samensieb (`samenzahl`), feine Pinsel (`jeTag`).
-- **Gemütliches** ist nur fürs Auge und hat feste Plätze (`festNetz` und `VORGARTEN`), die keinen Laufweg abschneiden. Die Katze wechselt täglich den Platz (`KATZE`).
+- **Gemütliches** ist nur fürs Auge und hat feste Plätze (`festNetz` und `VORGARTEN`), die keinen Laufweg abschneiden.
+- **Katze** (Wunsch von Christoph, 01.01.2027: „die Katze soll am Tag auch mal rumlaufen. Und wenn man sie anklickt, sagt sie eine kurzen Witz oder eine Weisheit des Tages“): Morgens liegt sie an einem ihrer Plätze (`KATZE`), jeden Tag woanders. Tagsüber läuft sie in Etappen zum nächsten (`js/streuner.js`), auf demselben Laufraster wie die Figur, aber nie in die Orangerie. Sie wartet im Baumodus und hinter Fenstern, nachts und bei reduzierter Bewegung bleibt sie liegen. Ihr Ort wird nicht gespeichert.
+- **Sprüche der Katze:** 100 Stück in `js/katze.js`, nur als Text. `g.spruch` zählt mit, damit keiner doppelt kommt, bevor alle dran waren. Neue dürfen höchstens 120 Zeichen haben und nichts voraussetzen, was man erst kaufen muss. Der letzte der Liste kommt immer zum Schluss.
 - **Gefäße gestrichen** (30.12.2026): Tontopf, Holzkübel und Hängeampel hatten keinen Nutzen und waren nie lieferbar.
 - Neue Ware: ein Eintrag in `WAREN`, ein Bild in `DING` und, falls sie wirkt, die Regel dazu. Die Kapitel im Menü listen Werkzeug und Gemütliches von selbst auf, Technik nicht. Das Paket steht morgens an der Doppeltür.
 - `bilder.js` malt die Warenbilder beim Öffnen mit der Grafik des Spiels. Gelingt das auf einem Gerät nicht, erscheint ein Farbtupfer als Ersatz.
@@ -360,6 +363,8 @@ Wunsch von Christoph (31.12.2026): „ein Rückblick, was alles geschafft wurde 
 | `js/haendler.js` | Regeln des Raritätenhändlers, ohne Grafik, mit Tests |
 | `js/auslage.js` | Fenster des Raritätenhändlers |
 | `js/rueckblick.js` | Rückblick und Bilanz nach 365 Tagen, Nachtrag für alte Gärten, ohne Grafik, mit Tests |
+| `js/katze.js` | Die 100 Sprüche der Katze, ohne Grafik, mit Tests |
+| `js/streuner.js` | Die Katze unterwegs: Gestalt im Gehen, Wege, Pausen |
 | `js/fest.js` | Schmuck der Geburtstagswoche |
 | `js/jahr.js` | Fenster zum Rückblick |
 | `js/buch.js` | Samenbuch und Anzeige neuer Sorten |

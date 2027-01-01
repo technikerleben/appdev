@@ -20,6 +20,8 @@ import {haendlerFenster} from './auslage.js';
 import {faellig,nachtrag,festRest,FESTTAGE} from './rueckblick.js';
 import {jahresfenster} from './jahr.js';
 import {festBild,BUNT} from './fest.js';
+import {spruch} from './katze.js';
+import {streuner} from './streuner.js';
 import {menue} from './menue.js';
 import * as Haus from './haus.js';
 import {vergleich} from './vergleich.js';
@@ -165,9 +167,9 @@ const LATERNEN=[[PM-1.35,PZ+.75],[PM+1.35,PZ+.75],[PM-1.45,PZ+6.3],[PM+1.45,PZ+6
 {const s=new Satz();DING.laterne[1](s);const q=s.bau(new T.Group());for(const[x,z]of LATERNEN){const g=q.clone();g.scale.setScalar(.52);g.position.set(x,-.27,z);festNetz.laterne.add(g)}
  const k=new Satz(),y=x=>3.05-.38*Math.sin(x/LX*4*Math.PI)**2;for(let x=0;x<LX;x+=.5){k.stab([x,y(x),LZ/2],[x+.5,y(x+.5),LZ/2],.014,0x3a2817);if(x)BIRNEN.push([x,y(x)-.14,LZ/2])}for(const[x,h,z]of BIRNEN)k.add(rohr(.035,.045,.07,8),0x3a2817,x,h+.1,z);k.bau(festNetz.kette);
  BIRNEN.forEach(([x,h,z],i)=>{const m=new T.Mesh(kugel(.085,10),new T.MeshBasicNodeMaterial({color:[0xffd25a,0xff9f5a,0xffe9a0][i%3]}));m.position.set(x,h,z);festNetz.kette.add(m)});for(const k of['laterne','kette']){festNetz[k].visible=false;scene.add(festNetz[k])}}
-/* Die Katze sucht sich jeden Tag einen anderen Platz */
+/* Die Katze liegt morgens jeden Tag woanders und läuft tagsüber herum, siehe streuner.js */
 const KATZE=[[5.7,-.3,13.3,.5],[2.4,.57,LZ,.2],[9.9,-.3,13.4,-.3],[11.9,.57,LZ,-.2]],katzeNetz=ding('katze',0,0,0,.78);let katzeZiel=null,katzeFroh=0;
-function stelleKatze(){const[x,y,z,d]=KATZE[st.tag%KATZE.length];katzeNetz.visible=!!st.garten.besitz.katze;katzeNetz.position.set(x,y,z);katzeNetz.rotation.y=d;if(katzeZiel){katzeZiel.position.set(x,y+.45,z);katzeZiel.updateMatrixWorld()}}
+const stelleKatze=()=>{katzeNetz.visible=!!st.garten.besitz.katze};
 const zulaufNetz=(()=>{const s=new Satz(),g=new T.Group();s.stab([13.1,TRAUF-.1,7.88],[13.1,1.5,7.7],.04,F.rahmen).stab([13.1,1.5,7.7],[13.1,1.3,7.2],.04,F.rahmen).add(rohr(.42,.42,.03,20),0x6fc0dc,13.1,1.12,7);s.bau(g);g.visible=false;scene.add(g);return g})();
 const lampenLicht=new T.MeshBasicNodeMaterial({color:0xffb3e0});
 const schlauchForm=(()=>{const s=new Satz();s.stab([-1.25,.4,0],[1.25,.4,0],.028,0x2f5a45);for(let i=-2;i<3;i++)s.stab([i*.5,.4,-.2],[i*.5,.4,.2],.018,0x3f7a5c);return s.bau(new T.Group())})();
@@ -339,7 +341,7 @@ const fig=new T.Group(),teil={};scene.add(fig);
  halte('dose','al',s=>s.add(rohr(.13,.13,.22,16),0xd5dcda,0,-.7,0).add(rohr(.133,.133,.11,16),0x6fa98c,0,-.7,0).add(rohr(.11,.11,.02,16),0x6fa98c,0,-.59,0).stab([-.13,-.6,0],[0,-.45,0],.013,F.stahl).stab([.13,-.6,0],[0,-.45,0],.013,F.stahl));
  halte('messer','ar',s=>s.add(rohr(.04,.05,.26,10),F.holz,0,-.5,0).add(rohr(.055,.055,.03,10),0xe0b54a,0,-.64,0).add(kiste(.15,.22,.025),F.stahl,0,-.76,0));
  halte('dreher','ar',s=>s.add(rohr(.05,.06,.2,10),0xa3421f,0,-.48,0).stab([0,-.56,0],[0,-.86,0],.02,F.stahl).add(kiste(.06,.05,.02),F.stahl,0,-.87,0))}
-const fest=festBild(scene,teil.rumpf,katzeNetz);
+const katze=streuner(katzeNetz,KATZE,{raster:()=>dicht,frei:freiesFeld,route,ort:Bau.ort,feld:Bau.feld,boden:Bau.boden}),fest=festBild(scene,teil.rumpf,katze.hut);
 fig.position.set(PM,.04,9.6);fig.rotation.y=-2.6;
 
 /* Wegsuche auf einem 25-cm-Raster, samt Vorgarten */
@@ -446,7 +448,7 @@ function beeteNachziehen(){for(let b=beetNetz.length;b<BEETE.length;b++){beetNet
 /* wach: Bis dahin zählt kein Tipp auf „Schlafen“, sonst überspringt ein ungeduldiger zweiter Tipp den ganzen Tag */
 let wach=0;const DURCHATMEN=1200;
 function schlafen(){if(schlafend||performance.now()<wach)return;schlafend=true;pfad=[];/* Wohin die Figur noch unterwegs war, das erledigt sie vor dem Schlafen */const rest=arbeit.splice(0),noch=tun;tun=null;if(rest.length)rest.forEach(erledige);else if(noch)noch.f();if(rest.length||noch){anzeige();sichern()}const d=$('dunkel');d.textContent='Tag '+(st.tag+1);d.classList.add('an');
- setTimeout(()=>{st.tag++;let t=0,w=0;st.efeu.forEach((z,i)=>{if(z==='gekappt'){st.efeu[i]='trocken';t++}});st.winde.forEach((z,k)=>{if(z>0&&st.tag>=z){st.winde[k]=0;winde[k].ziel=1;w++}});const gn=Garten.gierschNacht(st.giersch,st.tag,st.messer?-1:Garten.MESSERFELD);gn.forEach(j=>giersch[j].ziel=1);fahrtAb();vorhof.aus();const n=Garten.nacht(st.garten,Math.random,st.kompost);st.kompost-=n.kompost;st.kompost+=Garten.kompostieren(st.garten);if(n.erloes||n.honig)klang('muenze');/* Der Händler kommt oder geht */dicht=laufraster();ausweichen();const oraNeu=st.garten.orangerie?.rest===0&&!!n.bau;if(oraNeu)beeteNachziehen();
+ setTimeout(()=>{st.tag++;let t=0,w=0;st.efeu.forEach((z,i)=>{if(z==='gekappt'){st.efeu[i]='trocken';t++}});st.winde.forEach((z,k)=>{if(z>0&&st.tag>=z){st.winde[k]=0;winde[k].ziel=1;w++}});const gn=Garten.gierschNacht(st.giersch,st.tag,st.messer?-1:Garten.MESSERFELD);gn.forEach(j=>giersch[j].ziel=1);fahrtAb();vorhof.aus();const n=Garten.nacht(st.garten,Math.random,st.kompost);st.kompost-=n.kompost;st.kompost+=Garten.kompostieren(st.garten);if(n.erloes||n.honig)klang('muenze');/* Der Händler kommt oder geht */dicht=laufraster();ausweichen();katze.morgens(st.tag);const oraNeu=st.garten.orangerie?.rest===0&&!!n.bau;if(oraNeu)beeteNachziehen();
   const neu=n.kreuz.filter(q=>q.neu).map(q=>q.k),alt=n.kreuz.filter(q=>!q.neu);
   const rest=Garten.anzahl(st.garten.ernte),zahl=(n,eins,viele)=>n===1?eins:`${n} ${viele}`;
   /* Wichtiges zuerst, höchstens drei Meldungen. Was die Pflanzen brauchen, steht immer am Ende. Das Paket hat dazu seinen eigenen Knopf. */
@@ -689,7 +691,7 @@ function wandGeh(n,p){const q=STUECKE[n],quer=!!q.nz,a=quer?p.x:p.z,l=Haus.WAEND
 {const h=TRAUF-.5,y=.5+h/2,wand=(n,w,d,x,z)=>{ziel(w,h,d,x,y,z,()=>STUECKE[n].voll.visible&&Haus.offen(st.haus,st.efeu,n),p=>wandGeh(n,p)).userData.wand=true};
  wand('z',LX,.1,LX/2,-.13);wand('x',.1,LZ,-.13,LZ/2);wand('o',.1,LZ,LX+.1,LZ/2);wand('s',PX,.1,PX/2,LZ+.1);wand('s',LX-PX-PB,.1,(PX+PB+LX)/2,LZ+.1);wand('pw',.1,PZ-LZ,PX-.1,(LZ+PZ)/2);wand('po',.1,PZ-LZ,PX+PB+.1,(LZ+PZ)/2);wand('pf',PB,.1,PM,PZ+.1)}
 ziel(1.1,1.2,1.1,13.1,.6,7,()=>1,()=>geh(12.2,7.3,()=>sag(st.garten.besitz.tonne?'Die Regentonne ist voll. Beim Gießen reicht das Wasser gleich für ein zweites Beet.':'Eine alte Regentonne, noch ohne Zulauf. Den gibt es im Einkauf bei der Technik.'),V(13.1,0,7),()=>werkzeug==='kanne'?'kanne':''));
-katzeZiel=ziel(.75,.95,.75,0,0,0,()=>katzeNetz.visible,()=>{katzeFroh=1;klang('raschel');const l=['Die Katze schnurrt und schließt die Augen.','Die Katze reckt sich und gähnt.','Die Katze stupst deine Hand an.','Die Katze sieht dich an, als gehöre ihr das Gewächshaus.'];sag(l[Math.random()*l.length|0])});stelleKatze();
+katzeZiel=ziel(.75,.95,.75,0,0,0,()=>katzeNetz.visible,()=>{katzeFroh=1;klang('raschel');katze.halt(Math.atan2(cam.position.x-katzeNetz.position.x,cam.position.z-katzeNetz.position.z));sag(`Die Katze: „${spruch(st.garten).replace(/„/g,'‚').replace(/“/g,'‘')}“`);sichern()});katze.morgens(st.tag);
 /* Vorgarten: Die Figur geht hin, dann passiert etwas. vor: Platz, an dem sie steht */
 {const hin=(k,w,h,d,vor,tu,[x,z]=Bau.VORGARTEN[k].ort)=>ziel(w,h,d,x,h/2-.3,z,()=>hatDing(k),()=>geh(...vor,tu,V(x,0,z))),feuer=(k,an,aus)=>()=>{const brennt=vorhof.feuer(k);klang(brennt?'raschel':'giess');sag(brennt?an:aus)};
  hin('bank',1.7,1.1,.9,[11.5,13.3],()=>sag('Die Gartenbank. Hinter dir summt es in den Blumen, vor dir glitzert das Wasser.'));
@@ -873,6 +875,8 @@ function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())his
  const nz=st.nacht?1:0;if(nacht!==nz){nacht+=Math.sign(nz-nacht)*Math.min(Math.abs(nz-nacht),dt/(ruhig?.01:1.2));neuLicht=true}if(neuLicht)licht();
  [...winde,...giersch].forEach(o=>{o.s+=(o.ziel-o.s)*Math.min(1,dt*5);const s=Math.max(.001,o.s);o.g.visible=s>.02&&(nah===null||nahk<.25);o.g.scale.set(1,s,1)});
  festNetz.kette.visible=offen&&!vorn&&!!st.garten.besitz.kette;if(katzeFroh>0){katzeFroh=Math.max(0,katzeFroh-dt*1.4);const q=ruhig?0:Math.abs(Math.sin(katzeFroh*9))*katzeFroh*.12;katzeNetz.scale.set(.78,.78*(1+q),.78)}
+ /* Im Baumodus und hinter Fenstern wartet sie. Ohne Bewegung (Systemeinstellung) bleibt sie an ihrem Platz */
+ katze.bewege(dt,!ruhig&&!bauAn&&!istOffenOben(),st.nacht,fig.position);katzeZiel.position.set(katzeNetz.position.x,katzeNetz.position.y+.45,katzeNetz.position.z);katzeZiel.updateMatrixWorld();
  if(paketPfeil.visible){const q=ruhig?0:Math.sin(t*.005);paketPfeil.position.y=1.8+Math.abs(q)*.35;paketPfeil.rotation.y=ruhig?.4:t*.0015;paketGlanz.material.opacity=ruhig?.6:.55+.25*q;paketNetz.scale.setScalar(.72*(1+(ruhig?0:.04*q)))}
  gabel.visible=!st.gabel;const frei9=st.giersch[Garten.MESSERFELD]===-1&&!st.messer;messerNetz.visible=frei9;glanz.visible=!st.gabel||frei9;st.gabel?glanz.position.set(messerNetz.position.x,.5,messerNetz.position.z):glanz.position.set(6.3,.55,3.4);glanz.material.opacity=ruhig?.6:.25+.6*Math.max(0,Math.sin(t*.0032))**3;
  if(flug.length||flugNetz.userData.an){for(let i=0;i<70;i++){const o=flug[i];if(o){o.t+=dt;o.v.y-=dt*3;o.v.multiplyScalar(1-dt*1.3);o.p.addScaledVector(o.v,dt);o.a+=dt*4;if(o.p.y<.1){o.p.y=.1;o.v.set(0,0,0);o.a-=dt*4}flugNetz.setMatrixAt(i,M.compose(o.p,dreh(o.a,o.a*.7,0),V(1,1,1).multiplyScalar(o.s*weich((2.6-o.t)*2)+.0001)));flugNetz.setColorAt(i,c1.set(o.c))}else flugNetz.setMatrixAt(i,M.makeScale(0,0,0))}
@@ -884,7 +888,7 @@ function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())his
  ren.render(scene,cam)}
 pruefeGlas();licht();maleBeete();anzeige();zeigTuer(true);$('knoepfe').hidden=$('links').hidden=false;
 sag(altesHaus&&st.efeu.includes('weg')?'Neu zu tun: Das Glas ist noch schmutzig, und die Streben rosten. Tippe auf eine Wand.':st.tag>1||st.kompost?'Willkommen zurück im Gewächshaus.':'Alles zugewachsen. Unter dem Efeu am Boden glänzt etwas. Tippe darauf.');
-window.spiel={st:()=>st,bau:()=>bau,nah:()=>nah,platz,saat,ziele,cam,ren,fig,teil,helfer:helferNetz,fahrt:()=>fahrt};
+window.spiel={st:()=>st,bau:()=>bau,nah:()=>nah,platz,saat,ziele,cam,ren,fig,teil,helfer:helferNetz,katze,katzeNetz,fahrt:()=>fahrt};
 /* So sah das Geladene nach dem Auffüllen neuer Felder aus. Daran erkennt das Menü, dass noch nichts passiert ist. */
 gefuellt=structuredClone(st);losfahren();
 ren.setAnimationLoop(bild);

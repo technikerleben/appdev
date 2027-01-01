@@ -40,7 +40,7 @@ export const WAREN={
  futterhaus:{rubrik:2,name:'Vogel\u00adfutter\u00adhäuschen',preis:55,text:'Steht am Rand der Terrasse. Bald holt sich eine Meise ihre Körner.',einmal:true},
  fahne:{rubrik:2,name:'Fahnenmast',preis:150,text:'Mit einer grünen Fahne, darauf ein Bild deines Gewächshauses.',einmal:true},
  grill:{rubrik:2,name:'Grillplatz',preis:260,text:'Aus Ziegeln gemauert. Mit gedecktem Tisch auf der Terrasse.',einmal:true},
- katze:{rubrik:2,name:'Katze',preis:350,text:'Liegt jeden Tag woanders. Antippen lohnt sich.',einmal:true},
+ katze:{rubrik:2,name:'Katze',preis:350,text:'Streift tagsüber herum und hat zu allem etwas zu sagen. Antippen lohnt sich.',einmal:true},
  teich:{rubrik:2,name:'Fischteich',preis:420,text:'Ein kleiner Teich mit Seerosen und drei Goldfischen.',einmal:true},
  pizzaofen:{rubrik:2,name:'Pizzaofen',preis:480,text:'Ein Steinofen mit Kuppel. Mit gedecktem Tisch auf der Terrasse.',einmal:true},
  tonne:{rubrik:3,name:'Zulauf für die Regentonne',preis:800,text:'Füllt die alte Tonne. Beim Gießen reicht das Wasser gleich noch für ein zweites Beet.',einmal:true},
