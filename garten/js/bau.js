@@ -2,8 +2,9 @@
    Ein Ort ist die Mitte des Beets [x,z], bei gedrehten Beeten [x,z,1]. g.orte läuft parallel zu g.beete. */
 /* OT: So weit reicht das Laufraster hinter die Rückwand, dort steht die Orangerie */
 /* ZV: So weit reicht es vor der Doppeltür, dort liegt der Vorgarten */
-export const HAUS={LX:14,LZ:8,PX:5,PB:5,PZ:11,OT:6.5,ZV:18.5},R=.25,NX=HAUS.LX/R,NZ=(HAUS.ZV+HAUS.OT)/R;
-const {LX,LZ,PX,PB,PZ,OT,ZV}=HAUS,PM=PX+PB/2;
+/* OW: So weit reicht es links vom Haus, dort liegt die Streuobstwiese (wiese.js) */
+export const HAUS={LX:14,LZ:8,PX:5,PB:5,PZ:11,OT:6.5,ZV:18.5,OW:16},R=.25,NX=(HAUS.LX+HAUS.OW)/R,NZ=(HAUS.ZV+HAUS.OT)/R;
+const {LX,LZ,PX,PB,PZ,OT,ZV,OW}=HAUS,PM=PX+PB/2;
 /* Orangerie hinter der alten Tür: Grundriss und ihre vier festen Beete. Alles mit z < 0 liegt im Warmen. */
 export const ORANGERIE={X1:1,X2:9.8,Z1:-6.2,M:5.4},TROPENORTE=[[2.8,-1.95],[8,-1.95],[2.8,-4.35],[8,-4.35]];
 export const imWarmen=([,z])=>z<0,imHaus=orte=>orte.filter(o=>!imWarmen(o));
@@ -34,7 +35,7 @@ VORGARTEN.haendler={ort:[7.35,15.2,.45],zu:[[6.3,8.45,14.35,16.05]]};
 const VORNE=[[4.8,6,11.5,12.7],[9,10.2,11.5,12.7],[5.9,6.95,10.8,11.95],[8.05,9.1,10.8,11.95],...KAESTEN.map(([a,b,c,d])=>[a-.22,b+.22,c-.22,d+.22])];
 /* Was im Vorgarten im Weg steht. da(k): Gibt es dieses Ding schon? */
 export const vorgarten=da=>[...VORNE,...Object.entries(VORGARTEN).flatMap(([k,v])=>da(k)?v.zu:[])];
-export const draussen=(x,z)=>z>PZ+.2||z>LZ+.6&&(x<PX||x>PX+PB);
+export const draussen=(x,z)=>x<-.2||z>PZ+.2||z>LZ+.6&&(x<PX||x>PX+PB);
 /* Höhe des Bodens: drinnen liegen Platten, vor der Tür geht es über eine Stufe hinunter */
 export const boden=(x,z)=>!draussen(x,z)?.04:Math.abs(x-PM)<.9&&z<PZ+.6?-.11:-.27;
 const vorFrei=(x,z)=>x>=.45&&x<=LX-.35&&(z>=PZ+.35&&z<=ZV-.35||z>=9.2&&z<PZ+.35&&(x<PX-.4||x>PX+PB+.4)||Math.abs(x-PM)<.5&&z>PZ-.5&&z<PZ+.5);
@@ -56,12 +57,12 @@ const halb=q=>q?[.65,1.4]:[1.4,.65];
 const DINGE=[[12.9,13.8,1.8,5.55],[12.6,13.6,6.5,7.5],[5.3,6,8.4,9.65],[9.1,9.75,8.45,9.15],[8.8,9.8,9.85,10.65],[5.5,6.4,9.95,10.6],[4.8,6,0,.9],[6.7,8.4,10.2,11]];
 /* Dieselben Dinge mit Abstand für die Füße der Figur */
 const LAUFDINGE=[[12.75,14,1.7,5.65],[12.4,14,6.3,7.7],[5,6,8.3,9.8],[9,10,8.4,9.2],[8.75,9.85,9.8,10.7],[5.4,6.5,9.85,10.7]];
-export const feld=(x,z)=>Math.min(NZ-1,Math.max(0,(z+OT)/R|0))*NX+Math.min(NX-1,Math.max(0,x/R|0));
-export const ort=i=>[(i%NX+.5)*R,((i/NX|0)+.5)*R-OT];
+export const feld=(x,z)=>Math.min(NZ-1,Math.max(0,(z+OT)/R|0))*NX+Math.min(NX-1,Math.max(0,(x+OW)/R|0));
+export const ort=i=>[(i%NX+.5)*R-OW,((i/NX|0)+.5)*R-OT];
 /* Laufraster: 1 = versperrt. Was man vom Eingang aus nicht erreicht, zählt auch als versperrt. */
-const begehbar=(orte,i,vor)=>{const[x,z]=ort(i),a=.45;if(vor&&z>PZ-.5&&vorFrei(x,z)||vor&&draussen(x,z))return vorFrei(x,z)&&!vor.some(([a1,b1,c1,d1])=>x>a1&&x<b1&&z>c1&&z<d1);return(drin(x,z)&&x>=a&&z>=a&&x<=LX-.35&&!(z>LZ-.35&&(x<PX+.4||x>PX+PB-.4))&&z<=PZ-.35||z<.5&&warmFrei(x,z)&&orte.some(imWarmen))&&!orte.some(o=>auf(o,x,z,1.55,.8))&&!LAUFDINGE.some(([a1,b1,c1,d1])=>x>a1&&x<b1&&z>c1&&z<d1)};
-/* vor: Hindernisse im Vorgarten, siehe vorgarten(). Ohne Angabe endet der Weg an der Doppeltür, so rechnet der Baumodus. */
-export function gitter(orte,vor){const d=new Uint8Array(NX*NZ).fill(1),frei=i=>begehbar(orte,i,vor);
+const begehbar=(orte,i,vor,wiese)=>{const[x,z]=ort(i),a=.45;if(x<a)return!!wiese?.(x,z);if(vor&&z>PZ-.5&&vorFrei(x,z)||vor&&draussen(x,z))return vorFrei(x,z)&&!vor.some(([a1,b1,c1,d1])=>x>a1&&x<b1&&z>c1&&z<d1);return(drin(x,z)&&x>=a&&z>=a&&x<=LX-.35&&!(z>LZ-.35&&(x<PX+.4||x>PX+PB-.4))&&z<=PZ-.35||z<.5&&warmFrei(x,z)&&orte.some(imWarmen))&&!orte.some(o=>auf(o,x,z,1.55,.8))&&!LAUFDINGE.some(([a1,b1,c1,d1])=>x>a1&&x<b1&&z>c1&&z<d1)};
+/* vor: Hindernisse im Vorgarten, siehe vorgarten(). Ohne Angabe endet der Weg an der Doppeltür, so rechnet der Baumodus. wiese: Gelände der Streuobstwiese, siehe gelaende() in wiese.js */
+export function gitter(orte,vor,wiese){const d=new Uint8Array(NX*NZ).fill(1),frei=i=>begehbar(orte,i,vor,wiese);
  const s=feld(7.5,10.4),l=[s];if(!frei(s))return d;d[s]=0;
  while(l.length){const c=l.pop(),x=c%NX,y=c/NX|0;for(const[X,Y]of[[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){const n=Y*NX+X;if(X>=0&&Y>=0&&X<NX&&Y<NZ&&d[n]&&frei(n)){d[n]=0;l.push(n)}}}return d}
 /* Abgeschnittene Fläche in Feldern: frei, aber vom Eingang aus nicht zu erreichen */
