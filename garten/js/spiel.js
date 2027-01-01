@@ -457,7 +457,7 @@ function beeteNachziehen(){for(let b=beetNetz.length;b<BEETE.length;b++){beetNet
 /* wach: Bis dahin zählt kein Tipp auf „Schlafen“, sonst überspringt ein ungeduldiger zweiter Tipp den ganzen Tag */
 let wach=0;const DURCHATMEN=1200;
 function schlafen(){if(schlafend||performance.now()<wach)return;schlafend=true;pfad=[];/* Wohin die Figur noch unterwegs war, das erledigt sie vor dem Schlafen */const rest=arbeit.splice(0),noch=tun;tun=null;if(rest.length)rest.forEach(erledige);else if(noch)noch.f();if(rest.length||noch){anzeige();sichern()}const d=$('dunkel');d.textContent='Tag '+(st.tag+1);d.classList.add('an');
- setTimeout(()=>{st.tag++;let t=0,w=0;st.efeu.forEach((z,i)=>{if(z==='gekappt'){st.efeu[i]='trocken';t++}});st.winde.forEach((z,k)=>{if(z>0&&st.tag>=z){st.winde[k]=0;winde[k].ziel=1;w++}});const gn=Garten.gierschNacht(st.giersch,st.tag,st.messer?-1:Garten.MESSERFELD);gn.forEach(j=>giersch[j].ziel=1);fahrtAb();vorhof.aus();const n=Garten.nacht(st.garten,Math.random,st.kompost);st.kompost-=n.kompost;st.kompost+=Garten.kompostieren(st.garten);if(n.erloes||n.honig)klang('muenze');/* Der Händler kommt oder geht */dicht=laufraster();ausweichen();katze.morgens(st.tag);const oraNeu=st.garten.orangerie?.rest===0&&!!n.bau;if(oraNeu)beeteNachziehen();
+ setTimeout(()=>{st.tag++;let t=0,w=0;st.efeu.forEach((z,i)=>{if(z==='gekappt'){st.efeu[i]='trocken';t++}});st.winde.forEach((z,k)=>{if(z>0&&st.tag>=z){st.winde[k]=0;winde[k].ziel=1;w++}});const gn=Garten.gierschNacht(st.giersch,st.tag,st.messer?-1:Garten.MESSERFELD);gn.forEach(j=>giersch[j].ziel=1);fahrtAb();vorhof.aus();const n=Garten.nacht(st.garten,Math.random,st.kompost,!!st.fertig);st.kompost-=n.kompost;st.kompost+=Garten.kompostieren(st.garten);if(n.erloes||n.honig)klang('muenze');/* Der Händler kommt oder geht */dicht=laufraster();ausweichen();katze.morgens(st.tag);const oraNeu=st.garten.orangerie?.rest===0&&!!n.bau;if(oraNeu)beeteNachziehen();
   const neu=n.kreuz.filter(q=>q.neu).map(q=>q.k),alt=n.kreuz.filter(q=>!q.neu);
   const rest=Garten.anzahl(st.garten.ernte),zahl=(n,eins,viele)=>n===1?eins:`${n} ${viele}`;
   /* Wichtiges zuerst, höchstens drei Meldungen. Was die Pflanzen brauchen, steht immer am Ende. Das Paket hat dazu seinen eigenen Knopf. */
@@ -530,7 +530,7 @@ function jahr(){if(!faellig(st)||schlafend||wechselt||document.querySelector('di
 const konfetti=(x,z)=>wirbel({x,z},BUNT,3.4);
 $('jahr').addEventListener('close',()=>{if(festRest(st)===FESTTAGE&&!ruhig)konfetti(fig.position.x,fig.position.z)});
 $('buch').addEventListener('close',jahr);
-const gaeste=gaestebuch($('gaeste'),{g:()=>st.garten,bild:ware.hol,samen:()=>buch.auf()}),gaesteAuf=()=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();gaeste.auf()};$('gaeste').addEventListener('close',()=>{if(!$('buch').open)jahr()});
+const gaeste=gaestebuch($('gaeste'),{g:()=>st.garten,frei:()=>!!st.fertig,bild:ware.hol,samen:()=>buch.auf()}),gaesteAuf=()=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();gaeste.auf()};$('gaeste').addEventListener('close',()=>{if(!$('buch').open)jahr()});
 $('buchauf').onclick=()=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();buch.auf()};
 const hatTechnik=()=>{const g=st.garten;return!!(Ora.fertig(g)||g.besitz.tonne||g.besitz.anzucht||g.besitz.sortierer||g.besitz.helfer||g.besitz.saatrobo||g.technik.lampen||g.technik.solar)};
 const robo=samenroboter($('robo'),{g:()=>st.garten,bild:ware.hol,beete:()=>reihe().filter(beetFrei).map(b=>[b,beetName(b)]),geaendert(){maleBeete();anzeige();sichern()}}),roboAuf=b=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();robo.auf(b)};$('roboauf').onclick=()=>roboAuf();
@@ -575,7 +575,7 @@ function anzeige(){const g=st.garten;zeigTechnik();zeigRost();zeigTuer();zeigKis
  const trocken=Garten.durstZahl(g);for(const id of['schlaf','nahschlaf']){const k=$(id),z=k.querySelector('.durst');z.hidden=!trocken;z.textContent=trocken;k.setAttribute('aria-label',trocken?`Schlafen, ${trocken===1?'eine Pflanze hat':trocken+' Pflanzen haben'} noch Durst`:'Schlafen')}
  nahPanel();bauPanel();
  efeu.forEach((o,i)=>{if(o.schnitt)o.schnitt.visible=st.efeu[i]!=='gruen'&&st.efeu[i]!=='weg'});
- if(st.efeu.every(z=>z==='weg')&&st.winde.every(z=>z===-1)&&st.giersch.every(z=>z===-1)&&!st.fertig){st.fertig=true;setTimeout(()=>sag('Das ganze Gewächshaus ist frei. Sieh dir das Licht an, auch bei Nacht. Und die Tür?'),3200)}}
+ if(st.efeu.every(z=>z==='weg')&&st.winde.every(z=>z===-1)&&st.giersch.every(z=>z===-1)&&!st.fertig){st.fertig=true;setTimeout(()=>sag('Das ganze Gewächshaus ist frei. Sieh dir das Licht an, auch bei Nacht. Von jetzt an kommen auch Tiere zu Besuch. Und die Tür?'),3200)}}
 
 /* ---------- Beetansicht: ein Beet bildschirmfüllend, alles Nötige daneben ---------- */
 /* nah ist die Nummer des Beets oder null, nahk der Weg der Kamera dorthin (0–1), nahw die Drehung um das Beet */

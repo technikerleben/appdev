@@ -345,6 +345,7 @@ Der Boden vor der Doppeltür bis `HAUS.ZV`, dazu die Wiese links und rechts vom 
 Auswahl von Christoph (01.01.2027) nach der Ideen-Sprechstunde, dazu: „Aber mehr als 3 falterarten. Auch welche die bei normalen Pflanzen kommen, seltene bei seltenen kreuzungen“. Regeln in `js/gaeste.js`, Gestalt und Bewegung in `js/gaestebild.js`, Fenster in `js/gaestebuch.js`.
 
 - **21 Gäste:** 8 Falter an Sorten aus dem Einkauf, 6 seltene Falter, 7 andere Tiere (Hummel, Marienkäfer, Stieglitz, Libelle, Eichhörnchen, Igel, Fledermaus).
+- **Schwelle** (Christoph, 01.01.2027, „Ja“ zum Vorschlag): Gäste kommen erst, wenn das Gewächshaus ganz freigelegt ist (`st.fertig`), etwa ab Tag 8 und damit vor dem Raritätenhändler.
 - **Locken:** Es zählt, was am Abend schon reif war und am Morgen noch steht. Stehen lassen statt ernten ist die Entscheidung, um die es geht. Tropenpflanzen in der Orangerie locken niemanden.
 - **Seltene Falter** sitzen nur an selbst gekreuzten Sorten (`buch[k].e`): aprikosenfarbene Himbeere, weinrote Kosmee, weiße Brombeere, violetter Mohn, rosa Aubergine, dazu jede mit einer Rarität gekreuzte Sorte. Diese Farben gibt es nie im Einkauf, ein Test prüft das. Spätestens nach drei Nächten ist der Falter da.
 - **Tempo:** Die häufigen kommen einzeln, mit 3 bis 5 Tagen Abstand. Steht alles im Garten, sind es nach 20 Tagen 4 bis 7. Wer nicht angetippt wurde, kommt wieder. Höchstens 4 Tag- und 2 Nachtgäste zugleich.

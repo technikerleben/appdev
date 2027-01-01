@@ -41,6 +41,12 @@ test('Gemeinsam in der Nacht: Wer abends reif war und stehen bleibt, lockt, wer 
   const h = G.neuerGarten(); assert.deepEqual(G.nacht(h, wuerfel(3)).gaeste.neu, []);
 });
 
+test('Vor dem Freilegen kommt niemand, danach gleich am nächsten Morgen', async () => {
+  const G = await laden(), g = G.neuerGarten(), w = wuerfel(4); g.beete[0][0] = { k: 'to010', tage: 9, nass: true, welk: false, ernten: 0 }; g.besitz.teich = 1;
+  for (let i = 0; i < 6; i++) { g.beete[0][0].nass = true; assert.deepEqual(G.nacht(g, w, 0, false).gaeste.neu, []); assert.deepEqual(G.heute(g), []); }
+  g.beete[0][0].nass = true; assert.equal(G.nacht(g, w, 0, true).gaeste.neu.length, 1);
+});
+
 test('Wer nicht angetippt wurde, kommt am nächsten Tag wieder', async () => {
   const G = await laden(), g = G.neuerGarten(), w = wuerfel(5), s = [[0, 0, 'ra010'], [0, 1, 'da110'], [0, 2, 'ko010'], [0, 3, 'to010']];
   const a = G.gaesteMorgen(g, s, w).neu; assert.equal(a.length, 1);
