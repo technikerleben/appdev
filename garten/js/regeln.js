@@ -6,7 +6,7 @@ import {buchen,reifen,LOHN} from './zucht.js';
 import {neuerHaendler,haendlerMorgen,SCHWELLE} from './haendler.js';
 import {neueGaeste,gaesteMorgen} from './gaeste.js';
 import {wiesenNacht} from './wiese.js';
-import {neuesDorf,dorfNacht} from './dorf.js';
+import {neuesDorf,dorfNacht,dorfstrom} from './dorf.js';
 import {WAERME,passt,tropisch,fertig,heizt,imWarmen,bauNacht} from './orangerie.js';
 export const PLAETZE=10,BEETZAHL=6;
 export const art=k=>ARTEN[k.slice(0,2)];
@@ -83,9 +83,10 @@ export const honig=g=>stoecke(g)&&Math.min(stoecke(g)*HONIG.hoechstens,stoecke(g
 /* ---------- Wasser und Strom ---------- */
 export const SONNE=9;
 /* Was läuft heute Nacht, was kostet es? Reicht das Geld nicht für alles, bleiben die letzten Geräte stehen. Schulden gibt es nie.
+   Umsonst ist, was die PV-Anlagen (sonne) und der Stromspeicher im Dorf (dorf) liefern.
    Eine Lampe zieht nur Strom, solange in ihrem Beet etwas wächst. warm: Die Wärmepumpe läuft heute Nacht. kalt: Dafür fehlt das Geld */
-export function stromplan(g,geld=Infinity){const t=g.technik,sonne=t.solar*SONNE,r={bedarf:0,sonne,kosten:0,pumpe:false,helfer:false,saat:false,anzucht:false,licht:[],still:0,warm:false,kalt:false,regen:false};
- const an=(v,f,sonst=()=>r.still++)=>{if(Math.max(0,r.bedarf+v-sonne)>geld)return void sonst();r.bedarf+=v;f()};
+export function stromplan(g,geld=Infinity){const t=g.technik,sonne=t.solar*SONNE,dorf=dorfstrom(g),frei=sonne+dorf,r={bedarf:0,sonne,dorf,kosten:0,pumpe:false,helfer:false,saat:false,anzucht:false,licht:[],still:0,warm:false,kalt:false,regen:false};
+ const an=(v,f,sonst=()=>r.still++)=>{if(Math.max(0,r.bedarf+v-frei)>geld)return void sonst();r.bedarf+=v;f()};
  /* Die Wärmepumpe zuerst: Ohne sie ruht die ganze Orangerie, dann nützt dort auch kein Licht */
  if(heizt(g))an(WAERME,()=>r.warm=true,()=>r.kalt=true);
  if(r.warm&&beregnet(g))an(WAREN.beregnung.strom,()=>r.regen=true);
@@ -94,7 +95,7 @@ export function stromplan(g,geld=Infinity){const t=g.technik,sonne=t.solar*SONNE
  for(const b of t.licht)if(waechst(g,b)&&(r.warm||!imWarmen(g,b)))an(WAREN.lampe.strom,()=>r.licht.push(b));
  /* Das Anzuchtregal läuft nur, wenn frisch Gesätes da ist */
  if(vorgezogen(g)&&g.beete.some(l=>l.some(p=>p&&!p.tage)))an(WAREN.anzucht.strom,()=>r.anzucht=true);
- r.kosten=Math.max(0,r.bedarf-sonne);return r}
+ r.kosten=Math.max(0,r.bedarf-frei);return r}
 /* Beregnungsanlage der Orangerie. Ohne Wärmepumpe ruht dort alles, dann bleibt auch sie aus. t.regen zählt die Nächte bis zum nächsten Wachstumsschub */
 export const REGENTAKT=3,beregnet=g=>!!g.besitz.beregnung&&!g.technik.aus.beregnung&&heizt(g);
 const vorgezogen=g=>!!g.besitz.anzucht&&!g.technik.aus.anzucht;

@@ -53,6 +53,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Streuobstwiese (01.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Großprojekt fürs späte Spiel links vom Haus, siehe „Streuobstwiese“. Geprüft in Chromium mit 390 × 760, 360 × 640, 740 × 340 und 1000 × 640, mit altem Spielstand ohne `wiese`, allen Bauetappen und Vollausbau. Noch nicht auf einem echten Gerät geprüft.
 - **Wandansichten (01.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Der Hausknopf neben dem Mond wechselt zwischen automatisch, allen Wänden samt Dach und gar keinen Wänden, siehe „Entscheidungen“, Zeile Ansicht. Am Handy hochkant steht er unter „Mehr“. Geprüft in Chromium mit nachgebautem Garten an Tag 74 auf 1000 × 640, 390 × 760 und 740 × 340. Noch nicht auf einem echten Gerät geprüft.
 - **Dorf (01.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Hinter dem Zaun liegt ein Dorf, dem man Münzen spendet, siehe „Dorf“. Geprüft in Chromium mit Software-Grafik auf 390 × 760, 360 × 640, 740 × 340 und 900 × 560: Brett und Dorf antippen, spenden, über Nacht bauen, neu laden, Zurück-Taste, Nacht, Stand ohne das neue Feld. Noch nicht auf einem echten Gerät geprüft.
+- **Windrad im Dorf (02.01.2027, Wunsch von Christoph, noch nicht freigegeben):** sechstes Vorhaben mit Stromspeicher, siehe „Dorf“. Geprüft in Chromium mit Software-Grafik auf 900 × 560, 740 × 340 und 360 × 640: Ankündigung in einem älteren Garten, spenden, drei Nächte Bau, neu laden, Technik, Nacht. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Größe
@@ -320,6 +321,7 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | Wärmepumpe der Orangerie | 40 | Heizt die Orangerie |
 | Beregnungsanlage (`beregnung`), braucht die Orangerie | 8 | Gießt die Orangerie, jede dritte Nacht ein Tag mehr Wuchs |
 | PV-Anlage (`solar`), höchstens 4, mit Orangerie 12 | – | Liefert Strom für 9 Münzen |
+| Stromspeicher im Dorf, siehe „Dorf“ | – | Liefert Strom für 30 Münzen |
 
 - **Ablauf der Nacht:** Rest der Morgenfahrt erledigen, Strom prüfen, Erntekorb leeren, Schlauch gießt, Pflanzen wachsen, Erlös und Stromkosten werden verrechnet, Schlauch gießt für den neuen Tag, der Helfer fährt los.
 - **Morgenfahrt** (`fahrt`, `naechstes`, `fahre` in `spiel.js`): `g.technik.fahrt` heißt, dass er noch unterwegs ist. Jedes Beet wird erst geerntet, wenn er davorsteht. Nach dem Neuladen fährt er weiter, Schlafen erledigt den Rest sofort (`fahrtEnde`). Die Ernte zählt gleich zur Kiste, voll sieht sie erst nach dem Abladen aus. Die Kamera begleitet ihn, bis man ins Bild tippt. Solange ein Fenster offen ist, wartet er. Bezahlt wird wie früher am Morgen danach. Zum Kreuzen muss man ein Beet vorher ausnehmen, denn reife Pflanzen stehen nicht mehr einen Tag lang bereit.
@@ -389,13 +391,14 @@ Wunsch von Christoph (31.12.2026): „ein Rückblick, was alles geschafft wurde 
 
 Christoph, 01.01.2027: „Aber auch die Spenden ans dorf ist gut.“ Es gibt späten Münzen einen Zweck, wenn im Einkauf nichts mehr fehlt. Regeln in `js/dorf.js`, Gestalt in `js/dorfbild.js`, Fenster in `js/dorffenster.js`. Den Ablauf und die Verteilung auf die Stufen hat Claude entworfen.
 
-- **Fünf Vorhaben mit je drei Stufen** (`PROJEKTE`), zusammen 50.000 Münzen (Vorgabe von Christoph, 01.01.2027: „eher im Bereich 50000 Gesamtkosten“): Bienenwiese 4.500, Bunte Häuser 9.000, Schulgarten 7.500, Dorfplatz 12.000, Alte Mühle 17.000. Reihenfolge frei, Teilbeträge bleiben liegen. Mehr als der Rest der laufenden Stufe lässt sich auf einmal nicht spenden.
+- **Sechs Vorhaben mit je drei Stufen** (`PROJEKTE`). Die ersten fünf kosten zusammen 50.000 Münzen (Vorgabe von Christoph, 01.01.2027: „eher im Bereich 50000 Gesamtkosten“): Bienenwiese 4.500, Bunte Häuser 9.000, Schulgarten 7.500, Dorfplatz 12.000, Alte Mühle 17.000. Das Windrad kommt mit 12.000 dazu. Schon veröffentlichte Preise nicht ändern, sonst verschieben sich bezahlte Stufen. Reihenfolge frei, Teilbeträge bleiben liegen. Mehr als der Rest der laufenden Stufe lässt sich auf einmal nicht spenden.
 - **Ab wann:** Am Morgen, nachdem der Garten zum ersten Mal über 1.000 Münzen hatte, steht ein Anschlagbrett am Weg (`BRETT`). Vorher ist das Dorf schon zu sehen, aber grau.
 - **Gebaut wird über Nacht** (`dorfNacht`), je Vorhaben höchstens eine Stufe. Der Morgentext nennt es.
-- **Dank:** Ein fertiges Vorhaben bringt einmalig 2 seltene Samen, alle fünf bringen Wimpel über dem Platz. Keine Münzen zurück, kein Verfall, keine Frist.
+- **Dank:** Ein fertiges Vorhaben bringt einmalig 2 seltene Samen, alle zusammen bringen Wimpel über dem Platz. Wer sie vor dem Windrad schon hatte, behält sie. Keine Münzen zurück, kein Verfall, keine Frist.
 - **Hinein** über das Brett, das Dorf selbst oder im Menü „Dorf und Spenden“. Kein eigener Dauerknopf, wegen der Vorgabe zum Handy hochkant.
 - **Ansicht:** `dorf` ist das gezeigte Vorhaben oder `null`, `dorfk` der Weg der Kamera (0–1), Blickpunkte in `SICHT`. Was zwischen Kamera und Dorf steht (Dach, Palmen), schneidet die vordere Grenze der Kamera weg (`dorfKamera`). Das Dorf liegt hinter z −11 und ist reine Kulisse, das Laufraster in `bau.js` kennt es nicht.
-- **Spielstand** `g.dorf`: `offen`, `geld`, `gebaut`, `neu`, `fest`. Kennungen nie ändern.
+- **Windrad und Stromspeicher** (Christoph, 02.01.2027: „ein Windrad könnte als weitere Stromerzeugung für das dorf dazu kommen Sowie ein Stromspeicher“): Vorhaben `wind` mit Turm, Rotor und Speicher. Ab dem Rotor brennt abends in jedem Haus Licht. Der fertige Speicher gibt dem Garten jeden Tag Strom für 30 Münzen ab (`DORFSTROM`, `dorfstrom`, in `stromplan` neben der Sonne). Dass auch der Garten etwas davon hat, ist ein Vorschlag von Claude. Gärten, die das Dorf schon kannten, erfahren einmal am Morgen davon (`g.dorf.wind`).
+- **Spielstand** `g.dorf`: `offen`, `geld`, `gebaut`, `neu`, `fest`, `wind`. Kennungen nie ändern.
 
 **Nicht in Version 1:** weitere Flügel außer der Orangerie, weiteres Außengelände, Jahreszeiten, Schädlinge, Kundenwünsche.
 

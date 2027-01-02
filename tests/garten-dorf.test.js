@@ -27,9 +27,21 @@ test('Je Vorhaben wird eine Stufe pro Nacht gebaut, am Ende gibt es seltene Same
 test('Alles fertig: genau ein Fest, und die Summe stimmt', async () => {
   const { R, D } = await laden(), g = R.neuerGarten(); g.dorf.offen = true; g.geld = D.GESAMT; let feste = 0;
   for (const p of D.PROJEKTE) for (const s of p.stufen) assert.ok(D.spenden(g, p.id, s[0]));
-  assert.equal(g.geld, 0); assert.equal(D.GESAMT, 50000); for (let i = 0; i < 5; i++) feste += R.nacht(g).dorf.fest; assert.equal(feste, 1); assert.equal(D.gebautZahl(g), D.STUFEN); assert.equal(D.gespendet(g), D.GESAMT);
+  assert.equal(g.geld, 0); assert.equal(D.GESAMT, 62000); for (let i = 0; i < 5; i++) feste += R.nacht(g).dorf.fest; assert.equal(feste, 1); assert.equal(D.gebautZahl(g), D.STUFEN); assert.equal(D.gespendet(g), D.GESAMT);
 });
 
 test('Spielstände ohne das neue Feld laufen weiter', async () => {
   const { R, D } = await laden(), g = R.neuerGarten(); delete g.dorf; assert.equal(D.offen(g), false); assert.equal(D.gespendet(g), 0); R.nacht(g); assert.equal(D.gebautZahl(g), 0);
+});
+
+test('Der Stromspeicher im Dorf versorgt den Garten, erst wenn er steht', async () => {
+  const { R, D } = await laden(), g = R.neuerGarten(); g.dorf.offen = true; g.besitz.pumpe = g.besitz.helfer = true; const ohne = R.stromplan(g); assert.equal(ohne.kosten, ohne.bedarf); assert.ok(ohne.bedarf > 0);
+  g.dorf.gebaut.wind = 2; assert.equal(R.stromplan(g).kosten, ohne.bedarf); g.dorf.gebaut.wind = 3;
+  const mit = R.stromplan(g, 0); assert.deepEqual([mit.dorf, mit.kosten, mit.still, mit.bedarf], [D.DORFSTROM, 0, 0, ohne.bedarf], 'läuft auch ohne Geld');
+});
+
+test('Ältere Gärten mit Dorf erfahren einmal vom Windrad, neue nicht extra', async () => {
+  const { R, D } = await laden(), g = R.neuerGarten(); g.dorf = { offen: true, geld: {}, gebaut: {}, neu: [], fest: true }; const r = R.nacht(g).dorf;
+  assert.equal(r.wind, true); assert.match(D.dorfText(r), /Windrad/); assert.deepEqual(D.neues(g), ['wind']); assert.equal(R.nacht(g).dorf.wind, false); assert.equal(g.dorf.fest, true);
+  const n = R.neuerGarten(); n.geld = 1001; const e = R.nacht(n).dorf; assert.deepEqual([e.neu, e.wind], [true, false]);
 });
