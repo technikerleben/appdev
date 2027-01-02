@@ -54,7 +54,7 @@ const BAU={
  /* Der Teil der Hängematte, der schaukelt */
  haengestoff(s){[ROT,CREME,0x4f86b8,CREME,ROT].forEach((c,i)=>s.add(bahn(1.95,(i-2)*.17,.17,.42),c,0,.52,0));for(const q of[-1,1])for(const z of[-.16,0,.16])s.stab([q*.97,.95,z],[q*1.36,1.2,0],.012,CREME);s.add(kugel(.16,9).scale(.8,.5,1.3),0xe0b54a,-.66,.78,0)},
  schaukel(s){for(const q of[-1,1]){s.stab([q*.95,0,-.62],[q*.8,2.15,0],.06,D).stab([q*.95,0,.62],[q*.8,2.15,0],.06,D).stab([q*.9,.75,-.4],[q*.9,.75,.4],.04,D)}s.stab([-1,2.17,0],[1,2.17,0],.07,H)},
- schaukelbrett(s){for(const q of[-1,1])s.stab([q*.28,0,0],[q*.28,-1.6,0],.018,CREME);s.add(kiste(.72,.05,.28),ROT,0,-1.62,0)},
+ schaukelbrett(s){for(const q of[-1,1])s.stab([q*.46,0,0],[q*.46,-1.6,0],.018,CREME);s.add(kiste(1.04,.05,.3),ROT,0,-1.62,0)},
  baumbank(s){for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8,x=Math.cos(a),z=Math.sin(a),w=Math.PI/2-a;for(const r of[.78,.92,1.06])s.add(kiste(r*.84,.05,.115),H,x*r,.46,z*r,0,w);const b=a+Math.PI/8;for(const r of[.74,1.06])s.add(kiste(.07,.44,.07),D,Math.cos(b)*r,.22,Math.sin(b)*r,0,-b)}s.add(kugel(.18,9).scale(1.2,.45,1),ROT,.45,.53,.78).add(kugel(.18,9).scale(1.2,.45,1),0xe0b54a,.82,.53,.4)},
  tafel(s){for(const z of[-.25,0,.25])s.add(kiste(2.7,.06,.24),H,0,.74,z);for(const x of[-1.05,1.05])s.stab([x,0,-.34],[x,.72,.24],.05,D).stab([x,0,.34],[x,.72,-.24],.05,D);s.add(kiste(2.72,.02,.34),CREME,0,.78,0);
   for(const q of[-1,1]){s.add(kiste(2.4,.06,.3),H,0,.44,q*.76);for(const x of[-.95,.95])s.add(kiste(.08,.42,.26),D,x,.21,q*.76);for(const x of[-.9,-.3,.3,.9])teller(s,x,.785,q*.27)}
@@ -92,7 +92,7 @@ const wegStellen=WEGE.flatMap(p=>{const l=[];let rest=.25;for(let i=0;i+1<p.leng
    Ergebnis: zeig(garten) stellt alles nach dem Spielstand hin, froh(k) lässt etwas reagieren, verdeckt(ja) blendet Hohes aus, bewege(t, dt, nacht, ruhig) */
 export function wiesenBild(szene,schein,altbaum){
  const alles=new T.Group(),hoch=new T.Group(),r=rng(71);alles.add(hoch);szene.add(alles);
- const[x1,x2,z1,z2]=W.ZAUN,netz={},froh={},baeume=new Map(),leer=new Map();let stand=null,frei=null,schafe=[],nachts=-1;
+ const[x1,x2,z1,z2]=W.ZAUN,netz={},froh={},baeume=new Map(),leer=new Map();let stand=null,frei=null,schafe=[],nachts=-1,schwung=0,weit=.035;
  /* Baut ein Teil beim ersten Mal und zeigt oder versteckt es danach nur noch */
  const teil=(k,da,bau,ziel=alles)=>{if(da&&!netz[k]){netz[k]=new T.Group();netz[k].position.y=Y;bau(netz[k]);ziel.add(sparsam(netz[k]))}if(netz[k])netz[k].visible=da;return netz[k]};
  const streu=(n,pruef,f)=>{const l=[];for(let v=0;l.length<n&&v<n*12;v++){const x=x1+.3+r()*(x2-x1-.9),z=z1+.3+r()*(z2-z1-.6);if(pruef(x,z))l.push(f(x,z))}return l};
@@ -156,11 +156,14 @@ export function wiesenBild(szene,schein,altbaum){
  const platz=(x,z)=>x<-2.1&&!!frei&&[[0,0],[.35,0],[-.35,0],[0,.35],[0,-.35]].every(([a,b])=>frei(x+a,z+b));
  const sicht=(a,b,c,d)=>{const n=Math.ceil(Math.hypot(c-a,d-b)/.25);for(let i=1;i<=n;i++)if(!platz(a+(c-a)*i/n,b+(d-b)*i/n))return false;return true};
  return{zeig,schafe:()=>schafe,netz,froh(k){froh[k]=1},
+  /* Schaukel: wie weit sie ausschlagen soll, und wo die Füße der sitzenden Figur wären. ort wird gefüllt, Ergebnis: [Blickrichtung, Neigung] */
+  schaukeln(n){schwung=n},schaukelsitz(ort){const q=netz.schaukel,b=q.userData.b;q.updateWorldMatrix(true,true);b.localToWorld(ort.set(0,-2.13,-.1));return[q.rotation.y,b.rotation.x]},
   /* Steht die Kamera links vom Haus, verdecken Bäume und Laube sonst das Gewächshaus */
   verdeckt(ja){if(hoch.visible===ja)hoch.visible=!ja},
-  bewege(t,dt,nacht,ruhig){for(const k in froh)froh[k]=Math.max(0,froh[k]-dt/(k==='schaukel'||k==='haengematte'?7:1.2));
+  bewege(t,dt,nacht,ruhig){for(const k in froh)froh[k]=Math.max(0,froh[k]-dt/(k==='haengematte'?7:1.2));
    for(const[i,b]of baeume){const q=froh['baum'+i]||0;b.baum.rotation.z=ruhig?0:Math.sin(t*.03)*q*.05}
-   const wieg=(k,a,v)=>{const b=netz[k]?.visible&&netz[k].userData.b;if(b)b.rotation.x=ruhig?0:Math.sin(t*v)*(.035+a*weich(froh[k]||0))};wieg('schaukel',.75,.0021);wieg('haengematte',.3,.0017);
+   const wieg=(k,a,v)=>{const b=netz[k]?.visible&&netz[k].userData.b;if(b)b.rotation.x=ruhig?0:Math.sin(t*v)*(.035+a*weich(froh[k]||0))};wieg('haengematte',.3,.0017);
+   {const b=netz.schaukel?.userData.b,soll=.035+schwung;if(b){weit+=Math.sign(soll-weit)*Math.min(Math.abs(soll-weit),dt*.28);b.rotation.x=ruhig?0:Math.sin(t*.0023)*weit}}
    if(nacht!==nachts){nachts=nacht;fensterglas.emissiveIntensity=1.6*nacht;lampionMat.color.setScalar(.86+.55*nacht);for(const[l,o]of lichter){l.visible=nacht>.05;l.material.opacity=o*nacht}}
    if(netz.schafe?.visible)for(const o of schafe){const f=froh.schafe||0;let kopf=.95;
     if(ruhig||nacht>.5)kopf=.35;else if(f>0)kopf=-.35;else if(o.ziel){const dx=o.ziel[0]-o.x,dz=o.ziel[1]-o.z,d=Math.hypot(dx,dz),w=Math.atan2(dx,dz);let e=(w-o.w+Math.PI*3)%(Math.PI*2)-Math.PI;o.w+=Math.sign(e)*Math.min(Math.abs(e),dt*2.2);kopf=.15;if(Math.abs(e)<.5){const s=Math.min(d,dt*.42);o.x+=dx/d*s;o.z+=dz/d*s;o.g.position.set(o.x,Math.abs(Math.sin(t*.009))*.03,o.z)}if(d<.05||!platz(o.x,o.z)){o.ziel=null;o.ruhe=5+o.r()*9}}

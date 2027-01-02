@@ -364,12 +364,12 @@ const fig=new T.Group(),teil={};scene.add(fig);
  halte('messer','ar',s=>s.add(rohr(.04,.05,.26,10),F.holz,0,-.5,0).add(rohr(.055,.055,.03,10),0xe0b54a,0,-.64,0).add(kiste(.15,.22,.025),F.stahl,0,-.76,0));
  halte('dreher','ar',s=>s.add(rohr(.05,.06,.2,10),0xa3421f,0,-.48,0).stab([0,-.56,0],[0,-.86,0],.02,F.stahl).add(kiste(.06,.05,.02),F.stahl,0,-.87,0))}
 const katze=streuner(katzeNetz,KATZE,{raster:()=>dicht,frei:freiesFeld,route,ort:Bau.ort,feld:Bau.feld,boden:Bau.boden}),fest=festBild(scene,teil.rumpf,katze.hut);
-fig.position.set(PM,.04,9.6);fig.rotation.y=-2.6;
+fig.position.set(PM,.04,9.6);fig.rotation.y=-2.6;fig.rotation.order='YXZ';
 
 /* Wegsuche auf einem 25-cm-Raster, samt Vorgarten */
 const {R,NX,NZ,feld}=Bau,laufraster=()=>Bau.gitter(BEETE,Bau.vorgarten(hatDing),Wiese.gelaende(st.garten));let dicht=laufraster();
 function freiesFeld(zx,zz,d=dicht){const z=feld(zx,zz);if(!d[z])return z;let b=1e9,q=z;for(let i=0;i<d.length;i++)if(!d[i]){const a=(i%NX-z%NX)**2+((i/NX|0)-(z/NX|0))**2;if(a<b)b=a,q=i}return q}
-function weg(zx,zz){const z=freiesFeld(zx,zz);return route(fig.position,new Set([z]),dicht)?.weg??[feldMitte(z)]}
+function weg(zx,zz){const z=freiesFeld(zx,zz);/* Von der Schaukel geht es am Platz davor los */const l=route(sitzt?.vor??fig.position,new Set([z]),dicht)?.weg??[feldMitte(z)];return sitzt&&!l.length?[sitzt.vor.clone()]:l}
 const feldMitte=c=>{const[x,z]=Bau.ort(c);return V(x,.04,z)};
 /* Kürzester Weg zum nächsten der Zielfelder, null ohne Verbindung. eng: Felder, die möglichst gemieden und nicht schräg abgekürzt werden */
 function route(start,ziele,dicht,eng){const s=feld(start.x,start.z);let ende=-1;
@@ -399,6 +399,16 @@ function licht(){const n=weich(nacht);hell=WAND.reduce((a,i)=>a+klar[i],0)/WAND.
 
 /* ---------- 7 Regeln ---------- */
 const sag=t=>$('text').textContent=t;
+/* Die Figur auf der Schaukel, sonst null. k: 0 steht davor, 1 sitzt. ab: Sie steigt gerade ab, erst danach geht sie weiter. vor: Platz davor, mitte: Hierhin schaut die Kamera, damit sie nicht mitschwingt */
+let sitzt=null;const SCHWUNG=[.45,.62,.78];
+function aufsteigen(){if(pfad.length||tun||schlafend||bauAn||!Wiese.hat(st.garten,'schaukel'))return;const[x,z]=Wiese.DINGE.schaukel.ort;sitzt={k:0,ab:false,n:0,vor:fig.position.clone(),mitte:V(x,fig.position.y,z),dreh:fig.rotation.y};obst.schaukeln(SCHWUNG[0]);klang('raschel');sag('Du schaukelst. Tippe noch einmal auf die Schaukel, dann geht es höher. Tippst du woandershin, steigst du ab.')}
+function anschubsen(){const n=sitzt.n=Math.min(SCHWUNG.length-1,sitzt.n+1);obst.schaukeln(SCHWUNG[n]);klang('raschel');sag(n<SCHWUNG.length-1?'Die Schaukel schwingt schon bis an die Zweige.':'Höher geht es nicht. Von hier oben siehst du über den Zaun.')}
+function absteigen(sofort){if(!sitzt)return;obst.schaukeln(0);sitzt.ab=true;if(sofort){fig.position.copy(sitzt.vor);fig.rotation.x=0;teil.al.rotation.z=teil.ar.rotation.z=0;sitzt=null}}
+/* Nach obst.bewege, damit die Figur genau auf dem Brett bleibt */
+function sitze(dt){const s=sitzt;s.k=Math.max(0,Math.min(1,s.k+(s.ab?-1:1)*dt/(ruhig?.01:.5)));const k=weich(s.k),[dy,dx]=obst.schaukelsitz(c0),u=Math.atan2(Math.sin(dy-s.dreh),Math.cos(dy-s.dreh));
+ fig.position.lerpVectors(s.vor,c0,k);fig.position.y+=Math.sin(k*Math.PI)*.25;fig.rotation.set(dx*k,s.dreh+u*k,0);
+ /* Beim Vorschwingen streckt sie die Beine, beim Zurückschwingen zieht sie sie an */const b=(-1.35-dx*.35)*k;teil.bl.rotation.x=teil.br.rotation.x=b;teil.al.rotation.x=teil.ar.rotation.x=-2.7*k;teil.ar.rotation.z=.55*k;teil.al.rotation.z=-.55*k;
+ if(s.ab&&!s.k)absteigen(true)}
 let tun=null,pfad=[],akt=0,geraet=null,schlafend=false;
 /* Mit Kanne oder Korb darf man mehrere Beete schnell hintereinander antippen. arbeit[0] läuft gerade, der Rest wartet. Jeder andere Weg verwirft die Reihe. */
 const arbeit=[];
@@ -406,7 +416,7 @@ function anstellen(a){/* Zur Kiste geht es nach jedem weiteren Beet noch einmal 
 function erledige(a){if(a.fertig)return;a.fertig=true;a.f()}
 function weiter(){const a=arbeit[0];if(a)geh(...a.ort(),()=>{const da=arbeit[0]===a;if(da)arbeit.shift();erledige(a);if(da)weiter()},a.blick,a.mit,true)}
 /* mit nennt, was die Figur für diese Arbeit in der Hand hat, siehe zeigTeil. Ohne Angabe ist die Hand leer. */
-function geh(x,z,f,blick,mit=()=>'',reihum=false){if(!reihum)arbeit.length=0;pfad=weg(x,z);tun=f?{f,blick,mit}:null;akt=0;geraet=null;if(!pfad.length)ankunft();zeigTeil()}
+function geh(x,z,f,blick,mit=()=>'',reihum=false){if(!reihum)arbeit.length=0;pfad=weg(x,z);absteigen();tun=f?{f,blick,mit}:null;akt=0;geraet=null;if(!pfad.length)ankunft();zeigTeil()}
 function ankunft(){if(!tun)return;if(tun.blick)fig.rotation.y=Math.atan2(tun.blick.x-fig.position.x,tun.blick.z-fig.position.z);const q=tun;geraet=q.mit();zeigTeil();tun=null;akt=q.still?0:.0001;setTimeout(()=>{q.f();anzeige();sichern()},ruhig?50:420)}
 const vor=o=>o.w==='z'?[o.x,.85]:o.w==='x'?[.85,o.z]:[o.x-.2,o.z+1];
 function kappen(i){const o=efeu[i];if(st.efeu[i]!=='gruen')return ziehen(i);st.efeu[i]='gekappt';klang('schnipp');
@@ -469,7 +479,7 @@ function pruefeGlas(){st.garten.heil=!kaputte().length&&WAND.every(i=>st.efeu[i]
 function beeteNachziehen(){for(let b=beetNetz.length;b<BEETE.length;b++){beetNetz.push(neuesNetz(...BEETE[b]));neuesZiel(BEETE[b],b)}dicht=laufraster();klang('fund')}
 /* wach: Bis dahin zählt kein Tipp auf „Schlafen“, sonst überspringt ein ungeduldiger zweiter Tipp den ganzen Tag */
 let wach=0,schau=false;/* schau: Die Kamera zeigt die ganze Streuobstwiese, bis der Spieler ins Bild tippt */const DURCHATMEN=1200,schafZiel=[];
-function schlafen(){if(schlafend||performance.now()<wach)return;schlafend=true;pfad=[];/* Wohin die Figur noch unterwegs war, das erledigt sie vor dem Schlafen */const rest=arbeit.splice(0),noch=tun;tun=null;if(rest.length)rest.forEach(erledige);else if(noch)noch.f();if(rest.length||noch){anzeige();sichern()}const d=$('dunkel');d.textContent='Tag '+(st.tag+1);d.classList.add('an');
+function schlafen(){if(schlafend||performance.now()<wach)return;schlafend=true;absteigen(true);pfad=[];/* Wohin die Figur noch unterwegs war, das erledigt sie vor dem Schlafen */const rest=arbeit.splice(0),noch=tun;tun=null;if(rest.length)rest.forEach(erledige);else if(noch)noch.f();if(rest.length||noch){anzeige();sichern()}const d=$('dunkel');d.textContent='Tag '+(st.tag+1);d.classList.add('an');
  setTimeout(()=>{st.tag++;let t=0,w=0;st.efeu.forEach((z,i)=>{if(z==='gekappt'){st.efeu[i]='trocken';t++}});st.winde.forEach((z,k)=>{if(z>0&&st.tag>=z){st.winde[k]=0;winde[k].ziel=1;w++}});const gn=Garten.gierschNacht(st.giersch,st.tag,st.messer?-1:Garten.MESSERFELD);gn.forEach(j=>giersch[j].ziel=1);fahrtAb();vorhof.aus();const n=Garten.nacht(st.garten,Math.random,st.kompost,!!st.fertig);st.kompost-=n.kompost;st.kompost+=Garten.kompostieren(st.garten);if(n.erloes||n.honig||n.wiese.obst)klang('muenze');/* Der Händler kommt oder geht */dicht=laufraster();ausweichen();katze.morgens(st.tag);const oraNeu=st.garten.orangerie?.rest===0&&!!n.bau;if(oraNeu)beeteNachziehen();
   const neu=n.kreuz.filter(q=>q.neu).map(q=>q.k),alt=n.kreuz.filter(q=>!q.neu);
   const rest=Garten.anzahl(st.garten.ernte),zahl=(n,eins,viele)=>n===1?eins:`${n} ${viele}`;
@@ -542,7 +552,7 @@ const buch=samenbuch($('buch'),{g:()=>st.garten,bild:ware.hol,gaeste:()=>gaesteA
 /* Nach 365 Tagen: Rückblick, Bilanz und der Brunnen. Liegt gerade ein anderes Fenster darüber, kommt es danach oder am nächsten Morgen */
 /* Sie stellt sich dahinter, sonst verdeckt sie ihn */const brunnenGeh=()=>geh(2.9,11.9,()=>{vorhof.froh('brunnen');klang('giess');sag('Der Brunnen plätschert vor sich hin. Er steht hier, seit dein erstes Jahr im Garten voll ist.')},V(Bau.VORGARTEN.brunnen.ort[0],0,Bau.VORGARTEN.brunnen.ort[1]));
 const rueck=jahresfenster($('jahr'),{st:()=>st,bild:ware.hol,hin(){folgt=false;beetZu();brunnenGeh()}});
-function jahr(){if(!faellig(st)||schlafend||wechselt||document.querySelector('dialog[open]'))return;st.garten.besitz.brunnen=true;st.garten.fest=st.tag;dicht=laufraster();ausweichen();klang('fund');shop.beutelZu();gedrueckt.clear();anzeige();sichern();rueck.auf(true)}
+function jahr(){if(!faellig(st)||schlafend||wechselt||document.querySelector('dialog[open]'))return;st.garten.besitz.brunnen=true;st.garten.fest=st.tag;absteigen(true);dicht=laufraster();ausweichen();klang('fund');shop.beutelZu();gedrueckt.clear();anzeige();sichern();rueck.auf(true)}
 const konfetti=(x,z)=>wirbel({x,z},BUNT,3.4);
 $('jahr').addEventListener('close',()=>{if(festRest(st)===FESTTAGE&&!ruhig)konfetti(fig.position.x,fig.position.z)});
 $('buch').addEventListener('close',jahr);
@@ -666,7 +676,7 @@ const wege=new T.InstancedMesh(kiste(R,.02,R),new T.MeshBasicNodeMaterial({color
 function wegeZeig(){wege.visible=bauAn;if(!bauAn)return;const o=[...BEETE];if(bau)o[bau.b<0?o.length:bau.b]=[bau.x,bau.z,bau.q];const m=new T.Matrix4();let n=0;Bau.gitter(o).forEach((v,i)=>{const[x,z]=Bau.ort(i);if(!v&&z>0){wege.setMatrixAt(n++,m.makeTranslation(x,.085,z))}});wege.count=n;wege.instanceMatrix.needsUpdate=true}
 /* Wo noch Wildwuchs steht oder zurückkommt, darf kein Beet hin */
 const wildwuchs=()=>[...PLATZ.flatMap((p,i)=>st.efeu[i]==='weg'&&(i!==5||st.gabel)?[]:[p.w==='z'?[p.x-1.1,p.x+1.1,0,.75]:p.w==='x'?[0,.75,p.z-1.1,p.z+1.1]:[4.9,7.1,2.5,4.7]]),...[...Garten.gierschLand(st.giersch),...st.messer?[]:[Garten.GIERSCH[Garten.MESSERFELD]]].map(([x,z])=>[x+.5,x+.5,z+.5,z+.5])];
-function bauAuf(){if(schlafend||nah!==null)return;bauAn=true;schwung=0;werkzeug=inHand=null;shop.beutelZu();pfad=[];tun=null;arbeit.length=0;document.body.classList.add('bau');licht();maleBeete();anzeige();wegeZeig();sag('Ziehe ein leeres Beet an einen neuen Platz oder tippe es an und drehe es. Die grün markierten Laufwege müssen frei bleiben.')}
+function bauAuf(){if(schlafend||nah!==null)return;bauAn=true;absteigen(true);schwung=0;werkzeug=inHand=null;shop.beutelZu();pfad=[];tun=null;arbeit.length=0;document.body.classList.add('bau');licht();maleBeete();anzeige();wegeZeig();sag('Ziehe ein leeres Beet an einen neuen Platz oder tippe es an und drehe es. Die grün markierten Laufwege müssen frei bleiben.')}
 function bauWeg(){if(probe){probe.removeFromParent();probe=null}if(bau?.b>=0)stell(beetNetz[bau.b],BEETE[bau.b]);bau=null;bauZeig()}
 function bauZu(){if(!bauAn)return;bauAn=false;bauWeg();document.body.classList.remove('bau');anzeige();sag('Tippe auf ein Beet, um es groß zu sehen.')}
 function bauZeig(){marke.visible=!!bau;if(bau){const o=[bau.x,bau.z,bau.q];stell(marke,o,.1);marke.material.color.set(bau.grund?0xd6402b:0xffc93c);stell(probe??beetNetz[bau.b],o,bau.griff?.18:0)}wegeZeig();bauPanel()}
@@ -790,12 +800,12 @@ const wiese=wiesenfenster($('wiese'),{g:()=>st.garten,frei:()=>!!st.fertig,bild:
  hin(){beetZu();if(!st.garten.wiese||!Wiese.offen(st.garten)){schau=true;return}const[x,z]=[-3.2,10.9];schau=true;if(fig.position.x>-.6)geh(x,z,null)},
  ernten(){beetZu();let p=[fig.position.x,fig.position.z];const l=Wiese.reifeBaeume(st.garten);while(l.length){l.sort((a,b)=>{const d=i=>{const[x,z]=Wiese.baumOrt(i);return Math.hypot(x-p[0],z-p[1])};return d(a)-d(b)});const i=l.shift();p=Wiese.baumOrt(i);baumGeh(i)}}});
 const wiesenAuf=(r,i)=>{if(schlafend)return;shop.beutelZu();gedrueckt.clear();wiese.auf(r,i)};
-const WIESENTEXT={picknick:'Kirschkuchen auf der Decke. Ein paar Ameisen sind auch eingeladen.',haengematte:'Die Hängematte schaukelt. Nur fünf Minuten.',schaukel:'Die Schaukel schwingt bis in die Zweige.',baumbank:'Auf der Rundbank sitzt man immer auf der richtigen Seite: Schatten gibt es rundum.',tafel:'Der Tisch ist gedeckt. Es gibt Brot, Apfelkuchen und Most.',scheuche:'Die Vogelscheuche trägt ein altes Hemd von dir. Die Meise auf ihrem Arm stört das nicht.',karre:'Margeriten und Mohn in der alten Schubkarre.',insekten:'In den Röhrchen wohnen Mauerbienen. Sie bestäuben die Obstbäume.',leiter:'Die Leiter lehnt bereit, die Kisten sind schon halb voll.',schaeferwagen:'Im Schäferwagen stehen ein Bett, ein Ofen und ein Regal voller Marmelade.'};
+const WIESENTEXT={picknick:'Kirschkuchen auf der Decke. Ein paar Ameisen sind auch eingeladen.',haengematte:'Die Hängematte schaukelt. Nur fünf Minuten.',baumbank:'Auf der Rundbank sitzt man immer auf der richtigen Seite: Schatten gibt es rundum.',tafel:'Der Tisch ist gedeckt. Es gibt Brot, Apfelkuchen und Most.',scheuche:'Die Vogelscheuche trägt ein altes Hemd von dir. Die Meise auf ihrem Arm stört das nicht.',karre:'Margeriten und Mohn in der alten Schubkarre.',insekten:'In den Röhrchen wohnen Mauerbienen. Sie bestäuben die Obstbäume.',leiter:'Die Leiter lehnt bereit, die Kisten sind schon halb voll.',schaeferwagen:'Im Schäferwagen stehen ein Bett, ein Ofen und ein Regal voller Marmelade.'};
 {const[a,b,c,d]=Wiese.ZAUN,da=()=>Wiese.offen(st.garten),W=k=>()=>Wiese.hat(st.garten,k);
  ziel(b-a,.1,d-c,(a+b)/2,-.32,(c+d)/2,da,null);ziel(b-a,1.3,d-c,(a+b)/2,.3,(c+d)/2,()=>!da()&&!!st.fertig,()=>st.garten.wiese?(schau=true,sag(wiesenstand())):wiesenAuf('bau'));
  for(const i of[Wiese.ALT,...Wiese.PLAETZE.keys()]){const[x,z]=Wiese.baumOrt(i),n=()=>Wiese.baum(st.garten,i);ziel(1.7,3.1,1.7,x,1.3,z,()=>!!n()&&n().alter>6,()=>baumGeh(i));if(i!==Wiese.ALT)ziel(1,1.1,1,x,.25,z,()=>i<Wiese.platzzahl(st.garten)&&!(n()?.alter>6),()=>baumGeh(i))}
  const M={picknick:[1.9,.5,1.6],haengematte:[2.9,1.4,1],schaukel:[2.1,2.3,1.4],baumbank:[2.4,.6,2.4],tafel:[2.9,1.1,2],scheuche:[1.3,2.1,.6],karre:[.9,1,1.8],insekten:[1.2,1.8,.7],leiter:[1.4,2,1.2],schaeferwagen:[2.9,2.7,1.5]};
- for(const k in M){const[x,z,q]=Wiese.DINGE[k].ort,vor=Wiese.DINGE[k].vor;ziel(...M[k],x,M[k][1]/2-.3,z,W(k),()=>geh(...vor,()=>{obst.froh(k);klang(k==='tafel'||k==='leiter'?'paket':'raschel');sag(k==='schaeferwagen'&&st.nacht?'Im Schäferwagen brennt Licht, und der Ofen ist warm.':WIESENTEXT[k])},V(x,0,z))).rotation.y=q}
+ for(const k in M){const[x,z,q]=Wiese.DINGE[k].ort,vor=Wiese.DINGE[k].vor;ziel(...M[k],x,M[k][1]/2-.3,z,W(k),()=>k==='schaukel'?sitzt&&!sitzt.ab?anschubsen():geh(...vor,aufsteigen,V(x,0,z)):geh(...vor,()=>{obst.froh(k);klang(k==='tafel'||k==='leiter'?'paket':'raschel');sag(k==='schaeferwagen'&&st.nacht?'Im Schäferwagen brennt Licht, und der Ofen ist warm.':WIESENTEXT[k])},V(x,0,z))).rotation.y=q}
  for(const[n,name]of[[0,'Frieda'],[1,'Ottilie']]){const m=ziel(1,1.1,1.1,0,-9,0,W('schafe'),()=>{const o=obst.schafe()[n];obst.froh('schafe');klang('raschel');sag(st.nacht?`${name} döst im Gras.`:`${name} hebt den Kopf, kaut weiter und findet dich in Ordnung.`);if(o)ring.position.set(o.x,-.2,o.z)});schafZiel.push(m)}
  const[x,z,r]=Wiese.LAUBE;ziel(r*2,2.9,r*2,x,1.1,z,()=>Wiese.fortschritt(st.garten)>=12,()=>Wiese.presse(st.garten)?geh(x+.5,z+1.1,()=>sag('Die Mostpresse steht bereit. Mit ihr bringt dein Obst die Hälfte mehr.'),V(x,0,z)):geh(x+2.3,z+1.6,()=>sag(wiesenstand()),V(x,0,z)));
  for(const m of ziele)m.m.updateMatrixWorld()}
@@ -940,7 +950,7 @@ addEventListener('popstate',e=>{if(e.state?.offen)return;istOffen()?schliesse():
 function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())history.pushState({offen:true},'');schonen(t-vorher);if(stufe&&++takt%4===0)ren.shadowMap.needsUpdate=true;/* Das erste Bild kann einen Zeitstempel vor dem Start tragen, ohne Grenze springt die Kamera kurz in den Baumodus */const dt=Math.max(0,Math.min(.05,(t-vorher)/1000));if(feuer.visible&&!ruhig)for(const w of ora.luefter)w.rotation.z-=dt*4;vorher=t;
  const w=innerWidth,h=innerHeight,g=ren.getSize(new T.Vector2());if(g.x!==w||g.y!==h){ren.setSize(w,h);cam.aspect=w/h;vergl.neu()}if(vergl.offen())return;
  if(zoomHin!==null){zoom+=(zoomHin-zoom)*(ruhig?1:Math.min(1,dt*4));if(Math.abs(zoomHin-zoom)<.004){zoom=zoomHin;zoomHin=null}}
- const d=Math.max(32,38/Math.max(cam.aspect,.5))/zoom,a0=Math.PI/4+winkel,e0=neig,k=weich((zoom-1)/.5);folge=fahrt&&folgt?Math.min(1,folge+dt/1.6):Math.max(0,folge-dt/1.6);const wer=fig.position.clone().lerp(helferNetz.position,weich(folge)),mitte=blick.clone().lerp(V(LX/2+(wer.x-LX/2)*1.25,1.1,wer.z*.8+.6+Math.max(0,wer.z-10.5)*.3),k);
+ const d=Math.max(32,38/Math.max(cam.aspect,.5))/zoom,a0=Math.PI/4+winkel,e0=neig,k=weich((zoom-1)/.5);folge=fahrt&&folgt?Math.min(1,folge+dt/1.6):Math.max(0,folge-dt/1.6);const wer=(sitzt?sitzt.vor.clone().lerp(sitzt.mitte,weich(sitzt.k)):fig.position.clone()).lerp(helferNetz.position,weich(folge)),mitte=blick.clone().lerp(V(LX/2+(wer.x-LX/2)*1.25,1.1,wer.z*.8+.6+Math.max(0,wer.z-10.5)*.3),k);
  {const da=(fahrt&&folge>.5?helferNetz:fig).position.z<-.1;hinten=Math.max(0,Math.min(1,hinten+(da?1:-1)*dt/(ruhig?.01:.7)));mitte.lerp(V(5.4+(wer.x-5.4)*.55,1.3,-3+(wer.z+3)*.45),weich(hinten))}
  /* Auf der Wiese geht die Kamera mit. Mit schau zeigt sie alles auf einmal */
  const aufWiese=!bauAn&&nah===null&&(schau||fig.position.x<-.6&&!(fahrt&&folge>.5));seite=Math.max(0,Math.min(1,seite+(aufWiese?1:-1)*dt/(ruhig?.01:.9)));weite=Math.max(0,Math.min(1,weite+(schau&&aufWiese?1:-1)*dt/(ruhig?.01:.9)));const ks=weich(seite),kw=weich(weite);schattenfeld();
@@ -963,9 +973,9 @@ function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())his
  cam.position.set(mitte.x+Math.sin(a)*Math.cos(e)*D,mitte.y+Math.sin(e)*D,mitte.z+Math.cos(a)*Math.cos(e)*D);cam.lookAt(mitte);ox||oy?cam.setViewOffset(w,h,ox,oy,w,h):cam.view&&cam.clearViewOffset();cam.updateProjectionMatrix();scene.fog.near=d+9+(D-d)*Math.max(kb,kw);scene.fog.far=d+34+(D-d)*Math.max(kb,kw);
  const dorfWeg=()=>dorfKamera(dt,w,h,mitte,ox,oy);
  /* Laufen */
- if(pfad.length&&!vorTuer(fig.position,pfad)){const z=pfad[0],q=z.clone().sub(fig.position).setY(0),l=q.length(),s=dt*2.9;if(l<=s){fig.position.copy(z);pfad.shift();if(!pfad.length)ankunft()}else{fig.position.addScaledVector(q.normalize(),s);let u=Math.atan2(q.x,q.z)-fig.rotation.y;u=Math.atan2(Math.sin(u),Math.cos(u));fig.rotation.y+=u*Math.min(1,dt*12)}
+ if(pfad.length&&!sitzt&&!vorTuer(fig.position,pfad)){const z=pfad[0],q=z.clone().sub(fig.position).setY(0),l=q.length(),s=dt*2.9;if(l<=s){fig.position.copy(z);pfad.shift();if(!pfad.length)ankunft()}else{fig.position.addScaledVector(q.normalize(),s);let u=Math.atan2(q.x,q.z)-fig.rotation.y;u=Math.atan2(Math.sin(u),Math.cos(u));fig.rotation.y+=u*Math.min(1,dt*12)}
   const v=lauf;lauf+=dt*9;if((v/Math.PI|0)!==(lauf/Math.PI|0))klang('schritt')}else lauf+=(Math.round(lauf/Math.PI)*Math.PI-lauf)*Math.min(1,dt*10);
-{const y=Bau.boden(fig.position.x,fig.position.z);fig.position.y+=(y-fig.position.y)*(ruhig?1:Math.min(1,dt*14))}
+if(!sitzt){const y=Bau.boden(fig.position.x,fig.position.z);fig.position.y+=(y-fig.position.y)*(ruhig?1:Math.min(1,dt*14))}
  const sw=Math.sin(lauf)*.65;teil.bl.rotation.x=sw;teil.br.rotation.x=-sw;teil.al.rotation.x=-sw*.7;teil.ar.rotation.x=sw*.7;teil.rumpf.position.y=Math.abs(sw)*.04;
  if(akt){akt+=dt;const q=Math.sin(Math.min(1,akt/.8)*Math.PI);/* Mit der Gabel wird tief gestochen, mit Eimer oder Dose bleibt der linke Arm unten */const a=(geraet==='gabel'?-.75:-1.5)*q+Math.sin(akt*22)*.18*q;teil.ar.rotation.x=a;if(!LINKS[geraet])teil.al.rotation.x=a;if(akt>.8){akt=0;geraet=null;zeigTeil()}}
  /* Der Erntehelfer wartet, solange ein Fenster die Sicht verdeckt */
@@ -990,7 +1000,7 @@ function bild(t){if(filmLaeuft())return;if(!history.state?.offen&&istOffen())his
   for(let i=flug.length;i--;)if(flug[i].t>2.6)flug.splice(i,1);flugNetz.userData.an=flug.length>0;flugNetz.instanceMatrix.needsUpdate=true;flugNetz.instanceColor.needsUpdate=true}
  if(nacht>.05)fliegen.forEach((f,i)=>{const b=f.userData.b,q=ruhig?0:t;f.position.set(b[0]+Math.sin(q/1700+i)*.5,b[1]+Math.sin(q/1100+i*2)*.3,b[2]+Math.cos(q/1900+i)*.5);f.material.opacity=nacht*(.45+.55*Math.sin(q/500+i*1.7)**2)});
  if(ring.userData.t>0){ring.userData.t-=dt*1.8;const q=Math.max(0,ring.userData.t);ring.material.opacity=q*.9;ring.scale.setScalar(1.7-q*.7)}ring.visible=ring.userData.t>0;
- obst.bewege(t,dt,nacht,ruhig);obst.schafe().forEach((o,i)=>{schafZiel[i].position.set(o.x,.2,o.z);schafZiel[i].updateMatrixWorld()});
+ obst.bewege(t,dt,nacht,ruhig);if(sitzt)sitze(dt);obst.schafe().forEach((o,i)=>{schafZiel[i].position.set(o.x,.2,o.z);schafZiel[i].updateMatrixWorld()});
  vorhof.bewege(t,dt,nacht,ruhig);fest.bewege(t,offen&&!vorn,ruhig);besuch.gruppe.visible=!bauAn;besuch.bewege(t,dt,nacht,ruhig,nahk>.25?nah??-1:null);
  if(ware.offen())ware.arbeite();
  dorfbild.bewege(t,dt,nacht,ruhig);dorfWeg();
