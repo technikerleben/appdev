@@ -21,7 +21,7 @@ export function fortschritt(g){const w=wert(g);if(!w)return null;let n=0;for(let
 /* Kann man die Wiese betreten? */
 export const offen=g=>(wert(g)?.fertig??0)>0;
 /* Warum kann die nächste Etappe gerade nicht beginnen? Leer heißt: es kann losgehen. frei: Das Gewächshaus ist ganz freigelegt */
-export function hindernis(g,frei){const w=wert(g),i=w?.fertig??0;return!frei?'Lege zuerst das ganze Gewächshaus frei.':w?.rest?'Hier wird gerade gebaut.':i>=ETAPPEN.length?'Alles ist gebaut.':g.geld<ETAPPEN[i].preis?`Dir fehlen noch ${ETAPPEN[i].preis-g.geld} Münzen.`:''}
+export function hindernis(g,frei){const w=wert(g),i=w?.fertig??0;return!frei?'Lege zuerst das ganze Gewächshaus frei.':w?.rest?'Hier wird gerade gebaut.':i>=ETAPPEN.length?'Alles ist gebaut.':g.geld<ETAPPEN[i].preis?`Dir fehlen noch ${(ETAPPEN[i].preis-g.geld).toLocaleString('de-DE')} Münzen.`:''}
 export function beauftragen(g,frei){if(hindernis(g,frei))return false;const w=g.wiese??=neueWiese();g.geld-=ETAPPEN[w.fertig].preis;w.rest=bauzeit(w.fertig);return true}
 
 /* ---------- Bäume ---------- */

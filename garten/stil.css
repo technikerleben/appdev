@@ -33,11 +33,13 @@ button:active{background:var(--on);color:var(--ont)}
 #links{pointer-events:none}#links button{min-width:52px;position:relative;pointer-events:auto}
 #links img{width:38px;height:38px;object-fit:contain}
 #links b{font-size:15px}
-#beutel{position:absolute;left:12px;top:64px;width:min(340px,calc(100vw - 24px));max-height:calc(100% - 140px);overflow:auto;padding:10px 14px 12px;z-index:3}
+#beutel{position:absolute;left:12px;top:64px;width:min(340px,calc(100vw - 24px));max-height:calc(100% - 140px);overflow:auto;padding:0 14px 12px;z-index:3}
 #beutel h2{margin:0 0 6px;font-size:20px}#beutel p{margin:8px 0 0;font-size:15px}
 .tuetchen{display:grid;gap:3px;grid-auto-rows:max-content}.tuetchen button{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;text-align:left;border:0;border-radius:10px;background:none;padding:3px 10px 3px 4px;justify-content:stretch}
 .tuetchen img{width:46px;height:46px;object-fit:contain}.tuetchen button[aria-pressed=true]{background:var(--on);color:var(--ont)}
-#weglegen{margin-top:8px;width:100%}
+#weglegen{margin:0 0 6px;width:100%}#beutel>p{margin:0 0 8px}
+#beutel [data-art]{display:flex;justify-content:space-between;min-height:48px;padding:3px 10px;border:2px solid var(--ink);border-radius:12px 15px 11px 16px}#beutel [data-art] span{flex:1}#beutel [data-art] small{font-size:14px}#beutel [data-art]::after,#altauf::after{content:'';flex:none;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg);margin:0 3px}:is(#beutel [data-art],#altauf)[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}#beutel .tuetchen .tuetchen{padding:0 0 4px 8px}
+#altauf{grid-column:1/-1;min-height:46px;border:2px solid #b9c39c;border-radius:14px;background:none;font-size:16px}#karten>p{grid-column:1/-1;margin:6px}
 [hidden]{display:none!important}
 
 /* Einkauf: Onlineshop auf einem alten Tablet, bei Tag und Nacht hell */
@@ -75,14 +77,13 @@ button.rund.klein{min-width:36px;width:36px;height:36px;min-height:36px;backgrou
 .kopf{display:flex;align-items:center;gap:4px}.kopf h2,.kopf>b{flex:1}.kopf button{border:0;background:none;font-size:28px;line-height:1;border-radius:12px;padding:0;min-width:46px}
 #nah{--breit:clamp(214px,30vw,300px);position:absolute;inset:0 0 0 auto;width:var(--breit);z-index:2;background:var(--panel);border-left:2px solid var(--ink);padding:6px 10px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:7px}
 #nah .kopf>b{text-align:center;font-size:19px;white-space:nowrap}#nah .kopf>b.lang{white-space:normal;hyphens:manual;font-size:16px;line-height:1.05}
-#nah .paar{display:grid;grid-template-columns:1fr 1fr;gap:7px}#nah .paar button{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;padding:0 6px;gap:6px}
+#nah .paar{display:grid;grid-template-columns:1fr 1fr;gap:7px}#nah .paar button{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;padding:0 6px;gap:6px}#nah .paar:has(#nahgeraete:not([hidden])){grid-template-columns:repeat(3,1fr);gap:5px}#nah .paar:has(#nahgeraete:not([hidden])) button{padding:0 2px;font-size:15px}
 #nahtools:has(#duengen){grid-template-columns:repeat(3,1fr)}#nahtools:has(#duengen) button{flex-direction:column;gap:0;padding:2px;font-size:14px;line-height:1.1}
 #nahalle{flex:none;min-height:44px;padding:2px 10px;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;font-size:15px;line-height:1.1}#nahalle:disabled{opacity:.5;cursor:default}
 /* Neben den Pflanzenarten steht „Beet füllen“ in derselben Zeile, sonst bleibt bei vielen Sorten kein Platz für die Samenliste */
 #nahwahl{flex:none;display:flex;gap:6px}#nahwahl:not(:has(>:not([hidden]))){display:none}#nahwahl #nahalle{flex:1 1 0}#naharten{min-width:0}#naharten:not([hidden])+#nahalle{flex:0 0 86px;height:44px;padding:0 2px;font-size:14px}
 #nah button[aria-pressed=true],#nah .paar button:active{background:var(--on);color:var(--ont)}
-#nahhelfer,#nahrobo{flex:none;min-height:42px;padding:0 10px;text-align:left;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;font-size:15px}/* Neben dem Helfer bleibt vom Samenroboter nur das Bild, damit die Samenliste Platz behält */
-#nahgeraete{flex:none;display:flex;gap:7px}#nahgeraete:not(:has(button:not([hidden]))){display:none}#nahhelfer{flex:1!important;min-width:0}#nahhelfer span{line-height:1.05}#nahrobo{flex:1!important;min-width:0;gap:7px}#nahrobo svg{flex:none}#nahhelfer:not([hidden])+#nahrobo{flex:none!important;width:48px;justify-content:center;padding:0}#nahhelfer:not([hidden])+#nahrobo :is(span,b){display:none}#nahrobo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}:is(#nahhelfer,#nahrobo)[hidden]{display:none}#nahsamen{flex:1;overflow:auto;align-content:start;min-height:0}#nahsamen p{margin:4px;font-size:15px;grid-column:1/-1}#naharten{flex:1;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}#naharten button{flex:none;min-width:0;min-height:40px;padding:0 10px;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;font-size:15px;white-space:nowrap}#nahsamen span{line-height:1.15;font-size:15px}
+#nahsamen{flex:1;overflow:auto;align-content:start;min-height:0}#nahsamen p{margin:4px;font-size:15px;grid-column:1/-1}#naharten{flex:1;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}#naharten button{flex:none;min-width:0;min-height:40px;padding:0 10px;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;font-size:15px;white-space:nowrap}#nahsamen span{line-height:1.15;font-size:15px}
 body.nah :is(#links,#tools,#knoepfe){display:none}
 body.nah #unten{right:calc(clamp(214px,30vw,300px) + 12px)}
 @media(orientation:portrait){body{--hoch:max(48%,min(352px,56%))}#nah{inset:auto 0 0;width:auto;height:var(--hoch);border-left:0;border-top:2px solid var(--ink)}body.nah #unten{right:8px;bottom:calc(var(--hoch) + 8px)}body.nah #text{font-size:15px;line-height:1.35;padding:7px 14px;min-height:0}#nahsamen{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
@@ -94,37 +95,37 @@ body.bau :is(#links,#tools,#knoepfe){display:none}
 #bauknoepfe button{white-space:nowrap;line-height:1.1}#bauneu{flex-direction:column;gap:0;min-width:118px}#bauneu small{font-size:13.5px;font-weight:400}#bauzu{min-width:112px}@media(max-width:430px){#bauknoepfe{gap:5px}#bauknoepfe button{flex:1 1 0;min-width:0;padding:0 4px;font-size:15px}#bauknoepfe #baudreh{flex-grow:.75}}#baudreh.blass,#bauneu:disabled{opacity:.55;cursor:default}
 
 /* Orangerie bestellen */
-#orangerie{color:inherit;width:min(480px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:6px 16px 14px;overflow:auto}#orangerie::backdrop{background:rgb(40 28 14/.5)}
+#orangerie{color:inherit;width:min(480px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:0 16px 14px;overflow:auto}#orangerie::backdrop{background:rgb(40 28 14/.5)}
 #orangerie h2{margin:0;font-size:22px}#orangerie p{margin:4px 0 8px}#orangerie ul{margin:0 0 12px;padding-left:20px;font-size:16px}#orangerie li{margin-bottom:4px}
 #orabau{width:100%;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:var(--on);color:var(--ont);font-weight:700}#orabau:disabled{background:none;color:inherit;opacity:.6;cursor:default}
-@media(max-height:430px){#orangerie{padding:2px 14px 8px;width:min(620px,calc(100vw - 20px))}#orangerie .kopf button{min-height:40px}#orangerie ul{margin-bottom:6px}#orangerie li{margin-bottom:1px}}
+@media(max-height:430px){#orangerie{padding:0 14px 8px;width:min(620px,calc(100vw - 20px))}#orangerie .kopf button{min-height:40px}#orangerie ul{margin-bottom:6px}#orangerie li{margin-bottom:1px}}
 
 /* Menü: Geräusche, Vollbild, Neustart und Speicherstände */
-#menue{color:inherit;width:min(700px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:8px 16px 14px;overflow:auto;overscroll-behavior:contain}
+#menue{color:inherit;width:min(700px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:0 16px 14px;overflow:auto;overscroll-behavior:contain}
+/* Titel und Schließen-Knopf bleiben beim Rollen stehen */
+:is(#menue,#jahr,#beutel,#haendler,#orangerie)>.kopf{position:sticky;top:0;z-index:1;padding:5px 0 3px;background:var(--panel)}
 #menue::backdrop{background:rgb(40 28 14/.5)}
 #menue h2{margin:0;font-size:22px}#menue h3{margin:8px 0 5px;font-size:16px}#menue p{margin:8px 0 0;font-size:15px}
-#menue .spalten{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:0 22px}
+#menue .spalten{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}#menue .breit{grid-column:1/-1}#menue .staende #neu{margin:12px 0 0}#menue .staende>p{margin:0 0 8px}
 #menue section button,#menue .frage button{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;min-height:44px}
 #menue section>button{width:100%;justify-content:flex-start;margin-bottom:6px;text-align:left;line-height:1.1}
 #menue button:active,#menue #ja{background:var(--on);color:var(--ont)}#menue button:disabled{opacity:.6;cursor:default}
-:is(dialog .schalter,#nahhelfer) span{flex:1}:is(dialog .schalter,#nahhelfer) i{flex:none;width:44px;height:26px;border:2px solid currentColor;border-radius:13px;position:relative}
-:is(dialog .schalter,#nahhelfer) i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:currentColor;opacity:.55;transition:left .15s}
-:is(dialog .schalter,#nahhelfer)[aria-checked=true] i{background:var(--on);color:var(--ont);border-color:var(--ink)}:is(dialog .schalter,#nahhelfer)[aria-checked=true] i::after{left:21px;opacity:1}
+dialog .schalter span{flex:1}dialog .schalter i{flex:none;width:44px;height:26px;border:2px solid currentColor;border-radius:13px;position:relative}
+dialog .schalter i::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:currentColor;opacity:.55;transition:left .15s}
+dialog .schalter[aria-checked=true] i{background:var(--on);color:var(--ont);border-color:var(--ink)}dialog .schalter[aria-checked=true] i::after{left:21px;opacity:1}
 #menue ol{list-style:none;margin:0;padding:0;display:grid;gap:5px}#menue li{display:flex;align-items:center;gap:7px}#menue li>b{width:16px;flex:none}#menue li>span{flex:1;line-height:1.15}#menue li small{display:block;font-size:13.5px}#menue li button{padding:0 9px;font-size:15px}
 #menue .frage{max-width:460px;margin:auto;padding:8px 0 4px}#menue .frage .paar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 @media(max-width:600px){#menue .spalten{grid-template-columns:minmax(0,1fr)}}
-@media(max-height:430px){#menue{padding:2px 14px 8px}#menue h3{margin:2px 0 3px;font-size:15px}#menue .kopf button{min-height:40px}#menue ol{gap:3px}#menue section>button{margin-bottom:4px}#menue p{font-size:14px}#menue section p{position:absolute;top:13px;left:104px;right:70px;margin:0}}
+@media(max-height:430px){#menue{padding:0 14px 8px}#menue h3{margin:2px 0 3px;font-size:15px}#menue .kopf button{min-height:40px}#menue ol{gap:3px}#menue section>button{margin-bottom:4px}#menue p{font-size:14px}}
 
 /* Spielregeln: Kapitel zum Aufklappen, nur eines ist offen */
-#menue:has(.regeln){padding-top:0}#menue:has(.regeln) .kopf{position:sticky;top:0;z-index:1;padding:6px 0 4px;background:var(--panel)}
 #menue details{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;margin-bottom:6px;padding:0 14px;scroll-margin:60px 0 8px}#menue details[open]{padding-bottom:12px}
 #menue summary{min-height:44px;margin:0 -14px;padding:0 14px;display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;line-height:1.15;border-radius:inherit}
 #menue summary::-webkit-details-marker{display:none}#menue summary::after{content:'';flex:none;margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-3px) rotate(45deg)}#menue [open]>summary::after{transform:translateY(2px) rotate(225deg)}
 #menue .regeln p{font-size:16px;margin:4px 0 8px}#menue .regeln :is(ul,ol){display:block;list-style:revert;margin:4px 0 8px;padding-left:22px;font-size:16px}#menue .regeln li{display:list-item;margin-bottom:5px}
 #menue .tabelle{overflow-x:auto}#menue table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.2}#menue :is(th,td){padding:5px 8px 5px 0;text-align:left;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent);vertical-align:bottom}
 @media(max-width:600px){#menue table{font-size:14px}#menue :is(th,td){padding-right:6px}}
-/* Quer am Handy fällt eine Überschrift weg, damit alle Knöpfe zu sehen sind */
-@media(max-height:430px){#menue #hspiel{display:none}#menue details{scroll-margin-top:52px}}
+@media(max-height:430px){#menue details{scroll-margin-top:52px}}
 
 /* Züchten in der Beetansicht: Kreuzen und Samen ziehen stehen immer da, blass solange es nicht geht */
 #nahtools .noch>*{opacity:.6}#nahtools .noch{border-style:dashed!important}
@@ -132,8 +133,6 @@ body.bau :is(#links,#tools,#knoepfe){display:none}
 #nah #nahtools:has(.zucht):has(#duengen) button{grid-column:span 2;flex-direction:column;gap:0}#nah #nahtools svg{flex:none}#nah #nahtools:has(#duengen) .zucht{order:1}#nah #nahtools:has(#duengen) button.zucht{grid-column:span 3;flex-direction:row;gap:4px}
 /* Hochkant alle Knöpfe in einer Reihe, damit Platz für die Samen bleibt */
 @media(orientation:portrait){#nah #nahtools:has(.zucht){display:flex}#nah #nahtools:has(.zucht) button{flex:1 1 0;order:0!important;flex-direction:column!important;justify-content:flex-start;gap:1px!important;padding:4px 2px;font-size:13.5px;line-height:1}}
-/* Hochkant zwei Spalten, sonst verdeckt der vierte Knopf ein Beet */
-/* Hochkant werden die Knöpfe ab dem fünften flacher und stehen zu dritt, sonst verdecken sie die alte Tür zur Orangerie */
 @media(max-height:430px){#links{gap:5px}#links button{min-height:44px}#nah #nahtools:has(.zucht) svg{width:21px;height:21px}}
 
 /* Samenbuch */
@@ -151,43 +150,40 @@ body.bau :is(#links,#tools,#knoepfe){display:none}
 #buch #eintragen{flex:none;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:var(--on);color:var(--ont);font-weight:700}
 @media(max-height:430px){#buch{padding:2px 12px 8px}#buch[open]{gap:4px}#buch .kopf button{min-height:42px}}
 
-/* Samenroboter: links die Beete, rechts die Sorten */
-#robo{color:inherit;width:min(720px,calc(100vw - 20px));max-width:none;height:min(560px,calc(100dvh - 16px));max-height:none;padding:6px 16px 12px;overflow:hidden}#robo[open]{display:flex;flex-direction:column;gap:6px}#robo::backdrop{background:rgb(40 28 14/.5)}
-#robo h2{margin:0;font-size:22px}#robo p{margin:0;font-size:15px;line-height:1.3}#robo .spalten{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 20px}
-#robo section button,#robo nav button{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;min-height:44px}#robo button[aria-pressed=true]{background:var(--on);color:var(--ont)}
-#robo .wo{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;overflow:auto}#robo .wo button{justify-content:space-between;padding:0 6px 0 10px;white-space:nowrap}#robo .wo img{width:36px;height:36px;object-fit:contain}#robo .wo i{opacity:.6;padding-right:10px}
-#robo .was{display:flex;flex-direction:column;gap:7px;min-height:0}#robo #roboweg{flex:none;font-size:15px}#robo nav{flex:none;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}#robo nav button{flex:none;padding:0 10px;font-size:15px;white-space:nowrap}
-#robo .tuetchen{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start}#robo .tuetchen button{border:0;border-radius:10px}#robo .tuetchen span{font-size:15px;line-height:1.15}
-@media(max-width:600px){#robo .spalten{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#robo .wo{grid-template-columns:repeat(3,1fr);max-height:200px}#robo .wo button{font-size:14px;padding:0 3px 0 7px;gap:2px}#robo .wo img{width:30px;height:30px}}
-@media(max-height:430px){#robo{padding:2px 14px 8px}#robo[open]{gap:2px}#robo .kopf button{min-height:42px}#robo .was{gap:4px}}
-
 /* Rückblick nach 365 Tagen */
 /* Gästebuch */
-#gaeste{color:inherit;width:min(820px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:0 14px 14px;overflow:auto;overscroll-behavior:contain}#gaeste .kopf{position:sticky;top:0;z-index:1;padding:6px 0 4px;background:var(--panel)}#gaeste::backdrop{background:rgb(40 28 14/.5)}
+#gaeste{color:inherit;width:min(820px,calc(100vw - 20px));max-width:none;max-height:min(620px,calc(100dvh - 16px));padding:0 14px 14px;overflow:auto;overscroll-behavior:contain}#gaeste .kopf{position:sticky;top:0;z-index:1;padding:5px 0 3px;background:var(--panel)}#gaeste::backdrop{background:rgb(40 28 14/.5)}
 #gaeste h2{margin:0;font-size:22px;line-height:1.15}#gaeste h3{margin:10px 0 5px;font-size:17px}#gaeste small{font-size:15px;font-weight:400;white-space:nowrap}#gaeste p{margin:0 0 3px;font-size:15px;line-height:1.25}#gaeste .klein{font-size:13.5px}
 #gaeste .gaeste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr));gap:7px}#gaeste article{display:flex;gap:8px;align-items:center;border:2px solid var(--ink);border-radius:12px;padding:4px 8px 4px 4px;min-height:88px}#gaeste article img{width:80px;height:80px;flex:none}#gaeste article>div{flex:1;min-width:0}
 #gaeste .fremd{border-style:dashed}#gaeste .fremd img{filter:brightness(0);opacity:.35}body.nacht #gaeste .fremd img{filter:brightness(0) invert(1);opacity:.4}
 #gaeste .neuergast{display:flex;gap:14px;align-items:center}#gaeste .neuergast img{width:min(190px,38vw);height:auto;aspect-ratio:1;flex:none}#gaeste .neuergast b{font-size:20px}#gaeste .neuergast p{font-size:16px;margin:5px 0}
 #gaeste #gastok{width:100%;min-height:46px;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:var(--on);color:var(--ont);font-weight:700}
-#zugaesten,#zusamen{flex:none;font-size:15px;min-height:44px;padding:0 10px;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none}
-#jahr{color:inherit;width:min(720px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:6px 16px 14px;overflow:auto;overscroll-behavior:contain}#jahr::backdrop{background:rgb(40 28 14/.5)}
+#jahr{color:inherit;width:min(820px,calc(100vw - 20px));max-width:none;max-height:min(620px,calc(100dvh - 16px));padding:0 16px 14px;overflow:auto;overscroll-behavior:contain}#jahr::backdrop{background:rgb(40 28 14/.5)}
 #jahr h2{margin:0;font-size:22px;line-height:1.15}#jahr h3{margin:8px 0 4px;font-size:17px}#jahr p{margin:0 0 6px;font-size:16px;line-height:1.3}#jahr .klein{font-size:14px;margin:6px 0 0}
 #jahr .geschenk{display:flex;align-items:center;gap:14px}#jahr .geschenk img{width:104px;height:104px;flex:none}#jahr #zumbrunnen{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:var(--on);color:var(--ont);font-weight:700;min-height:44px}
 #jahr .spalten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:0 26px}#jahr .summe b{font-size:21px}
 #jahr table{border-collapse:collapse;width:100%;font-size:15.5px}#jahr td{padding:3px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}#jahr td+td{text-align:right;white-space:nowrap;padding-left:10px}
 #jahr ul{margin:0;padding:0;list-style:none;font-size:15.5px;line-height:1.25}#jahr li{padding:3px 0}
-@media(max-height:430px){#jahr{padding:2px 14px 8px}#jahr .geschenk img{width:72px;height:72px}}
+@media(max-height:430px){#jahr{padding:0 14px 8px}#jahr .geschenk img{width:72px;height:72px}}
+
+/* Reiter im Kopf eines Fensters: So bleibt die Zeile mit dem Schließen-Knopf die einzige, die Höhe kostet */
+.kopf .reiter{flex:1;display:flex;gap:6px;min-width:0}.kopf .reiter button{flex:0 1 auto;min-width:0;min-height:44px;padding:0 12px;font-size:16px;line-height:1.1;border:2px solid var(--ink);border-radius:12px 15px 11px 16px}.kopf .reiter button[aria-pressed=true]{background:var(--on);color:var(--ont);font-weight:700}
+.kopf .reiter span{display:block;white-space:nowrap}.kopf .reiter small{display:block;font-size:13px;font-weight:400}
+@media(max-width:400px){.kopf .reiter{gap:4px}.kopf .reiter button{padding:0 8px;font-size:15px}}
 
 /* Technik */
-#technik{color:inherit;width:min(700px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:6px 16px 14px;overflow:auto;overscroll-behavior:contain}#technik::backdrop{background:rgb(40 28 14/.5)}
-#technik h2{margin:0;font-size:22px}#technik p{margin:0 0 8px;font-size:15px;line-height:1.3}#technik .strom{font-size:16px}#technik small{font-size:14px;white-space:nowrap}
-#technik .spalten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:6px 22px}
-#technik section button{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;min-height:44px}#technik .schalter{width:100%;margin-bottom:8px;text-align:left}
-#technik button[aria-pressed=true]{background:var(--on);color:var(--ont)}#technik button:disabled{opacity:.45;cursor:default}
-#technik ol{list-style:none;margin:0;padding:0;display:grid;gap:5px}#technik li{display:flex;align-items:center;gap:6px}#technik li b{flex:1;white-space:nowrap}#technik li button{padding:0 9px;font-size:15px}
-@media(max-height:430px){#technik{padding:2px 14px 8px}#technik .kopf button{min-height:42px}body:not(.nah,.bau) #links:has(#technikauf:not([hidden])){display:grid;grid-template-columns:auto auto}#links:has(#technikauf:not([hidden])) button{width:100%}}
-/* Handys quer: kleine Knöpfe mit dem Wort unter dem Bild. So bleiben Beete und Text frei */
-@media(max-height:430px){body:not(.nah,.bau) #links{display:grid;grid-template-columns:auto auto;gap:5px}body:not(.nah,.bau) #links:has(#technikauf:not([hidden])){grid-template-columns:auto auto auto}#links button{width:74px!important;min-height:46px;padding:2px;flex-direction:column;gap:0;font-size:12.5px;line-height:1.1}#links button svg{width:22px;height:22px}#links img{width:24px;height:24px}}
+#technik{color:inherit;width:min(760px,calc(100vw - 20px));max-width:none;height:min(600px,calc(100dvh - 16px));max-height:none;padding:6px 14px 12px;overflow:hidden}#technik[open]{display:flex;flex-direction:column;gap:6px}#technik::backdrop{background:rgb(40 28 14/.5)}
+#technik h2{margin:0;font-size:22px;line-height:1.1}#technik .kopf:has(.reiter) h2{flex:none;margin-right:8px}#technik p{margin:0;font-size:15px;line-height:1.3}#technik h2 small{font-weight:400;white-space:nowrap}
+#technik .rolle{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start}#technik .rolle>p{margin-bottom:8px}
+#technik .liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:6px 12px}
+#technik .schalter,#technik .geraet{width:100%;min-height:56px;display:flex;align-items:center;gap:10px;text-align:left;padding:5px 10px;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;line-height:1.2}#technik .geraet{border-style:dashed}#technik .schalter:active{background:none;color:inherit}
+#technik .liste small{font-size:14px;white-space:nowrap}#technik em{display:block;font-style:normal;font-size:14.5px;line-height:1.22}
+#technik li{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;min-height:50px;padding:2px 0 2px 6px;border-radius:10px}#technik li b{flex:1 1 92px;line-height:1.1}#technik li b small{display:block;font-weight:400;font-size:13.5px;white-space:normal}#technik li>span{display:flex;gap:5px;margin-left:auto}
+#technik li.hier{background:color-mix(in srgb,var(--on) 16%,transparent)}
+#technik li button,#technik nav button,#technik #roboweg{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;min-height:44px;padding:0 9px;font-size:15px;gap:4px}#technik li img{width:28px;height:28px;object-fit:contain;margin-left:-5px}
+#technik :is(li,nav,.tuetchen) button[aria-pressed=true]{background:var(--on);color:var(--ont)}#technik button:disabled{opacity:.4;cursor:default}
+#technik .was{flex:1;display:flex;flex-direction:column;gap:7px;min-height:0}#technik .wer{display:flex;align-items:center;gap:10px}#technik .wer p{flex:1}#technik nav{flex:none;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}#technik nav button{flex:none;white-space:nowrap}#technik .tuetchen{grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr))}#technik .tuetchen span{font-size:15px;line-height:1.15}
+@media(max-height:430px){#technik{padding:2px 12px 6px}#technik[open]{gap:3px}#technik .kopf button{min-height:42px}#technik .wer p{font-size:14.5px}}
 
 /* Ein geliefertes Paket meldet sich, bis es ausgepackt ist */
 #paketda,#haendlerda{pointer-events:auto;min-height:40px;padding:0 12px 0 9px;margin-right:auto;background:#ffc93c;color:#3a2817;border-color:#3a2817;font-weight:700;white-space:nowrap;animation:paketda 1.3s ease-in-out infinite alternate}
@@ -232,20 +228,25 @@ body.bau :is(#links,#tools,#knoepfe){display:none}
 #schlaf,#nahschlaf{position:relative}.durst{position:absolute;top:-10px;right:-4px;min-width:26px;padding:1px 7px;border-radius:13px;background:#24647f;color:#fff;border:2px solid var(--panel);font-size:14px;line-height:1.3;text-align:center}
 
 /* Raritätenhändler: drei Stücke, auf breiten Bildschirmen nebeneinander */
-#haendler{color:inherit;width:min(700px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);overflow:auto;padding:6px 16px 12px}#haendler::backdrop{background:rgb(40 28 14/.5)}
+#haendler{color:inherit;width:min(700px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);overflow:auto;padding:0 16px 12px}#haendler::backdrop{background:rgb(40 28 14/.5)}
 #haendler h2{margin:0;font-size:22px}#haendler p{margin:0;font-size:15px;line-height:1.3}#haendler .gruss{display:flex;gap:12px;align-items:center;margin-bottom:8px}#haendler .gruss img{width:104px;height:104px;flex:none}#haendler .gruss p{font-size:17px}
 #haendler .stuecke{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}#haendler article{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;padding:6px 8px 8px;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;text-align:center;gap:4px}
 #haendler article img{width:104px;height:104px}#haendler article b,#haendler small{display:block;line-height:1.15}#haendler small{font-size:13.5px;font-weight:400}#haendler .weg img{opacity:.45}#haendler em{min-height:48px;display:grid;place-items:center}
 #haendler article button{width:100%;display:block;padding:3px 6px;line-height:1.15;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:var(--on);color:var(--ont);font-weight:700}#haendler article button:disabled{background:none;color:inherit;opacity:.7}
-@media(max-width:560px){#haendler .stuecke{grid-template-columns:minmax(0,1fr);gap:7px}#haendler article{grid-template:auto/84px minmax(0,1fr) 116px;align-items:center;justify-items:start;text-align:left;gap:8px}#haendler article img{width:84px;height:84px}#haendler em{justify-self:center}}
-@media(max-width:380px){#haendler{padding:6px 12px 12px}#haendler article{grid-template-columns:60px minmax(0,1fr) 98px;gap:6px}#haendler article img{width:60px;height:60px}#haendler .gruss img{width:84px;height:84px}}
-@media(max-height:430px){#haendler{padding:2px 14px 8px}#haendler .gruss{margin-bottom:4px}#haendler .gruss img{width:44px;height:44px}#haendler .gruss p{font-size:16px}#haendler article{padding:4px 8px 6px;gap:2px}#haendler article img{width:76px;height:76px}#haendler .stuecke{margin-bottom:6px}#haendler .kopf button{min-height:42px}}
-/* Am Handy hochkant bleibt nur stehen, was man ständig braucht. Der Rest klappt über „Mehr“ auf. Die Knöpfe hängt spiel.js um (schmal) */
-#mehr{display:contents}#mehrauf{display:none}#waende small{display:block;font-size:13.5px;line-height:1.1}#knoepfe #waende span{display:none}
-@media(max-width:560px) and (min-height:431px){#mehrauf{display:flex;margin-right:auto}#mehrauf[aria-expanded=true]{background:var(--on);color:var(--ont)}
+@media(max-width:560px){#haendler .stuecke{grid-template-columns:minmax(0,1fr);gap:7px}#haendler article{grid-template:auto/76px minmax(0,1fr) 104px;align-items:center;justify-items:start;text-align:left;gap:8px}#haendler article img{width:76px;height:76px}#haendler article b{overflow-wrap:anywhere}#haendler em{justify-self:center}}
+@media(max-width:380px){#haendler{padding:0 12px 12px}#haendler article{grid-template-columns:60px minmax(0,1fr) 98px;gap:6px}#haendler article img{width:60px;height:60px}#haendler .gruss img{width:84px;height:84px}}
+@media(max-height:430px){#haendler{padding:0 14px 8px}#haendler .gruss{margin-bottom:4px}#haendler .gruss img{width:44px;height:44px}#haendler .gruss p{font-size:16px}#haendler article{padding:4px 8px 6px;gap:2px}#haendler article img{width:76px;height:76px}#haendler .stuecke{margin-bottom:6px}#haendler .kopf button{min-height:42px}}
+/* „Mehr“: alles, was man nicht ständig braucht, in drei Gruppen. Hochkant steht der Knopf unten links, sonst links unter dem Samenbeutel. Die Knöpfe hängt spiel.js um (schmal) */
+#mehrauf[aria-expanded=true]{background:var(--on);color:var(--ont)}#mehrauf svg{flex:none}
+#mehr{display:none;position:absolute;z-index:3;left:12px;top:180px;width:346px;max-height:calc(100% - 190px);overflow:auto;padding:4px 10px 10px;background:var(--bg);border:2px solid var(--ink);border-radius:18px 14px 20px 14px}#mehr.an{display:block}
+#mehr section{display:grid;grid-template-columns:1fr 1fr;gap:7px}#mehr h3{grid-column:1/-1;margin:5px 2px -3px;font-size:15px;line-height:1.3}#mehr button{width:100%;min-height:54px;justify-content:flex-start;text-align:left;line-height:1.1;padding:0 9px}#mehr svg{flex:none}#mehr span{min-width:0}#mehr small{display:block;font-size:13px;line-height:1.1;margin-top:1px}#mehr small:empty{display:none}
+body:is(.nah,.bau,.dorf) #mehr{display:none}
+/* Quer am Handy stehen bis zu vier Knöpfe nebeneinander */
+@media(max-height:430px){#mehr{left:118px;top:8px;width:min(600px,calc(100vw - 126px));max-height:calc(100% - 16px);padding:0 8px 8px}#mehr section{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#mehr h3{margin:3px 2px -3px;font-size:14px}#mehr button{min-height:50px;padding:0 6px;gap:6px;font-size:15px}#mehr svg{width:22px;height:22px}#links button{width:98px;padding:0 8px;gap:6px}#links img{width:28px;height:28px}}
+@media(max-width:560px) and (min-height:431px){#mehrauf{margin-right:auto}
 #beutelauf{order:2;pointer-events:auto;min-width:52px;height:46px;min-height:46px;padding:0 8px;gap:5px}#beutelauf img{width:30px;height:30px;object-fit:contain}#beutelauf b{font-size:15px}
-#mehr{display:none;position:fixed;z-index:3;left:8px;bottom:66px;width:min(330px,calc(100vw - 16px));grid-template-columns:1fr 1fr;gap:7px;padding:9px;background:var(--bg);border:2px solid var(--ink);border-radius:18px 14px 20px 14px}#mehr.an{display:grid}#mehr button{width:100%;min-height:52px;justify-content:flex-start;text-align:left;line-height:1.15;padding:0 12px}
-body:is(.nah,.bau) :is(#beutelauf,#mehr){display:none}#paketda:not([hidden])+#haendlerda span{display:none}#paketda:not([hidden])+#haendlerda{padding:0 9px}}
+#mehr{position:fixed;left:8px;top:auto;bottom:66px;width:min(346px,calc(100vw - 16px));max-height:calc(100dvh - 120px)}
+body:is(.nah,.bau) #beutelauf{display:none}#paketda:not([hidden])+#haendlerda span{display:none}#paketda:not([hidden])+#haendlerda{padding:0 9px}}
 @media(max-width:380px) and (min-height:431px){#oben{gap:4px}:is(#paketda,#haendlerda) span{display:none}#paketda,#haendlerda{padding:0 9px!important}#beutelauf{padding:0 4px;gap:3px}}
 /* Streuobstwiese */
 #wiese{color:inherit;width:min(760px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);padding:6px 16px 12px;overflow:hidden}#wiese[open]{display:flex;flex-direction:column;gap:6px}#wiese::backdrop{background:rgb(40 28 14/.5)}
@@ -258,15 +259,14 @@ body:is(.nah,.bau) :is(#beutelauf,#mehr){display:none}#paketda:not([hidden])+#ha
 #wiese .fuss{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:15px}
 @media(max-width:620px){#wiese .stuecke{grid-template-columns:minmax(0,1fr);gap:6px}#wiese article{grid-template:auto/76px minmax(0,1fr) 108px;align-items:center;justify-items:start;text-align:left;gap:7px}#wiese article img{width:76px;height:76px}#wiese em{justify-self:center;text-align:center}#wiese .etappen li{flex-wrap:wrap;gap:6px}#wiese .etappen li>div{flex:1 1 100%}#wiese .etappen :is(button,progress){width:100%}}
 @media(max-width:380px){#wiese{padding:6px 11px 10px}#wiese article{grid-template-columns:58px minmax(0,1fr) 96px;gap:5px}#wiese article img{width:58px;height:58px}#wiese .reiter button{padding:0 5px;font-size:15px}}
-/* Fünf Knöpfe im Baumodus am schmalen Handy */
-@media(max-width:430px){#bauknoepfe:has(#bauora:not([hidden])):has(#bauwiese:not([hidden])) button{font-size:13px;padding:0 2px}#bauknoepfe:has(#bauora:not([hidden])):has(#bauwiese:not([hidden])) small{font-size:11.5px}}
 @media(max-height:430px){#wiese{padding:2px 14px 6px}#wiese[open]{gap:3px}#wiese .kopf button{min-height:40px}#wiese article img{width:70px;height:70px}}
 
 /* Dorfansicht: Bedienleiste rechts oder unten, daneben wischt und tippt man ins Dorf */
 #dorfblick{position:absolute;inset:0;z-index:1;touch-action:none}
 #dorf{--breit:clamp(250px,32vw,330px);position:absolute;inset:0 0 0 auto;width:var(--breit);z-index:2;background:var(--panel);border-left:2px solid var(--ink);padding:6px 12px max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 :is(#dorf,#dorfblick)[hidden]{display:none}
-#dorf .kopf{gap:0}#dorf .kopf>b{text-align:center;font-size:19px;line-height:1.1;white-space:nowrap}#dorf .kopf button{min-width:44px}
+#dorf .kopf{gap:0}#dorf .kopf>b{text-align:center;font-size:19px;line-height:1.1;white-space:nowrap}#dorf .kopf button{min-width:44px}#dorf .kopf #dorfliste{flex:1;min-width:0;font-size:19px;line-height:1.1;gap:6px;white-space:nowrap}#dorfliste::after{content:'';flex:none;width:8px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:translateY(-2px) rotate(45deg)}
+#dorf .alle{display:grid;gap:5px;align-content:start}#dorf .alle button{width:100%;min-height:50px;justify-content:space-between;gap:6px;text-align:left;padding:2px 9px;line-height:1.15;border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none}#dorf .alle :is(b,small){display:block}#dorf .alle small{font-size:13.5px;line-height:1.1}#dorf .alle i{display:flex;gap:3px;flex:none}#dorf .alle u{width:11px;height:11px;border:2px solid currentColor;border-radius:50%}#dorf .alle .fertig{background:#3f6b56;border-color:#3f6b56}
 #dorf .inhalt{flex:1;min-height:0;overflow:auto}#dorf p{margin:6px 0 0;line-height:1.3}#dorf .gleich{font-weight:700}#dorf .ganz{font-weight:700;margin:0;min-height:48px;display:flex;align-items:center}#dorf .klein{font-size:14.5px;margin:0;line-height:1.25}
 #dorf .stufen{list-style:none;margin:0;padding:0;display:grid;gap:2px}#dorf .stufen li{display:flex;align-items:center;gap:8px;line-height:1.2;min-height:26px}
 #dorf .stufen li::before{content:'';flex:none;width:18px;height:18px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;line-height:1}
@@ -275,5 +275,5 @@ body:is(.nah,.bau) :is(#beutelauf,#mehr){display:none}#paketda:not([hidden])+#ha
 #dorf progress{grid-column:1/-1;width:100%;height:14px;appearance:none;-webkit-appearance:none;border:2px solid var(--ink);border-radius:9px;background:none;overflow:hidden}#dorf progress::-webkit-progress-bar{background:none}#dorf progress::-webkit-progress-value{background:#e0a02e}#dorf progress::-moz-progress-bar{background:#e0a02e}
 #dorf .geben{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#dorf .geben button{border:2px solid var(--ink);border-radius:12px 15px 11px 16px;background:none;padding:0 4px}#dorf .geben button:last-child{grid-column:1/-1;font-weight:700}#dorf .geben button:disabled{opacity:.45;cursor:default}#dorf .geben button:not(:disabled):active{background:var(--on);color:var(--ont)}
 body.dorf :is(#links,#tools,#beutelauf,#unten,#paketda,#haendlerda){display:none!important}
-@media(orientation:portrait){#dorf{inset:auto 0 0;width:auto;height:350px;max-height:58%;border-left:0;border-top:2px solid var(--ink)}#dorf .geben{grid-template-columns:repeat(3,1fr) 1.6fr}#dorf .geben button:last-child{grid-column:auto}}
+@media(orientation:portrait){#dorf{inset:auto 0 0;width:auto;height:350px;max-height:58%;border-left:0;border-top:2px solid var(--ink)}#dorf .geben{grid-template-columns:repeat(3,1fr) 1.6fr}#dorf .geben button:last-child{grid-column:auto}#dorf .alle{grid-template-columns:1fr 1fr}#dorf .alle button{min-height:58px;padding:2px 7px}}
 @media(max-height:430px) and (orientation:landscape){#dorf{gap:4px;padding-block:0 max(5px,env(safe-area-inset-bottom))}#dorf .stufen li{min-height:20px;font-size:14.5px}#dorf .stufen li::before{width:15px;height:15px;font-size:11px}#dorf p{margin-top:3px;font-size:14.5px}#dorf .klein{display:none}#dorf .kopf>b{font-size:17px}#dorf .kopf button{min-width:40px;min-height:42px}#dorf .geben{gap:5px;grid-template-columns:repeat(3,1fr)}#dorf .geben button{min-height:44px}#dorf progress{height:11px}}

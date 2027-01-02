@@ -50,6 +50,6 @@ export function dorfNacht(g,reich,zufall=Math.random){const d=dorf(g),r={neu:fal
  for(const p of PROJEKTE){const s=stand(g,p.id);if(s.gebaut>=s.bezahlt)continue;d.gebaut[p.id]=s.gebaut+1;r.gebaut.push([p.id,s.gebaut]);if(!d.neu.includes(p.id))d.neu.push(p.id);if(s.gebaut+1===p.stufen.length)r.samen.push(dank(g,zufall))}
  if(!d.fest&&gebautZahl(g)===STUFEN)d.fest=r.fest=true;return r}
 /* Was am Morgen dazu zu sagen ist, oder '' */
-export function dorfText(r){if(r.neu)return'Am Weg vor der Terrasse steht ein neues Anschlagbrett. Das Dorf hinter dem Zaun sucht Spenden, im Menü kommst du auch hin.';
- const wind=r.wind?'Das Dorf hat ein neues Vorhaben, ein Windrad mit Stromspeicher. Im Menü unter „Dorf und Spenden“ siehst du es dir an.':'';if(!r.gebaut.length)return wind;const wo=r.gebaut.map(([id])=>PROJEKT[id].name).join(', ').replace(/, (?=[^,]*$)/,' und ');
- return`Im Dorf wurde gebaut: ${wo}. Im Menü unter „Dorf und Spenden“ siehst du es dir an.${r.samen.length?' Zum Dank liegen seltene Samen in deinem Beutel.':''}${r.fest?' Jetzt ist alles fertig, und das Dorf feiert.':''}${r.wind?' Außerdem plant es ein Windrad mit Stromspeicher.':''}`}
+export function dorfText(r){if(r.neu)return'Am Weg vor der Terrasse steht ein neues Anschlagbrett. Das Dorf hinter dem Zaun sucht Spenden. Über „Mehr“ kommst du auch hin.';
+ const wind=r.wind?'Das Dorf hat ein neues Vorhaben, ein Windrad mit Stromspeicher. Unter „Mehr“ siehst du dir das Dorf an.':'';if(!r.gebaut.length)return wind;const wo=r.gebaut.map(([id])=>PROJEKT[id].name).join(', ').replace(/, (?=[^,]*$)/,' und ');
+ return`Im Dorf wurde gebaut: ${wo}. Unter „Mehr“ siehst du dir das Dorf an.${r.samen.length?' Zum Dank liegen seltene Samen in deinem Beutel.':''}${r.fest?' Jetzt ist alles fertig, und das Dorf feiert.':''}${r.wind?' Außerdem plant es ein Windrad mit Stromspeicher.':''}`}

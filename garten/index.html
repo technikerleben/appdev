@@ -13,26 +13,21 @@
 <div id="knoepfe" hidden>
 <button id="mehrauf" class="zettel" aria-expanded="false" aria-controls="mehr"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.500"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.500"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.500"/></svg><span>Mehr</span></button>
 <button id="licht" class="zettel" aria-label="Zwischen Tag und Nacht wechseln"></button>
-<button id="waende" class="zettel"></button>
 <button id="schlaf" class="zettel"><svg viewBox="0 0 24 24"><path d="M3 19V6M3 15h18v4M21 15v-2q0-3-3-3h-7v5M7 10.500h.01"/></svg><span>Schlafen</span><b class="durst" hidden></b></button>
-<button id="menueauf" class="zettel" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menü</span></button>
 </div>
-<div id="bauknoepfe" hidden><button id="bauneu" class="zettel"></button><button id="baudreh" class="zettel">Drehen</button><button id="bauora" class="zettel" aria-haspopup="dialog">Orangerie</button><button id="bauwiese" class="zettel" aria-haspopup="dialog">Obstwiese</button><button id="bauzu" class="zettel"></button></div></div>
+<div id="bauknoepfe" hidden><button id="bauneu" class="zettel"></button><button id="baudreh" class="zettel">Drehen</button><button id="bauora" class="zettel" aria-haspopup="dialog">Orangerie</button><button id="bauzu" class="zettel"></button></div></div>
 <div id="links" hidden><button id="beutelauf" class="zettel" aria-label="Samenbeutel öffnen"></button>
-<div id="mehr"><button id="shopauf" class="zettel"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 16v-5M12 11q-4 0-4-4 4 0 4 4M12 12q4 0 4-4-4 0-4 4"/></svg><span>Einkauf</span></button>
-<button id="bauauf" class="zettel"><svg viewBox="0 0 24 24"><path d="M3 9h18v8H3zM3 13h18M7 9V6M12 9V4M17 9V6"/></svg><span>Bauen</span></button>
-<button id="buchauf" class="zettel" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 6q-3-2-8-2v14q5 0 8 2 3-2 8-2V4q-5 0-8 2zM12 6v14"/></svg><span>Samenbuch</span></button>
-<button id="technikauf" class="zettel" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></svg><span>Technik</span></button>
-<button id="roboauf" class="zettel" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24"><path d="M5 9h14v10H5zM12 9V6M12 6q-3 0-3-3 3 0 3 3M12 6q3 0 3-3-3 0-3 3M9 13v1M15 13v1M9.500 17h5"/></svg><span>Samen&shy;roboter</span></button></div></div>
+</div>
+<div id="mehr" aria-label="Mehr"><section><h3>Drinnen</h3><button id="shopauf" class="zettel" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 16v-5M12 11q-4 0-4-4 4 0 4 4M12 12q4 0 4-4-4 0-4 4"/></svg><span>Einkauf</span></button><button id="bauauf" class="zettel"><svg viewBox="0 0 24 24"><path d="M3 9h18v8H3zM3 13h18M7 9V6M12 9V4M17 9V6"/></svg><span>Bauen</span></button><button id="technikauf" hidden class="zettel" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></svg><span>Technik<small></small></span></button><button id="buchauf" class="zettel" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 6q-3-2-8-2v14q5 0 8 2 3-2 8-2V4q-5 0-8 2zM12 6v14"/></svg><span>Bücher<small></small></span></button></section>
+<section id="draussen" hidden><h3>Draußen</h3><button id="wiesenauf" hidden class="zettel" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M12 21v-8M12 13q-7 1-7-5 0-5 7-5t7 5q0 6-7 5zM9 7h.01M14 9h.01M12 6h.01M5 21h14"/></svg><span>Obstwiese<small></small></span></button><button id="dorfauf" hidden class="zettel"><svg viewBox="0 0 24 24"><path d="M3 20V11l5-4 5 4v9M13 20v-6l4-3 4 3v6M2 20h20M7 20v-4h2v4M8 7V3h4v2H8"/></svg><span>Dorf<small></small></span></button></section>
+<section><h3>Spiel</h3><button id="waende" class="zettel"></button><button id="menueauf" class="zettel" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menü<small>Ton, Hilfe, Spielstände</small></span></button></section></div>
 <div id="beutel" class="zettel" hidden></div>
 <aside id="nah" aria-label="Beetansicht" hidden>
 <div class="kopf"><button id="nahvor" aria-label="Vorheriges Beet">‹</button><b id="nahname"></b><button id="nahnach" aria-label="Nächstes Beet">›</button><button id="nahzu" aria-label="Beetansicht schließen">×</button></div>
 <div id="nahtools" class="paar"></div>
-<div id="nahgeraete"><button id="nahhelfer" role="switch" hidden><span>Helfer erntet</span><i></i></button>
-<button id="nahrobo" aria-haspopup="dialog" hidden></button></div>
 <div id="nahwahl"><nav id="naharten" aria-label="Pflanzenarten" hidden></nav><button id="nahalle" hidden></button></div>
 <div id="nahsamen" class="tuetchen"></div>
-<div class="paar"><button id="nahshop">Einkauf</button><button id="nahschlaf">Schlafen<b class="durst" hidden></b></button></div>
+<div class="paar"><button id="nahshop">Einkauf</button><button id="nahgeraete" aria-haspopup="dialog" hidden>Geräte</button><button id="nahschlaf">Schlafen<b class="durst" hidden></b></button></div>
 </aside>
 <div id="dorfblick" aria-hidden="true" hidden></div>
 <aside id="dorf" aria-label="Dorf und Spenden" hidden></aside>
@@ -42,7 +37,6 @@
 <dialog id="haendler" class="zettel" aria-label="Raritätenhändler"></dialog>
 <dialog id="jahr" class="zettel" aria-label="Rückblick"></dialog>
 <dialog id="technik" class="zettel" aria-label="Technik"></dialog>
-<dialog id="robo" class="zettel" aria-label="Samenroboter"></dialog>
 <dialog id="orangerie" class="zettel" aria-label="Orangerie"></dialog>
 <dialog id="wiese" class="zettel" aria-label="Streuobstwiese"></dialog>
 <dialog id="menue" class="zettel" aria-label="Menü"></dialog>
