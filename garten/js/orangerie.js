@@ -12,7 +12,7 @@ export const imWarmen=(g,b)=>ortWarm(g.orte[b]);
 export const passt=(g,b,k)=>tropisch(k)===imWarmen(g,b);
 export const fertig=g=>g.orangerie?.rest===0;
 /* Warum kann man sie gerade nicht bauen? Leer heißt: es kann losgehen. tuer: Die alte Tür ist repariert */
-export function hindernis(g,tuer){return g.orangerie?'Die Orangerie ist schon bestellt.':!tuer?'Der Weg führt durch die alte Tür in der Rückwand. Sie muss zuerst repariert sein.':g.geld<PREIS?`Dir fehlen noch ${PREIS-g.geld} Münzen.`:''}
+export function hindernis(g,tuer){return g.orangerie?'Die Orangerie ist schon bestellt.':!tuer?'Der Weg führt durch die alte Tür in der Rückwand. Sie muss zuerst repariert sein.':g.geld<PREIS?`Dir fehlen noch ${(PREIS-g.geld).toLocaleString('de-DE')} Münzen.`:''}
 export function beauftragen(g,tuer){if(hindernis(g,tuer))return false;g.geld-=PREIS;g.orangerie={rest:BAUTAGE};return true}
 /* Eine Nacht auf der Baustelle. Ergebnis: Text zum Fortschritt oder '' */
 export function bauNacht(g){const o=g.orangerie;if(!o?.rest)return'';if(!--o.rest)for(const q of TROPENORTE){g.orte.push([...q]);g.beete.push(Array(g.beete[0].length).fill(null))}return BAUTEXT[BAUTAGE-1-o.rest]}

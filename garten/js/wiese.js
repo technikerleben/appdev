@@ -21,7 +21,7 @@ export function fortschritt(g){const w=wert(g);if(!w)return null;let n=0;for(let
 /* Kann man die Wiese betreten? */
 export const offen=g=>(wert(g)?.fertig??0)>0;
 /* Warum kann die nächste Etappe gerade nicht beginnen? Leer heißt: es kann losgehen. frei: Das Gewächshaus ist ganz freigelegt */
-export function hindernis(g,frei){const w=wert(g),i=w?.fertig??0;return!frei?'Lege zuerst das ganze Gewächshaus frei.':w?.rest?'Hier wird gerade gebaut.':i>=ETAPPEN.length?'Alles ist gebaut.':g.geld<ETAPPEN[i].preis?`Dir fehlen noch ${ETAPPEN[i].preis-g.geld} Münzen.`:''}
+export function hindernis(g,frei){const w=wert(g),i=w?.fertig??0;return!frei?'Lege zuerst das ganze Gewächshaus frei.':w?.rest?'Hier wird gerade gebaut.':i>=ETAPPEN.length?'Alles ist gebaut.':g.geld<ETAPPEN[i].preis?`Dir fehlen noch ${(ETAPPEN[i].preis-g.geld).toLocaleString('de-DE')} Münzen.`:''}
 export function beauftragen(g,frei){if(hindernis(g,frei))return false;const w=g.wiese??=neueWiese();g.geld-=ETAPPEN[w.fertig].preis;w.rest=bauzeit(w.fertig);return true}
 
 /* ---------- Bäume ---------- */
@@ -69,7 +69,7 @@ export function pfluecken(g,i){const b=baum(g,i);if(!b||!reif(b))return 0;const 
 export const DINGE={
  picknick:{sitz:true,name:'Picknickdecke',preis:240,text:'Mit Korb und Kuchen auf der Wiese hinter dem Zaun.',ort:[-2.6,16.3,.3],zu:[[-3.7,-1.5,15.5,17.1]],vor:[-2.6,15.1]},
  haengematte:{sitz:true,name:'Hängematte',preis:600,text:'Zwischen zwei Pfosten, mit Blick in die Bäume.',ort:[-5.2,16.5,.15],zu:[[-6.7,-3.8,15.9,17.1]],vor:[-5.1,15.6]},
- schaukel:{sitz:true,name:'Schaukel',preis:700,text:'Ein Brett an zwei Seilen. Antippen gibt Schwung.',ort:[-7.7,12.6,.6],zu:[[-8.9,-6.6,11.7,13.6]],vor:[-6.3,13.4]},
+ schaukel:{sitz:true,name:'Schaukel',preis:700,text:'Ein breites Brett an zwei Seilen. Tippe darauf, und du schaukelst.',ort:[-7.7,12.6,.6],zu:[[-8.9,-6.6,11.7,13.6]],vor:[-6.3,13.4]},
  baumbank:{sitz:true,name:'Rundbank',preis:800,text:'Eine Bank rings um den alten Apfelbaum.',ort:[...ALTORT,0],zu:[[-6.2,-3.8,7.6,10]],vor:[-4.9,10.3]},
  tafel:{sitz:true,name:'Lange Tafel',preis:1250,text:'Ein gedeckter Tisch mit zwei Bänken für das Erntefest.',ort:[-3.9,13.5,.12],zu:[[-5.6,-2.2,12.4,14.6]],vor:[-3.9,14.9]},
  scheuche:{name:'Vogelscheuche',preis:300,text:'Bewacht die Kirschen. Die Meisen sitzen gern auf ihrem Arm.',ort:[-9.2,13.4,.7],zu:[[-9.7,-8.9,13,13.8]],vor:[-9,14.2]},

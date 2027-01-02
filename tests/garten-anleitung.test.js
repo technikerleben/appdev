@@ -17,5 +17,5 @@ test('alle Pflanzen und alle lieferbaren Geräte kommen vor', async () => {
   const { WAREN } = await import('../garten/js/regeln.js');
   const text = KAPITEL.map(k => k[1]).join(' ');
   for (const a of Object.values(ARTEN)) assert.ok(text.includes(`<th>${a.name}</th>`), a.name);
-  for (const w of Object.values(WAREN)) if (w.rubrik === 3 && !w.bald) assert.ok(text.includes(`(${w.preis})`), w.name);
+  for (const w of Object.values(WAREN)) if (w.rubrik === 3 && !w.bald) assert.ok(text.includes(`(${w.preis.toLocaleString('de-DE')})`), w.name);
 });

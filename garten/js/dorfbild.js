@@ -4,7 +4,7 @@ import * as T from '../lib/grafik.js';
 import {Satz,V,kiste,kugel,rng,rohr,toon,tusche} from './zeichnen.js';
 const Y=-.3,stoff=toon(0xffffff,{vertexColors:true}),c=new T.Color();
 /* Mitte des Blicks, Breite und Höhe des Ausschnitts, Blickrichtung der Kamera */
-export const SICHT={wiese:[1.9,.4,-15.2,12.5,6.5,.12],haeuser:[1,.8,-19.9,16,9,.16],garten:[12,.5,-15.3,10.5,7.5,-.12],platz:[2.5,.7,-18.6,11.5,8,.2],muehle:[17.4,2,-22.4,10,8.6,.3]};
+export const SICHT={wiese:[1.9,.4,-15.2,12.5,6.5,.12],haeuser:[1,.8,-19.9,16,9,.16],garten:[12,.5,-15.3,10.5,7.5,-.12],platz:[2.5,.7,-18.6,11.5,8,.2],muehle:[17.4,2,-22.4,10,8.6,.3],wind:[-8.3,4.2,-17,8,12.6,.25]};
 export const BRETT=[5.35,18.55];
 /* Alle Formen eines Satzes in ein Netz, dazu die Tuschelinie */
 function malen(s,ziel,linie=true){const l=[];for(const[f,gs]of s.l){c.set(f);for(const g of gs){const n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new T.Float32BufferAttribute(a,3));l.push(g)}}
@@ -44,7 +44,7 @@ export function dorfBild(szene,schein){const welt=new T.Group(),r=rng(71);szene.
  const fenster=(w,h,a,y,b,x,z,ry)=>{const g=kiste(w,h,.04).toNonIndexed().applyMatrix4(new T.Matrix4().makeTranslation(a,y,b)).applyMatrix4(new T.Matrix4().makeRotationY(ry)).applyMatrix4(new T.Matrix4().makeTranslation(x,Y,z));scheiben[r()<.65?0:1].push(g)};
  const gruppe=(f,linie)=>{const s=new Satz(),g=new T.Group();f(s);malen(s,g,linie);welt.add(g);return g};
  /* vor[id][n] ist zu sehen, solange weniger als n Stufen stehen, stufe[id][n] ab n Stufen */
- const stufe={wiese:[],haeuser:[],garten:[],platz:[],muehle:[]},vor={wiese:[],haeuser:[],garten:[],platz:[],muehle:[]},ab=(id,n,g)=>((stufe[id][n]??=[]).push(g),g),bis=(id,n,g)=>((vor[id][n]??=[]).push(g),g);
+ const stufe={wiese:[],haeuser:[],garten:[],platz:[],muehle:[],wind:[]},vor={wiese:[],haeuser:[],garten:[],platz:[],muehle:[],wind:[]},ab=(id,n,g)=>((stufe[id][n]??=[]).push(g),g),bis=(id,n,g)=>((vor[id][n]??=[]).push(g),g);
 
  /* ---------- Was immer da ist: Wege, Zaun, Schule ---------- */
  gruppe(s=>{fleck(s,0xc9a873,[...reihe([8.2,-11.2],[6,-16.3],12,.62),...reihe([5,-19],[12,-18],12,.6),...reihe([12,-18],[16.6,-20.6],8,.55),...reihe([-.6,-18.6],[-3.4,-17.6],5,.55),...reihe([1.5,-21],[1.3,-23.2],4,.55)]);
@@ -103,6 +103,21 @@ export function dorfBild(szene,schein){const welt=new T.Group(),r=rng(71);szene.
  const fluegel=new T.Group();fluegel.position.set(MX,Y+4.1,MZ+1.45);welt.add(fluegel);{const s=new Satz();s.add(rohr(.16,.16,.7,10),0x7d4c28,0,0,-.2,Math.PI/2).add(kugel(.2,9),0xe0b54a,0,0,.18);for(let i=0;i<4;i++){const a=i*Math.PI/2+.5,d=(u,v)=>[Math.cos(a)*u-Math.sin(a)*v,Math.sin(a)*u+Math.cos(a)*v,.05];s.stab([0,0,.05],d(2.9,0),.055,0x7d4c28).stab(d(.7,.55),d(2.85,.55),.03,0x7d4c28);for(let k=0;k<7;k++)s.stab(d(.7+k*.358,0),d(.7+k*.358,.55),.025,0x7d4c28);const[x,y]=d(1.78,.28);s.add(kiste(2.1,.5,.03),0xfff6e0,x,y,.02,0,0,a)}malen(s,fluegel)}ab('muehle',2,fluegel);
  {const l=[];for(let i=0;i<9;i++)for(let j=0;j<22;j++)l.push([MX-1+j*.17+r()*.06,MZ+3.1+i*.3+r()*.08]);ab('muehle',3,viele(new T.ConeGeometry(.07,.75,4).translate(0,.37,0),l,i=>[0xe6b94a,0xd9a63a,0xf0cb6c][i%3],0,i=>.85+i%4*.08));ab('muehle',3,gruppe(s=>{for(const[x,z]of[[-1.5,1.9],[-1.95,1.6],[-1.75,2.25]])s.add(kugel(.26,8).scale(1,1.2,1),0xe6d3a4,MX+x,Y+.75,MZ+z)}))}
 
+ /* ---------- Windrad mit Stromspeicher ---------- */
+ const[WX,WZ]=[-9.2,-17.6],NABE=7.6;
+ gruppe(s=>fleck(s,0xc9a873,[...reihe([-5.9,-16.6],[-7.6,-16],4,.5),[WX+1.4,WZ+1.9,1]]),false);
+ /* Das alte Aggregat knattert, bis sich der Rotor dreht */
+ bis('wind',2,gruppe(s=>{const p=platz(s,WX+1.9,WZ+1.9,.25);p(kiste(1.5,.8,.85),0x8f7a3c,0,.55,0);p(kiste(1.6,.12,.95),0x5f5a50,0,.1,0);p(kiste(.5,.45,.04),0x4a4640,-.35,.6,.44);p(kiste(.28,.28,.04),0xd6402b,.42,.68,.44);p(rohr(.06,.06,.7,7),0x4a4640,.45,1.25,-.15);p(rohr(.24,.24,.6,12),0x7a4a3a,-1.3,.3,.1)}));
+ bis('wind',1,gruppe(s=>{for(const[x,z]of[[-.9,-.9],[.9,-.9],[-.9,.9],[.9,.9]])s.add(kiste(.08,.6,.08),0xd6402b,WX+x,Y+.3,WZ+z)}));
+ ab('wind',1,gruppe(s=>{s.add(rohr(1.05,1.15,.28,18),0xcfc8b6,WX,Y+.14,WZ).add(rohr(.16,.36,NABE,14),0xfbf7ea,WX,Y+NABE/2,WZ).add(rohr(.345,.36,.35,14),0x3f6b56,WX,Y+.45,WZ).add(kiste(.34,.75,.1),0x3f6b56,WX,Y+.95,WZ+.32)}));
+ ab('wind',2,gruppe(s=>s.add(kiste(.5,.5,1.15),0xfbf7ea,WX,Y+NABE,WZ+.1).add(kiste(.52,.12,1.17),0xd6402b,WX,Y+NABE,WZ+.1)));
+ const rotor=new T.Group();rotor.position.set(WX,Y+NABE,WZ+.82);welt.add(rotor);{const s=new Satz();s.add(kugel(.24,10),0xfbf7ea,0,0,0);for(let i=0;i<3;i++){const a=i*Math.PI*2/3+.3,d=(u,v,w=0)=>[Math.cos(a)*u-Math.sin(a)*v,Math.sin(a)*u+Math.cos(a)*v,w];
+  /* Ein flacher Kegel, mit der Spitze nach außen */s.add(new T.ConeGeometry(.2,2.7,8).scale(1,1,.3).translate(0,1.4,0),0xfbf7ea,0,0,0,0,0,a-Math.PI/2);const[x,y]=d(2.45,0);s.add(kiste(.2,.11,.07),0xd6402b,x,y,0,0,0,a)}malen(s,rotor)}ab('wind',2,rotor);
+ /* Stromspeicher: ein Schrank auf Sockel, die Leuchten zeigen, wie voll er ist */
+ const ladeM=new T.MeshBasicNodeMaterial({color:0x7fd06a});
+ ab('wind',3,gruppe(s=>{const p=platz(s,WX+2.2,WZ+1.9,.25);p(kiste(2.5,.16,1.25),0xcfc8b6,0,.08,0);p(kiste(2.2,1.3,.95),0xfbf7ea,0,.8,0);p(kiste(2.3,.1,1.05),0x3f6b56,0,1.5,0);for(const q of[-.72,0,.72])p(kiste(.6,1,.04),0xdfe6dc,q,.78,.48);for(const q of[-.72,0])for(let k=0;k<4;k++)p(kiste(.4,.035,.03),0x7f8f88,q,.45+k*.1,.51);p(new T.ConeGeometry(.13,.3,3),0xf2b62e,0,1.05,.51,0,0,Math.PI)}));
+ {const g=new T.Group(),h=new T.Group();h.position.set(WX+2.2,Y,WZ+1.9);h.rotation.y=.25;for(let k=0;k<4;k++){const m=new T.Mesh(kiste(.34,.12,.04),ladeM);m.position.set(.72,.48+k*.18,.52);h.add(m)}g.add(h);welt.add(g);ab('wind',3,g)}
+
  /* ---------- Alles fertig: Wimpel über dem Platz ---------- */
  const fest=gruppe(s=>{const bunt=[0xe0402f,0xf2b62e,0x3f7f9c,0xe884a8,0x6f9a3a];LATERNEN.forEach(([x,z],i)=>{for(const[a,b,n]of[[PX,PZ,9]]){const o=u=>[x+(a-x)*u,Y+2.5+1.1*u-1.1*u*(1-u),z+(b-z)*u];for(let k=0;k<n;k++){s.stab(o(k/n),o((k+1)/n),.012,0x3a2817);const[q,y,w]=o((k+.5)/n);s.add(new T.ConeGeometry(.11,.26,3),bunt[(k+i)%5],q,y-.14,w,Math.PI)}}})});
 
@@ -118,10 +133,10 @@ export function dorfBild(szene,schein){const welt=new T.Group(),r=rng(71);szene.
  let da={};
  return{welt,brett,zeig(n,alles,offen,neues){da=n;for(const id in stufe){stufe[id].forEach((l,k)=>l?.forEach(g=>g.visible=n[id]>=k));vor[id].forEach((l,k)=>l?.forEach(g=>g.visible=n[id]<k))}fest.visible=alles;menge=Math.ceil(Object.values(n).reduce((a,b)=>a+b,0)/2);brett.visible=offen;rufen=offen&&neues},
   bewege(t,dt,nacht,ruhig){const q=ruhig?0:t;
-   hellM.color.set(0x5d7480).lerp(c.set(0xffcf78),nacht);dunkelM.color.set(0x5d7480).lerp(c.set(0x1c2c34),nacht);lichtM.color.set(0xf3ead2).lerp(c.set(0xffdf9a),nacht);
+   hellM.color.set(0x5d7480).lerp(c.set(0xffcf78),nacht);/* Mit dem Windrad brennt in allen Häusern Licht */dunkelM.color.set(0x5d7480).lerp(c.set(da.wind>1?0xffcf78:0x1c2c34),nacht);lichtM.color.set(0xf3ead2).lerp(c.set(0xffdf9a),nacht);
    for(const l of lichter){l.visible=nacht>.05;l.material.opacity=.7*nacht}
    ruf.visible=rufen;if(rufen)ruf.material.opacity=ruhig?.6:.45+.3*Math.sin(t*.004);
-   if(da.muehle>2&&!ruhig)fluegel.rotation.z-=dt*.55;
+   if(da.muehle>2&&!ruhig)fluegel.rotation.z-=dt*.55;if(da.wind>1&&!ruhig)rotor.rotation.z-=dt*.9;
    /* Abends gehen die meisten heim */
    leute.forEach((g,i)=>{g.visible=i<(nacht>.5?Math.min(menge,2):menge);if(!g.visible)return;const[a,b]=WEGE[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=l/.55,rast=4+i%3*2,p=(q/1000+i*3.7)%(2*(n+rast)),hin=p<n+rast,u=Math.min(1,(hin?p:p-n-rast)/n),geht=u<1,w=hin?u:1-u;
     g.position.set(a[0]+(b[0]-a[0])*w,Y+.03+(geht&&!ruhig?Math.abs(Math.sin(t*.008+i))*.05:0),a[1]+(b[1]-a[1])*w);const d=hin?1:-1;if(geht)g.rotation.y=Math.atan2((b[0]-a[0])*d,(b[1]-a[1])*d)});

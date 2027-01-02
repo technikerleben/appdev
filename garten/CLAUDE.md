@@ -49,10 +49,14 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Orangerie nachgebessert (31.12., Rückmeldung von Christoph):** Der Strom der Wärmepumpe zählt immer zum Gesamtstrom, neu sind Beregnungsanlage und zwei Kaffeearten, das Anzuchtregal steht nicht mehr in den Blumentöpfen. Behoben: Seit den drehbaren Beeten blieb das Bild stehen, sobald Tropfen oder Blätter flogen, weil eine Zahl in `bild` so hieß wie die Funktion `dreh`. Ein Test sucht jetzt nach solchen Namen. Geprüft in Chromium hochkant (390 × 760) und am PC (1000 × 640), noch nicht auf einem echten Gerät.
 - **Sammlung (31.12., Wünsche von Christoph, von ihm zur Veröffentlichung freigegeben):** Die alte Tür ist zu und öffnet sich nur beim Durchgehen, Honig bringt zehnmal so viel, nach 365 Tagen gibt es Rückblick, Bilanz, einen Brunnen und eine Woche Geburtstagsschmuck (geprüft auf 390 × 760, 844 × 390 und 1100 × 640, mit altem und neuem Spielstand). Geprüft in Chromium quer (640 × 420): hinein, hinaus, Erntehelfer, vor dem Bau, während des Baus und die Honigabrechnung am Morgen. Noch nicht auf einem echten Gerät geprüft.
 - **Zweite Sammlung (01.01.2027, von Christoph zur Veröffentlichung freigegeben):** Katze läuft tagsüber herum und hat 100 Sprüche, dazu 21 Gäste mit Gästebuch. **Handy hochkant** (Wunsch von Christoph: „nicht zu viel Schaltflächen dauerhaft“): Stehen bleiben Samenbeutel, Werkzeuge, Mond und Schlafen. Einkauf, Bauen, Samenbuch, Technik, Samenroboter und Menü klappen über „Mehr“ auf (`#mehr`, `schmal` in `spiel.js`, bis 560 px Breite). Neue Knöpfe gehören dort in die Klappe. Quer und am iPad ist alles wie vorher. Geprüft in Chromium mit Fingertipps auf 390 × 760, 360 × 640 und 320 × 568, gedreht und auf 1180 × 820.
+- **Vierte Sammlung (02.01.2027, von Christoph zur Veröffentlichung freigegeben):** Auf der Schaukel der Streuobstwiese kann die Figur schaukeln. Geprüft in Chromium mit 1000 × 640 und 390 × 760. Noch nicht auf einem echten Gerät geprüft.
 - **Dritte Sammlung (01.01.2027, von Christoph zur Veröffentlichung freigegeben):** Streuobstwiese, Wandansichten und Dorf kommen zusammen heraus (PR 69). Gemeinsam geprüft in Chromium mit 390 × 760, 740 × 340 und 1000 × 640, auch mit einem Spielstand ohne die neuen Felder. Spätere Änderungen werden wieder gesammelt, bis er sie freigibt.
 - **Streuobstwiese (01.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Großprojekt fürs späte Spiel links vom Haus, siehe „Streuobstwiese“. Geprüft in Chromium mit 390 × 760, 360 × 640, 740 × 340 und 1000 × 640, mit altem Spielstand ohne `wiese`, allen Bauetappen und Vollausbau. Noch nicht auf einem echten Gerät geprüft.
 - **Wandansichten (01.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Der Hausknopf neben dem Mond wechselt zwischen automatisch, allen Wänden samt Dach und gar keinen Wänden, siehe „Entscheidungen“, Zeile Ansicht. Am Handy hochkant steht er unter „Mehr“. Geprüft in Chromium mit nachgebautem Garten an Tag 74 auf 1000 × 640, 390 × 760 und 740 × 340. Noch nicht auf einem echten Gerät geprüft.
 - **Dorf (01.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Hinter dem Zaun liegt ein Dorf, dem man Münzen spendet, siehe „Dorf“. Geprüft in Chromium mit Software-Grafik auf 390 × 760, 360 × 640, 740 × 340 und 900 × 560: Brett und Dorf antippen, spenden, über Nacht bauen, neu laden, Zurück-Taste, Nacht, Stand ohne das neue Feld. Noch nicht auf einem echten Gerät geprüft.
+- **Windrad im Dorf (02.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** sechstes Vorhaben mit Stromspeicher, siehe „Dorf“. Geprüft in Chromium mit Software-Grafik auf 900 × 560, 740 × 340 und 360 × 640: Ankündigung in einem älteren Garten, spenden, drei Nächte Bau, neu laden, Technik, Nacht. Noch nicht auf einem echten Gerät geprüft.
+- **Beete leeren (02.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Knopf „Leeren“ in der Beetansicht, mit Rückfrage, siehe „Gärtnern“. Geprüft in Chromium mit nachgestellten Fingertipps auf 390 × 760 und 740 × 340 mit einem nachgebauten Garten an Tag 180, auch nach dem Neuladen. Noch nicht auf einem echten Gerät geprüft.
+- **Oberfläche aufgeräumt (02.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Nach einer Prüfung aller Fenster hat er „Alles einbauen“ gewählt. „Mehr“ hat drei Gruppen und gilt jetzt auch quer und am iPad, der Samenroboter steckt in „Technik“, Samenbeutel nach Arten, „Schon gekauft“ im Einkauf, Bücher mit Reitern, Spielstände auf eigener Seite, Übersicht im Dorf. Regeln dazu unter „Oberfläche“. Geprüft in Chromium mit nachgestellten Tipps auf 390 × 760, 360 × 640, 740 × 340 und 1180 × 820 mit einem nachgebauten Garten an Tag 180, dazu ein neues Spiel und ein Garten ohne Wiese, Dorf und Roboter.Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Größe
@@ -204,6 +208,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 - Nur gegossene Pflanzen wachsen über Nacht. Trockene welken, sterben aber nie. Reife Pflanzen brauchen kein Wasser und bleiben stehen, bis man sie erntet. Blumen dürfen also einfach blühen.
 - Die kleine Kanne reicht je Tipp für 6 Pflanzen, die große für das ganze Beet.
 - **Dünger** (5 Münzen und 3 Kompost) gibt man in der Beetansicht. Das ganze Beet wächst in der nächsten Nacht zwei Tage statt einem, wenn es gegossen ist. Ohne Wasser wartet der Dünger (`garten.geduengt`).
+- **Beet leeren** (Christoph, 02.01.2027: „mit Sicherheitsabfrage. Es gibt keine Münzen zurück und auch keine ernte oder Samen“): `leeren` in `regeln.js` nimmt alle Pflanzen heraus, auch Kompost gibt es nicht. Dünger bleibt in der Erde, der Samenroboter bleibt eingestellt und sät neu. Die Rückfrage (`leerFrage`) nennt die Zahl der Pflanzen und wie viele davon reif sind.
 - Die Ernte liegt zuerst im Erntekorb. Der Spieler bringt sie zur Kiste an der Doppeltür, am nächsten Morgen ist sie bezahlt. Bleibt sie über Nacht im Korb, erinnert der Morgentext zuerst daran.
 
 | Art | Saatgut | Erste Ernte | Weitere Ernten | Erlös je Ernte |
@@ -257,12 +262,23 @@ Der Gewinn je Feld und Tag liegt überall bei 1,6 bis 2,4 Münzen, damit keine L
 - **Glücksschutz** (`g.leer`): Nach drei Kreuzungen ohne neue Sorte bringt die nächste sicher eine, die den Eltern ähnelt. Alle 63 Tomaten brauchen im Mittel rund 200 Kreuzungen.
 - **Samenbuch** (`g.buch`, `js/buch.js`): Was man besitzt, steht darin, auch aus alten Spielständen. 20 Münzen gibt es nur für gekreuzte Sorten, sonst wären Überraschungstütchen ein Geschäft. Eigene Namen gibt es für alles, was der Einkauf nicht führt.
 
+## Oberfläche
+
+Ordnung nach der Prüfung vom 02.01.2027, Auswahl von Christoph: „Alles einbauen“. Seine Vorgabe vom 01.01.: „dass nicht zu viel Schaltfläche ln dauerhaft da sind“.
+
+- **Dauerhaft sichtbar:** Samenbeutel, „Mehr“, Werkzeuge, Mond, Schlafen, dazu Paket und Händler, solange sie da sind. Mehr nicht, auch nicht quer oder am iPad.
+- **„Mehr“ (`#mehr`):** drei Gruppen. Drinnen: Einkauf, Bauen, Technik, Bücher. Draußen: Obstwiese (ab `st.fertig`) und Dorf (ab `dorfDa`). Spiel: Wände und Menü. Neue Orte und Fenster kommen in eine dieser Gruppen. Die kleinen Zeilen darunter füllt `zeigMehr`. Hochkant hängt `umhaengen` nur „Mehr“ und den Beutel um.
+- **Technik:** Unter „Geräte“ steht die Erklärung direkt am Gerät, unter „Beete“ alles, was sich je Beet einstellen lässt. Ein neues Gerät bekommt dort eine Zeile oder eine Spalte (`jeBeet`), kein eigenes Fenster. Der Samenroboter ist eine Unterseite davon. In der Beetansicht führt der Knopf „Geräte“ zum gezeigten Beet.
+- **Bücher:** Samenbuch, Gäste und Rückblick sind drei Fenster mit demselben Kopf (`buchkopf`), ein Tipp wechselt.
+- **Samenbeutel:** ab neun Sorten je Pflanzenart eine Zeile zum Aufklappen, immer nur eine offen. Bilder malt er nur für die offene.
+- **Fenster:** Titel und Schließen-Knopf bleiben beim Rollen stehen. Große Zahlen immer mit Punkt (`zahl` und `muenzen` in `laden.js`).
+
 ## Versandhandel
 
 Entschieden am 29.12.2026. Samen kauft man in einer Art Onlineshop, der zum Look des Spiels passt. **Was man heute bestellt, kommt am nächsten Tag als Paket an.**
 
 - **Aufmachung, entschieden am 29.12.2026:** Onlineshop auf einem alten Tablet mit Suche, Rubriken, Karten und Warenkorb. Er heißt im Spiel **„Einkauf“** (Entwurfsname war „Grünpost“). Verworfen: Gartenkatalog und Samenschrank.
-- **Aufbau, von Christoph gewählt am 30.12.2026:** Rubriken Samen, Werkzeug, Technik und Gemütliches. Samen sind in Gemüse, Kräuter, Blumen, Beeren, Tropen (erst mit Orangerie) und Seltenes geteilt. Jede Art hat nur eine Zeile, die Farbe wählt man mit einem Punkt darin. Zeilen statt Karten, damit auf dem Handy mehr ins Bild passt. Was man schon hat, rutscht ans Ende. Verworfen: täglich wechselnde Auswahl und Rubriken nach Vorhaben.
+- **Aufbau, von Christoph gewählt am 30.12.2026:** Rubriken Samen, Werkzeug, Technik und Gemütliches. Samen sind in Gemüse, Kräuter, Blumen, Beeren, Tropen (erst mit Orangerie) und Seltenes geteilt. Jede Art hat nur eine Zeile, die Farbe wählt man mit einem Punkt darin. Zeilen statt Karten, damit auf dem Handy mehr ins Bild passt. Was man schon hat, liegt am Ende zugeklappt unter „Schon gekauft“, nur die Suche zeigt es gleich. Verworfen: täglich wechselnde Auswahl und Rubriken nach Vorhaben.
 - **Warenkorb:** Er bleibt beim Schließen liegen, `aufraeumen` nimmt nur heraus, was es nicht mehr gibt oder schon da ist. Hochkant ist er zugeklappt immer gleich hoch, sonst schöbe er sich über die Ware unter dem Finger. Die Zahl am Plus zeigt, wie viel schon darin liegt. Vom Lack gibt es nur so viele Dosen, wie noch Wände rosten (`bedarf`).
 - **Sorte des Tages** (`g.angebot`): jede Nacht eine andere seltene Sorte, vorher zu sehen. 20 Münzen fürs Samenbuch gibt es dafür nicht.
 - **Werkzeug mit Dauerwirkung** schließt die Lücke zwischen 45 und 600 Münzen: Pflanzholz (`allePflanzen`, Knopf „Beet füllen“), Komposter (`kompostieren`), Bollerwagen (leert abends den Erntekorb), Samensieb (`samenzahl`), feine Pinsel (`jeTag`).
@@ -320,6 +336,7 @@ Regeln in `js/regeln.js` (`stromplan`, `amSchlauch`, `nacht`), Besitz in `g.besi
 | Wärmepumpe der Orangerie | 40 | Heizt die Orangerie |
 | Beregnungsanlage (`beregnung`), braucht die Orangerie | 8 | Gießt die Orangerie, jede dritte Nacht ein Tag mehr Wuchs |
 | PV-Anlage (`solar`), höchstens 4, mit Orangerie 12 | – | Liefert Strom für 9 Münzen |
+| Stromspeicher im Dorf, siehe „Dorf“ | – | Liefert Strom für 30 Münzen |
 
 - **Ablauf der Nacht:** Rest der Morgenfahrt erledigen, Strom prüfen, Erntekorb leeren, Schlauch gießt, Pflanzen wachsen, Erlös und Stromkosten werden verrechnet, Schlauch gießt für den neuen Tag, der Helfer fährt los.
 - **Morgenfahrt** (`fahrt`, `naechstes`, `fahre` in `spiel.js`): `g.technik.fahrt` heißt, dass er noch unterwegs ist. Jedes Beet wird erst geerntet, wenn er davorsteht. Nach dem Neuladen fährt er weiter, Schlafen erledigt den Rest sofort (`fahrtEnde`). Die Ernte zählt gleich zur Kiste, voll sieht sie erst nach dem Abladen aus. Die Kamera begleitet ihn, bis man ins Bild tippt. Solange ein Fenster offen ist, wartet er. Bezahlt wird wie früher am Morgen danach. Zum Kreuzen muss man ein Beet vorher ausnehmen, denn reife Pflanzen stehen nicht mehr einen Tag lang bereit.
@@ -350,11 +367,12 @@ Christoph, 01.01.2027: „Eine Streuobstwiesen könnte ein Großprojekt sein. B�
 
 Regeln, Plätze und Laufwege in `js/wiese.js`, Formen in `js/wiesenbild.js`, Fenster in `js/wiesenfenster.js`.
 
-- **Beauftragen:** ab `st.fertig` (Gewächshaus ganz freigelegt), mit einem Tipp auf das Gestrüpp links vom Haus oder im Baumodus über „Obstwiese“. Einen eigenen Dauerknopf gibt es mit Absicht nicht.
+- **Beauftragen:** ab `st.fertig` (Gewächshaus ganz freigelegt), mit einem Tipp auf das Gestrüpp links vom Haus oder unter „Mehr“ über „Obstwiese“. Einen eigenen Dauerknopf gibt es mit Absicht nicht.
 - **Etappen** (`ETAPPEN`), immer eine zur Zeit: Wiese freilegen 4000 und 3 Nächte, Wege und Blumen 5000 und 4, Trockenmauer 7000 und 4, Laube mit Mostpresse 9000 und 5. Jede Nacht ändert sich das Bild, und der Morgentext sagt, was neu ist. Nach einer fertigen Etappe zeigt die Kamera die ganze Wiese, bis man ins Bild tippt (`schau`).
 - **Bäume** (`SORTEN`): 8 Sorten für 800 bis 1650, je Etappe der ersten drei vier Plätze, zusammen 12. Wuchs 14 Nächte ohne Gießen, danach alle 5 bis 9 Nächte eine Ernte für 40 bis 125 Münzen. Ein Baum hat sich nach 90 bis 150 Tagen bezahlt, der Test hält das fest. Obst verdirbt nicht. Der alte Apfelbaum trägt ab der ersten Etappe.
 - **Ernten:** Baum antippen oder „Alle reifen Bäume ernten“ im Fenster. Der Erlös liegt in `korb`, wird über Nacht bezahlt und zählt in `bilanz.obst`. Der Erntehelfer fährt nicht auf die Wiese.
 - **Sitzplätze und Schmuck** (`DINGE`): 12 Stück für 240 bis 4100, zusammen 12.390, jedes mit festem Platz.
+- **Schaukel** (Christoph, 02.01.2027: „eine Schaukel geben, die die Figur auch nutzen kann“): Antippen setzt die Figur aufs Brett, jeder weitere Tipp gibt bis zur dritten Höhe (`SCHWUNG`) mehr Schwung, jeder andere Weg lässt sie absteigen. Zustand `sitzt` in `spiel.js`, er wird nicht gespeichert. Solange er gesetzt ist, steht `fig.position` auf dem Brett, also mitten in gesperrtem Boden: Wege beginnen deshalb bei `sitzt.vor`, und wer das Laufraster neu rechnet oder die Figur versetzt, ruft vorher `absteigen(true)`. Die Kamera schwingt nicht mit. Zu kaufen ist die Schaukel wie die anderen Dinge ab der ersten Etappe.
 - **Summe:** rund 50.000: 25.000 für die Etappen, rund 12.600 für zwölf Bäume, 12.390 für die Dinge. Der Test hält die Summe fest.
 - **Spielstand:** `g.wiese`, `null` bis zum ersten Auftrag. Die Nummern der Plätze und die Kennungen nie ändern.
 - **Laufwege:** Das Raster reicht 16 Platten nach links (`OW` in `bau.js`). `gelaende()` sagt, was begehbar ist. Der Test prüft in jeder Ausbaustufe, dass alles erreichbar bleibt und nichts ineinander steht.
@@ -379,7 +397,7 @@ Auswahl von Christoph (01.01.2027) nach der Ideen-Sprechstunde, dazu: „Aber me
 
 Wunsch von Christoph (31.12.2026): „ein Rückblick, was alles geschafft wurde sowie eine Bilanz wie viele Münzen erwirtschaftet wurden und ein Geschenk in form eines kleinen Brunnens für die Terrasse“. Regeln in `js/rueckblick.js`, Fenster in `js/jahr.js`.
 
-- **Wann:** am Morgen von Tag 366 (`faellig`), bei älteren Gärten beim nächsten Laden. Liegt ein anderes Fenster darüber, danach. Später steht „Rückblick“ im Menü, mit laufenden Zahlen.
+- **Wann:** am Morgen von Tag 366 (`faellig`), bei älteren Gärten beim nächsten Laden. Liegt ein anderes Fenster darüber, danach. Später ist „Rückblick“ eines der drei Bücher, mit laufenden Zahlen.
 - **Brunnen:** `g.besitz.brunnen`, kein Eintrag in `WAREN`, also nicht zu kaufen. Er merkt zugleich, dass das Geschenk schon da ist.
 - **Geburtstagswoche** (Wunsch von Christoph, 31.12.2026: „Partydekoration für eine Woche für den Geburtstag“): `g.fest` merkt den ersten Tag, `festRest` zählt sieben Spieltage herunter. Wimpelketten, Luftballons, Schild, Torte und Partyhüte für Figur und Katze baut `js/fest.js`. Ein Tipp auf die Torte wirft Konfetti. Am Morgen danach ist alles weg, der Brunnen bleibt. Einmalig, nicht jedes Jahr.
 - **Zählwerk** `g.bilanz`: zählt Erlös, Honig, Lohn, Strom und Ernte je Art. Kommt eine neue Einnahme dazu, dort mitzählen. Ein Test vergleicht die Summe mit dem Geld.
@@ -389,13 +407,14 @@ Wunsch von Christoph (31.12.2026): „ein Rückblick, was alles geschafft wurde 
 
 Christoph, 01.01.2027: „Aber auch die Spenden ans dorf ist gut.“ Es gibt späten Münzen einen Zweck, wenn im Einkauf nichts mehr fehlt. Regeln in `js/dorf.js`, Gestalt in `js/dorfbild.js`, Fenster in `js/dorffenster.js`. Den Ablauf und die Verteilung auf die Stufen hat Claude entworfen.
 
-- **Fünf Vorhaben mit je drei Stufen** (`PROJEKTE`), zusammen 50.000 Münzen (Vorgabe von Christoph, 01.01.2027: „eher im Bereich 50000 Gesamtkosten“): Bienenwiese 4.500, Bunte Häuser 9.000, Schulgarten 7.500, Dorfplatz 12.000, Alte Mühle 17.000. Reihenfolge frei, Teilbeträge bleiben liegen. Mehr als der Rest der laufenden Stufe lässt sich auf einmal nicht spenden.
+- **Sechs Vorhaben mit je drei Stufen** (`PROJEKTE`). Die ersten fünf kosten zusammen 50.000 Münzen (Vorgabe von Christoph, 01.01.2027: „eher im Bereich 50000 Gesamtkosten“): Bienenwiese 4.500, Bunte Häuser 9.000, Schulgarten 7.500, Dorfplatz 12.000, Alte Mühle 17.000. Das Windrad kommt mit 12.000 dazu. Schon veröffentlichte Preise nicht ändern, sonst verschieben sich bezahlte Stufen. Reihenfolge frei, Teilbeträge bleiben liegen. Mehr als der Rest der laufenden Stufe lässt sich auf einmal nicht spenden.
 - **Ab wann:** Am Morgen, nachdem der Garten zum ersten Mal über 1.000 Münzen hatte, steht ein Anschlagbrett am Weg (`BRETT`). Vorher ist das Dorf schon zu sehen, aber grau.
 - **Gebaut wird über Nacht** (`dorfNacht`), je Vorhaben höchstens eine Stufe. Der Morgentext nennt es.
-- **Dank:** Ein fertiges Vorhaben bringt einmalig 2 seltene Samen, alle fünf bringen Wimpel über dem Platz. Keine Münzen zurück, kein Verfall, keine Frist.
-- **Hinein** über das Brett, das Dorf selbst oder im Menü „Dorf und Spenden“. Kein eigener Dauerknopf, wegen der Vorgabe zum Handy hochkant.
+- **Dank:** Ein fertiges Vorhaben bringt einmalig 2 seltene Samen, alle zusammen bringen Wimpel über dem Platz. Wer sie vor dem Windrad schon hatte, behält sie. Keine Münzen zurück, kein Verfall, keine Frist.
+- **Hinein** über das Brett, das Dorf selbst oder „Mehr“, „Dorf“. Ohne bestimmtes Ziel beginnt es mit der Übersicht aller Vorhaben, gibt es Neues, mit diesem. Der Name im Kopf führt zurück zur Übersicht. Kein eigener Dauerknopf, wegen der Vorgabe zum Handy hochkant.
 - **Ansicht:** `dorf` ist das gezeigte Vorhaben oder `null`, `dorfk` der Weg der Kamera (0–1), Blickpunkte in `SICHT`. Was zwischen Kamera und Dorf steht (Dach, Palmen), schneidet die vordere Grenze der Kamera weg (`dorfKamera`). Das Dorf liegt hinter z −11 und ist reine Kulisse, das Laufraster in `bau.js` kennt es nicht.
-- **Spielstand** `g.dorf`: `offen`, `geld`, `gebaut`, `neu`, `fest`. Kennungen nie ändern.
+- **Windrad und Stromspeicher** (Christoph, 02.01.2027: „ein Windrad könnte als weitere Stromerzeugung für das dorf dazu kommen Sowie ein Stromspeicher“): Vorhaben `wind` mit Turm, Rotor und Speicher. Ab dem Rotor brennt abends in jedem Haus Licht. Der fertige Speicher gibt dem Garten jeden Tag Strom für 30 Münzen ab (`DORFSTROM`, `dorfstrom`, in `stromplan` neben der Sonne). Dass auch der Garten etwas davon hat, ist ein Vorschlag von Claude. Gärten, die das Dorf schon kannten, erfahren einmal am Morgen davon (`g.dorf.wind`).
+- **Spielstand** `g.dorf`: `offen`, `geld`, `gebaut`, `neu`, `fest`, `wind`. Kennungen nie ändern.
 
 **Nicht in Version 1:** weitere Flügel außer der Orangerie, weiteres Außengelände, Jahreszeiten, Schädlinge, Kundenwünsche.
 
@@ -418,15 +437,15 @@ Christoph, 01.01.2027: „Aber auch die Spenden ans dorf ist gut.“ Es gibt sp�
 | `js/streuner.js` | Die Katze unterwegs: Gestalt im Gehen, Wege, Pausen |
 | `js/gaeste.js` | Die 21 Gäste und ihre Regeln, ohne Grafik, mit Tests |
 | `js/gaestebild.js` | Gestalt und Bewegung der Gäste, Bilder fürs Gästebuch |
-| `js/gaestebuch.js` | Fenster des Gästebuchs |
+| `js/gaestebuch.js` | Gästebuch, eines der drei Bücher |
 | `js/fest.js` | Schmuck der Geburtstagswoche |
-| `js/jahr.js` | Fenster zum Rückblick |
+| `js/jahr.js` | Rückblick, eines der drei Bücher |
 | `js/dorf.js` | Vorhaben im Dorf und ihre Regeln, ohne Grafik, mit Tests |
 | `js/dorfbild.js` | Gestalt von Dorf, Anschlagbrett und allen Ausbaustufen |
-| `js/dorffenster.js` | Fenster zum Spenden |
-| `js/buch.js` | Samenbuch und Anzeige neuer Sorten |
-| `js/technik.js` | Fenster zum Schalten der Geräte und Verteilen auf die Beete |
-| `js/robo.js` | Fenster des Samenroboters: Beet und Sorte wählen |
+| `js/dorffenster.js` | Übersicht der Vorhaben und Spenden |
+| `js/buch.js` | Samenbuch, Anzeige neuer Sorten und der gemeinsame Kopf der Bücher (`buchkopf`) |
+| `js/technik.js` | Fenster „Technik“ mit den Reitern „Geräte“ und „Beete“ |
+| `js/robo.js` | Seite in „Technik“: Sorte für den Samenroboter wählen |
 | `js/bau.js` | Regeln für den Baumodus, Laufwege und Plätze im Vorgarten, ohne Grafik, mit Tests |
 | `js/hof.js` | Der Vorgarten als Bild: Teich, Feuer, Fahne, Vögel, Bienen |
 | `js/orangerie.js` | Regeln der Orangerie, ohne Grafik, mit Tests |
@@ -436,7 +455,7 @@ Christoph, 01.01.2027: „Aber auch die Spenden ans dorf ist gut.“ Es gibt sp�
 | `js/wiesenfenster.js` | Fenster der Streuobstwiese |
 | `js/laden.js` | Einkauf und Samenbeutel |
 | `js/anleitung.js` | Texte der Spielregeln im Menü, mit Tests |
-| `js/menue.js` | Menü mit Spielregeln, Geräuschen, Vollbild, Neustart und Speicherständen |
+| `js/menue.js` | Menü: Ton und Bild, Ansehen, eigene Seiten für Spielregeln und Spielstände |
 | `js/staende.js` | Speicherstände lesen und schreiben, ohne Grafik, mit Tests |
 | `js/film.js`, `film/` | Startbildschirm und Introvideo |
 | `js/umzug.js` | Umzug der Spielstände auf die eigene Adresse, mit Tests |
