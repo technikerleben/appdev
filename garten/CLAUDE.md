@@ -53,6 +53,7 @@ Leitdokument für `appdev/garten`. **Hier stehen alle Planungen und Entscheidung
 - **Streuobstwiese (01.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Großprojekt fürs späte Spiel links vom Haus, siehe „Streuobstwiese“. Geprüft in Chromium mit 390 × 760, 360 × 640, 740 × 340 und 1000 × 640, mit altem Spielstand ohne `wiese`, allen Bauetappen und Vollausbau. Noch nicht auf einem echten Gerät geprüft.
 - **Wandansichten (01.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Der Hausknopf neben dem Mond wechselt zwischen automatisch, allen Wänden samt Dach und gar keinen Wänden, siehe „Entscheidungen“, Zeile Ansicht. Am Handy hochkant steht er unter „Mehr“. Geprüft in Chromium mit nachgebautem Garten an Tag 74 auf 1000 × 640, 390 × 760 und 740 × 340. Noch nicht auf einem echten Gerät geprüft.
 - **Dorf (01.01.2027, Wunsch von Christoph, von ihm zur Veröffentlichung freigegeben):** Hinter dem Zaun liegt ein Dorf, dem man Münzen spendet, siehe „Dorf“. Geprüft in Chromium mit Software-Grafik auf 390 × 760, 360 × 640, 740 × 340 und 900 × 560: Brett und Dorf antippen, spenden, über Nacht bauen, neu laden, Zurück-Taste, Nacht, Stand ohne das neue Feld. Noch nicht auf einem echten Gerät geprüft.
+- **Beete leeren (02.01.2027, Wunsch von Christoph, noch nicht freigegeben):** Knopf „Leeren“ in der Beetansicht, mit Rückfrage, siehe „Gärtnern“. Geprüft in Chromium mit nachgestellten Fingertipps auf 390 × 760 und 740 × 340 mit einem nachgebauten Garten an Tag 180, auch nach dem Neuladen. Noch nicht auf einem echten Gerät geprüft.
 - **Als Nächstes:** Rückmeldung abwarten. Wunschpostkarten sind gestrichen (Christoph, 29.12.: „keine Post“).
 
 ## Größe
@@ -204,6 +205,7 @@ Jedes Entfernen bringt 1 Kompost. Wildwuchs dringt nie in bepflanzte Beete ein. 
 - Nur gegossene Pflanzen wachsen über Nacht. Trockene welken, sterben aber nie. Reife Pflanzen brauchen kein Wasser und bleiben stehen, bis man sie erntet. Blumen dürfen also einfach blühen.
 - Die kleine Kanne reicht je Tipp für 6 Pflanzen, die große für das ganze Beet.
 - **Dünger** (5 Münzen und 3 Kompost) gibt man in der Beetansicht. Das ganze Beet wächst in der nächsten Nacht zwei Tage statt einem, wenn es gegossen ist. Ohne Wasser wartet der Dünger (`garten.geduengt`).
+- **Beet leeren** (Christoph, 02.01.2027: „mit Sicherheitsabfrage. Es gibt keine Münzen zurück und auch keine ernte oder Samen“): `leeren` in `regeln.js` nimmt alle Pflanzen heraus, auch Kompost gibt es nicht. Dünger bleibt in der Erde, der Samenroboter bleibt eingestellt und sät neu. Die Rückfrage (`leerFrage`) nennt die Zahl der Pflanzen und wie viele davon reif sind.
 - Die Ernte liegt zuerst im Erntekorb. Der Spieler bringt sie zur Kiste an der Doppeltür, am nächsten Morgen ist sie bezahlt. Bleibt sie über Nacht im Korb, erinnert der Morgentext zuerst daran.
 
 | Art | Saatgut | Erste Ernte | Weitere Ernten | Erlös je Ernte |

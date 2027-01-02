@@ -125,3 +125,13 @@ test('ein Tipp erntet nur diese Pflanze, der Erntekorb das ganze Beet', async ()
   for (let i = 0; i < 4; i++) g.beete[0][i] = p('da411');
   assert.equal(R.ernten(g, 0, 1), 1); assert.equal(g.beete[0].filter(q => q).length, 3); assert.equal(R.ernten(g, 0, 1), 0); assert.equal(R.ernteBeet(g, 0), 3); assert.equal(g.ernte.da411, 4);
 });
+
+test('Beet leeren: alle Pflanzen sind weg, und es gibt nichts dafür', async () => {
+  const R = await laden(), g = R.neuerGarten(); g.samen.ra010 = 12;
+  for (let i = 0; i < 4; i++) R.pflanzen(g, 4, i, 'ra010');
+  R.pflanzen(g, 5, 0, 'ra010'); g.beete[4][0].tage = 99; g.beete[4][1].tage = 99; g.beete[4][1].reift = 1;
+  const { beete, ...vorher } = structuredClone(g);
+  assert.equal(R.leeren(g, 4), 4); assert.ok(g.beete[4].every(p => p === null)); assert.equal(g.beete[4].length, R.PLAETZE);
+  const { beete: danach, ...rest } = structuredClone(g); assert.deepEqual(rest, vorher); assert.deepEqual(danach[5], beete[5]);
+  assert.equal(R.leeren(g, 4), 0); assert.ok(R.pflanzen(g, 4, 0, 'ra010'));
+});

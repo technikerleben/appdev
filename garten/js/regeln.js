@@ -144,6 +144,8 @@ export function ernten(g,b,i){const p=g.beete[b][i];if(!p||!erntereif(p))return 
  plus(g.ernte,p.k);plus(g.bilanz.ernte,p.k.slice(0,2));if(p.ernten<a.weitere){p.ernten++;p.tage=a.tage-a.abstand;p.nass=false}else{g.beete[b][i]=null;g.gruen++}return 1}
 /* Mit dem Erntekorb: alles Reife im Beet, egal welche Art */
 export function ernteBeet(g,b){let n=0;for(let i=0;i<PLAETZE;i++)n+=ernten(g,b,i);return n}
+/* Räumt ein Beet: Alles darin ist weg, ohne Münzen, Ernte, Samen oder Kompost. Dünger bleibt in der Erde, der Samenroboter bleibt eingestellt. Ergebnis: wie viele Pflanzen */
+export function leeren(g,b){const n=g.beete[b].filter(p=>p).length;g.beete[b].fill(null);return n}
 /* ---------- Morgenfahrt des Erntehelfers ---------- */
 /* Die Nacht setzt g.technik.fahrt. Danach fährt er Beet für Beet ab, jedes wird erst geerntet, wenn er davorsteht. Bis dahin gehört es noch dem Spieler. */
 const fuerHelfer=(g,b)=>!g.technik.aus.helfer&&!g.technik.ohne.includes(b)&&!roboSorte(g,b);
