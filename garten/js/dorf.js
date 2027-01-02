@@ -19,8 +19,8 @@ export const PROJEKTE=[
   [2300,'Pflaster und Linde','Der Platz ist gepflastert, in der Mitte steht eine Linde.'],[3700,'Bänke und Laternen','Auf den Bänken sitzt man bis in den Abend.'],[6000,'Wochenmarkt','Drei Marktstände verkaufen auch dein Gemüse.']]},
  {id:'muehle',name:'Alte Mühle',text:'Die Mühle hat ihre Flügel vor langer Zeit verloren.',stufen:[
   [4000,'Turm und Haube','Der Turm ist weiß verputzt und hat wieder ein dichtes Dach.'],[5500,'Neue Flügel','Die Mühle hat ihre vier Flügel zurück.'],[7500,'Mahlwerk und Kornfeld','Die Flügel drehen sich, und daneben steht Korn.']]},
- {id:'wind',name:'Windrad',text:'Der Strom im Dorf kommt aus einem knatternden Dieselaggregat.',plus:`Der Stromspeicher versorgt auch deinen Garten, mit Strom für ${DORFSTROM} Münzen am Tag.`,stufen:[
-  [3000,'Turm','Der Turm steht, der Rotor fehlt noch.'],[5000,'Rotor','Das Windrad läuft. Abends brennt jetzt in jedem Haus Licht.'],[4000,'Stromspeicher',`Was das Dorf nicht braucht, liegt im Speicher. Dein Garten bekommt davon jeden Tag Strom für ${DORFSTROM} Münzen.`]]}];
+ {id:'wind',name:'Windrad',text:'Im Dorf knattert ein altes Dieselaggregat.',plus:`täglich Strom für ${DORFSTROM} Münzen`,stufen:[
+  [3000,'Turm','Der Turm steht, der Rotor fehlt noch.'],[5000,'Rotor','Abends brennt jetzt in jedem Haus Licht.'],[4000,'Stromspeicher',`Was das Dorf nicht braucht, liegt im Speicher. Dein Garten bekommt davon jeden Tag Strom für ${DORFSTROM} Münzen.`]]}];
 export const PROJEKT=Object.fromEntries(PROJEKTE.map(p=>[p.id,p]));
 export const STUFEN=PROJEKTE.reduce((n,p)=>n+p.stufen.length,0),GESAMT=PROJEKTE.reduce((n,p)=>n+p.stufen.reduce((m,s)=>m+s[0],0),0);
 /* Beträge auf den Knöpfen. Dazu kommt immer einer für alles, was an der Stufe noch fehlt */

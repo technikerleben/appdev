@@ -12,7 +12,7 @@ export function dorfFenster(el,spiel){let id=PROJEKTE[0].id;
 ${wartet?`<p class="gleich">${p.stufen[s.gebaut][1]}: bezahlt, gebaut wird über Nacht.</p>`:''}</div>
 ${s.rest?`<div class="topf"><span>${p.stufen[s.bezahlt][1]}</span><b>${z(s.topf)} von ${z(s.preis)}</b><progress max="${s.preis}" value="${s.topf}" aria-label="Gespendet für ${p.stufen[s.bezahlt][1]}"></progress></div>
 <div class="geben">${BETRAEGE.map(m=>knopf(m,z(m))).join('')}${knopf(s.rest,`Rest: ${z(s.rest)}`)}</div>`:`<p class="ganz">${fertig?'Dieses Vorhaben ist fertig.':'Alles bezahlt. Morgen früh ist es fertig.'}</p>`}
-<p class="klein">${z(g.geld)} Münzen im Beutel, ${z(gespendet(g))} gespendet.${fertig||s.rest===0?'':` Ist das Vorhaben fertig, bekommst du ${DANKSAMEN} seltene Samen.${p.plus?' '+p.plus:''}`}</p>`}
+<p class="klein">${z(g.geld)} Münzen im Beutel, ${z(gespendet(g))} gespendet.${fertig||s.rest===0?'':` Zum Schluss gibt es ${DANKSAMEN} seltene Samen${p.plus?' und '+p.plus:''}.`}</p>`}
  const geh=d=>{const l=PROJEKTE.length;id=PROJEKTE[(nummer()+d+l)%l].id;spiel.zeig(id);male()};
  el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id==='dorfzu')return spiel.zu();if(b.id==='dorfvor')return geh(-1);if(b.id==='dorfnach')return geh(1);
   if(b.dataset.spende){spiel.spende(id,+b.dataset.spende);male();/* Nach dem Malen ist der Knopf neu, der Tastaturfokus soll bleiben */el.querySelector('.geben button:not(:disabled)')?.focus({preventScroll:true})}});
